@@ -1,0 +1,191 @@
+{
+ "name": "Edith Marlowe",
+ "type": "character",
+ "img": "icons/svg/mystery-man.svg",
+ "system": {
+  "characteristics": {
+   "str": {
+    "value": 45
+   },
+   "con": {
+    "value": 60
+   },
+   "siz": {
+    "value": 55
+   },
+   "dex": {
+    "value": 70
+   },
+   "app": {
+    "value": 50
+   },
+   "int": {
+    "value": 80
+   },
+   "pow": {
+    "value": 65
+   },
+   "edu": {
+    "value": 75
+   }
+  },
+  "attribs": {
+   "hp": {
+    "value": 10,
+    "max": null,
+    "auto": true
+   },
+   "mp": {
+    "value": 13,
+    "max": null,
+    "auto": true
+   },
+   "lck": {
+    "value": 55
+   },
+   "san": {
+    "value": 60,
+    "max": 99
+   },
+   "mov": {
+    "value": null,
+    "auto": true
+   },
+   "db": {
+    "value": null,
+    "auto": true
+   },
+   "build": {
+    "value": null,
+    "auto": true
+   }
+  },
+  "infos": {
+   "occupation": "Librarian",
+   "age": "34",
+   "sex": "she/her",
+   "residence": "Harbour Street",
+   "birthplace": "Lowmarsh"
+  },
+  "conditions": {
+   "criticalWounds": {
+    "value": false
+   },
+   "unconscious": {
+    "value": false
+   },
+   "dying": {
+    "value": false
+   },
+   "dead": {
+    "value": false
+   },
+   "prone": {
+    "value": false
+   },
+   "tempoInsane": {
+    "value": false
+   },
+   "indefInsane": {
+    "value": false
+   }
+  },
+  "monetary": {
+   "spendingLevel": "$10",
+   "cash": "$32",
+   "assets": "$1,500"
+  },
+  "biography": [
+   {
+    "title": "Personal Description",
+    "value": "<p>Tall, ink on her fingers, never without a pencil.</p>"
+   },
+   {
+    "title": "Significant People",
+    "value": "<p>Her brother Tom, a sailor.</p>"
+   }
+  ],
+  "backstory": ""
+ },
+ "items": [
+  {
+   "_id": "sk00000000000001",
+   "name": "Library Use",
+   "type": "skill",
+   "system": {
+    "skillName": "Library Use",
+    "base": "20",
+    "adjustments": {
+     "base": 20,
+     "occupation": 50
+    }
+   }
+  },
+  {
+   "_id": "sk00000000000002",
+   "name": "Spot Hidden",
+   "type": "skill",
+   "system": {
+    "skillName": "Spot Hidden",
+    "base": "25",
+    "adjustments": {
+     "base": 25,
+     "personal": 20
+    }
+   }
+  },
+  {
+   "_id": "sk00000000000003",
+   "name": "Dodge",
+   "type": "skill",
+   "system": {
+    "skillName": "Dodge",
+    "base": "@DEX/2",
+    "adjustments": {}
+   }
+  },
+  {
+   "_id": "sk00000000000004",
+   "name": "Cthulhu Mythos",
+   "type": "skill",
+   "system": {
+    "skillName": "Cthulhu Mythos",
+    "base": "0",
+    "adjustments": {
+     "base": 0,
+     "experience": 3
+    }
+   }
+  },
+  {
+   "_id": "sk00000000000005",
+   "name": "Language (Own)",
+   "type": "skill",
+   "system": {
+    "skillName": "Own",
+    "specialization": "Language",
+    "base": "@EDU",
+    "adjustments": {}
+   }
+  },
+  {
+   "_id": "wp00000000000001",
+   "name": "Pocket Knife",
+   "type": "weapon",
+   "system": {}
+  },
+  {
+   "_id": "it00000000000001",
+   "name": "Notebook",
+   "type": "item",
+   "system": {
+    "quantity": 1
+   }
+  }
+ ],
+ "_stats": {
+  "systemId": "CoC7",
+  "systemVersion": "7.14",
+  "coreVersion": "12.331"
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "name": "",
+ "type": "character",
+ "img": "",
+ "system": {
+  "characteristics": {
+   "str": {
+    "value": null
+   },
+   "con": {
+    "value": null
+   },
+   "siz": {
+    "value": null
+   },
+   "dex": {
+    "value": null
+   },
+   "app": {
+    "value": null
+   },
+   "int": {
+    "value": null
+   },
+   "pow": {
+    "value": null
+   },
+   "edu": {
+    "value": null
+   }
+  },
+  "attribs": {
+   "hp": {
+    "value": null,
+    "max": null
+   },
+   "mp": {
+    "value": null,
+    "max": null
+   },
+   "lck": {
+    "value": null
+   },
+   "san": {
+    "value": null,
+    "max": 99
+   },
+   "mov": {
+    "value": null
+   },
+   "db": {
+    "value": null
+   },
+   "build": {
+    "value": null
+   }
+  },
+  "infos": {
+   "occupation": "",
+   "age": "",
+   "sex": "",
+   "residence": "",
+   "birthplace": ""
+  },
+  "conditions": {
+   "criticalWounds": {
+    "value": false
+   },
+   "unconscious": {
+    "value": false
+   },
+   "dying": {
+    "value": false
+   },
+   "dead": {
+    "value": false
+   },
+   "prone": {
+    "value": false
+   },
+   "tempoInsane": {
+    "value": false
+   },
+   "indefInsane": {
+    "value": false
+   }
+  },
+  "monetary": {
+   "spendingLevel": "",
+   "cash": "",
+   "assets": ""
+  },
+  "biography": [
+   {
+    "title": "Personal description",
+    "value": ""
+   },
+   {
+    "title": "Ideology and beliefs",
+    "value": ""
+   },
+   {
+    "title": "Significant people",
+    "value": ""
+   },
+   {
+    "title": "Meaningful locations",
+    "value": ""
+   },
+   {
+    "title": "Treasured possessions",
+    "value": ""
+   },
+   {
+    "title": "Traits",
+    "value": ""
+   }
+  ],
+  "skills": {}
+ },
+ "items": [],
+ "flags": {
+  "aotm": {
+   "bonusDice": 0
+  }
+ }
+}

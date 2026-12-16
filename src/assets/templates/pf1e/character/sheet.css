@@ -1,1 +1,71 @@
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
+/* Pathfinder 1e: an AOTM layout (light paper, oxblood rules). Readable from 390 px up. */
+.pf1-sheet {
+  --pf1-ink: #1f2328; --pf1-ink-2: #4b5560; --pf1-accent: #6b2a1f; --pf1-accent-2: #24506b;
+  --pf1-line: #d6c8bc; --pf1-paper: #fbfaf6; --pf1-box: #ffffff;
+  max-width: 980px; margin: 0 auto; padding: 12px 14px 40px; color: var(--pf1-ink); background: var(--pf1-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+.pf1-sheet h3 { font: 700 14px/1.2 Georgia, "Times New Roman", serif; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--pf1-accent); border-bottom: 2px solid var(--pf1-accent); padding-bottom: 3px; margin: 18px 0 8px; }
+.pf1-hint { font: 400 12px/1 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--pf1-ink-2); margin-left: 6px; }
+.pf1-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pf1-ink-2); }
+
+.pf1-head { display: flex; gap: 14px; align-items: flex-start; }
+.pf1-portrait { flex: 0 0 88px; width: 88px; height: 88px; border: 1px solid var(--pf1-line); border-radius: 6px; overflow: hidden; background: #f2ece6; }
+.pf1-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf1-who { min-width: 0; flex: 1; }
+.pf1-name { margin: 0 0 6px; font: 700 26px/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.pf1-line { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.pf1-line div { min-width: 0; }
+.pf1-line dt { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pf1-ink-2); }
+.pf1-line dd { margin: 0; font-weight: 600; }
+
+.pf1-vitals { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 14px; }
+.pf1-box { background: var(--pf1-box); border: 1px solid var(--pf1-line); border-radius: 6px; padding: 6px 10px; min-width: 0; }
+.pf1-hp { border-color: var(--pf1-accent-2); }
+.pf1-wide { grid-column: span 2; }
+.pf1-big { font: 700 24px/1.2 Georgia, serif; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+.pf1-of { color: var(--pf1-ink-2); font-weight: 400; }
+.pf1-box small { color: var(--pf1-ink-2); }
+
+.pf1-abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pf1-ability { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; background: var(--pf1-box); border: 1px solid var(--pf1-line); border-radius: 6px; padding: 4px 8px; }
+.pf1-score { font: 700 20px/1.2 Georgia, serif; text-align: center; }
+.pf1-mod { font: 600 16px/1.2 Georgia, serif; color: var(--pf1-ink-2); min-width: 3ch; text-align: right; }
+.pf1-mod::before { content: "mod "; font: 400 11px/1 system-ui, sans-serif; }
+
+.pf1-checks, .pf1-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 16px; }
+.pf1-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-bottom: 1px dotted var(--pf1-line); }
+.pf1-check charsheet-field { font: 700 18px/1 Georgia, serif; min-width: 3ch; text-align: right; }
+.pf1-roll { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 18px; cursor: pointer; user-select: none;
+  background: #f3e6e1; color: var(--pf1-accent); font-weight: 600; }
+.pf1-roll::before { content: "\2684"; margin-right: 6px; font-size: 16px; opacity: .8; }
+.pf1-roll:hover { background: var(--pf1-accent); color: #fff; }
+
+.pf1-coins > div { background: var(--pf1-box); border: 1px solid var(--pf1-line); border-radius: 6px; padding: 4px 8px; font: 700 18px/1.3 Georgia, serif; }
+.pf1-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+
+/* The widgets: chips, lists. */
+.pf1-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf1-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--pf1-line);
+  border-radius: 17px; background: #fff; cursor: pointer; user-select: none; }
+.pf1-sheet .togglable .checkmark.checked { background: var(--pf1-accent-2); border-color: var(--pf1-accent-2); color: #fff; }
+.pf1-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
+.pf1-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
+.pf1-sheet charsheet-table .item { padding: 5px 0; border-bottom: 1px dotted var(--pf1-line); }
+.pf1-qty { color: var(--pf1-ink-2); }
+.pf1-credit { margin-top: 24px; font-size: 12px; color: var(--pf1-ink-2); }
+
+@media (pointer: coarse) {
+  .pf1-roll { min-height: 44px; }
+  .pf1-sheet .togglable .checkmark { min-height: 44px; padding: 0 16px; border-radius: 22px; }
+}
+@media (max-width: 560px) {
+  .pf1-sheet { padding: 8px 8px 32px; font-size: 15px; }
+  .pf1-portrait { flex-basis: 64px; width: 64px; height: 64px; }
+  .pf1-name { font-size: 22px; }
+  .pf1-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf1-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf1-checks, .pf1-skills { grid-template-columns: 1fr; }
+  .pf1-coins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

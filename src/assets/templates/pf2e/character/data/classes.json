@@ -1,0 +1,300 @@
+[
+ {
+  "_id": "aotmCls000000000",
+  "name": "Bard",
+  "type": "class",
+  "system": {
+   "hp": 8,
+   "keyAbility": {
+    "value": [
+     "cha"
+    ]
+   },
+   "perception": 2,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 1,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [
+     "occultism",
+     "performance"
+    ],
+    "additional": 4
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 0,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Magic through music and story.",
+    "keyText": "Cha",
+    "saveText": "Fortitude trained, Reflex trained, Will expert; Perception expert",
+    "skillText": "Occultism, Performance and 4 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000001",
+  "name": "Cleric",
+  "type": "class",
+  "system": {
+   "hp": 8,
+   "keyAbility": {
+    "value": [
+     "wis"
+    ]
+   },
+   "perception": 1,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 1,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [
+     "religion"
+    ],
+    "additional": 2
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 0,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "A deity’s chosen, healing and smiting.",
+    "keyText": "Wis",
+    "saveText": "Fortitude trained, Reflex trained, Will expert; Perception trained",
+    "skillText": "Religion and 2 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000002",
+  "name": "Druid",
+  "type": "class",
+  "system": {
+   "hp": 8,
+   "keyAbility": {
+    "value": [
+     "wis"
+    ]
+   },
+   "perception": 1,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 1,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [
+     "nature"
+    ],
+    "additional": 2
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 1,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Keeper of the wild and its powers.",
+    "keyText": "Wis",
+    "saveText": "Fortitude trained, Reflex trained, Will expert; Perception trained",
+    "skillText": "Nature and 2 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000003",
+  "name": "Fighter",
+  "type": "class",
+  "system": {
+   "hp": 10,
+   "keyAbility": {
+    "value": [
+     "str",
+     "dex"
+    ]
+   },
+   "perception": 2,
+   "savingThrows": {
+    "fortitude": 2,
+    "reflex": 2,
+    "will": 1
+   },
+   "trainedSkills": {
+    "value": [
+     "athletics"
+    ],
+    "additional": 3
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 1,
+    "heavy": 1
+   },
+   "aotm": {
+    "text": "A master of weapons and armour.",
+    "keyText": "Str or Dex",
+    "saveText": "Fortitude expert, Reflex expert, Will trained; Perception expert",
+    "skillText": "Athletics and 3 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000004",
+  "name": "Ranger",
+  "type": "class",
+  "system": {
+   "hp": 10,
+   "keyAbility": {
+    "value": [
+     "str",
+     "dex"
+    ]
+   },
+   "perception": 2,
+   "savingThrows": {
+    "fortitude": 2,
+    "reflex": 2,
+    "will": 1
+   },
+   "trainedSkills": {
+    "value": [
+     "nature",
+     "survival"
+    ],
+    "additional": 4
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 1,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Hunter and tracker of chosen prey.",
+    "keyText": "Str or Dex",
+    "saveText": "Fortitude expert, Reflex expert, Will trained; Perception expert",
+    "skillText": "Nature, Survival and 4 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000005",
+  "name": "Rogue",
+  "type": "class",
+  "system": {
+   "hp": 8,
+   "keyAbility": {
+    "value": [
+     "dex"
+    ]
+   },
+   "perception": 2,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 2,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [
+     "stealth"
+    ],
+    "additional": 7
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 1,
+    "medium": 0,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Skilled, sneaky and precise.",
+    "keyText": "Dex",
+    "saveText": "Fortitude trained, Reflex expert, Will expert; Perception expert",
+    "skillText": "Stealth and 7 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000006",
+  "name": "Witch",
+  "type": "class",
+  "system": {
+   "hp": 6,
+   "keyAbility": {
+    "value": [
+     "int"
+    ]
+   },
+   "perception": 1,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 1,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [],
+    "additional": 3
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 0,
+    "medium": 0,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Magic learned from a mysterious patron.",
+    "keyText": "Int",
+    "saveText": "Fortitude trained, Reflex trained, Will expert; Perception trained",
+    "skillText": "3 more + Intelligence"
+   }
+  }
+ },
+ {
+  "_id": "aotmCls000000007",
+  "name": "Wizard",
+  "type": "class",
+  "system": {
+   "hp": 6,
+   "keyAbility": {
+    "value": [
+     "int"
+    ]
+   },
+   "perception": 1,
+   "savingThrows": {
+    "fortitude": 1,
+    "reflex": 1,
+    "will": 2
+   },
+   "trainedSkills": {
+    "value": [
+     "arcana"
+    ],
+    "additional": 2
+   },
+   "defenses": {
+    "unarmored": 1,
+    "light": 0,
+    "medium": 0,
+    "heavy": 0
+   },
+   "aotm": {
+    "text": "Magic learned from study and spellbooks.",
+    "keyText": "Int",
+    "saveText": "Fortitude trained, Reflex trained, Will expert; Perception trained",
+    "skillText": "Arcana and 2 more + Intelligence"
+   }
+  }
+ }
+]

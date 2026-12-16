@@ -1,0 +1,176 @@
+[
+ {
+  "_id": "aotmAnc000000000",
+  "name": "Dwarf",
+  "type": "ancestry",
+  "system": {
+   "hp": 10,
+   "size": "med",
+   "speed": 20,
+   "aotm": {
+    "text": "Sturdy, stubborn folk of stone halls and long memories.",
+    "boosts": [
+     "con",
+     "wis"
+    ],
+    "flaws": [
+     "cha"
+    ],
+    "free": 1,
+    "boostText": "Constitution, Wisdom and 1 free; flaw: Charisma",
+    "sizeText": "Medium"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000001",
+  "name": "Elf",
+  "type": "ancestry",
+  "system": {
+   "hp": 6,
+   "size": "med",
+   "speed": 30,
+   "aotm": {
+    "text": "Long-lived, quick and keen-minded.",
+    "boosts": [
+     "dex",
+     "int"
+    ],
+    "flaws": [
+     "con"
+    ],
+    "free": 1,
+    "boostText": "Dexterity, Intelligence and 1 free; flaw: Constitution",
+    "sizeText": "Medium"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000002",
+  "name": "Gnome",
+  "type": "ancestry",
+  "system": {
+   "hp": 8,
+   "size": "sm",
+   "speed": 25,
+   "aotm": {
+    "text": "Small, restless seekers of new things.",
+    "boosts": [
+     "con",
+     "cha"
+    ],
+    "flaws": [
+     "str"
+    ],
+    "free": 1,
+    "boostText": "Constitution, Charisma and 1 free; flaw: Strength",
+    "sizeText": "Small"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000003",
+  "name": "Goblin",
+  "type": "ancestry",
+  "system": {
+   "hp": 6,
+   "size": "sm",
+   "speed": 25,
+   "aotm": {
+    "text": "Small, loud, fearless and inventive.",
+    "boosts": [
+     "dex",
+     "cha"
+    ],
+    "flaws": [
+     "wis"
+    ],
+    "free": 1,
+    "boostText": "Dexterity, Charisma and 1 free; flaw: Wisdom",
+    "sizeText": "Small"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000004",
+  "name": "Halfling",
+  "type": "ancestry",
+  "system": {
+   "hp": 6,
+   "size": "sm",
+   "speed": 25,
+   "aotm": {
+    "text": "Small, lucky, at home anywhere.",
+    "boosts": [
+     "dex",
+     "wis"
+    ],
+    "flaws": [
+     "str"
+    ],
+    "free": 1,
+    "boostText": "Dexterity, Wisdom and 1 free; flaw: Strength",
+    "sizeText": "Small"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000005",
+  "name": "Human",
+  "type": "ancestry",
+  "system": {
+   "hp": 8,
+   "size": "med",
+   "speed": 25,
+   "aotm": {
+    "text": "Everywhere, and every kind of person.",
+    "boosts": [],
+    "flaws": [],
+    "free": 2,
+    "boostText": "2 free",
+    "sizeText": "Medium"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000006",
+  "name": "Leshy",
+  "type": "ancestry",
+  "system": {
+   "hp": 8,
+   "size": "sm",
+   "speed": 25,
+   "aotm": {
+    "text": "A plant spirit in a body of leaves, wood or fungus.",
+    "boosts": [
+     "con",
+     "wis"
+    ],
+    "flaws": [
+     "int"
+    ],
+    "free": 1,
+    "boostText": "Constitution, Wisdom and 1 free; flaw: Intelligence",
+    "sizeText": "Small"
+   }
+  }
+ },
+ {
+  "_id": "aotmAnc000000007",
+  "name": "Orc",
+  "type": "ancestry",
+  "system": {
+   "hp": 10,
+   "size": "med",
+   "speed": 25,
+   "aotm": {
+    "text": "Strong, proud and hard to kill.",
+    "boosts": [],
+    "flaws": [],
+    "free": 2,
+    "boostText": "2 free",
+    "sizeText": "Medium"
+   }
+  }
+ }
+]

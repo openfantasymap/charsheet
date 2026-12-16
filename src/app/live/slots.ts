@@ -7,6 +7,8 @@
 import {
   effectFor, formatOf, lowerOnSheet, modelForSlots, originOf, readPath, readSlot, groupOf,
 } from './tabula/index.js';
+import { derivedValues, materialize } from '../derive';
+import { degreeOf, percentileLevel, percentileWith } from '../roll-eval';
 
 export type SlotKind = 'counter' | 'track' | 'value' | 'flag' | 'list' | 'rollable';
 
@@ -30,6 +32,17 @@ export interface SlotTable {
   label: string;
   tabula: { model?: string; foundry?: string; roll20?: string };
   slots: Slot[];
+  /** rules.json `derive`: the deriver of the values Foundry computes (see derive.ts). */
+  derive?: string;
+  /** rules.json `rules.roll.default`: how a d20 check is judged (`degrees`). */
+  roll?: { degrees?: 'pf2e' | 'simple'; [k: string]: any };
+}
+
+/** How a slot roll is judged beyond its dice: PF2e's degrees, a d100's bonus or penalty dice. */
+export interface RollOptions {
+  degrees?: 'pf2e' | 'simple';
+  /** d100: bonus (> 0) or penalty (< 0) dice. */
+  bonus?: number;
 }
 
 /** What the master may do with a slot, by its kind. */
@@ -42,6 +55,8 @@ export type SlotAction =
 export class SlotBook {
   readonly table: SlotTable;
   readonly model: any;
+  /** Sheets with their derived values filled in (Foundry exports of PF, CoC), per sheet object. */
+  private derived = new WeakMap<object, any>();
 
   constructor(table: SlotTable, base: any = null) {
     this.table = table;
@@ -50,7 +65,27 @@ export class SlotBook {
 
   /** The slot table of a rules.json, with the model it names (or none). */
   static fromRules(ruleset: string, rules: any, base: any = null): SlotBook {
-    return new SlotBook({ ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots: rules?.slots || [] }, base);
+    return new SlotBook({
+      ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots: rules?.slots || [],
+      ...(rules?.derive ? { derive: rules.derive } : {}),
+      ...(rules?.rules?.roll?.default ? { roll: rules.rules.roll.default } : {}),
+    }, base);
+  }
+
+  /** How this system's slot rolls are judged (PF2e degrees). */
+  get rollOptions(): RollOptions {
+    return this.table.roll?.degrees ? { degrees: this.table.roll.degrees } : {};
+  }
+
+  /** The sheet with the values its system derives where it stores none (read only: not saved). */
+  private full(sheet: any): any {
+    if (!this.table.derive || !sheet || typeof sheet !== 'object' || originOf(sheet) === 'roll20') return sheet;
+    let x = this.derived.get(sheet);
+    if (!x) {
+      x = materialize(this.table.derive, sheet);
+      this.derived.set(sheet, x);
+    }
+    return x;
   }
 
   get slots(): Slot[] { return this.table.slots; }
@@ -73,7 +108,7 @@ export class SlotBook {
 
   /** A slot's value in a sheet (see reference/slots.js readSlot). */
   read(sheet: any, slot: Slot): any {
-    try { return readSlot(this.model, this.table, sheet, slot); } catch { return undefined; }
+    try { return readSlot(this.model, this.table, this.full(sheet), slot); } catch { return undefined; }
   }
 
   /** A slot's value as the master's grid and the cards show it. */
@@ -113,8 +148,28 @@ export class SlotBook {
 
   /** Lowers effects on a sheet: the new sheet, or an error (not enough coin, no such path...). */
   apply(sheet: any, effects: any[], seed = ''): { sheet: any; ops: any[] } {
-    const r = lowerOnSheet(this.model, sheet, effects, seed);
+    const r = lowerOnSheet(this.model, this.prepare(sheet, effects), effects, seed);
     return { sheet: r.sheet, ops: r.ops };
+  }
+
+  /**
+   * Before writing: the values the effects change, where the sheet only derives them (a Foundry
+   * PF1 actor's current hit points), are written in first; the objects their paths need exist.
+   */
+  private prepare(sheet: any, effects: any[]): any {
+    if (!this.table.derive || originOf(sheet) === 'roll20') return sheet;
+    const o = originOf(sheet);
+    const paths: string[] = [];
+    let list: string | undefined;
+    for (const e of effects || []) {
+      const slot = e?.field ? this.slot(e.field) : e?.condition ? this.slot(`conditions.${e.condition}`) : /^item\./.test(e?.op || '') ? this.inventory : undefined;
+      for (const p of [slot?.at?.[o], slot?.maxAt?.[o]]) if (typeof p === 'string') paths.push(p);
+      if (slot?.kind === 'list' && typeof slot.at?.[o]?.array === 'string') list = slot.at[o].array;
+    }
+    let out = paths.length ? materialize(this.table.derive, sheet, paths, paths) : sheet;
+    // A sheet begun blank has no item list yet: the first item given starts it.
+    if (list && !list.includes('.') && out[list] === undefined) out = { ...out, [list]: [] };
+    return out;
   }
 
   /** The slot a sheet widget's field path writes, if any (`system.stress.value`, `@stress`). */
@@ -126,7 +181,8 @@ export class SlotBook {
   /** A rollable's number in a sheet: its rating, its bonus, or its ability's modifier. */
   rollNumber(sheet: any, slot: Slot): number {
     const p = slot.at?.[originOf(sheet)];
-    const raw = typeof p === 'string' ? readPath(sheet, p) : undefined;
+    let raw = typeof p === 'string' ? readPath(sheet, p) : undefined;
+    if ((raw === undefined || raw === null || raw === '') && typeof p === 'string' && this.table.derive && originOf(sheet) !== 'roll20') raw = derivedValues(this.table.derive, sheet)[p];
     let n = Number(raw);
     if (!Number.isFinite(n)) n = 0;
     if (slot.bonus === 'ability' && originOf(sheet) !== 'roll20') n = Math.floor((n - 10) / 2);
@@ -158,10 +214,12 @@ export interface RollOutcome {
 
 /**
  * Rolls a slot as its table says (`dice`): `pool:d6` (as many dice as the rating, Forged in the
- * Dark: the highest; none is two keeping the lowest), `1d20+` (a d20 plus the number), `2d20<=`
- * (successes at or under the number), `1d100<=` (roll under), or plain notation. `dc` judges it.
+ * Dark: the highest; none is two keeping the lowest), `1d20+` (a d20 plus the number; with
+ * `degrees: 'pf2e'`, PF2e's four degrees against the DC), `2d20<=` (successes at or under the
+ * number), `1d100<=` (roll under: critical, extreme, hard, success, failure, fumble; bonus or
+ * penalty dice in `opts.bonus`), or plain notation. `dc` judges it.
  */
-export function rollSlot(number: number, dice: string | undefined, dc: number | undefined, die: (n: number) => number = cryptoDie): RollOutcome {
+export function rollSlot(number: number, dice: string | undefined, dc: number | undefined, die: (n: number) => number = cryptoDie, opts: RollOptions = {}): RollOutcome {
   const d = dice || '1d20+';
   let m: RegExpExecArray | null;
   if ((m = /^pool:d(\d+)$/.exec(d))) {
@@ -181,16 +239,25 @@ export function rollSlot(number: number, dice: string | undefined, dc: number | 
     const value = results.reduce((a, b) => a + b, 0);
     const total = value + number;
     const critical = sides === 20 && n === 1 && results[0] === 20;
-    const outcome = dc === undefined ? (critical ? 'critical' : 'rolled') : total >= dc ? 'success' : 'failure';
+    const outcome = dc === undefined || dc === null ? (critical ? 'critical' : 'rolled')
+      : opts.degrees === 'pf2e' && sides === 20 && n === 1 ? degreeOf(total, results[0], dc, 'pf2e')
+        : total >= dc ? 'success' : 'failure';
     return { dice: `${n}d${sides}${number >= 0 ? '+' : '-'}${Math.abs(number)}`.replace(/[+-]0$/, ''), results, value, total, read: 'sum', critical, outcome };
   }
   if ((m = /^(\d+)d(\d+)<=$/.exec(d))) {
     const [n, sides] = [Number(m[1]), Number(m[2])];
     const results = Array.from({ length: n }, () => die(sides));
     if (n === 1) {
-      const v = results[0];
-      const outcome = v <= Math.floor(number / 5) ? 'extreme' : v <= Math.floor(number / 2) ? 'hard' : v <= number ? 'success' : 'failure';
-      return { dice: `1d${sides}`, results, value: v, total: v, read: 'lowest', target: number, outcome };
+      let v = results[0];
+      const bonus = sides === 100 ? Math.max(-2, Math.min(2, Math.trunc(opts.bonus || 0))) : 0;
+      if (bonus) {
+        const tens = Array.from({ length: Math.abs(bonus) }, () => die(10));
+        results.push(...tens);
+        v = percentileWith(v, tens, bonus);
+      }
+      const outcome = sides === 100 ? percentileLevel(v, number)
+        : v <= Math.floor(number / 5) ? 'extreme' : v <= Math.floor(number / 2) ? 'hard' : v <= number ? 'success' : 'failure';
+      return { dice: bonus ? `1d${sides}+${Math.abs(bonus)}d10` : `1d${sides}`, results, value: v, total: v, read: 'lowest', target: number, ...(sides === 100 ? { critical: v === 1 } : {}), outcome };
     }
     const successes = results.filter((x) => x <= number).length + results.filter((x) => x === 1).length;
     const need = dc ?? 1;

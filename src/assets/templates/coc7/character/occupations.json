@@ -1,0 +1,359 @@
+[
+ {
+  "_id": "aotmOcc000000000",
+  "name": "Antiquarian",
+  "type": "occupation",
+  "system": {
+   "description": "Buys, sells and studies old things, and knows who wants them.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    30,
+    70
+   ],
+   "creditText": "30–70",
+   "skills": [
+    "appraise",
+    "history",
+    "library-use",
+    "spot-hidden",
+    "persuade",
+    "accounting",
+    "occult",
+    "archaeology"
+   ],
+   "skillsText": "Appraise, History, Library Use, Spot Hidden, Persuade, Accounting, Occult, Archaeology"
+  }
+ },
+ {
+  "_id": "aotmOcc000000001",
+  "name": "Writer",
+  "type": "occupation",
+  "system": {
+   "description": "Lives by words: novels, pamphlets, articles, letters to the editor.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    9,
+    30
+   ],
+   "creditText": "9–30",
+   "skills": [
+    "history",
+    "library-use",
+    "psychology",
+    "persuade",
+    "occult",
+    "natural-world",
+    "language-own",
+    "listen"
+   ],
+   "skillsText": "History, Library Use, Psychology, Persuade, Occult, Natural World, Language (Own), Listen"
+  }
+ },
+ {
+  "_id": "aotmOcc000000002",
+  "name": "Doctor",
+  "type": "occupation",
+  "system": {
+   "description": "Trained in medicine; patients trust them with secrets.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    30,
+    80
+   ],
+   "creditText": "30–80",
+   "skills": [
+    "first-aid",
+    "medicine",
+    "psychology",
+    "psychoanalysis",
+    "natural-world",
+    "persuade",
+    "library-use",
+    "spot-hidden"
+   ],
+   "skillsText": "First Aid, Medicine, Psychology, Psychoanalysis, Natural World, Persuade, Library Use, Spot Hidden"
+  }
+ },
+ {
+  "_id": "aotmOcc000000003",
+  "name": "Journalist",
+  "type": "occupation",
+  "system": {
+   "description": "Chases stories, sources and deadlines.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    9,
+    30
+   ],
+   "creditText": "9–30",
+   "skills": [
+    "fast-talk",
+    "history",
+    "library-use",
+    "language-own",
+    "psychology",
+    "spot-hidden",
+    "persuade",
+    "listen"
+   ],
+   "skillsText": "Fast Talk, History, Library Use, Language (Own), Psychology, Spot Hidden, Persuade, Listen"
+  }
+ },
+ {
+  "_id": "aotmOcc000000004",
+  "name": "Police detective",
+  "type": "occupation",
+  "system": {
+   "description": "Investigates crimes for the law, with its powers and its limits.",
+   "points": "edu*2+max(dex,str)*2",
+   "pointsText": "EDU × 2 + (DEX or STR) × 2",
+   "creditRating": [
+    20,
+    50
+   ],
+   "creditText": "20–50",
+   "skills": [
+    "firearms-handgun",
+    "law",
+    "listen",
+    "psychology",
+    "spot-hidden",
+    "intimidate",
+    "persuade",
+    "fighting-brawl"
+   ],
+   "skillsText": "Firearms (Handgun), Law, Listen, Psychology, Spot Hidden, Intimidate, Persuade, Fighting (Brawl)"
+  }
+ },
+ {
+  "_id": "aotmOcc000000005",
+  "name": "Private investigator",
+  "type": "occupation",
+  "system": {
+   "description": "Follows people, finds people, and is paid not to ask why.",
+   "points": "edu*2+max(dex,str)*2",
+   "pointsText": "EDU × 2 + (DEX or STR) × 2",
+   "creditRating": [
+    9,
+    30
+   ],
+   "creditText": "9–30",
+   "skills": [
+    "disguise",
+    "law",
+    "library-use",
+    "psychology",
+    "spot-hidden",
+    "locksmith",
+    "fast-talk",
+    "firearms-handgun"
+   ],
+   "skillsText": "Disguise, Law, Library Use, Psychology, Spot Hidden, Locksmith, Fast Talk, Firearms (Handgun)"
+  }
+ },
+ {
+  "_id": "aotmOcc000000006",
+  "name": "Professor",
+  "type": "occupation",
+  "system": {
+   "description": "Teaches and researches at a university or college.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    20,
+    70
+   ],
+   "creditText": "20–70",
+   "skills": [
+    "library-use",
+    "history",
+    "psychology",
+    "persuade",
+    "archaeology",
+    "anthropology",
+    "natural-world",
+    "language-own"
+   ],
+   "skillsText": "Library Use, History, Psychology, Persuade, Archaeology, Anthropology, Natural World, Language (Own)"
+  }
+ },
+ {
+  "_id": "aotmOcc000000007",
+  "name": "Dilettante",
+  "type": "occupation",
+  "system": {
+   "description": "Has money, time and curiosity, and spends all three.",
+   "points": "edu*2+app*2",
+   "pointsText": "EDU × 2 + APP × 2",
+   "creditRating": [
+    50,
+    99
+   ],
+   "creditText": "50–99",
+   "skills": [
+    "charm",
+    "ride",
+    "firearms-rifle",
+    "history",
+    "persuade",
+    "psychology",
+    "spot-hidden",
+    "drive-auto"
+   ],
+   "skillsText": "Charm, Ride, Firearms (Rifle/Shotgun), History, Persuade, Psychology, Spot Hidden, Drive Auto"
+  }
+ },
+ {
+  "_id": "aotmOcc000000008",
+  "name": "Nurse",
+  "type": "occupation",
+  "system": {
+   "description": "Cares for the sick and the hurt, and sees what doctors miss.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    9,
+    30
+   ],
+   "creditText": "9–30",
+   "skills": [
+    "first-aid",
+    "medicine",
+    "psychology",
+    "listen",
+    "spot-hidden",
+    "persuade",
+    "natural-world",
+    "library-use"
+   ],
+   "skillsText": "First Aid, Medicine, Psychology, Listen, Spot Hidden, Persuade, Natural World, Library Use"
+  }
+ },
+ {
+  "_id": "aotmOcc000000009",
+  "name": "Veteran",
+  "type": "occupation",
+  "system": {
+   "description": "Served in a war and came back, more or less.",
+   "points": "edu*2+max(dex,str)*2",
+   "pointsText": "EDU × 2 + (DEX or STR) × 2",
+   "creditRating": [
+    9,
+    30
+   ],
+   "creditText": "9–30",
+   "skills": [
+    "firearms-rifle",
+    "fighting-brawl",
+    "dodge",
+    "first-aid",
+    "stealth",
+    "navigate",
+    "climb",
+    "mech-repair"
+   ],
+   "skillsText": "Firearms (Rifle/Shotgun), Fighting (Brawl), Dodge, First Aid, Stealth, Navigate, Climb, Mechanical Repair"
+  }
+ },
+ {
+  "_id": "aotmOcc000000010",
+  "name": "Performer",
+  "type": "occupation",
+  "system": {
+   "description": "On stage, on screen or on the street: an audience is home.",
+   "points": "edu*2+app*2",
+   "pointsText": "EDU × 2 + APP × 2",
+   "creditRating": [
+    9,
+    70
+   ],
+   "creditText": "9–70",
+   "skills": [
+    "charm",
+    "disguise",
+    "fast-talk",
+    "listen",
+    "psychology",
+    "sleight-of-hand",
+    "persuade",
+    "jump"
+   ],
+   "skillsText": "Charm, Disguise, Fast Talk, Listen, Psychology, Sleight of Hand, Persuade, Jump"
+  }
+ },
+ {
+  "_id": "aotmOcc000000011",
+  "name": "Drifter",
+  "type": "occupation",
+  "system": {
+   "description": "Never in one place for long; knows the roads and the back doors.",
+   "points": "edu*2+max(app,dex,str)*2",
+   "pointsText": "EDU × 2 + (APP, DEX or STR) × 2",
+   "creditRating": [
+    0,
+    5
+   ],
+   "creditText": "0–5",
+   "skills": [
+    "climb",
+    "jump",
+    "listen",
+    "navigate",
+    "stealth",
+    "fast-talk",
+    "track",
+    "swim"
+   ],
+   "skillsText": "Climb, Jump, Listen, Navigate, Stealth, Fast Talk, Track, Swim"
+  }
+ },
+ {
+  "_id": "aotmOcc000000012",
+  "name": "Librarian",
+  "type": "occupation",
+  "system": {
+   "description": "Keeps the books, and knows which ones are kept apart.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4",
+   "creditRating": [
+    9,
+    35
+   ],
+   "creditText": "9–35",
+   "skills": [
+    "accounting",
+    "library-use",
+    "history",
+    "language-own",
+    "persuade",
+    "spot-hidden",
+    "occult",
+    "natural-world"
+   ],
+   "skillsText": "Accounting, Library Use, History, Language (Own), Persuade, Spot Hidden, Occult, Natural World"
+  }
+ },
+ {
+  "_id": "aotmOcc000000013",
+  "name": "Your own occupation",
+  "type": "occupation",
+  "system": {
+   "description": "Make it up with your Keeper: agree on the skills and the formula. Here: EDU × 4 over any skills.",
+   "points": "edu*4",
+   "pointsText": "EDU × 4 (or as agreed)",
+   "creditRating": [
+    0,
+    99
+   ],
+   "creditText": "0–99",
+   "skills": [
+    "*"
+   ],
+   "skillsText": "any skills"
+  }
+ }
+]

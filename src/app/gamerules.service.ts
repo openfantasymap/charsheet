@@ -52,6 +52,11 @@ export class GamerulesService {
     return this.rules?.rules?.roll?.default ?? {};
   }
 
+  /** The game's roll rule (rules.json `rules.roll.default`). */
+  get rollRule(): RollRule {
+    return this.rule();
+  }
+
   /** Dice notation for rolling `value` dice of `die` ("d6"), honouring zero-dice rules. */
   notationFor(value: number, die: string): string {
     return diceNotation(this.rule(), value, die);

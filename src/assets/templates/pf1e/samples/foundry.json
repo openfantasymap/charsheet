@@ -1,0 +1,182 @@
+{
+ "name": "Oswin Harrow",
+ "type": "character",
+ "img": "icons/svg/mystery-man.svg",
+ "system": {
+  "abilities": {
+   "str": {
+    "value": 16
+   },
+   "dex": {
+    "value": 12
+   },
+   "con": {
+    "value": 14
+   },
+   "int": {
+    "value": 10
+   },
+   "wis": {
+    "value": 13
+   },
+   "cha": {
+    "value": 8
+   }
+  },
+  "attributes": {
+   "hp": {
+    "value": 20,
+    "temp": 0,
+    "nonlethal": 0,
+    "offset": 0
+   },
+   "init": {
+    "value": 0
+   },
+   "speed": {
+    "land": {
+     "base": 30
+    }
+   }
+  },
+  "skills": {
+   "acr": {
+    "rank": 1
+   },
+   "clm": {
+    "rank": 2
+   },
+   "per": {
+    "rank": 2
+   },
+   "int": {
+    "rank": 1
+   },
+   "swm": {
+    "rank": 0
+   }
+  },
+  "currency": {
+   "pp": 0,
+   "gp": 45,
+   "sp": 3,
+   "cp": 10
+  },
+  "details": {
+   "xp": {
+    "value": 1500
+   },
+   "alignment": "ng",
+   "deity": "The Wayfarer",
+   "gender": "he/him",
+   "age": "29"
+  },
+  "traits": {
+   "size": "med"
+  }
+ },
+ "items": [
+  {
+   "_id": "cls0000000000001",
+   "name": "Fighter",
+   "type": "class",
+   "system": {
+    "level": 2,
+    "hp": 18,
+    "bab": "high",
+    "savingThrows": {
+     "fort": {
+      "value": "high"
+     },
+     "ref": {
+      "value": "low"
+     },
+     "will": {
+      "value": "low"
+     }
+    },
+    "classSkills": {
+     "clm": true,
+     "int": true,
+     "swm": true
+    }
+   }
+  },
+  {
+   "_id": "rac0000000000001",
+   "name": "Human",
+   "type": "race",
+   "system": {}
+  },
+  {
+   "_id": "eqp0000000000001",
+   "name": "Chain Shirt",
+   "type": "equipment",
+   "system": {
+    "subType": "armor",
+    "equipped": true,
+    "armor": {
+     "value": 4,
+     "dex": 4
+    }
+   }
+  },
+  {
+   "_id": "eqp0000000000002",
+   "name": "Heavy Wooden Shield",
+   "type": "equipment",
+   "system": {
+    "subType": "shield",
+    "equipped": true,
+    "armor": {
+     "value": 2
+    }
+   }
+  },
+  {
+   "_id": "wpn0000000000001",
+   "name": "Longsword",
+   "type": "weapon",
+   "system": {
+    "quantity": 1
+   }
+  },
+  {
+   "_id": "lot0000000000001",
+   "name": "Rope (50 ft)",
+   "type": "loot",
+   "system": {
+    "quantity": 1
+   }
+  },
+  {
+   "_id": "csm0000000000001",
+   "name": "Healing Draught",
+   "type": "consumable",
+   "system": {
+    "quantity": 2
+   }
+  },
+  {
+   "_id": "fet0000000000001",
+   "name": "Power Attack",
+   "type": "feat",
+   "system": {}
+  }
+ ],
+ "effects": [
+  {
+   "_id": "eff0000000000001",
+   "name": "Shaken",
+   "statuses": [
+    "shaken"
+   ],
+   "disabled": false
+  }
+ ],
+ "_stats": {
+  "systemId": "pf1",
+  "systemVersion": "11.8",
+  "coreVersion": "12.331"
+ }
+}

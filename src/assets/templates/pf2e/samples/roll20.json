@@ -1,0 +1,267 @@
+{
+ "schema_version": 2,
+ "name": "Brother Corvin",
+ "attribs": [
+  {
+   "name": "character_name",
+   "current": "Brother Corvin",
+   "max": ""
+  },
+  {
+   "name": "ancestry_heritage",
+   "current": "Dwarf (Rock)",
+   "max": ""
+  },
+  {
+   "name": "background",
+   "current": "Acolyte",
+   "max": ""
+  },
+  {
+   "name": "class",
+   "current": "Cleric",
+   "max": ""
+  },
+  {
+   "name": "level",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "deity",
+   "current": "The Lantern",
+   "max": ""
+  },
+  {
+   "name": "hit_points",
+   "current": "18",
+   "max": "31"
+  },
+  {
+   "name": "hit_points_temporary",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "hero_points",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "focus_points",
+   "current": "1",
+   "max": "1"
+  },
+  {
+   "name": "xp",
+   "current": "420",
+   "max": ""
+  },
+  {
+   "name": "strength_modifier",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "dexterity_modifier",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "constitution_modifier",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "intelligence_modifier",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "wisdom_modifier",
+   "current": "4",
+   "max": ""
+  },
+  {
+   "name": "charisma_modifier",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "armor_class",
+   "current": "18",
+   "max": ""
+  },
+  {
+   "name": "class_dc",
+   "current": "17",
+   "max": ""
+  },
+  {
+   "name": "speed",
+   "current": "20",
+   "max": ""
+  },
+  {
+   "name": "perception",
+   "current": "9",
+   "max": ""
+  },
+  {
+   "name": "saving_throws_fortitude",
+   "current": "7",
+   "max": ""
+  },
+  {
+   "name": "saving_throws_reflex",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "saving_throws_will",
+   "current": "11",
+   "max": ""
+  },
+  {
+   "name": "acrobatics",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "arcana",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "athletics",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "crafting",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "deception",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "diplomacy",
+   "current": "5",
+   "max": ""
+  },
+  {
+   "name": "intimidation",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "medicine",
+   "current": "9",
+   "max": ""
+  },
+  {
+   "name": "nature",
+   "current": "4",
+   "max": ""
+  },
+  {
+   "name": "occultism",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "performance",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "religion",
+   "current": "9",
+   "max": ""
+  },
+  {
+   "name": "society",
+   "current": "5",
+   "max": ""
+  },
+  {
+   "name": "stealth",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "survival",
+   "current": "4",
+   "max": ""
+  },
+  {
+   "name": "thievery",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "pp",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "gp",
+   "current": "23",
+   "max": ""
+  },
+  {
+   "name": "sp",
+   "current": "5",
+   "max": ""
+  },
+  {
+   "name": "cp",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "hit_points_dying",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "hit_points_wounded",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-other_-OaBcD1234efGh5678_other_item",
+   "current": "Healer's tools",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-other_-OaBcD1234efGh5678_other_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-other_-OzYxW9876vuTs5432_other_item",
+   "current": "Candles",
+   "max": ""
+  },
+  {
+   "name": "repeating_items-other_-OzYxW9876vuTs5432_other_quantity",
+   "current": "6",
+   "max": ""
+  },
+  {
+   "name": "repeating_feat-class_-OfEaT0001aaaa0001_feat_class",
+   "current": "Steady Hands",
+   "max": ""
+  },
+  {
+   "name": "repeating_melee-strikes_-OwPn0001bbbb0001_weapon",
+   "current": "Warhammer",
+   "max": ""
+  }
+ ],
+ "abilities": []
+}

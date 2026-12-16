@@ -1,0 +1,262 @@
+{
+ "schema_version": 2,
+ "name": "Mirela Quill",
+ "attribs": [
+  {
+   "name": "character_name",
+   "current": "Mirela Quill",
+   "max": ""
+  },
+  {
+   "name": "class",
+   "current": "Rogue",
+   "max": ""
+  },
+  {
+   "name": "race",
+   "current": "Halfling",
+   "max": ""
+  },
+  {
+   "name": "level",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "alignment",
+   "current": "CG",
+   "max": ""
+  },
+  {
+   "name": "deity",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "size",
+   "current": "Small",
+   "max": ""
+  },
+  {
+   "name": "speed",
+   "current": "20",
+   "max": ""
+  },
+  {
+   "name": "hp",
+   "current": "14",
+   "max": "21"
+  },
+  {
+   "name": "hp_temp",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "nonlethaldmg",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "xp",
+   "current": "3200",
+   "max": ""
+  },
+  {
+   "name": "strength",
+   "current": "10",
+   "max": ""
+  },
+  {
+   "name": "strength_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "dexterity",
+   "current": "17",
+   "max": ""
+  },
+  {
+   "name": "dexterity_mod",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "constitution",
+   "current": "12",
+   "max": ""
+  },
+  {
+   "name": "constitution_mod",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "intelligence",
+   "current": "14",
+   "max": ""
+  },
+  {
+   "name": "intelligence_mod",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "wisdom",
+   "current": "11",
+   "max": ""
+  },
+  {
+   "name": "wisdom_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "charisma",
+   "current": "13",
+   "max": ""
+  },
+  {
+   "name": "charisma_mod",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "fortitude",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "reflex",
+   "current": "7",
+   "max": ""
+  },
+  {
+   "name": "will",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "ac",
+   "current": "17",
+   "max": ""
+  },
+  {
+   "name": "ac_touch",
+   "current": "14",
+   "max": ""
+  },
+  {
+   "name": "ac_flatfooted",
+   "current": "14",
+   "max": ""
+  },
+  {
+   "name": "bab",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "cmb_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "cmd_mod",
+   "current": "15",
+   "max": ""
+  },
+  {
+   "name": "initiative",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "acrobatics",
+   "current": "10",
+   "max": ""
+  },
+  {
+   "name": "perception",
+   "current": "6",
+   "max": ""
+  },
+  {
+   "name": "stealth",
+   "current": "14",
+   "max": ""
+  },
+  {
+   "name": "disable_device",
+   "current": "11",
+   "max": ""
+  },
+  {
+   "name": "bluff",
+   "current": "7",
+   "max": ""
+  },
+  {
+   "name": "climb",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "money_pp",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "money_gp",
+   "current": "30",
+   "max": ""
+  },
+  {
+   "name": "money_sp",
+   "current": "12",
+   "max": ""
+  },
+  {
+   "name": "money_cp",
+   "current": "4",
+   "max": ""
+  },
+  {
+   "name": "condition_fatigued",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_gear_-OgEaR0001cccc0001_name",
+   "current": "Thieves' tools",
+   "max": ""
+  },
+  {
+   "name": "repeating_gear_-OgEaR0001cccc0001_quantity",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_gear_-OgEaR0002cccc0002_name",
+   "current": "Caltrops",
+   "max": ""
+  },
+  {
+   "name": "repeating_gear_-OgEaR0002cccc0002_quantity",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_feats_-OfEaT0001dddd0001_name",
+   "current": "Weapon Finesse",
+   "max": ""
+  },
+  {
+   "name": "repeating_attacks_-OaTk0001eeee0001_atkname",
+   "current": "Short sword",
+   "max": ""
+  }
+ ],
+ "abilities": []
+}

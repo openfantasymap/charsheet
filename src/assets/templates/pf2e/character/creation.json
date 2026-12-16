@@ -1,0 +1,124 @@
+{
+ "reference": "Pathfinder Second Edition (remaster) character creation, ORC mechanics only: ancestry, background, class and attribute boosts. AOTM’s own short texts.",
+ "derive": "pf2e",
+ "sequence": [
+  "ancestry",
+  "background",
+  "class",
+  "boosts",
+  "identity"
+ ],
+ "derivedSet": {
+  "system.attributes.hp.value": "system.attributes.hp.max"
+ },
+ "steps": {
+  "ancestry": {
+   "title": "Ancestry",
+   "name": "Choose an ancestry",
+   "description": "<p>Your people: it sets your starting hit points, size and speed, and gives attribute boosts (and sometimes a flaw). Heritages, languages and ancestry feats you can add on the sheet.</p>",
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/pf2e/character/data/ancestries.json",
+   "template": "<div class='pf2c'><b class='choice-title'>{{name}}</b><p>{{system.aotm.text}}</p><p><b>HP</b> {{system.hp}} · {{system.aotm.sizeText}} · <b>Speed</b> {{system.speed}} ft</p><p><b>Boosts</b> {{system.aotm.boostText}}</p></div>"
+  },
+  "background": {
+   "title": "Background",
+   "name": "Choose a background",
+   "description": "<p>What you did before adventuring: two attribute boosts (one from a pair, one free), a trained skill and a Lore. AOTM’s examples; your group may use others.</p>",
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/pf2e/character/data/backgrounds.json",
+   "template": "<div class='pf2c'><b class='choice-title'>{{name}}</b><p>{{system.aotm.text}}</p><p><b>Boosts</b> {{system.aotm.boostText}} · <b>Trained</b> {{system.aotm.skillText}}</p></div>"
+  },
+  "class": {
+   "title": "Class",
+   "name": "Choose a class",
+   "description": "<p>Your class sets your key attribute, your hit points per level and what you are trained in.</p>",
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/pf2e/character/data/classes.json",
+   "template": "<div class='pf2c'><b class='choice-title'>{{name}}</b><p>{{system.aotm.text}}</p><p><b>Key attribute</b> {{system.aotm.keyText}} · <b>HP</b> {{system.hp}} + Constitution per level</p><p>{{system.aotm.saveText}}</p><p><b>Skills</b> {{system.aotm.skillText}}</p></div>"
+  },
+  "boosts": {
+   "title": "Boosts",
+   "name": "Choose your attribute boosts",
+   "description": "<p>Every attribute modifier starts at +0. Each boost adds 1 (each flaw takes 1 away). Within one source, boost different attributes. From your background pick one of its two attributes first, then a free one; from your class, its key attribute; then four free boosts. At 1st level no modifier goes above +4.</p>",
+   "mode": "boosts",
+   "keys": [
+    "str",
+    "dex",
+    "con",
+    "int",
+    "wis",
+    "cha"
+   ],
+   "target": "system.abilities.{key}.mod",
+   "sources": [
+    {
+     "id": "ancestry",
+     "label": "Ancestry",
+     "fixed": {
+      "from": "ancestry",
+      "path": "system.aotm.boosts"
+     },
+     "flaws": {
+      "from": "ancestry",
+      "path": "system.aotm.flaws"
+     },
+     "free": {
+      "from": "ancestry",
+      "path": "system.aotm.free"
+     }
+    },
+    {
+     "id": "background",
+     "label": "Background",
+     "oneOf": {
+      "from": "background",
+      "path": "system.aotm.boosts"
+     },
+     "free": 1
+    },
+    {
+     "id": "class",
+     "label": "Class (key attribute)",
+     "oneOf": {
+      "from": "class",
+      "path": "system.keyAbility.value"
+     },
+     "free": 0
+    },
+    {
+     "id": "free",
+     "label": "Four free boosts",
+     "free": 4
+    }
+   ]
+  },
+  "identity": {
+   "title": "Name",
+   "name": "Name and details",
+   "description": "<p>Your character’s name; the rest you can fill in now or later on the sheet.</p>",
+   "mode": "form",
+   "fields": [
+    {
+     "label": "Name",
+     "name": "name",
+     "field": "text"
+    },
+    {
+     "label": "Deity",
+     "name": "deity",
+     "field": "text",
+     "path": "system.details.deity.value"
+    },
+    {
+     "label": "Age",
+     "name": "age",
+     "field": "text",
+     "path": "system.details.age.value"
+    }
+   ]
+  }
+ }
+}

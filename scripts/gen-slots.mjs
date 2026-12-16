@@ -11,7 +11,10 @@
 //   * the old master grid's columns (`master` in rules.json: editable counters, rollables);
 //   * the character sheet's widgets (charsheet-boxed: tracks; charsheet-toggle: flags;
 //     charsheet-rollable: rollables; charsheet-table over items: the inventory);
-//   * CURATED below, for what none of those says (Roll20 attribute names, D&D's saves...).
+//   * CURATED below, for what none of those says (Roll20 attribute names, D&D's saves...);
+//   * a whole curated table, scripts/slots-curated/<system>.json ({ tabula, slots }): written by
+//     hand from the system's Foundry data model and its Roll20 sheet, it is the table (after the
+//     model's slots, when there is a model); the sheet's widgets and master columns add nothing.
 // A rules.json whose slot table was checked by hand (`slotsChecked`) is left alone unless --force.
 // --check exits 1 if running the generator would change a file (for CI).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
@@ -21,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const T = join(ROOT, 'src/assets/templates');
 const MODELS = join(ROOT, 'src/assets/tabula/models');
+const CURATED_DIR = join(ROOT, 'scripts/slots-curated');
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 /** AOTM ruleset → Tabula model (as the models' `rulesets` say). */
@@ -178,7 +182,22 @@ function dnd5eSlots() {
   return out;
 }
 
+/** A system's whole curated slot table, or null. */
+export function curatedTable(slugName) {
+  const f = join(CURATED_DIR, `${slugName}.json`);
+  return existsSync(f) ? json(f) : null;
+}
+
 export function generate(slugName, rules, { models = modelIndex() } = {}) {
+  const table = curatedTable(slugName);
+  if (table) {
+    const model = models[slugName] || null;
+    const base = model ? slotsFromModel(model) : { slots: [], fmts: {} };
+    const tabula = { ...(model ? { model: model.id } : {}), ...(table.tabula || {}) };
+    const slots = [...base.slots];
+    for (const s of table.slots || []) if (!slots.some((x) => x.id === s.id)) slots.push(structuredClone(s));
+    return { tabula, slots };
+  }
   const dir = join(T, slugName);
   const tpl = existsSync(join(dir, 'character/template.json')) ? json(join(dir, 'character/template.json')) : null;
   const html = existsSync(join(dir, 'character/sheet.html')) ? readFileSync(join(dir, 'character/sheet.html'), 'utf8') : '';

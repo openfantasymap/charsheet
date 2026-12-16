@@ -1,0 +1,338 @@
+[
+ {
+  "_id": "aotmBg0000000000",
+  "name": "Acolyte",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "religion"
+    ],
+    "lore": [
+     "Scribing Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Raised or trained in a temple.",
+    "boosts": [
+     "int",
+     "wis"
+    ],
+    "boostText": "Int or Wis, and 1 free",
+    "skillText": "Religion and Scribing Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000001",
+  "name": "Acrobat",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "acrobatics"
+    ],
+    "lore": [
+     "Circus Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Tumbled and balanced for a living.",
+    "boosts": [
+     "str",
+     "dex"
+    ],
+    "boostText": "Str or Dex, and 1 free",
+    "skillText": "Acrobatics and Circus Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000002",
+  "name": "Artisan",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "crafting"
+    ],
+    "lore": [
+     "Guild Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Apprenticed to a craft.",
+    "boosts": [
+     "str",
+     "int"
+    ],
+    "boostText": "Str or Int, and 1 free",
+    "skillText": "Crafting and Guild Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000003",
+  "name": "Criminal",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "stealth"
+    ],
+    "lore": [
+     "Underworld Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Made a living outside the law.",
+    "boosts": [
+     "dex",
+     "int"
+    ],
+    "boostText": "Dex or Int, and 1 free",
+    "skillText": "Stealth and Underworld Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000004",
+  "name": "Entertainer",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "performance"
+    ],
+    "lore": [
+     "Theater Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Played to crowds.",
+    "boosts": [
+     "dex",
+     "cha"
+    ],
+    "boostText": "Dex or Cha, and 1 free",
+    "skillText": "Performance and Theater Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000005",
+  "name": "Farmhand",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "athletics"
+    ],
+    "lore": [
+     "Farming Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Worked the fields from dawn to dusk.",
+    "boosts": [
+     "con",
+     "wis"
+    ],
+    "boostText": "Con or Wis, and 1 free",
+    "skillText": "Athletics and Farming Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000006",
+  "name": "Guard",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "intimidation"
+    ],
+    "lore": [
+     "Legal Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Kept watch for a town or a lord.",
+    "boosts": [
+     "str",
+     "cha"
+    ],
+    "boostText": "Str or Cha, and 1 free",
+    "skillText": "Intimidation and Legal Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000007",
+  "name": "Herbalist",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "medicine"
+    ],
+    "lore": [
+     "Herbalism Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Gathered and brewed healing plants.",
+    "boosts": [
+     "con",
+     "wis"
+    ],
+    "boostText": "Con or Wis, and 1 free",
+    "skillText": "Medicine and Herbalism Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000008",
+  "name": "Hunter",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "survival"
+    ],
+    "lore": [
+     "Tanning Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Tracked game for food and hides.",
+    "boosts": [
+     "dex",
+     "wis"
+    ],
+    "boostText": "Dex or Wis, and 1 free",
+    "skillText": "Survival and Tanning Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000009",
+  "name": "Laborer",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "athletics"
+    ],
+    "lore": [
+     "Labor Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Hauled, dug and built.",
+    "boosts": [
+     "str",
+     "con"
+    ],
+    "boostText": "Str or Con, and 1 free",
+    "skillText": "Athletics and Labor Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000010",
+  "name": "Merchant",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "diplomacy"
+    ],
+    "lore": [
+     "Mercantile Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Bought low and sold high.",
+    "boosts": [
+     "int",
+     "cha"
+    ],
+    "boostText": "Int or Cha, and 1 free",
+    "skillText": "Diplomacy and Mercantile Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000011",
+  "name": "Sailor",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "athletics"
+    ],
+    "lore": [
+     "Sailing Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Crewed ships on rivers or seas.",
+    "boosts": [
+     "str",
+     "dex"
+    ],
+    "boostText": "Str or Dex, and 1 free",
+    "skillText": "Athletics and Sailing Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000012",
+  "name": "Scholar",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "arcana"
+    ],
+    "lore": [
+     "Academia Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Studied at a school or library.",
+    "boosts": [
+     "int",
+     "wis"
+    ],
+    "boostText": "Int or Wis, and 1 free",
+    "skillText": "Arcana and Academia Lore"
+   }
+  }
+ },
+ {
+  "_id": "aotmBg0000000013",
+  "name": "Warrior",
+  "type": "background",
+  "system": {
+   "trainedSkills": {
+    "value": [
+     "intimidation"
+    ],
+    "lore": [
+     "Warfare Lore"
+    ]
+   },
+   "aotm": {
+    "text": "Fought for pay, for a cause or to survive.",
+    "boosts": [
+     "str",
+     "con"
+    ],
+    "boostText": "Str or Con, and 1 free",
+    "skillText": "Intimidation and Warfare Lore"
+   }
+  }
+ }
+]

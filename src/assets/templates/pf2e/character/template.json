@@ -1,0 +1,66 @@
+{
+ "name": "",
+ "type": "character",
+ "img": "",
+ "system": {
+  "details": {
+   "level": {
+    "value": 1
+   },
+   "xp": {
+    "value": 0,
+    "min": 0,
+    "max": 1000
+   },
+   "deity": {
+    "value": ""
+   },
+   "age": {
+    "value": ""
+   },
+   "keyability": {
+    "value": ""
+   }
+  },
+  "attributes": {
+   "hp": {
+    "value": null,
+    "temp": 0
+   }
+  },
+  "resources": {
+   "heroPoints": {
+    "value": 1,
+    "max": 3
+   },
+   "focus": {
+    "value": 0,
+    "max": 0
+   }
+  },
+  "skills": {},
+  "conditions": {}
+ },
+ "items": [
+  {
+   "_id": "aotmCoinsGold001",
+   "name": "Gold Pieces",
+   "type": "treasure",
+   "system": {
+    "quantity": 15,
+    "category": "coin",
+    "price": {
+     "value": {
+      "gp": 1
+     }
+    }
+   }
+  }
+ ],
+ "flags": {},
+ "_stats": {
+  "systemId": "pf2e",
+  "systemVersion": "",
+  "coreVersion": ""
+ }
+}

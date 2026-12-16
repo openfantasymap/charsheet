@@ -1,0 +1,138 @@
+<div class="pf2-sheet">
+  <header class="pf2-head">
+    <charsheet-image class="pf2-portrait" field="img"></charsheet-image>
+    <div class="pf2-who">
+      <h2 class="pf2-name"><charsheet-field field="name"></charsheet-field></h2>
+      <dl class="pf2-line">
+        <div><dt>Ancestry</dt><dd><charsheet-field field="items.ancestry.name"></charsheet-field></dd></div>
+        <div><dt>Heritage</dt><dd><charsheet-field field="items.heritage.name"></charsheet-field></dd></div>
+        <div><dt>Background</dt><dd><charsheet-field field="items.background.name"></charsheet-field></dd></div>
+        <div><dt>Class</dt><dd><charsheet-field field="items.class.name"></charsheet-field></dd></div>
+        <div><dt>Level</dt><dd><charsheet-field field="system.details.level.value"></charsheet-field></dd></div>
+        <div><dt>Deity</dt><dd><charsheet-field field="system.details.deity.value"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="pf2-vitals" aria-label="Vitals">
+    <div class="pf2-box pf2-hp"><span class="pf2-label">Hit points</span>
+      <div class="pf2-big"><charsheet-field field="system.attributes.hp.value"></charsheet-field><span class="pf2-of">/</span><charsheet-field field="system.attributes.hp.max"></charsheet-field></div>
+      <small>temp <charsheet-field field="system.attributes.hp.temp"></charsheet-field></small>
+    </div>
+    <div class="pf2-box"><span class="pf2-label">Armor class</span><div class="pf2-big"><charsheet-field field="system.attributes.ac.value"></charsheet-field></div></div>
+    <div class="pf2-box"><span class="pf2-label">Class DC</span><div class="pf2-big"><charsheet-field field="system.attributes.classDC.value"></charsheet-field></div></div>
+    <div class="pf2-box"><span class="pf2-label">Speed</span><div class="pf2-big"><charsheet-field field="system.attributes.speed.value"></charsheet-field></div></div>
+    <div class="pf2-box"><span class="pf2-label">Focus points</span>
+      <div class="pf2-big"><charsheet-field field="system.resources.focus.value"></charsheet-field><span class="pf2-of">/</span><charsheet-field field="system.resources.focus.max"></charsheet-field></div>
+    </div>
+    <div class="pf2-box"><span class="pf2-label">Experience</span><div class="pf2-big"><charsheet-field field="system.details.xp.value"></charsheet-field></div></div>
+    <div class="pf2-box pf2-wide"><charsheet-boxed title="Hero points" field="system.resources.heroPoints.value" maxvalue="3"></charsheet-boxed></div>
+  </section>
+
+  <section aria-labelledby="pf2-attr-h">
+    <h3 id="pf2-attr-h">Attribute modifiers</h3>
+    <div class="pf2-attrs">
+      <div class="pf2-attr"><span class="pf2-label">Str</span><charsheet-field field="system.abilities.str.mod"></charsheet-field></div>
+      <div class="pf2-attr"><span class="pf2-label">Dex</span><charsheet-field field="system.abilities.dex.mod"></charsheet-field></div>
+      <div class="pf2-attr"><span class="pf2-label">Con</span><charsheet-field field="system.abilities.con.mod"></charsheet-field></div>
+      <div class="pf2-attr"><span class="pf2-label">Int</span><charsheet-field field="system.abilities.int.mod"></charsheet-field></div>
+      <div class="pf2-attr"><span class="pf2-label">Wis</span><charsheet-field field="system.abilities.wis.mod"></charsheet-field></div>
+      <div class="pf2-attr"><span class="pf2-label">Cha</span><charsheet-field field="system.abilities.cha.mod"></charsheet-field></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pf2-checks-h">
+    <h3 id="pf2-checks-h">Perception and saves <small class="pf2-hint">tap a name to roll</small></h3>
+    <div class="pf2-checks">
+      <div class="pf2-check"><charsheet-rollable field="system.perception.value" roll="1d20"><span class="pf2-roll">Perception</span></charsheet-rollable><charsheet-field field="system.perception.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.saves.fortitude.value" roll="1d20"><span class="pf2-roll">Fortitude</span></charsheet-rollable><charsheet-field field="system.saves.fortitude.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.saves.reflex.value" roll="1d20"><span class="pf2-roll">Reflex</span></charsheet-rollable><charsheet-field field="system.saves.reflex.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.saves.will.value" roll="1d20"><span class="pf2-roll">Will</span></charsheet-rollable><charsheet-field field="system.saves.will.value"></charsheet-field></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pf2-skills-h">
+    <h3 id="pf2-skills-h">Skills</h3>
+    <div class="pf2-skills">
+      <div class="pf2-check"><charsheet-rollable field="system.skills.acrobatics.value" roll="1d20"><span class="pf2-roll">Acrobatics</span></charsheet-rollable><charsheet-field field="system.skills.acrobatics.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.arcana.value" roll="1d20"><span class="pf2-roll">Arcana</span></charsheet-rollable><charsheet-field field="system.skills.arcana.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.athletics.value" roll="1d20"><span class="pf2-roll">Athletics</span></charsheet-rollable><charsheet-field field="system.skills.athletics.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.crafting.value" roll="1d20"><span class="pf2-roll">Crafting</span></charsheet-rollable><charsheet-field field="system.skills.crafting.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.deception.value" roll="1d20"><span class="pf2-roll">Deception</span></charsheet-rollable><charsheet-field field="system.skills.deception.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.diplomacy.value" roll="1d20"><span class="pf2-roll">Diplomacy</span></charsheet-rollable><charsheet-field field="system.skills.diplomacy.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.intimidation.value" roll="1d20"><span class="pf2-roll">Intimidation</span></charsheet-rollable><charsheet-field field="system.skills.intimidation.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.medicine.value" roll="1d20"><span class="pf2-roll">Medicine</span></charsheet-rollable><charsheet-field field="system.skills.medicine.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.nature.value" roll="1d20"><span class="pf2-roll">Nature</span></charsheet-rollable><charsheet-field field="system.skills.nature.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.occultism.value" roll="1d20"><span class="pf2-roll">Occultism</span></charsheet-rollable><charsheet-field field="system.skills.occultism.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.performance.value" roll="1d20"><span class="pf2-roll">Performance</span></charsheet-rollable><charsheet-field field="system.skills.performance.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.religion.value" roll="1d20"><span class="pf2-roll">Religion</span></charsheet-rollable><charsheet-field field="system.skills.religion.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.society.value" roll="1d20"><span class="pf2-roll">Society</span></charsheet-rollable><charsheet-field field="system.skills.society.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.stealth.value" roll="1d20"><span class="pf2-roll">Stealth</span></charsheet-rollable><charsheet-field field="system.skills.stealth.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.survival.value" roll="1d20"><span class="pf2-roll">Survival</span></charsheet-rollable><charsheet-field field="system.skills.survival.value"></charsheet-field></div>
+      <div class="pf2-check"><charsheet-rollable field="system.skills.thievery.value" roll="1d20"><span class="pf2-roll">Thievery</span></charsheet-rollable><charsheet-field field="system.skills.thievery.value"></charsheet-field></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pf2-cond-h">
+    <h3 id="pf2-cond-h">Conditions</h3>
+    <div class="pf2-tracks">
+      <charsheet-boxed title="Dying" field="system.conditions.dying.value" maxvalue="4"></charsheet-boxed>
+      <charsheet-boxed title="Wounded" field="system.conditions.wounded.value" maxvalue="3"></charsheet-boxed>
+      <charsheet-boxed title="Doomed" field="system.conditions.doomed.value" maxvalue="3"></charsheet-boxed>
+    </div>
+    <div class="pf2-valued">
+      <div><span class="pf2-label">Frightened</span><charsheet-field field="system.conditions.frightened.value"></charsheet-field></div>
+      <div><span class="pf2-label">Sickened</span><charsheet-field field="system.conditions.sickened.value"></charsheet-field></div>
+      <div><span class="pf2-label">Clumsy</span><charsheet-field field="system.conditions.clumsy.value"></charsheet-field></div>
+      <div><span class="pf2-label">Drained</span><charsheet-field field="system.conditions.drained.value"></charsheet-field></div>
+      <div><span class="pf2-label">Enfeebled</span><charsheet-field field="system.conditions.enfeebled.value"></charsheet-field></div>
+      <div><span class="pf2-label">Stupefied</span><charsheet-field field="system.conditions.stupefied.value"></charsheet-field></div>
+      <div><span class="pf2-label">Slowed</span><charsheet-field field="system.conditions.slowed.value"></charsheet-field></div>
+      <div><span class="pf2-label">Stunned</span><charsheet-field field="system.conditions.stunned.value"></charsheet-field></div>
+    </div>
+    <div class="pf2-chips">
+      <charsheet-toggle field="system.conditions.blinded.value" label="Blinded"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.confused.value" label="Confused"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.dazzled.value" label="Dazzled"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.deafened.value" label="Deafened"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.fascinated.value" label="Fascinated"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.fatigued.value" label="Fatigued"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.grabbed.value" label="Grabbed"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.immobilized.value" label="Immobilized"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.off-guard.value" label="Off-Guard"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.paralyzed.value" label="Paralyzed"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.prone.value" label="Prone"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.restrained.value" label="Restrained"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.unconscious.value" label="Unconscious"></charsheet-toggle>
+    </div>
+  </section>
+
+  <section aria-labelledby="pf2-coins-h">
+    <h3 id="pf2-coins-h">Coins</h3>
+    <div class="pf2-coins">
+      <div><span class="pf2-label">pp</span><charsheet-field field="system.currency.pp"></charsheet-field></div>
+      <div><span class="pf2-label">gp</span><charsheet-field field="system.currency.gp"></charsheet-field></div>
+      <div><span class="pf2-label">sp</span><charsheet-field field="system.currency.sp"></charsheet-field></div>
+      <div><span class="pf2-label">cp</span><charsheet-field field="system.currency.cp"></charsheet-field></div>
+    </div>
+  </section>
+
+  <div class="pf2-lists">
+    <section aria-labelledby="pf2-feats-h">
+      <h3 id="pf2-feats-h">Feats</h3>
+      <charsheet-table field="items.feat" namefield="name"></charsheet-table>
+    </section>
+    <section aria-labelledby="pf2-weap-h">
+      <h3 id="pf2-weap-h">Weapons</h3>
+      <charsheet-table field="items.weapon" namefield="name"></charsheet-table>
+      <charsheet-table field="items.armor" namefield="name"></charsheet-table>
+    </section>
+    <section aria-labelledby="pf2-gear-h">
+      <h3 id="pf2-gear-h">Equipment</h3>
+      <charsheet-table field="items.equipment" template="#pf2-item-row" templatefields="name|system.quantity"></charsheet-table>
+      <charsheet-table field="items.consumable" template="#pf2-item-row" templatefields="name|system.quantity"></charsheet-table>
+    </section>
+  </div>
+  <template id="pf2-item-row"><span class="pf2-item">{{name}}</span> <span class="pf2-qty">× {{system.quantity}}</span></template>
+  <p class="pf2-credit">An AOTM layout for Pathfinder Second Edition characters (ORC mechanics). Not an official Paizo sheet.</p>
+</div>
