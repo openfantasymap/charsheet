@@ -57,8 +57,8 @@
         <ng-container *ngSwitchCase="'change'">
           <label class="live-field"><span>{{ 'master.what' | t }}</span>
             <select [(ngModel)]="slotId" name="slot">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.slots' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
+              <optgroup *ngFor="let g of slotGroups" [label]="g.group || ('master.slots' | t)">
+                <option *ngFor="let s of g.slots" [ngValue]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
@@ -74,7 +74,7 @@
         <ng-container *ngSwitchCase="'xp'">
           <label class="live-field"><span>{{ 'master.which' | t }}</span>
             <select [(ngModel)]="slotId" name="xp">
-              <option *ngFor="let s of slotList" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
+              <ng-container *ngFor="let g of slotGroups"><option *ngFor="let s of g.slots" [ngValue]="s.id">{{ s.label }}</option></ng-container>
             </select>
           </label>
           <div class="live-field live-amount"><span>{{ 'master.add' | t }}</span>
@@ -89,8 +89,8 @@
         <ng-container *ngSwitchCase="'roll'">
           <label class="live-field"><span>{{ 'master.rollLabel' | t }}</span>
             <select [(ngModel)]="slotId" name="roll">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.rolls' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
+              <optgroup *ngFor="let g of slotGroups" [label]="g.group || ('master.rolls' | t)">
+                <option *ngFor="let s of g.slots" [ngValue]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
@@ -102,8 +102,8 @@
         <ng-container *ngSwitchCase="'condition'">
           <label class="live-field"><span>{{ 'master.act.condition' | t }}</span>
             <select [(ngModel)]="slotId" name="cond">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.conditions' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
+              <optgroup *ngFor="let g of slotGroups" [label]="g.group || ('master.conditions' | t)">
+                <option *ngFor="let s of g.slots" [ngValue]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
@@ -118,8 +118,8 @@
         <ng-container *ngSwitchCase="action === 'give' || action === 'take' ? action : ''">
           <label class="live-field live-small"><span>{{ 'master.what' | t }}</span>
             <select [(ngModel)]="what" name="what">
-              <option *ngIf="book?.inventory" value="item">{{ 'master.anItem' | t }}</option>
-              <option *ngFor="let m of book?.money" [value]="m.id">{{ m.label }}</option>
+              <option *ngIf="book?.inventory" [ngValue]="'item'">{{ 'master.anItem' | t }}</option>
+              <option *ngFor="let m of book?.money" [ngValue]="m.id">{{ m.label }}</option>
             </select>
           </label>
           <label class="live-field" *ngIf="what === 'item'"><span>{{ 'master.item' | t }}</span>

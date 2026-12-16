@@ -20,12 +20,13 @@ import { QrComponent } from './qr/qr.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
 import { Slot, SlotBook } from '../live/slots';
+import { BarAction, groupSlots, pickSlot, pickWhat, PREFERRED, slotsFor } from '../live/action-bar';
 import { describe, forSeat, Line, Names, State, STATE_LABEL, stateFor, stripAsks } from '../live/messages';
 import { t } from '../i18n/i18n';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 
-type Action = 'change' | 'roll' | 'give' | 'take' | 'condition' | 'xp' | 'handout' | 'message';
+type Action = BarAction;
 
 interface Seat { cid: string; name: string; player: string; seat: string | null; sheet: any; online: boolean }
 
@@ -87,6 +88,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   action: Action = 'change';
   targets = new Set<string>();      // character ids; empty: everyone
   slotId = '';
+  /** The select's groups, kept between change detections (a new array each time rebuilt the options and lost the selection). */
+  slotGroups: { group: string; slots: Slot[] }[] = [];
+  /** The slot last picked for each action, so switching back keeps it. */
+  private lastSlot: Partial<Record<Action, string>> = {};
   amount = 1;
   dc: number | null = null;
   itemName = '';
@@ -334,8 +339,19 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   // ------------------------------------------------------------------ the grid
 
   private pickDefaults() {
-    const b = this.book!;
-    this.slotId = b.slot('tracks.stress')?.id || b.numeric[0]?.id || '';
+    this.slotId = '';
+    this.syncBar();
+  }
+
+  /**
+   * Puts the bar's choice in step with the slot table and the action: the select's options and
+   * the slot the Send button names come from here, so they can't disagree.
+   */
+  private syncBar() {
+    const list = slotsFor(this.book, this.action);
+    this.slotGroups = groupSlots(list);
+    this.slotId = pickSlot(list, this.slotId, this.lastSlot[this.action], PREFERRED[this.action]);
+    this.what = pickWhat(this.book, this.what);
   }
 
   private buildColumns() {
@@ -387,15 +403,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   // ------------------------------------------------------------------ the action bar
 
   setAction(a: Action) {
+    if (this.slotId && slotsFor(this.book, this.action).length) this.lastSlot[this.action] = this.slotId;
+    if (a !== this.action && (a === 'give' || a === 'take')) this.what = '';
     this.action = a;
-    const b = this.book;
-    if (!b) return;
-    const first = (l: Slot[]) => (l.some((s) => s.id === this.slotId) ? this.slotId : l[0]?.id || '');
-    if (a === 'change') this.slotId = first(b.numeric);
-    if (a === 'roll') this.slotId = first(b.rollables);
-    if (a === 'condition') this.slotId = first(b.flags);
-    if (a === 'xp') this.slotId = first(b.experience);
-    if (a === 'give' || a === 'take') this.what = b.inventory ? 'item' : b.money[0]?.id || 'item';
+    this.syncBar();
   }
 
   available(a: { id: Action; legacy: boolean }): boolean {
@@ -422,28 +433,6 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   get chosen(): Seat[] { return this.targets.size ? this.seats.filter((s) => this.targets.has(s.cid)) : this.seats; }
-  get slotList(): Slot[] {
-    const b = this.book;
-    if (!b) return [];
-    switch (this.action) {
-      case 'change': return b.numeric;
-      case 'roll': return b.rollables;
-      case 'condition': return b.flags;
-      case 'xp': return b.experience;
-      default: return [];
-    }
-  }
-
-  groupsOf(list: Slot[]): { group: string; slots: Slot[] }[] {
-    const out: { group: string; slots: Slot[] }[] = [];
-    for (const s of list) {
-      const g = s.group || '';
-      let x = out.find((o) => o.group === g);
-      if (!x) out.push((x = { group: g, slots: [] }));
-      x.slots.push(s);
-    }
-    return out;
-  }
 
   private whom(): string {
     return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : t('msg.everyone');
