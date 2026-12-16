@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, Optional } from '@angular/core';
 import { GamerulesService } from '../gamerules.service';
 import {MatGridListModule} from '@angular/material/grid-list'
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { take } from 'rxjs';
@@ -17,7 +17,8 @@ export class AddDialogComponent {
   games: any[] = [];
   constructor(
     private g: GamerulesService,
-    private r: Router
+    private r: Router,
+    @Optional() private dialog?: MatDialogRef<AddDialogComponent>,
   ) {}
 
   ngOnInit(){
@@ -28,15 +29,17 @@ export class AddDialogComponent {
 
   newChar(g: string){
     this.g.loaded.pipe(take(1)).subscribe(gr=>{
-      if(gr.characterCreation.mode === "internal") {
-        if(gr.characterCreation.types.length > 1){
-
-        } else {
-          this.r.navigate(['/','create',gr.id, gr.characterCreation.types[0]])
-        }
+      const cc = gr?.characterCreation;
+      if (cc?.mode === "internal" && cc.types?.length) {
+        // Several sheet types (e.g. character, crew): start with the first one.
+        this.r.navigate(['/', 'create', g, cc.types[0]]);
+      } else if (cc?.mode === "external" && cc.url) {
+        window.open(cc.url, '_blank', 'noopener');
       } else {
-        window.open(gr.characterCreation.url, '_blank');
+        // No guided creation for this game yet: import an existing sheet instead.
+        this.r.navigate(['/', 'import']);
       }
+      this.dialog?.close();
     })
     this.g.loadFor(g)
   }

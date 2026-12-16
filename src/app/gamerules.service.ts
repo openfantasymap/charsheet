@@ -1,32 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { EventEmitter, Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { ColDef } from 'ag-grid-community'; // Column Definition Type Interface
+import { ColDef } from 'ag-grid-community';
 import { Observable } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { evaluate, describe, diceNotation, RollRule } from './roll-eval';
 
 @Injectable({
   providedIn: 'root'
 })
 export class GamerulesService {
-  getSupported(): Observable<any>{
-    return this.h.get('/assets/templates/supported.json');
-  }
-
-  transform(value: string): string {
-    return value.split('.')[value.split('.').length-2];
-  }
-  masterView(coltypes?:any): ColDef<any, any>[] {
-    return this.rules.master;
-  }
-  getDice(arg0: string) {
-    try{
-      let ret = this.rules.rules.style.dice[arg0];
-      return ret;
-    } catch(e){
-      return '#2e8555'
-    }
-  }
-  
   rules: any;
   loaded: EventEmitter<any> = new EventEmitter<any>();
 
@@ -34,70 +16,54 @@ export class GamerulesService {
     private h: HttpClient,
     private sb: MatSnackBar
   ) { }
+
+  getSupported(): Observable<any> {
+    return this.h.get('/assets/templates/supported.json');
+  }
+
+  transform(value: string): string {
+    const parts = (value || '').split('.');
+    return parts.length > 1 ? parts[parts.length - 2] : value;
+  }
+
+  masterView(coltypes?: any): ColDef<any, any>[] {
+    return this.rules?.master ?? [{ field: 'name', pinned: 'left' }];
+  }
+
+  getDice(set: string) {
+    return this.rules?.style?.dice?.[set] ?? this.rules?.style?.dice?.default ?? '#2e8555';
+  }
+
   loadFor(game: any) {
-    this.h.get('/assets/templates/'+game+"/rules.json").subscribe(data=>{
-      this.rules = data;
-      this.loaded.emit(this.rules);
-    })
+    this.h.get('/assets/templates/' + game + '/rules.json').subscribe({
+      next: (data) => {
+        this.rules = data;
+        this.loaded.emit(this.rules);
+      },
+      error: () => {
+        // Games without rules.json still get a sheet and plain rolls.
+        this.rules = { id: game, rules: {} };
+        this.loaded.emit(this.rules);
+      },
+    });
   }
 
-
-  evaluateRoll(roll: any, value: number){
-    let results:any = {};
-    
-    for(let nbl of this.rules.rules.roll.default.notable){
-      results[nbl] = 0;
-      for( let r of roll.rolls){
-        if(r.value === this.rules.rules.roll.default[nbl].value){
-          results[nbl] += 1;
-          r['notable'] = nbl;
-        }
-      }
-    }
-
-    if (this.rules.rules.roll.default.mode === "separate"){
-      results['success'] = 0;
-      results['insuccess'] = 0;
-
-      roll.rolls.map((x:any)=>{
-        if (this.rules.rules.roll.default.criteria === "lower"){
-          if (x['value']<=value){
-            x['result'] = 'success';
-            results.success += 1;
-          } else {
-            x['result'] = 'insuccess';
-            results.insuccess += 1;
-
-          }
-        } 
-        if (this.rules.rules.roll.default.criteria === "higher"){
-          if (x['value']>=value){
-            x['result'] = 'success';
-            results.success += 1;
-          } else {
-            x['result'] = 'insuccess';
-            results.insuccess += 1;
-
-          }
-        }
-      })
-    } else if(this.rules.rules.roll.default.mode === "highest"){
-      results['highest'] = 0;
-      roll.rolls.map((x:any)=>{
-        if (x['value'] >= results['highest']){
-          results['highest'] = x['value'];
-        } 
-      });
-    }
-    roll['results'] = results;
-    console.log(roll);
+  private rule(): RollRule {
+    return this.rules?.rules?.roll?.default ?? {};
   }
 
-  display(roll: any){
-    if (this.rules.rules.roll.default.mode === "separate"){
-      this.sb.open('rolled: ' + roll.rolls.map((x:any)=>(""+ x.value + (x.result==="success"?"✅":"🟥"))).join(", "));
-    } else {
-      this.sb.open('rolled: ' + roll.value + "(" + roll.rolls.map((x:any)=>x.value).join(", ") + ")");
-    }
+  /** Dice notation for rolling `value` dice of `die` ("d6"), honouring zero-dice rules. */
+  notationFor(value: number, die: string): string {
+    return diceNotation(this.rule(), value, die);
+  }
+
+  /** Annotates a dice-box result in place with `results` according to the game's rules. */
+  evaluateRoll(roll: any, value: number) {
+    roll.results = evaluate(this.rule(), roll, value);
+    return roll.results;
+  }
+
+  display(roll: any) {
+    this.sb.open(describe(this.rule(), roll), 'OK', { duration: 6000 });
   }
 }

@@ -1,25 +1,66 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ConfigService } from './config.service';
 
+/** Thin client for the AotM API (see aotm/core/views.py). */
 @Injectable({
   providedIn: 'root'
 })
 export class AotmService {
-  getAgent() {
-    return this.h.get<any>(this.BASE_URL+"me");
-  }
-
-  BASE_URL = "http://51.159.6.136:59912/api/";
-
   constructor(
-    private h: HttpClient
+    private h: HttpClient,
+    private config: ConfigService,
   ) { }
 
-  getCharacters(charId?: string){
-    if (charId){
-      return this.h.get(this.BASE_URL+"characters/"+charId);
-    } else {
-      return this.h.get(this.BASE_URL+"characters")
+  private url(path: string) {
+    return this.config.api(path);
+  }
+
+  getAgent() {
+    return this.h.get<any>(this.url('me'));
+  }
+
+  getCharacters(charId?: string): Observable<any> {
+    if (charId) {
+      return this.h.get(this.url('characters/' + encodeURIComponent(charId)));
     }
+    return this.h.get(this.url('characters'));
+  }
+
+  getCharactersFor(game: string): Observable<any[]> {
+    return this.h.get<any[]>(this.url('characters'), { params: { game } });
+  }
+
+  createCharacter(data: any): Observable<any> {
+    return this.h.post(this.url('characters'), data);
+  }
+
+  saveCharacter(charId: string, data: any): Observable<any> {
+    return this.h.put(this.url('characters/' + encodeURIComponent(charId)), data);
+  }
+
+  getParties(): Observable<any[]> {
+    return this.h.get<any[]>(this.url('parties'));
+  }
+
+  getParty(partyId: string): Observable<any> {
+    return this.h.get(this.url('parties/' + encodeURIComponent(partyId)));
+  }
+
+  createParty(party: any): Observable<any> {
+    return this.h.post(this.url('parties'), party);
+  }
+
+  joinParty(partyId: string, characterId: string): Observable<any> {
+    return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/join'), { character: characterId });
+  }
+
+  getTemplateProject(ruleset: string, sheetType: string): Observable<any> {
+    return this.h.get(this.url(`templates/${encodeURIComponent(ruleset)}/${encodeURIComponent(sheetType)}/project`));
+  }
+
+  saveTemplate(ruleset: string, sheetType: string, page: string, style: string): Observable<any> {
+    return this.h.post(this.url(`templates/${encodeURIComponent(ruleset)}/${encodeURIComponent(sheetType)}`), { page, style });
   }
 }

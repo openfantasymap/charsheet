@@ -9,6 +9,7 @@ import { PartyService } from '../party.service';
 import { CharacterService } from '../character.service';
 import { Subscription } from 'rxjs';
 import { ConnectionService } from '../connection.service';
+import { AotmService } from '../aotm.service';
 
 @Component({
   selector: 'app-party-join',
@@ -24,12 +25,15 @@ export class PartyJoinComponent {
   partysub?: Subscription;
   chars: any[] = [];
   pchars: any[] = [];
+  error?: string;
+  joining?: string;
   constructor(
     private ar: ActivatedRoute,
     private p: PartyService,
     private c: CharacterService,
     private r: Router,
-    private conn: ConnectionService
+    private conn: ConnectionService,
+    private aotm: AotmService,
   ){
     const pid = ar.snapshot.paramMap.get('party');
     if(pid){
@@ -45,28 +49,39 @@ export class PartyJoinComponent {
   }
   
   ngOnInit(){
-    this.p.getParty(this.partyId).subscribe((data:any)=>{
-      this.party = data;
-      if(this.party.bringyourownchar){
+    this.p.getParty(this.partyId).subscribe({
+      next: (data: any) => {
+        this.party = data;
+        for (const pp of this.party.pregens) {
+          this.c.peekCharacter(pp).subscribe(cdata => this.pchars.push(cdata));
+        }
+        if (this.party.bringyourownchar) {
+          // Your own characters for this game.
+          this.aotm.getCharactersFor(this.party.game).subscribe(list => this.chars = list);
+        }
+      },
+      error: () => this.error = 'This party does not exist or the link is wrong.',
+    });
+  }
 
-      }
-      for(let pp of this.party.pregens){
-        this.c.getCharacter(pp).subscribe(cdata=>{
-          this.pchars.push(cdata);
-        })
-      }
-      for(let pp of this.party.players){
-        this.c.getCharacter(pp).subscribe(cdata=>{
-          this.chars.push(cdata);
-        })
-      }
-    }
-    )
+  idOf(char: any): string {
+    return char.aotm || char.id;
   }
 
   joinChar(char: any){
-    this.conn.joinParty(char.aotm, this.partyId, char);
-    this.r.navigate(['/parties', this.partyId, char.aotm]);
+    const id = this.idOf(char);
+    this.joining = id;
+    this.error = undefined;
+    this.p.join(this.partyId, id).subscribe({
+      next: () => {
+        this.conn.joinParty(id, this.partyId, { aotm: id, name: char.name });
+        this.r.navigate(['/parties', this.partyId, id]);
+      },
+      error: (e) => {
+        this.joining = undefined;
+        this.error = e?.error?.detail || 'Could not join the party.';
+      },
+    });
   }
 
 }

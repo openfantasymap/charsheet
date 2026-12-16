@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CharacterService } from '../character.service';
+import { contextField } from '../field-path';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
@@ -28,14 +29,16 @@ export class ToggleComponent {
     private m: MatDialog
   ){}
 
+  @Input() index = "0";
+
   ngOnInit(){
-    if (this.context.length > 0)
-      this.field = this.context.replace('$', '1')+"."+this.field;
-    this.value = this.char.getField(this.field);
+    this.field = contextField(this.context, this.field, this.index);
+    this.value = !!this.char.getField(this.field);
   }
 
   toggle(){
     this.value = !this.value;
+    this.char.setField(this.field, this.value);
   }
 
 }

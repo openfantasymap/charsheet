@@ -9,7 +9,7 @@
     <ng-container *ngIf="stepData.mode === 'choice'">
       <div
         (click)="select(itm)"
-        [ngClass]="{ selected: selecteds.indexOf(itm) >= 0 }"
+        [ngClass]="{ selected: isSelected(itm) }"
         *ngFor="let itm of items"
       >
         <div [innerHtml]="itm.template"></div>
@@ -20,11 +20,8 @@
       <div *ngFor="let field of stepData.fields">
         <mat-form-field appearence="outline">
           <mat-label>{{ field.label }}</mat-label>
-          <input [name]="field.name" [(ngModel)]="data[field.name]" matInput />
+          <input [name]="field.name" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput />
         </mat-form-field>
-      </div>
-      <div>
-        {{ data | json }}
       </div>
     </ng-container>
   </mat-sidenav-content>

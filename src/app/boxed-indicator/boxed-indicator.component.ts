@@ -6,6 +6,7 @@ import { DiceTowerService } from '../dice-tower.service';
 import { GamerulesService } from '../gamerules.service';
 import { Subscription, take } from 'rxjs';
 import { ConnectionService } from '../connection.service';
+import { contextField } from '../field-path';
 
 @Component({
   selector: 'app-boxed-indicator',
@@ -45,81 +46,78 @@ export class BoxedIndicatorComponent {
 
   ) {}
 
-  ngOnInit() {
-    if (this.value){
+  @Input() index = "0";
 
-    } else {
-      if (this.context.length > 0)
-        this.field = this.context.replace('$', '1')+"."+this.field;
-      if (this.field)
-        this.value = parseInt(this.char.getField(this.field));
-      else
-        this.value = 0;
-    } 
-    if(this.max.length>0){
-      if (this.context.length > 0)
-        this.max = this.context.replace('$', '1')+"."+this.max;
-      this.maxvalue = parseInt(this.char.getField(this.max));
+  ngOnInit() {
+    this.field = contextField(this.context, this.field, this.index);
+    this.value = this.field ? (parseInt(this.char.getField(this.field), 10) || 0) : 0;
+    if (this.max.length > 0) {
+      this.max = contextField(this.context, this.max, this.index);
+      this.maxvalue = parseInt(this.char.getField(this.max), 10) || this.maxvalue;
     }
+    this.maxvalue = Number(this.maxvalue) || 0;
+
+    this.showtitle = this.showtitle !== 'false' && this.showtitle !== false;
+    this.interactive = this.interactive !== 'false' && this.interactive !== false;
+    this.rollvalue = this.rollvalue !== 'false' && this.rollvalue !== false;
     this.doSet(this.value);
 
-    this.showtitle = this.showtitle === 'false'?false:true;
-    this.interactive = this.interactive === 'false'?false:true;
-    this.rollvalue = this.rollvalue === 'false'?false:true;
-
-
-    console.log(this.field);
-    this.fieldsub = this.conn.observe(this.field).subscribe(data=>{
-      if(data.op === 'roll'){
-        this.highlight =true;
-        setTimeout(()=>{
-          this.highlight = false;
-        }, 1000);
+    this.fieldsub = this.conn.observe(this.field).subscribe(data => {
+      if (data.op === 'roll' || data.op === 'forceroll') {
+        this.highlight = true;
+        setTimeout(() => { this.highlight = false; }, 1000);
       }
-      if(data.op === 'set'){
-        this.set(data.value);
+      if (data.op === 'set') {
+        // GM commands apply even to non-interactive tracks.
+        this.doSet(Number(data.value) || 0);
+        this.persist();
       }
-      if(data.op === 'forceroll'){
-        setTimeout(()=>{
-          this.doRoll();
-        }, 250);
+      if (data.op === 'forceroll') {
+        setTimeout(() => this.doRoll(), 250);
       }
     });
-
   }
 
-  doSet(value:number){
-    this.value = value;
-    if(this.mode === 'fill'){
-      this.items_full = Array(this.value).fill(1).map((e,i)=>e+(i*1));
-      this.items_empty = Array(this.maxvalue-this.value).fill(1).map((e,i)=>e+((i+this.value)*1));
+  ngOnDestroy() {
+    this.fieldsub?.unsubscribe();
+  }
+
+  doSet(value: number) {
+    const max = Math.max(this.maxvalue, 0);
+    this.value = Math.min(Math.max(value, 0), max);
+    const full = this.value;
+    const empty = max - this.value;
+    if (this.mode === 'fill') {
+      this.items_full = Array.from({ length: full }, (_, i) => i + 1);
+      this.items_empty = Array.from({ length: empty }, (_, i) => full + i + 1);
     } else {
-      this.items_empty = Array(this.maxvalue-this.value).fill(1).map((e,i)=>e+(i*1));
-      let s = this.items_empty[this.items_empty.length];
-      this.items_full = Array(this.value).fill(1).map((e,i)=>e+((i+s)*1));
+      this.items_empty = Array.from({ length: empty }, (_, i) => i + 1);
+      this.items_full = Array.from({ length: full }, (_, i) => empty + i + 1);
     }
   }
 
-  set(value:number){
-    if(this.interactive){
-      this.doSet(value)
+  private persist() {
+    if (this.field) this.char.setField(this.field, this.value);
+  }
+
+  set(value: number) {
+    if (this.interactive) {
+      // Clicking the last filled box again empties it.
+      this.doSet(value === this.value && this.mode === 'fill' ? value - 1 : value);
+      this.persist();
     }
   }
 
-  
-  doRoll(){
-    if(this.dice){
-      this.dt.initialize('#dicebox');
-      this.dt.result.pipe(take(1)).subscribe(result=>{
+  doRoll() {
+    if (this.dice) {
+      this.dt.initialize();
+      this.dt.result.pipe(take(1)).subscribe(result => {
         this.gr.evaluateRoll(result, this.value);
         this.gr.display(result);
-        this.dt.rolled.emit({field: this.field, result: result});
+        this.dt.rolled.emit({ field: this.field, result: result });
       });
-      if (this.rollvalue)
-        this.dt.roll(this.value+this.dice, this.char.getDice());
-      else 
-        this.dt.roll(this.dice, this.char.getDice());
+      const notation = this.rollvalue ? this.gr.notationFor(this.value, this.dice) : this.dice;
+      this.dt.roll(notation, this.char.getDice());
     }
   }
-
 }

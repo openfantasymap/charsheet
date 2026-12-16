@@ -1,10 +1,17 @@
 #dice-box{
     width:100vw;
     height: 100vh;
-    position: absolute;
+    position: fixed;
     top:0;
     left:0;
-    z-index: 1;
+    z-index: 1000;
+    /* Kept in the DOM so the single dice canvas keeps its size; hidden when idle. */
+    visibility: hidden;
+    pointer-events: none;
+    &.active {
+        visibility: visible;
+        pointer-events: auto;
+    }
 }
 
 .lcompact{

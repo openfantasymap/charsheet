@@ -1,5 +1,6 @@
 import { Component, ContentChild, EventEmitter, Input, OnChanges, Output, ViewEncapsulation } from '@angular/core';
 import { CharacterCreationService } from '../../character-creation.service';
+import { fillTemplate, getPath } from '../../field-path';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
@@ -50,37 +51,57 @@ export class StepComponent implements OnChanges {
     }
     
 
-    ngOnChanges(){
-        this.stepData = this.cc.getStep(this.step);
-      if (this.stepData && 'ref' in this.stepData){
-        this.cc.getRef(this.stepData.ref).subscribe((itms: any[])=>{
-          this.items = itms;
-          this.items.map(x=>x.template = this.applyTemplate(this.stepData.template, this.flattenObj(x)));
-        })
-      }
+  ngOnChanges(){
+    this.stepData = this.cc.getStep(this.step);
+    this.items = [];
+    // Restore what was picked/typed when coming back to this step.
+    this.selecteds = [...(this.cc.choices[this.step] ?? [])];
+    this.data = { ...(this.cc.forms[this.step] ?? {}) };
+    if (this.stepData && 'ref' in this.stepData){
+      const step = this.step;
+      this.cc.getRef(this.stepData.ref).subscribe((itms: any[]) => {
+        if (step !== this.step) return; // user moved on meanwhile
+        let list = itms ?? [];
+        const f = this.stepData.filter;
+        if (f?.field && f?.refField) {
+          const [fromStep, ...rest] = f.field.split('.');
+          const picked = this.cc.choices[fromStep]?.[0];
+          const wanted = picked ? getPath(picked, rest.join('.')) : undefined;
+          if (wanted !== undefined) list = list.filter(x => getPath(x, f.refField) === wanted);
+        }
+        const keys = (tmpl: string) => Array.from(tmpl.matchAll(/\{\{([^}]+)\}\}/g), m => m[1]);
+        this.items = list.map(x => ({
+          ...x,
+          template: fillTemplate(this.stepData.template ?? '{{name}}', keys(this.stepData.template ?? '{{name}}'), k => getPath(x, k)),
+        }));
+      });
     }
+  }
 
   ngOnInit(){
   }
 
-  applyTemplate(tmp:string, itm:any){
-    let ret = tmp;
-    for(let k of Object.keys(itm)){
-        ret = ret.replaceAll('{{'+k+'}}', itm[k].toString());
-    }
-    return ret;
+  private key(itm: any) {
+    return itm._id ?? itm.name;
+  }
+
+  isSelected(itm: any) {
+    return this.selecteds.some(x => this.key(x) === this.key(itm));
   }
 
   select(itm:any){
-    if(this.selecteds.indexOf(itm)>=0){
-      this.selecteds = this.selecteds.filter(x=>x!==itm);
+    if (this.isSelected(itm)) {
+      this.selecteds = this.selecteds.filter(x => this.key(x) !== this.key(itm));
     } else {
-      if(this.stepData.mode === 'choice' && this.stepData.choice <= this.selecteds.length) {
+      if (this.stepData.mode === 'choice' && (this.stepData.choice ?? 1) <= this.selecteds.length) {
         this.selecteds.shift();
-      }     
+      }
       this.selecteds.push(itm);
     }
-    this.cc.setStepChoices(this.step, itm);
+    this.cc.setStepChoices(this.step, this.selecteds);
   }
 
+  formChanged(){
+    this.cc.setStepForm(this.step, this.data);
+  }
 }

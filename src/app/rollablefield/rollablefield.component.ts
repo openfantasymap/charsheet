@@ -4,6 +4,7 @@ import { DiceTowerService } from '../dice-tower.service';
 import { CommonModule } from '@angular/common';
 import { take } from 'rxjs';
 import { GamerulesService } from '../gamerules.service';
+import { evalTarget } from '../field-path';
 
 @Component({
   selector: 'charsheet-rollablefield',
@@ -15,6 +16,7 @@ import { GamerulesService } from '../gamerules.service';
 export class RollablefieldComponent implements OnInit {
   @Input() field: string = "";
   @Input() roll: string = "";
+  @Input() target: string = "";
   public value: string = "";
 
 
@@ -29,12 +31,14 @@ export class RollablefieldComponent implements OnInit {
   }
 
   doRoll(){
-    this.dt.initialize('#dicebox');
+    const target = this.target ? evalTarget(this.char.getData(), this.target) : (parseInt(this.value, 10) || 0);
+    this.dt.initialize();
     this.dt.result.pipe(take(1)).subscribe(result=>{
-      this.gr.evaluateRoll(result, parseInt(this.value));
+      this.gr.evaluateRoll(result, target);
       this.gr.display(result);
+      this.dt.rolled.emit({field: this.field, result: result});
     });
-    this.dt.roll(this.roll);
+    this.dt.roll(this.roll, this.char.getDice());
   }
 
 }

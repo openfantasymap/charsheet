@@ -1,4 +1,13 @@
-<div *ngIf="rolling" id="dicebox" (click)="close()"></div>
+<div class="save-state" *ngIf="saveState" [class.error]="saveState === 'error'">
+  {{ saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : 'Not saved' }}
+</div>
+<div class="sheet-error" *ngIf="error">{{ error }}</div>
 <div id="scrollable">
-<div class="{{charId}}" id="rollcontainer" [innerHtml]="content"></div>
+  <div class="{{charId}}" id="rollcontainer" [innerHtml]="content"></div>
+</div>
+<div class="table-log" *ngIf="partyId && messages.length">
+  <div *ngFor="let m of messages.slice(0, 5)">
+    <ng-container *ngIf="m.op === 'msg'">💬 {{ m.msg }}</ng-container>
+    <ng-container *ngIf="m.op === 'roll'">🎲 {{ m.field }}: {{ m.result?.value }}</ng-container>
+  </div>
 </div>

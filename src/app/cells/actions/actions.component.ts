@@ -35,8 +35,4 @@ export class ActionsComponent implements ICellRendererAngularComp{
     const msg = prompt("message");
     this.comm.sendMessage(this.params.colDef.cellRendererParams.partyId, "private", "master", this.charId, msg)
   }
-
-  viewSheet(){
-
-  }
 }

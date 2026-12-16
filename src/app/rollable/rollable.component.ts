@@ -1,11 +1,20 @@
-import { ChangeDetectionStrategy, Component, Input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, ViewEncapsulation } from '@angular/core';
 import { CharacterService } from '../character.service';
 import { DiceTowerService } from '../dice-tower.service';
 import { Subscription, take } from 'rxjs';
 import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { CommonModule } from '@angular/common';
+import { evalTarget } from '../field-path';
 
+/**
+ * <charsheet-rollable field="system.attributes.control.value" roll="2d20"
+ *     target="system.attributes.control.value + system.disciplines.command.value">
+ *
+ * - rollvalue="true": roll <field value> dice of type `dice` (dice pools).
+ * - otherwise roll `roll` (or `dice` if `roll` is empty).
+ * - the roll is evaluated against `target` (an expression) or, if absent, the field value.
+ */
 @Component({
   selector: 'charsheet-rollable',
   standalone: true,
@@ -16,57 +25,64 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RollableComponent {
-
   fieldsub?: Subscription;
 
   @Input() field: string = "";
   @Input() roll: string = "";
   @Input() tags: string = "";
-  @Input() rollvalue?: boolean|string = false;
+  @Input() target: string = "";
+  @Input() rollvalue?: boolean | string = false;
   @Input() dice: string = "d20";
   public value: string = "";
 
   highlight = false;
-
 
   constructor(
     private char: CharacterService,
     private dt: DiceTowerService,
     private gr: GamerulesService,
     private conn: ConnectionService,
-  ){}
+    private cd: ChangeDetectorRef,
+  ) {}
 
-  ngOnInit(){
+  ngOnInit() {
     this.value = this.char.getField(this.field);
-    console.log(this.field);
-    this.fieldsub = this.conn.observe(this.field).subscribe(data=>{
-      if(data.op === 'roll'){
+    this.fieldsub = this.conn.observe(this.field).subscribe(data => {
+      if (data.op === 'roll' || data.op === 'forceroll') {
         this.highlight = true;
-        setTimeout(()=>{
-          this.highlight = false;
-        }, 1000);
+        this.cd.markForCheck();
+        setTimeout(() => { this.highlight = false; this.cd.markForCheck(); }, 1000);
+        if (data.op === 'forceroll') setTimeout(() => this.doRoll(), 250);
       }
-      if(data.op === 'set'){
+      if (data.op === 'set') {
         this.value = data.value;
+        this.char.setField(this.field, data.value);
+        this.cd.markForCheck();
       }
     });
   }
 
-  doRoll(){
-    this.dt.initialize('#dicebox');
-    this.dt.result.pipe(take(1)).subscribe(result=>{
-      this.gr.evaluateRoll(result, parseInt(this.value));
-      this.gr.display(result);
-      this.dt.rolled.emit({field: this.field, result: result});
-    });
-    if (this.rollvalue === true || this.rollvalue === 'true')
-      this.dt.roll(this.value+this.dice, this.char.getDice());
-    else 
-      this.dt.roll(this.roll, this.char.getDice());
+  private targetValue(): number {
+    if (this.target) return evalTarget(this.char.getData(), this.target);
+    return parseInt(this.value, 10) || 0;
   }
 
-  ngOnDestroy(){
+  doRoll() {
+    const value = parseInt(this.value, 10) || 0;
+    const byValue = this.rollvalue === true || this.rollvalue === 'true';
+    const notation = byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
+    const target = byValue ? value : this.targetValue();
+
+    this.dt.initialize();
+    this.dt.result.pipe(take(1)).subscribe(result => {
+      this.gr.evaluateRoll(result, target);
+      this.gr.display(result);
+      this.dt.rolled.emit({ field: this.field, result: result });
+    });
+    this.dt.roll(notation, this.char.getDice());
+  }
+
+  ngOnDestroy() {
     this.fieldsub?.unsubscribe();
   }
-
 }

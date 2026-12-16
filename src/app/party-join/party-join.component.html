@@ -1,4 +1,6 @@
-<h1>Pregenerated Characters</h1>
+<div class="sheet-error" *ngIf="error">{{ error }}</div>
+<h2 *ngIf="party">{{ party.name }} <small>({{ party.players.length }}/{{ party.hardMaxPlayers }} seated)</small></h2>
+<h1 *ngIf="pchars.length">Pregenerated characters</h1>
     
 <div class="folder">
     <div
@@ -6,7 +8,7 @@
       *ngFor="let char of pchars"
       
     >
-      <div class="folder-tab" [routerLink]="['/sheets', char.id]">
+      <div class="folder-tab" (click)="joinChar(char)" [class.disabled]="joining">
         <div class="folder-tab-label">
           <div class="row">
             <img
@@ -28,7 +30,8 @@
     </div>
   </div>
   
-<h1>Your Own characters that can join</h1>
+<h1 *ngIf="party?.bringyourownchar">Your own characters</h1>
+<p *ngIf="party?.bringyourownchar && chars.length === 0">You have no {{ party?.game_label || party?.game }} characters yet.</p>
 
 
 <div class="folder">
@@ -37,7 +40,7 @@
       *ngFor="let char of chars"
       
     >
-      <div class="folder-tab" [routerLink]="['/sheets', char.id]">
+      <div class="folder-tab" (click)="joinChar(char)" [class.disabled]="joining">
         <div class="folder-tab-label">
           <div class="row">
             <img
@@ -59,13 +62,3 @@
       <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
     </div>
   </div>
-    <mat-list>
-    <mat-list-item *ngFor="let char of chars" [routerLink]="['/parties', char.id]">
-        <div class="row">
-            <img class="left" src="/assets/templates/{{char.game}}/icon.webp" (error)="altImg($event, '/assets/templates/'+char.game+'/icon.png')" height="62">
-            <div class="column">
-                <span matListItemTitle>{{char.name}}</span>
-            </div>
-        </div>
-    </mat-list-item>
-</mat-list>

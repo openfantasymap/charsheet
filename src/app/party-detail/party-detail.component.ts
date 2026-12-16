@@ -23,6 +23,7 @@ export class PartyDetailComponent {
   party: any;
   partysub?: Subscription;
   chars: any[] = [];
+  error?: string;
   constructor(
     private ar: ActivatedRoute,
     private p: PartyService,
@@ -42,17 +43,16 @@ export class PartyDetailComponent {
   }
   
   ngOnInit(){
-    this.p.getParty(this.partyId).subscribe((data:any)=>{
-      this.party = data;
-      for(let pp of this.party.players){
-        this.c.getCharacter(pp).subscribe(cdata=>{
-          this.chars.push(cdata);
-        })
-      }
-    }
-    )
+    this.p.getParty(this.partyId).subscribe({
+      next: (data: any) => {
+        this.party = data;
+        for (const pp of this.party.players) {
+          this.c.peekCharacter(pp).subscribe(cdata => this.chars.push(cdata));
+        }
+      },
+      error: () => this.error = 'Could not load this party.',
+    });
   }
-
   ngOnDestroy(){
   }
 }

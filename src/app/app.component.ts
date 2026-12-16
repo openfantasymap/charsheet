@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Injector, Input } from '@angular/co
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { createCustomElement } from '@angular/elements';
 import { FieldComponent } from './field/field.component';
-import { FormControl, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { RollableComponent } from './rollable/rollable.component';
 import { RollablefieldComponent } from './rollablefield/rollablefield.component';
 import { TableComponent } from './table/table.component';
@@ -15,7 +15,7 @@ import { ToggleComponent } from './toggle/toggle.component';
 import { BoxedIndicatorComponent } from './boxed-indicator/boxed-indicator.component';
 import { StepComponent } from './char-creation/step/step.component';
 import { GravatarModule } from 'ngx-gravatar';
-import { UserService } from './user.service';
+import { AotmService } from './aotm.service';
 import { AuthenticationService } from './auth.service';
 
 @Component({
@@ -27,9 +27,8 @@ import { AuthenticationService } from './auth.service';
 })
 export class AppComponent {
   title = 'charsheet';
-  control = new FormControl('<app-alert>This is neat</app-alert>');
   dstatus = false;
-  user:any = {};
+  user:any = null;
 
   @Input() code!: string;
   @Input() state!: string;
@@ -37,7 +36,7 @@ export class AppComponent {
   constructor(
     private injector: Injector, 
     private dt: DiceTowerService,
-    private u: UserService,
+    private aotm: AotmService,
     public auth: AuthenticationService
   ) {
     dt.rolling.subscribe(status=>{
@@ -48,8 +47,24 @@ export class AppComponent {
   login(){
     this.auth.authenticate();
   }
+
+  logout(){
+    this.user = null;
+    this.auth.signout();
+  }
+
+  closeDice(){
+    this.dt.close();
+  }
+
   ngOnInit() {
-        
+    this.auth.authenticationChanged.subscribe(ok => {
+      if (ok && !this.user) {
+        this.aotm.getAgent().subscribe({ next: u => this.user = u, error: () => this.user = null });
+      }
+    });
+    this.auth.restore();
+
     const csfield = createCustomElement(FieldComponent, { injector: this.injector });
     customElements.define('charsheet-field', csfield);
     const csrollable = createCustomElement(RollableComponent, { injector: this.injector });

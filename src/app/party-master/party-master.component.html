@@ -1,3 +1,4 @@
+<div class="sheet-error" *ngIf="error">{{error}}</div>
 <mat-toolbar>    
     <button mat-icon-button (click)="showJoinLink(partyId)"><mat-icon>qr_code_2</mat-icon></button>
     <span class="spacer"></span>
@@ -8,13 +9,14 @@
         <h1>Chat</h1>
         <mat-list>
             <mat-list-item *ngFor="let message of messages">
-                <span matListItemTitle>{{getCharacter(message.character).name}}</span>
+                <span matListItemTitle>{{characterName(message.character)}}</span>
                 <ng-container *ngIf="message.op==='roll'">
                     <span matListItemLine>{{message.field|transform}}</span>
                     <div matListItemLine>
                     <i class="ra ra-fw  ra-perspective-dice-random"></i>
                     {{getResult(message)}}</div>
                 </ng-container>
+                <span matListItemLine *ngIf="message.op==='msg'">{{message.msg}}</span>
             </mat-list-item>
         </mat-list>
     </mat-drawer>

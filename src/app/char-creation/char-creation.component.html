@@ -8,7 +8,7 @@
 <div id="scrollable">
 </div>
 <button [disabled]="currentIndex===0" (click)="goPrev()" mat-raised-button type="button"><mat-icon>backward</mat-icon> Back</button>
-<button [disabled]="currentIndex===ccData.sequence.length-1" (click)="goNext()" mat-raised-button type="button">Next <mat-icon>forward</mat-icon></button>
-<button (click)="done()" mat-raised-button type="button"><mat-icon>check</mat-icon> Done</button>
+<button [disabled]="!ccData || currentIndex===ccData.sequence.length-1" (click)="goNext()" mat-raised-button type="button">Next <mat-icon>forward</mat-icon></button>
+<button (click)="done()" [disabled]="saving" mat-raised-button color="primary" type="button"><mat-icon>check</mat-icon> {{ saving ? 'Saving…' : 'Done' }}</button>
 
 </div>

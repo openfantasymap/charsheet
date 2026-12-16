@@ -1,71 +1,45 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
+import { AotmService } from './aotm.service';
+import { getPath } from './field-path';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PartyService {
-
-  constructor(
-    private h: HttpClient
-  ){}
-
-  getParty(partyId?:string){
-    return this.h.get('/assets/parties/'+partyId+".json").pipe(tap(x=> this.setData(x)));
-  }
-  
-  getList() {
-    return this.h.get('/assets/parties/list.json')
-  }
   private data: any;
 
+  constructor(private aotm: AotmService) {}
+
+  getParty(partyId: string): Observable<any> {
+    return this.aotm.getParty(partyId).pipe(tap((x) => this.setData(x)));
+  }
+
+  getList(): Observable<any[]> {
+    return this.aotm.getParties();
+  }
+
+  create(party: any): Observable<any> {
+    return this.aotm.createParty(party);
+  }
+
+  join(partyId: string, characterId: string): Observable<any> {
+    return this.aotm.joinParty(partyId, characterId).pipe(tap((x) => this.setData(x)));
+  }
+
   getField(field: string) {
-    let ret = this.data;
-    let steps = [field];
-    if (field.indexOf(".") >= 0){
-      steps = field.split('.')
-    }
-    for(let field of steps){
-      if (ret.length === undefined)
-        ret = ret[field];
-      else{
-        ret = ret.filter((x:any)=>x.type===field);
-        if (ret.length === 1)
-          ret = ret[0];
-      }
-    } 
-    return ret;
-  }
-  setData(charData: any) {
-    this.data = charData;
+    return getPath(this.data, field);
   }
 
-  getDice(){
-    try{
-      return this.data.system.dice;
-    } catch(e){
-      return 'default';
-    }
+  setData(data: any) {
+    this.data = data;
   }
 
-  
+  getDice() {
+    return this.data?.system?.dice ?? 'default';
+  }
+
   getFieldUtil(field: string, data: any) {
-    let ret = data;
-    let steps = [field];
-    if (field.indexOf(".") >= 0){
-      steps = field.split('.')
-    }
-    for(let field of steps){
-      if (ret.length === undefined)
-        ret = ret[field];
-      else{
-        ret = ret.filter((x:any)=>x.type===field);
-        if (ret.length === 1)
-          ret = ret[0];
-      }
-    } 
-    return ret;
+    return getPath(data, field);
   }
-
 }

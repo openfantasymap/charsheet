@@ -2,7 +2,7 @@ import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { Component, Inject, OnDestroy, Renderer2 } from '@angular/core';
 import { DomSanitizer, SafeHtml, SafeStyle } from '@angular/platform-browser';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,7 @@ import { ConnectionService } from '../connection.service';
 import { Subscription } from 'rxjs';
 import { CharacterCreationService } from '../character-creation.service';
 import { StepComponent } from "./step/step.component";
+import { scopeCss } from '../sheet-style';
 
 
 @Component({
@@ -23,7 +24,7 @@ import { StepComponent } from "./step/step.component";
   templateUrl: './char-creation.component.html',
   styleUrl: './char-creation.component.scss'
 })
-export class CharCreationComponent {
+export class CharCreationComponent implements OnDestroy {
 
   game?: string|null;
   gameRules: any = {};
@@ -41,7 +42,7 @@ export class CharCreationComponent {
 
   ccData: any;
 
-  rolling = false;
+  saving = false;
 
   messages: any[] = [];
 
@@ -59,15 +60,10 @@ export class CharCreationComponent {
     private sb: MatSnackBar,
     private gr: GamerulesService,
     private cc: CharacterCreationService,
+    private router: Router,
 
     @Inject(DOCUMENT) private document: HTMLDocument
   ) {
-
-    this.dt.rolling.subscribe(roll => {
-      this.rolling = true;
-    });
-    this.dt.rolled.subscribe(roll=>{
-    })
     this.game = ar.snapshot.paramMap.get('game');
     this.type = ar.snapshot.paramMap.get('type');
     
@@ -90,8 +86,7 @@ export class CharCreationComponent {
           //this.style += "<style>"+d.bypassSecurityTrustStyle(data).toString().replaceAll('SafeValue must use [property]=binding: ', '').replaceAll('(see https://g.co/ng/security#xss)','')+"</style>";
           this.style = data;
           this.styleElement = this.renderer.createElement("style") as HTMLStyleElement;
-          this.styleElement.type="text/css";
-          this.styleElement.appendChild(this.renderer.createText(this.style));
+          this.styleElement.appendChild(this.renderer.createText(scopeCss(this.style, 'app-char-creation')));
           this.renderer.appendChild(this.document.head, this.styleElement);
         });
         this.currentStep = this.ccData.sequence[this.currentIndex];
@@ -114,8 +109,24 @@ export class CharCreationComponent {
     this.currentStep = this.ccData.sequence[this.currentIndex];
   }
 
-  done(){
-    
+  async done(){
+    const missing = this.cc.missingSteps();
+    if (missing.length) {
+      this.sb.open('Still to choose: ' + missing.map(m => this.ccData.steps[m]?.title ?? m).join(', '), 'OK', { duration: 5000 });
+      this.goTo(missing[0]);
+      return;
+    }
+    this.saving = true;
+    try {
+      const saved = await this.cc.build();
+      this.router.navigate(['/sheets', saved.aotm]);
+    } catch (e: any) {
+      this.saving = false;
+      this.sb.open(e?.error?.detail || 'Could not create the character', 'OK', { duration: 5000 });
+    }
+  }
+
+  ngOnDestroy(){
+    this.styleElement?.remove();
   }
 }
-

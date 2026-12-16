@@ -28,6 +28,7 @@ import { MasterSheetService } from '../master-sheet.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { QrComponent } from './qr/qr.component';
 import { EditComponent } from '../cells/edit/edit.component';
+import { ConfigService } from '../config.service';
 import { TransformPipe } from '../transform.pipe';
 
 @Component({
@@ -57,9 +58,10 @@ export class PartyMasterComponent {
   }; 
 
   messages: any[] = [];
+  error?: string;
+  private subs: Subscription[] = [];
  
   constructor(
-    private mqtt: MqttService,
     private ar: ActivatedRoute,
     private p: PartyService,
     private c: CharacterService,
@@ -67,6 +69,7 @@ export class PartyMasterComponent {
     private conn: ConnectionService,
     private ms: MasterSheetService,
     private d: MatDialog,
+    private config: ConfigService,
   ){
     const pid = ar.snapshot.paramMap.get('party');
     if(pid){
@@ -81,70 +84,95 @@ export class PartyMasterComponent {
   }
 
   ngOnInit(){
-    this.g.loaded.pipe(take(1)).subscribe(data=>{
-      this.colDefs = [];
-      this.colDefs = this.g.masterView(this.colTypes);
-      this.colDefs.map(x=>{
-        x['cellRendererParams'] = {"partyId": this.partyId}
-      });
-      this.colDefs.unshift({headerName:'connection', pinned:'left', field:'connection', width:50});
-      this.colDefs.push({headerName: "Actions", pinned: 'right', cellRenderer: ActionsComponent, cellRendererParams: {}});
-      for(let ch of this.party.players){
-        this.c.getCharacter(ch).subscribe((cdata:any)=>{
-          this.chars.push(cdata);
-          this.gridApi.setGridOption("rowData", this.chars);
-        })
+    this.g.loaded.pipe(take(1)).subscribe(() => {
+      this.colDefs = this.g.masterView(this.colTypes).map(x => ({ ...x, cellRendererParams: { partyId: this.partyId } }));
+      this.colDefs.unshift({ headerName: 'connection', pinned: 'left', field: 'connection', width: 50 });
+      this.colDefs.push({ headerName: "Actions", pinned: 'right', cellRenderer: ActionsComponent, cellRendererParams: { partyId: this.partyId } });
+      for (const ch of this.party.players) {
+        this.c.peekCharacter(ch).subscribe((cdata: any) => this.upsert(cdata));
       }
 
-      this.mqtt.observe('aotm/parties/'+this.partyId+'/status').subscribe((message: IMqttMessage) =>{
-        const data = JSON.parse(message.payload.toString());
-        console.log(data);
-        if(data.status !== 'join'){
-          this.chars.filter(x=>x['aotm']===data.character)[0].connection = data.status;
-          this.gridApi.setGridOption("rowData", this.chars);
-        } else {
-          this.chars.push(data.data);
-          this.gridApi.setGridOption("rowData", this.chars);
-
+      this.subs.push(this.conn.getStatusConnection(this.partyId).subscribe((message: IMqttMessage) => {
+        const data = this.parse(message.payload.toString());
+        if (!data?.character) return;
+        if (data.status === 'join') {
+          // Only trust the character id; load the sheet from the API (access-checked).
+          this.c.peekCharacter(data.character).subscribe({ next: (cdata: any) => this.upsert(cdata, 'up') });
+          return;
         }
+        const row = this.getCharacter(data.character);
+        if (row) {
+          row.connection = data.status;
+          this.refresh();
+        } else if (data.status === 'up') {
+          this.c.peekCharacter(data.character).subscribe({ next: (cdata: any) => this.upsert(cdata, 'up') });
+        }
+      }));
 
-      });
-
-      
-      this.mqtt.observe('aotm/parties/'+this.partyId+'/chat').subscribe((message: IMqttMessage) =>{
-        const data = JSON.parse(message.payload.toString()); 
+      this.subs.push(this.conn.getChatConnection('', this.partyId).subscribe((message: IMqttMessage) => {
+        const data = this.parse(message.payload.toString());
+        if (!data) return;
         this.messages.unshift(data);
-        if(data.op === 'roll'){
+        if (data.op === 'roll') {
           this.ms.emit(data.character, data.field, data.result);
         }
-      });
-    })
-    this.p.getParty(this.partyId).subscribe((data:any) => {
-      this.party = data;
-      this.g.loadFor(this.party.game);
-    })
+      }));
+    });
+    this.p.getParty(this.partyId).subscribe({
+      next: (data: any) => {
+        this.party = data;
+        if (!data.is_master) {
+          this.error = 'Only the master of this party can open the master view.';
+          return;
+        }
+        this.g.loadFor(this.party.game);
+      },
+      error: () => this.error = 'Could not load this party.',
+    });
   }
-  
+
+  ngOnDestroy() {
+    this.subs.forEach(s => s.unsubscribe());
+  }
+
+  private parse(payload: string): any {
+    try { return JSON.parse(payload); } catch { return null; }
+  }
+
+  private upsert(cdata: any, connection?: string) {
+    const existing = this.getCharacter(cdata.aotm);
+    if (existing) {
+      Object.assign(existing, cdata);
+      if (connection) existing.connection = connection;
+    } else {
+      this.chars.push(connection ? { ...cdata, connection } : cdata);
+    }
+    this.refresh();
+  }
+
+  private refresh() {
+    this.gridApi?.setGridOption("rowData", [...this.chars]);
+  }
 
   onGridReady(params: GridReadyEvent<any>) {
     this.gridApi = params.api;
   }
 
   getResult(message:any){
-    return message.result.rolls.map((x:any)=>x.value).join(', ');
+    return (message.result?.rolls ?? []).map((x:any)=>x.value).join(', ');
   }
 
-  getCharacter(charId: string): any{
-    try{
-      return this.chars.filter(x=>x.aotm === charId)[0];
-    } catch(e){
-      console.log(e);
-    }
+  getCharacter(charId: string): any {
+    return this.chars.find(x => x.aotm === charId);
   }
 
-  showJoinLink(party:string){
+  characterName(charId: string): string {
+    return this.getCharacter(charId)?.name ?? 'Master';
+  }
+
+  showJoinLink(party: string){
     this.d.open(QrComponent, {data: {
-      url: "https://charsheet-demo.netlify.app/parties/"+party+"/join"
+      url: this.config.config.publicUrl + "/parties/" + encodeURIComponent(party) + "/join"
     }})
   }
 }

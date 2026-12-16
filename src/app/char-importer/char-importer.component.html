@@ -1,1 +1,17 @@
-<div class="importer"></div>
+<div class="importer">
+  <mat-icon class="big">upload_file</mat-icon>
+  <p>Drop Foundry VTT character exports (<code>.json</code>) here</p>
+  <label mat-raised-button class="pick">
+    <input type="file" accept=".json,application/json" multiple (change)="onPick($event)" hidden>
+    <span>Choose files</span>
+  </label>
+  <p *ngIf="busy">Importing…</p>
+  <ul class="results">
+    <li *ngFor="let r of results" [class.error]="r.error">
+      <ng-container *ngIf="!r.error; else failed">
+        ✅ <a [routerLink]="['/sheets', r.id]">{{ r.name }}</a> <small>({{ r.file }})</small>
+      </ng-container>
+      <ng-template #failed>❌ {{ r.file }}: {{ r.error }}</ng-template>
+    </li>
+  </ul>
+</div>

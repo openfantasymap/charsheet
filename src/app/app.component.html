@@ -1,4 +1,4 @@
-<div *ngIf="dstatus" id="dice-box"></div>
+<div id="dice-box" [class.active]="dstatus" (click)="closeDice()"></div>
 <mat-toolbar>
     <img class="logo" src="/assets/aotm/icon.webp" routerLink="/agent">
     <span class="spacer26"></span>
@@ -8,8 +8,12 @@
     <button class="lcompact" mat-button routerLink="/parties/create">+</button>
     <button mat-button [disabled]="true" routerLink="/vault">Vault</button>
     <span class="spacer"></span>
-    <img *ngIf="user" ngxGravatar [email]="user.username" />
-    <button mat-button (click)="login()">Login</button>
+    <ng-container *ngIf="auth.authenticated; else loginBtn">
+      <img *ngIf="user?.username" class="avatar" ngxGravatar [email]="user.username" routerLink="/agent" />
+      <button *ngIf="auth.disabled" mat-button (click)="auth.switchDevUser()" title="Test mode, no login: click to act as another user">Test user: {{ auth.devUser }}</button>
+      <button *ngIf="!auth.disabled" mat-button (click)="logout()">Logout</button>
+    </ng-container>
+    <ng-template #loginBtn><button mat-button (click)="login()">Login</button></ng-template>
   </mat-toolbar>
 
 <router-outlet>

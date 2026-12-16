@@ -1,0 +1,90 @@
+import { Injectable } from '@angular/core';
+
+/**
+ * Runtime configuration. Defaults work on Netlify, where `_redirects` proxies
+ * `/api/*` and `/archives/*` to the backends (same origin: no CORS, no mixed content).
+ * A container deployment can override any value through `/assets/env.json`,
+ * written at start-up by `docker-entrypoint.sh` from AOTM_* environment variables.
+ */
+export interface AppConfig {
+  /** AotM API base URL, with trailing slash. */
+  apiUrl: string;
+  /** Archives (compendium) service base URL, with trailing slash. */
+  archivesUrl: string;
+  /** Public URL of this app, used for QR join links. */
+  publicUrl: string;
+  /** `disabled`: test stacks without login; the backend must run with AOTM_AUTH_DISABLED=1. */
+  auth: { issuer: string; clientId: string; disabled?: boolean };
+  mqtt: { hostname: string; port: number; path: string; protocol: 'ws' | 'wss'; topicRoot: string };
+  grapesLicenseKey: string;
+}
+
+const secure = window.location.protocol === 'https:';
+
+export const DEFAULT_CONFIG: AppConfig = {
+  apiUrl: '/api/',
+  archivesUrl: '/archives/',
+  publicUrl: window.location.origin,
+  auth: { issuer: 'https://auth.fantasymaps.org', clientId: '336784454796257311' },
+  mqtt: {
+    hostname: 'broker.hivemq.com',
+    port: secure ? 8884 : 8000,
+    path: '/mqtt',
+    protocol: secure ? 'wss' : 'ws',
+    topicRoot: 'aotm',
+  },
+  grapesLicenseKey: '',
+};
+
+function withSlash(url: string): string {
+  return url.endsWith('/') ? url : url + '/';
+}
+
+@Injectable({ providedIn: 'root' })
+export class ConfigService {
+  private cfg: AppConfig = DEFAULT_CONFIG;
+
+  get config(): AppConfig {
+    return this.cfg;
+  }
+
+  /** Loads /assets/env.json if present; missing or invalid files keep the defaults. */
+  async load(): Promise<void> {
+    let overrides: any = {};
+    try {
+      const res = await fetch('/assets/env.json', { cache: 'no-store' });
+      if (res.ok) overrides = await res.json();
+    } catch {
+      /* no runtime overrides */
+    }
+    const d = DEFAULT_CONFIG;
+    this.cfg = {
+      ...d,
+      ...overrides,
+      auth: { ...d.auth, ...(overrides.auth || {}) },
+      mqtt: { ...d.mqtt, ...(overrides.mqtt || {}) },
+    };
+    this.cfg.apiUrl = withSlash(this.cfg.apiUrl);
+    this.cfg.archivesUrl = withSlash(this.cfg.archivesUrl);
+    this.cfg.publicUrl = this.cfg.publicUrl.replace(/\/$/, '');
+  }
+
+  api(path: string): string {
+    return this.cfg.apiUrl + path.replace(/^\//, '');
+  }
+
+  /** True if `url` points at our API (the only place the ID token may be sent). */
+  isApiUrl(url: string): boolean {
+    const abs = (u: string) => new URL(u, window.location.origin).href;
+    return abs(url).startsWith(abs(this.cfg.apiUrl));
+  }
+
+  /** Resolves `archives:<path>` references used in creation.json against archivesUrl. */
+  resolveRef(ref: string): string {
+    return ref.startsWith('archives:') ? this.cfg.archivesUrl + ref.slice('archives:'.length).replace(/^\//, '') : ref;
+  }
+
+  topic(...parts: string[]): string {
+    return [this.cfg.mqtt.topicRoot, ...parts].join('/');
+  }
+}

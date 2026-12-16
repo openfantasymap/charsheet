@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, Injector, Input, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, Input, OnInit, TemplateRef, ViewChild, ViewEncapsulation, ElementRef } from '@angular/core';
 import { CharacterService } from '../character.service';
+import { fillTemplate } from '../field-path';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -32,21 +33,23 @@ export class TableComponent implements OnInit {
 
   constructor(
     private char: CharacterService,
-    private ds: DomSanitizer
+    private ds: DomSanitizer,
+    private el: ElementRef,
   ){}
 
   ngOnInit(){
     if (this.mode === "kvp"){
       this.items = [];
-      for(let e of Object.entries(this.char.getField(this.field))){
+      for(let e of Object.entries(this.char.getField(this.field) ?? {})){
         this.items.push({key:e[0], value:e[1]});
       }
     } else {
-      this.items = this.char.getField(this.field);
+      const items = this.char.getField(this.field);
+      this.items = Array.isArray(items) ? items : (items ? [items] : []);
     }
     if (this.template){
       this.templateMode=true;
-      let temp = document.querySelector(this.template);
+      let temp = (this.el.nativeElement.getRootNode() as Document | ShadowRoot).querySelector(this.template);
       this.templateString = temp?.innerHTML;
     }
     if(this.templatefields){
@@ -74,13 +77,9 @@ export class TableComponent implements OnInit {
 
   getTemplated(item: any){
     if(this.templateString){
-      let t = this.templateString;
-      for(let k of this.templateFields){
-        t = t.replaceAll('{{'+k+'}}', this.char.getFieldUtil(k,item));
-      }
-        let sd = this.ds.bypassSecurityTrustHtml(t);
-        console.log(sd)
-        return sd;
+      // Character data is untrusted: values are HTML-escaped before insertion.
+      const html = fillTemplate(this.templateString, this.templateFields, (k) => this.char.getFieldUtil(k, item));
+      return this.ds.bypassSecurityTrustHtml(html);
     }
     return null;
   }

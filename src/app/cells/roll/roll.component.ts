@@ -34,7 +34,7 @@ export class RollComponent implements ICellRendererAngularComp{
     //@ts-ignore
     this.ms.observe(this.params.data.aotm, this.params.colDef.field).subscribe(roll=>{
       if(this.tooltip){
-        this.tooltip.message=JSON.stringify(roll);
+        this.tooltip.message = (roll?.rolls ?? []).map((x: any) => x.value).join(', ') + (roll?.results?.outcome ? ' → ' + roll.results.outcome : '');
         this.tooltip.show();
         this.rolled = true;
         setTimeout(()=>{this.rolled = false}, 2000)
@@ -51,10 +51,13 @@ export class RollComponent implements ICellRendererAngularComp{
   }
 
   edit(){
-    const  vs = prompt('new value');
-    if(vs){
-      const v = parseInt(vs);
-      this.conn.sendCommand(this.params.colDef.cellRendererParams.partyId, this.params.data.aotm, {'op': 'set', 'value': v, 'field':this.params.colDef.field});
-    }
+    const vs = prompt('New value', String(this.value ?? ''));
+    if (vs === null || vs.trim() === '') return;
+    const v = parseInt(vs, 10);
+    if (isNaN(v)) return;
+    const field = this.params.colDef.field;
+    // The player's client applies and saves it; mirror it in the grid right away.
+    this.conn.sendCommand(this.params.colDef.cellRendererParams.partyId, this.params.data.aotm, {'op': 'set', 'value': v, 'field': field});
+    this.params.node?.setDataValue(field, v);
   }
 }
