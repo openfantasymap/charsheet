@@ -1,6 +1,4 @@
 import { EventEmitter, Injectable } from '@angular/core';
-//@ts-ignore
-import DiceBox from '@3d-dice/dice-box';
 import { GamerulesService } from './gamerules.service';
 
 const CONTAINER = '#dice-box';
@@ -29,11 +27,15 @@ export class DiceTowerService {
 
   private getBox(): Promise<any> {
     if (!this.box) {
-      const db = new DiceBox(CONTAINER, {
-        assetPath: '/assets/dice-box/',
-        offscreen: true,
+      // The dice engine (WebGL) loads with the first roll, not with the app.
+      //@ts-ignore
+      this.box = import('@3d-dice/dice-box').then(({ default: DiceBox }) => {
+        const db = new DiceBox(CONTAINER, {
+          assetPath: '/assets/dice-box/',
+          offscreen: true,
+        });
+        return db.init().then(() => db);
       });
-      this.box = db.init().then(() => db);
     }
     return this.box!;
   }

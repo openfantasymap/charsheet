@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+
+/* One Material theme, light, matching the paper: ink primary, seal-gold accent, stamp-red warn. */
+$ink: (
+  50: #f2efea, 100: #ddd6cb, 200: #c4b9a8, 300: #a69882, 400: #8a7b65, 500: #6b5e4b,
+  600: #544939, 700: #3d342a, 800: #2b241c, 900: #1e1a15,
+  A100: #ddd6cb, A200: #c4b9a8, A400: #8a7b65, A700: #3d342a,
+  contrast: (50: #1e1a15, 100: #1e1a15, 200: #1e1a15, 300: #1e1a15, 400: #fff, 500: #fff, 600: #fff, 700: #fff, 800: #fff, 900: #fff,
+    A100: #1e1a15, A200: #1e1a15, A400: #fff, A700: #fff),
+);
+$gold: (
+  50: #fbf5e3, 100: #f3e7c4, 200: #e8d49a, 300: #dcc06f, 400: #d1ae4c, 500: #c29a2e,
+  600: #a8841f, 700: #8c6a12, 800: #6e520c, 900: #4e3a07,
+  A100: #f3e7c4, A200: #e8d49a, A400: #d1ae4c, A700: #8c6a12,
+  contrast: (50: #1e1a15, 100: #1e1a15, 200: #1e1a15, 300: #1e1a15, 400: #1e1a15, 500: #1e1a15, 600: #1e1a15, 700: #fff, 800: #fff, 900: #fff,
+    A100: #1e1a15, A200: #1e1a15, A400: #1e1a15, A700: #fff),
+);
+$stamp: (
+  50: #fbeae7, 100: #f8e3de, 200: #eeb4ab, 300: #e08577, 400: #cf5a4a, 500: #b8382a,
+  600: #a3231a, 700: #8a1c14, 800: #70160f, 900: #520f0a,
+  A100: #f8e3de, A200: #eeb4ab, A400: #cf5a4a, A700: #8a1c14,
+  contrast: (50: #1e1a15, 100: #1e1a15, 200: #1e1a15, 300: #1e1a15, 400: #fff, 500: #fff, 600: #fff, 700: #fff, 800: #fff, 900: #fff,
+    A100: #1e1a15, A200: #1e1a15, A400: #fff, A700: #fff),
+);
+
+$typography: mat.define-typography-config(
+  $font-family: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+);
+$theme: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette($ink, 900, 700, 900),
+    accent: mat.define-palette($gold, 500, 300, 700),
+    warn: mat.define-palette($stamp, 600, 400, 800),
+  ),
+  typography: $typography,
+  density: 0,
+));
+
+@include mat.core();
+@include mat.all-component-themes($theme);
+@include mat.typography-hierarchy($typography);

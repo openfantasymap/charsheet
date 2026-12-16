@@ -1,0 +1,39 @@
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+/* One paper texture, very faint. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/assets/general/paper.webp');
+  opacity: .22;
+}
+h1, h2, h3 { font-family: var(--font-head); color: var(--ink); line-height: 1.2; margin: 0 0 .4em; font-weight: 700; }
+h1 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.01em; }
+h2 { font-size: clamp(20px, 2.6vw, 24px); }
+h3 { font-size: 18px; }
+p { margin: 0 0 .8em; }
+a { color: var(--gold-ink); text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+button, input, select, textarea { font: inherit; }
+img { max-width: 100%; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
+}
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 2000; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: var(--radius); }
+.skip-link:focus { top: 8px; color: #fff; }
+.spacer { flex: 1 1 1px; }
+
+/* The dice box (3D dice) over everything while rolling. */
+.dice-box-canvas { z-index: 100000; position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }

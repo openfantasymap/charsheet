@@ -1,0 +1,247 @@
+[
+ {
+  "id": "13th",
+  "name": "13th",
+  "tile": "/assets/templates/13th/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "7s1e",
+  "name": "7th Sea 1e",
+  "tile": "/assets/templates/7s1e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "7s2e",
+  "name": "7s2e",
+  "tile": "/assets/templates/7s2e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "armakitten",
+  "name": "Armakitten",
+  "tile": "/assets/templates/armakitten/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "atlantropa",
+  "name": "Atlantropa",
+  "tile": "/assets/templates/atlantropa/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "b68",
+  "name": "B68",
+  "tile": "/assets/templates/b68/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "bitd",
+  "name": "Blades in the Dark",
+  "tile": "/assets/templates/bitd/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [
+   "character"
+  ],
+  "external": ""
+ },
+ {
+  "id": "cbrpnk",
+  "name": "Cbrpnk",
+  "tile": "/assets/templates/cbrpnk/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "coc7",
+  "name": "Call of Cthulhu 7ed",
+  "tile": "/assets/templates/coc7/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "coriolis2e",
+  "name": "Star Trek Adventures 1ed.",
+  "tile": "/assets/templates/coriolis2e/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "cyberpunk_red",
+  "name": "Cyberpunk Red",
+  "tile": "/assets/templates/cyberpunk_red/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "degenesis",
+  "name": "Degenesis",
+  "tile": "/assets/templates/degenesis/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "deltagreen",
+  "name": "Star Trek Adventures 1ed.",
+  "tile": "/assets/templates/deltagreen/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "dnd35e",
+  "name": "Dnd35e",
+  "tile": "/assets/templates/dnd35e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "dnd4e",
+  "name": "Dnd4e",
+  "tile": "/assets/templates/dnd4e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "dnd5e",
+  "name": "D&D 5e",
+  "tile": "/assets/templates/dnd5e/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "drukmahora",
+  "name": "Star Trek Adventures 1ed.",
+  "tile": "/assets/templates/drukmahora/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "fallout",
+  "name": "Star Trek Adventures 1ed.",
+  "tile": "/assets/templates/fallout/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "granmeccanismo",
+  "name": "Granmeccanismo",
+  "tile": "/assets/templates/granmeccanismo/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "greenoaks",
+  "name": "Greenoaks",
+  "tile": "/assets/templates/greenoaks/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "lnf",
+  "name": "Lnf",
+  "tile": "/assets/templates/lnf/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "mothership1e",
+  "name": "Mothership1e",
+  "tile": "/assets/templates/mothership1e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "nocturne",
+  "name": "Blades in the Dark",
+  "tile": "/assets/templates/nocturne/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "pf1e",
+  "name": "Pf1e",
+  "tile": "/assets/templates/pf1e/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "snv",
+  "name": "Scum and Villainy",
+  "tile": "/assets/templates/snv/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": ""
+ },
+ {
+  "id": "sta1e",
+  "name": "Star Trek Adventures 1ed.",
+  "tile": "/assets/templates/sta1e/tile.webp",
+  "sheets": [
+   "character",
+   "starship"
+  ],
+  "guided": [],
+  "external": "https://sta.bcholmes.org/"
+ },
+ {
+  "id": "sta2e",
+  "name": "Star Trek Adventures 2ed.",
+  "tile": "/assets/templates/sta2e/tile.webp",
+  "sheets": [],
+  "guided": [],
+  "external": "https://sta.bcholmes.org/"
+ },
+ {
+  "id": "vtm5",
+  "name": "Vampire the Masquerade 5",
+  "tile": "/assets/templates/vtm5/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [],
+  "external": ""
+ }
+]

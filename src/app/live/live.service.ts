@@ -6,7 +6,7 @@ import { AuthenticationService } from '../auth.service';
 import { ConfigService } from '../config.service';
 import { LiveTable } from './live-table';
 import { SlotBook } from './slots';
-import { createParty, deviceFromJwk, invite, makeDeviceKeys, takeSeat } from './tabula/index.js';
+import { createParty, deviceFromJwk, invite, makeDeviceKeys, partyOf, takeSeat } from './tabula/index.js';
 
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -164,12 +164,26 @@ export class LiveService {
     const mine = t.seats.find((s) => s.character === characterId);
     if (!mine?.invite) return null;
     const http = { url: t.server, token: () => this.token() };
+    // Already ours (a reload)? Then the invite is spent: don't spend it again (the server would
+    // answer 403). Remembered on this device; else asked of the party as we see it.
+    const key = `aotm:tabula-seated:${t.party}:${characterId}`;
+    try { if (localStorage.getItem(key) === mine.seat) return mine.seat; } catch { /* ask the server */ }
+    try {
+      const party: any = await partyOf({ ...http, pid: t.party });
+      if ((party?.you?.seats || []).includes(mine.seat)) {
+        try { localStorage.setItem(key, mine.seat || ''); } catch { /* fine */ }
+        return mine.seat;
+      }
+    } catch (e: any) {
+      if (e?.status === undefined) throw e; // the server is not there: offline
+    }
     try {
       await takeSeat({ ...http, invite: mine.invite, character: { id: characterId, format: character.format, rev: 0, name: String(character.name || '').slice(0, 300) } });
     } catch (e: any) {
       // A spent invite: the seat is already ours (a reload), or someone else's (they said so).
       if (e?.status !== 403 && e?.status !== 409) throw e;
     }
+    try { localStorage.setItem(key, mine.seat || ''); } catch { /* fine */ }
     return mine.seat;
   }
 }

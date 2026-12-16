@@ -1,1 +1,2 @@
-<span>{{value}} <!--<mat-icon *ngIf="modal" (click)="showModal()">info</mat-icon>--></span>
+<span *ngIf="!editable">{{ value }}</span><span *ngIf="editable" class="cs-edit" role="textbox" [attr.aria-label]="label" contenteditable="plaintext-only" spellcheck="false"
+  (blur)="commit($event)" (keydown.enter)="$any($event.target).blur(); $event.preventDefault()" [textContent]="value ?? ''"></span>

@@ -1,37 +1,41 @@
-import { Component } from '@angular/core';
-import { MatButton, MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterModule } from '@angular/router';
-import { PartyService } from '../party.service';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { AotmService } from '../aotm.service';
+import { TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { errorText, StateComponent } from '../ui/state.component';
+import { SystemsService } from '../systems.service';
 
+/** Missions: the parties I run, sit in or asked to join, as mission files with my role. */
 @Component({
   selector: 'app-party-list',
   standalone: true,
-  imports: [MatButtonModule, MatToolbarModule, MatIconModule, MatListModule, RouterModule, CommonModule],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent],
   templateUrl: './party-list.component.html',
-  styleUrl: './party-list.component.scss'
 })
-export class PartyListComponent {
-  chars: any[] = [];
-  constructor(
-    private p: PartyService
-  ){
-  }
-  ngOnInit(){
-    
-    this.p.getList().subscribe((data:any)=>{
-      this.chars = data;
-    })
+export class PartyListComponent implements OnInit {
+  parties: any[] | null = null;
+  error = '';
+
+  constructor(private aotm: AotmService, private i18n: I18nService) {}
+
+  ngOnInit() {
+    this.load();
   }
 
-  altImg(event:ErrorEvent, path:string){
-    if (event.target)
-    (event.target as HTMLImageElement).src= path;
-    console.log(event, path);
-
+  load() {
+    this.error = '';
+    this.parties = null;
+    this.aotm.getParties().subscribe({
+      next: (list) => (this.parties = list),
+      error: (e) => (this.error = errorText(e, (k, p) => this.i18n.t(k, p))),
+    });
   }
 
+  tile(game: string) {
+    return SystemsService.tile(game);
+  }
 }

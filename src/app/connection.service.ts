@@ -1,13 +1,16 @@
 import { EventEmitter, Injectable } from '@angular/core';
-import { IMqttMessage, MqttService } from 'ngx-mqtt';
-import { Observable } from 'rxjs';
+import type { IMqttMessage, MqttService } from 'ngx-mqtt';
+import { from, Observable, switchMap } from 'rxjs';
 import { ConfigService } from './config.service';
 
 /**
- * Live table protocol over MQTT. Topics (under config.mqtt.topicRoot):
+ * The old channel (MQTT). Topics (under config.mqtt.topicRoot):
  *   parties/{party}/chat         {op:'msg', mode, msg, sender} | {op:'roll', character, field, result}
  *   parties/{party}/status       {status:'up'|'down'|'join', character, data?}
  *   parties/{party}/{character}  GM → player commands: {op:'roll'|'forceroll', field} | {op:'set', field, value} | {op:'msg', ...}
+ *
+ * The MQTT client is loaded and connected only when a party on the old channel needs it
+ * (its master view or a sheet opened from it): no broker connection on other pages.
  *
  * NOTE: the default broker is public and unauthenticated; anyone who knows a party id can
  * read and publish. Point config.mqtt at a private broker with auth before real use.
@@ -17,18 +20,38 @@ import { ConfigService } from './config.service';
 })
 export class ConnectionService {
   private obs: Map<string, EventEmitter<any>> = new Map<string, EventEmitter<any>>();
+  private client?: Promise<MqttService>;
 
-  constructor(
-    private mqtt: MqttService,
-    private config: ConfigService,
-  ) {}
+  constructor(private config: ConfigService) {}
+
+  /** The MQTT client, loaded and connected on first use. */
+  private mqtt(): Promise<MqttService> {
+    if (!this.client) {
+      this.client = import('ngx-mqtt').then(({ MqttService }) => {
+        const m = this.config.config.mqtt;
+        const svc = new MqttService({ connectOnCreate: false });
+        svc.connect({ hostname: m.hostname, port: m.port, path: m.path, protocol: m.protocol });
+        return svc;
+      });
+    }
+    return this.client;
+  }
+
+  /** Whether the old channel was opened on this page (sheets publish only then). */
+  get open(): boolean {
+    return !!this.client;
+  }
 
   private party(partyId: string, ...rest: string[]) {
     return this.config.topic('parties', partyId, ...rest);
   }
 
   private publish(topic: string, payload: any) {
-    this.mqtt.unsafePublish(topic, JSON.stringify(payload));
+    this.mqtt().then((m) => m.unsafePublish(topic, JSON.stringify(payload)));
+  }
+
+  private observeTopic(topic: string): Observable<IMqttMessage> {
+    return from(this.mqtt()).pipe(switchMap((m) => m.observe(topic)));
   }
 
   sendMessage(partyId: string, mode: string, sender: string, receiver: string | undefined, msg: string | null) {
@@ -41,11 +64,11 @@ export class ConnectionService {
   }
 
   getChatConnection(charId: string, partyId: string): Observable<IMqttMessage> {
-    return this.mqtt.observe(this.party(partyId, 'chat'));
+    return this.observeTopic(this.party(partyId, 'chat'));
   }
 
   getStatusConnection(partyId: string): Observable<IMqttMessage> {
-    return this.mqtt.observe(this.party(partyId, 'status'));
+    return this.observeTopic(this.party(partyId, 'status'));
   }
 
   sendRoll(characterId: string, partyId: string, field: string, result: any) {
@@ -70,11 +93,11 @@ export class ConnectionService {
   }
 
   getMasterConnection(charId: string, partyId: string): Observable<IMqttMessage> {
-    return this.mqtt.observe(this.party(partyId, charId));
+    return this.observeTopic(this.party(partyId, charId));
   }
 
   disconnect(characterId: string, partyId: string) {
-    this.publish(this.party(partyId, 'status'), { status: 'down', character: characterId });
+    if (this.client) this.publish(this.party(partyId, 'status'), { status: 'down', character: characterId });
   }
 
   ping(characterId: string, partyId: string) {

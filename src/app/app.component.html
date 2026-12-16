@@ -1,21 +1,68 @@
-<div id="dice-box" [class.active]="dstatus" (click)="closeDice()"></div>
-<mat-toolbar>
-    <img class="logo" src="/assets/aotm/icon.webp" routerLink="/agent">
-    <span class="spacer26"></span>
-    <button mat-button routerLink="/sheets">Archive</button>
-    <button class="lcompact" mat-button routerLink="/create">+</button>
-    <button mat-button routerLink="/parties">Missions</button>
-    <button class="lcompact" mat-button routerLink="/parties/create">+</button>
-    <button mat-button [disabled]="true" routerLink="/vault">Vault</button>
-    <span class="spacer"></span>
-    <ng-container *ngIf="auth.authenticated; else loginBtn">
-      <img *ngIf="user?.username" class="avatar" ngxGravatar [email]="user.username" routerLink="/agent" />
-      <button *ngIf="auth.disabled" mat-button (click)="auth.switchDevUser()" title="Test mode, no login: click to act as another user">Test user: {{ auth.devUser }}</button>
-      <button *ngIf="!auth.disabled" mat-button (click)="logout()">Logout</button>
-    </ng-container>
-    <ng-template #loginBtn><button mat-button (click)="login()">Login</button></ng-template>
-  </mat-toolbar>
+<a class="skip-link" href="#main">{{ 'shell.skip' | t }}</a>
+<div id="dice-box" [class.active]="dstatus" (click)="closeDice()" aria-hidden="true"></div>
 
-<router-outlet>
+<header class="topbar">
+  <a class="brand" routerLink="/" [attr.aria-label]="'shell.home' | t">
+    <img src="/assets/aotm/seal-96.webp" width="40" height="40" alt="">
+    <span class="brand-name"><span class="brand-short">AOTM</span><span class="brand-long">{{ 'shell.brandLong' | t }}</span></span>
+  </a>
 
-</router-outlet>
+  <nav class="mainnav" *ngIf="auth.authenticated" [attr.aria-label]="'shell.nav' | t">
+    <a routerLink="/sheets" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <mat-icon aria-hidden="true">folder_shared</mat-icon>
+      <span><span class="theme-word">{{ 'nav.archive' | t }}</span> · {{ 'nav.characters' | t }}</span>
+    </a>
+    <a routerLink="/parties" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <mat-icon aria-hidden="true">assignment</mat-icon>
+      <span><span class="theme-word">{{ 'nav.missions' | t }}</span> · {{ 'nav.parties' | t }}</span>
+    </a>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <button mat-flat-button color="accent" class="new-btn" *ngIf="auth.authenticated" [matMenuTriggerFor]="newMenu">
+    <mat-icon>add</mat-icon> {{ 'shell.new' | t }}
+  </button>
+  <mat-menu #newMenu="matMenu">
+    <a mat-menu-item routerLink="/sheets/new"><mat-icon>person_add</mat-icon>{{ 'action.newCharacter' | t }}</a>
+    <a mat-menu-item routerLink="/import"><mat-icon>upload_file</mat-icon>{{ 'action.importCharacter' | t }}</a>
+    <a mat-menu-item routerLink="/parties/new"><mat-icon>group_add</mat-icon>{{ 'action.newParty' | t }}</a>
+  </mat-menu>
+
+  <button mat-button class="lang-btn" [matMenuTriggerFor]="langMenu" [attr.aria-label]="'shell.language' | t">
+    <mat-icon>translate</mat-icon> <span class="lang-code">{{ i18n.lang().toUpperCase() }}</span>
+  </button>
+  <mat-menu #langMenu="matMenu">
+    <button mat-menu-item *ngFor="let l of langs" (click)="i18n.use(l.id)" [attr.aria-checked]="i18n.choice === l.id" role="menuitemradio" [attr.lang]="l.id">
+      <mat-icon>{{ i18n.choice === l.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ l.label }}
+    </button>
+    <button mat-menu-item (click)="i18n.use('')" role="menuitemradio" [attr.aria-checked]="!i18n.choice">
+      <mat-icon>{{ !i18n.choice ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ 'shell.langBrowser' | t }}
+    </button>
+  </mat-menu>
+
+  <ng-container *ngIf="auth.authenticated; else signIn">
+    <button class="avatar" [matMenuTriggerFor]="userMenu" [attr.aria-label]="'shell.userMenu' | t">{{ session.initials() }}</button>
+    <mat-menu #userMenu="matMenu">
+      <div class="menu-who" *ngIf="session.me() as me">{{ me.name }}<small *ngIf="auth.disabled">{{ 'shell.testUser' | t: { name: auth.devUser } }}</small></div>
+      <a mat-menu-item routerLink="/agent"><mat-icon>badge</mat-icon>{{ 'shell.idCard' | t }}</a>
+      <a mat-menu-item routerLink="/"><mat-icon>dashboard</mat-icon>{{ 'shell.dashboard' | t }}</a>
+      <button mat-menu-item *ngIf="auth.disabled" (click)="auth.switchDevUser()"><mat-icon>switch_account</mat-icon>{{ 'shell.switchUser' | t }}</button>
+      <button mat-menu-item *ngIf="!auth.disabled" (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>
+    </mat-menu>
+  </ng-container>
+  <ng-template #signIn>
+    <button mat-flat-button color="primary" (click)="login()">{{ 'action.signIn' | t }}</button>
+  </ng-template>
+</header>
+
+<main id="main" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>
+
+<nav class="bottomnav" *ngIf="auth.authenticated" [attr.aria-label]="'shell.nav' | t">
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"><mat-icon aria-hidden="true">home</mat-icon><span>{{ 'nav.home' | t }}</span></a>
+  <a routerLink="/sheets" routerLinkActive="active" ariaCurrentWhenActive="page"><mat-icon aria-hidden="true">folder_shared</mat-icon><span>{{ 'nav.characters' | t }}</span></a>
+  <a routerLink="/parties" routerLinkActive="active" ariaCurrentWhenActive="page"><mat-icon aria-hidden="true">assignment</mat-icon><span>{{ 'nav.parties' | t }}</span></a>
+  <button type="button" [matMenuTriggerFor]="newMenu"><mat-icon aria-hidden="true">add_circle</mat-icon><span>{{ 'shell.new' | t }}</span></button>
+</nav>

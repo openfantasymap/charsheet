@@ -1,87 +1,88 @@
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { PartyService } from '../party.service';
-import { CharacterService } from '../character.service';
-import { Subscription } from 'rxjs';
-import { ConnectionService } from '../connection.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AotmService } from '../aotm.service';
+import { TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { errorText, StateComponent } from '../ui/state.component';
+import { SystemsService } from '../systems.service';
 
+/**
+ * The join page (the invite link / QR code): the party in short, how players get in, and the
+ * characters to sit with (pregens, or my own for this game), or "create one for this party".
+ */
 @Component({
   selector: 'app-party-join',
   standalone: true,
-  imports: [MatToolbarModule, MatButtonModule, MatIconModule, CommonModule, RouterModule, MatListModule],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent],
   templateUrl: './party-join.component.html',
-  styleUrl: './party-join.component.scss'
 })
-export class PartyJoinComponent {
-
-  partyId: string = "";
+export class PartyJoinComponent implements OnInit {
+  partyId = '';
   party: any;
-  partysub?: Subscription;
-  chars: any[] = [];
-  pchars: any[] = [];
-  error?: string;
+  pregens: any[] = [];
+  mine: any[] = [];
+  error = '';
+  joinError = '';
   joining?: string;
-  constructor(
-    private ar: ActivatedRoute,
-    private p: PartyService,
-    private c: CharacterService,
-    private r: Router,
-    private conn: ConnectionService,
-    private aotm: AotmService,
-  ){
-    const pid = ar.snapshot.paramMap.get('party');
-    if(pid){
-      this.partyId = pid;
-    }
-  } 
-  
-  altImg(event:ErrorEvent, path:string){
-    if (event.target)
-    (event.target as HTMLImageElement).src= path;
-    console.log(event, path);
 
+  constructor(ar: ActivatedRoute, private aotm: AotmService, private router: Router, private i18n: I18nService) {
+    this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
-  
-  ngOnInit(){
-    this.p.getParty(this.partyId).subscribe({
-      next: (data: any) => {
-        this.party = data;
-        for (const pp of this.party.pregens) {
-          this.c.peekCharacter(pp).subscribe(cdata => this.pchars.push(cdata));
-        }
-        if (this.party.bringyourownchar) {
-          // Your own characters for this game.
-          this.aotm.getCharactersFor(this.party.game).subscribe(list => this.chars = list);
-        }
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.error = '';
+    this.aotm.getParty(this.partyId).subscribe({
+      next: (p) => {
+        this.party = p;
+        this.i18n.setTitle('title.joinParty', { name: p.name });
+        forkJoin({
+          pregens: p.pregens?.length ? forkJoin(p.pregens.map((id: string) => this.aotm.getCharacters(id).pipe(catchError(() => of(null))))) : of([]),
+          mine: p.bringyourownchar ? this.aotm.getCharactersFor(p.game).pipe(catchError(() => of([]))) : of([]),
+        }).subscribe(({ pregens, mine }) => {
+          this.pregens = (pregens as any[]).filter(Boolean);
+          const taken = new Set([...(p.my_seats || []), ...(p.my_pending || [])]);
+          this.mine = (mine as any[]).filter((c) => !taken.has(c.id));
+        });
       },
-      error: () => this.error = 'This party does not exist or the link is wrong.',
+      error: (e) => (this.error = e?.status === 404 ? this.i18n.t('join.notFound') : errorText(e, (k, x) => this.i18n.t(k, x))),
     });
   }
 
-  idOf(char: any): string {
-    return char.aotm || char.id;
+  get status(): 'master' | 'seated' | 'pending' | 'full' | 'open' {
+    const p = this.party;
+    if (p.is_master) return 'master';
+    if (p.my_seats?.length) return 'seated';
+    if (p.my_pending?.length) return 'pending';
+    if ((p.players?.length || 0) >= p.hardMaxPlayers) return 'full';
+    return 'open';
   }
 
-  joinChar(char: any){
-    const id = this.idOf(char);
+  tile(game: string) {
+    return SystemsService.tile(game);
+  }
+
+  join(char: any) {
+    const id = char.aotm || char.id;
     this.joining = id;
-    this.error = undefined;
-    this.p.join(this.partyId, id).subscribe({
-      next: () => {
-        this.conn.joinParty(id, this.partyId, { aotm: id, name: char.name });
-        this.r.navigate(['/parties', this.partyId, id]);
+    this.joinError = '';
+    this.aotm.joinParty(this.partyId, id).subscribe({
+      next: (p: any) => {
+        if ((p.players || []).includes(id)) this.router.navigate(['/parties', this.partyId, id]);
+        else this.router.navigate(['/parties', this.partyId]); // waiting for the master
       },
       error: (e) => {
         this.joining = undefined;
-        this.error = e?.error?.detail || 'Could not join the party.';
+        this.joinError = errorText(e, (k, x) => this.i18n.t(k, x));
       },
     });
   }
-
 }

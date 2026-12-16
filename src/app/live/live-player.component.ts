@@ -4,13 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { t } from '../i18n/i18n';
+import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CharacterService } from '../character.service';
 import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
 import { rollSlot, Slot, SlotBook } from './slots';
 import { applyEntries, effectsOn } from './holder';
-import { describe, forSeat, Line, Names, State, stateFor } from './messages';
+import { describe, forSeat, Line, Names, State, stateFor, stripAsks } from './messages';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -34,7 +36,7 @@ interface Card extends Line {
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe],
   templateUrl: './live-player.component.html',
 })
 export class LivePlayerComponent implements OnDestroy {
@@ -47,7 +49,11 @@ export class LivePlayerComponent implements OnDestroy {
   book?: SlotBook;
   live?: LiveTable;
   seat = '';
-  status = 'Joining the table…';
+  status = t('live.joining');
+  /** The live table could not be reached: retrying on its own, and a Retry button. */
+  offline = false;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private game = '';
   cards: Card[] = [];
   history: Card[] = [];
   showHistory = false;
@@ -80,6 +86,10 @@ export class LivePlayerComponent implements OnDestroy {
   private get dismissKey() { return `aotm:live-dismissed:${this.partyId}:${this.charId}`; }
 
   async start(game: string) {
+    this.game = game;
+    clearTimeout(this.retryTimer);
+    this.offline = false;
+    this.status = t('live.joining');
     try {
       const saved = JSON.parse(localStorage.getItem(this.dismissKey) || '[]');
       if (Array.isArray(saved)) this.dismissed = new Set(saved.slice(-500));
@@ -88,7 +98,7 @@ export class LivePlayerComponent implements OnDestroy {
       this.book = await this.liveSvc.book(game);
       const sheet = this.char.getData();
       const seat = await this.liveSvc.sit(this.link, this.charId, { format: this.book.formatIdOf(sheet), name: sheet?.name || '' });
-      if (!seat) { this.status = 'The master has not given this character a seat at the live table yet: ask them to open their master view.'; return; }
+      if (!seat) { this.status = t('live.noSeat'); return; }
       this.live = await this.liveSvc.open(this.link, this.book.model);
       this.seat = this.live.seats.find((s: any) => s.character?.id === this.charId)?.seat || seat;
       this.char.guard = (field, value, old) => this.onEdit(field, value, old);
@@ -98,22 +108,37 @@ export class LivePlayerComponent implements OnDestroy {
       this.askSlot = this.askable[0]?.id || '';
       await this.process();
     } catch (e: any) {
-      this.status = `Could not join the live table: ${e?.body?.why || e?.message || e}`;
+      if (e?.status === undefined) {
+        // The server is not there (offline, restarting): say so plainly and try again.
+        this.offline = true;
+        this.status = t('live.offline');
+        this.retryTimer = setTimeout(() => this.retry(), 15000);
+      } else this.status = t('live.couldNotJoin', { why: e?.body?.why || e?.message || String(e) });
     }
   }
 
+  /** Tries the live table again (the Retry button, or every 15 s while offline). */
+  retry() {
+    if (this.live && this.live.status !== 'error') return;
+    this.subs.forEach((x) => x.unsubscribe());
+    this.subs = [];
+    this.live?.close();
+    this.live = undefined;
+    this.start(this.game);
+  }
+
   private statusText(s: string): string {
-    return s === 'live' ? 'Live table' : s === 'reconnecting' ? 'Reconnecting… (changes wait in the log)' : s === 'error' ? `Live table: ${this.live?.error}` : `Live table: ${s}`;
+    return s === 'live' ? t('glossary.liveTable') : s === 'reconnecting' ? t('live.reconnecting') : s === 'error' ? t('live.errorStatus', { why: this.live?.error || '' }) : t('live.statusOther', { status: s });
   }
 
   readonly names: Names = {
     seat: (seat: string) => {
       const s = this.live?.seats.find((x: any) => x.seat === seat);
-      return seat === this.seat ? 'You' : s?.character?.name || s?.user || seat;
+      return seat === this.seat ? t('msg.you') : s?.character?.name || s?.user || seat;
     },
-    character: (cid: string) => (cid === this.charId ? 'you' : this.live?.seats.find((x: any) => x.character?.id === cid)?.character?.name || cid),
+    character: (cid: string) => (cid === this.charId ? t('msg.youLower') : this.live?.seats.find((x: any) => x.character?.id === cid)?.character?.name || cid),
     slot: (id: string) => this.book?.slot(id)?.label || id,
-    master: 'The master',
+    get master() { return t('msg.theMaster'); },
   };
 
   private schedule() {
@@ -188,12 +213,12 @@ export class LivePlayerComponent implements OnDestroy {
       if (e.type === 'event.raise' || e.type === 'resource.transfer') {
         if (e.mode === 'propose') {
           c.kind = 'request';
-          c.text = `You asked: ${l.text.replace(/^asks: /, '')}`;
+          c.text = t('live.youAsked', { what: stripAsks(l.text) });
           c.state = stateFor(e, this.seat, live.receipts, live.decisions);
         } else {
           c.kind = 'change';
           c.state = (live.receipts.get(e.id)?.get(`seat:${this.seat}`) as State) || 'sent';
-          c.text = l.text.replace(/ → you$/, '');
+          c.text = l.text.endsWith(` → ${t('msg.youLower')}`) ? l.text.slice(0, -(` → ${t('msg.youLower')}`).length) : l.text;
           c.why = this.opened.get(`why:${e.id}`);
         }
       } else if (e.type === 'roll.request') {
@@ -201,7 +226,7 @@ export class LivePlayerComponent implements OnDestroy {
         c.slot = this.book?.slot(e.body.check?.slot);
         c.dc = e.body.dc;
         c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && x.from?.seat === this.seat);
-        c.text = `Roll ${e.body.check?.label || c.slot?.label || ''}${e.body.dc !== undefined ? ` (DC ${e.body.dc})` : ''}`;
+        c.text = t('msg.roll', { name: e.body.check?.label || c.slot?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
       } else if (e.type === 'roll.result') {
         if (e.body.request) continue; // shown on its request's card
         c.kind = 'result';
@@ -212,12 +237,13 @@ export class LivePlayerComponent implements OnDestroy {
         if (c.sealed && !this.opened.has(e.id)) this.openSealed(e);
       } else if (e.type === 'accept' || e.type === 'reject') {
         c.kind = 'decision';
-        c.text = e.type === 'accept' ? `The master accepted your request: ${describe(live.byId.get(e.body.ref), this.names)?.text.replace(/^asks: /, '') || ''}` : `The master refused your request: ${describe(live.byId.get(e.body.ref), this.names)?.text.replace(/^asks: /, '') || ''}`;
+        c.text = t(e.type === 'accept' ? 'live.masterAccepted' : 'live.masterRefused', { what: stripAsks(describe(live.byId.get(e.body.ref), this.names)?.text || '') });
       }
-      if (l.who === 'The master' && c.kind === 'change') {
+      if (l.who === this.names.master && c.kind === 'change') {
+        const give = t('msg.give', { what: '' }); const take = t('msg.take', { what: '' });
         c.text = e.type === 'resource.transfer'
-          ? c.text.replace(/^Give: /, 'The master gives you: ').replace(/^Take: /, 'The master takes: ')
-          : `The master: ${c.text}`;
+          ? (c.text.startsWith(give) ? t('live.masterGives', { what: c.text.slice(give.length) }) : c.text.startsWith(take) ? t('live.masterTakes', { what: c.text.slice(take.length) }) : c.text)
+          : t('live.masterSays', { what: c.text });
       }
       c.fresh = Date.parse(e.auth?.at || e.at?.real || '') > this.shownAt - 60_000;
       lines.push(c);
@@ -232,9 +258,9 @@ export class LivePlayerComponent implements OnDestroy {
       // openHandout gives { content, salt } (the salt is for a later reveal).
       const r = await this.live!.open(e);
       const content = r?.content ?? r;
-      this.opened.set(e.id, typeof content?.text === 'string' ? content.text : content ? JSON.stringify(content) : 'This handout was not sealed for this device: the master can send it again.');
+      this.opened.set(e.id, typeof content?.text === 'string' ? content.text : content ? JSON.stringify(content) : t('live.notSealedHere'));
     } catch {
-      this.opened.set(e.id, 'This handout could not be opened on this device.');
+      this.opened.set(e.id, t('live.cantOpen'));
     }
     this.zone.run(() => this.buildCards());
   }
@@ -247,17 +273,17 @@ export class LivePlayerComponent implements OnDestroy {
 
   /** "That's wrong": a dispute receipt on the entry and a message to the master about it. */
   async dispute(c: Card) {
-    const text = this.disputeText.trim() || 'That is wrong.';
+    const text = this.disputeText.trim() || t('live.thatIsWrong');
     this.busy = true;
     try {
       const to = ['master', `seat:${this.seat}`];
       await this.live!.send('receipt', { refs: [c.id], state: 'disputed', character: this.charId, why: text.slice(0, 4000) }, { to });
-      await this.live!.send('chat.message', { text: `That's wrong (${c.text}): ${text}`.slice(0, 2000), re: c.id }, { to });
-      this.sb.open('Sent to the master.', 'OK', { duration: 3000 });
+      await this.live!.send('chat.message', { text: t('live.disputeMsg', { what: c.text, text }).slice(0, 2000), re: c.id }, { to });
+      this.sb.open(t('live.sentToMaster'), t('action.ok'), { duration: 3000 });
       this.disputing = '';
       this.disputeText = '';
     } catch (e: any) {
-      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+      this.sb.open(t('live.notSent', { why: e?.body?.why || e?.message || '' }), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = false;
     }
@@ -280,7 +306,7 @@ export class LivePlayerComponent implements OnDestroy {
         total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
       }, { to: ['table'], causes: [e.id] });
     } catch (x: any) {
-      this.sb.open(`Not sent: ${x?.body?.why || x?.message}`, 'OK', { duration: 6000 });
+      this.sb.open(t('live.notSent', { why: x?.body?.why || x?.message || '' }), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = false;
     }
@@ -323,9 +349,9 @@ export class LivePlayerComponent implements OnDestroy {
       await this.ask([this.book.effect(slot, action as any, this.charId)], this.askWhy.trim());
       this.showAsk = false;
       this.askWhy = '';
-      this.sb.open('Sent to the master: it applies when they accept it.', 'OK', { duration: 4000 });
+      this.sb.open(t('live.askSent'), t('action.ok'), { duration: 4000 });
     } catch (e: any) {
-      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+      this.sb.open(t('live.notSent', { why: e?.body?.why || e?.message || '' }), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = false;
     }
@@ -340,7 +366,7 @@ export class LivePlayerComponent implements OnDestroy {
       this.chatText = '';
       this.showChat = false;
     } catch (e: any) {
-      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+      this.sb.open(t('live.notSent', { why: e?.body?.why || e?.message || '' }), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = false;
     }
@@ -362,9 +388,9 @@ export class LivePlayerComponent implements OnDestroy {
       if (!Number.isFinite(delta) || delta === 0) return false;
       effect = book.effect(slot, { op: 'adjust', delta }, this.charId);
     } else return true;
-    this.ask([effect], 'Changed on my sheet').then(
-      () => this.sb.open(`${slot.label}: sent to the master as a request. It changes when they accept it.`, 'OK', { duration: 5000 }),
-      (e) => this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 }),
+    this.ask([effect], t('live.changedOnSheet')).then(
+      () => this.sb.open(t('live.editBecameRequest', { name: slot.label }), t('action.ok'), { duration: 5000 }),
+      (e) => this.sb.open(t('live.notSent', { why: e?.body?.why || e?.message || '' }), t('action.ok'), { duration: 6000 }),
     );
     setTimeout(() => this.rerender.emit(), 0);
     return false;
@@ -375,7 +401,7 @@ export class LivePlayerComponent implements OnDestroy {
     const b = this.book; const sheet = this.char.getData();
     if (!b || !sheet) return [];
     return b.slots.filter((s) => s.kind === 'counter' || s.kind === 'track' || (s.kind === 'flag' && b.read(sheet, s)) || s.kind === 'list')
-      .map((s) => ({ label: s.label, value: s.kind === 'flag' ? 'on' : b.display(sheet, s) }))
+      .map((s) => ({ label: s.label, value: s.kind === 'flag' ? t('live.on') : b.display(sheet, s) }))
       .filter((x) => x.value !== '—');
   }
 
@@ -383,6 +409,7 @@ export class LivePlayerComponent implements OnDestroy {
 
   ngOnDestroy() {
     clearTimeout(this.timer);
+    clearTimeout(this.retryTimer);
     this.subs.forEach((s) => s.unsubscribe());
     if (this.char.guard) this.char.guard = undefined;
     this.live?.close();

@@ -1,46 +1,31 @@
 import { Routes } from '@angular/router';
-import { CharViewComponent } from './char-view/char-view.component';
-import { CharListComponent } from './char-list/char-list.component';
-import { DefaultComponent } from './default/default.component';
-import { PartyListComponent } from './party-list/party-list.component';
-import { PartyDetailComponent } from './party-detail/party-detail.component';
-import { PartyMasterComponent } from './party-master/party-master.component';
-import { PartyJoinComponent } from './party-join/party-join.component';
-import { CharCreationComponent } from './char-creation/char-creation.component';
-import { AddDialogComponent } from './add-dialog/add-dialog.component';
-import { CharImporterComponent } from './char-importer/char-importer.component';
-import { CreatePartyComponent } from './create-party/create-party.component';
-import { AuthcallbackComponent } from './authcallback/authcallback.component';
 import { AuthGuard } from './auth.guard';
-import { IndexComponent } from './index/index.component';
-import { SheetEditorComponent } from './sheet-editor/sheet-editor.component';
 
+/** Every page loads on demand; `title` is a translation key (see i18n/title.strategy.ts). */
 export const routes: Routes = [
-    {path: 'parties/create', component: CreatePartyComponent, canActivate: [AuthGuard]},
-    {path: 'parties/:party/master', component: PartyMasterComponent, canActivate: [AuthGuard]},
-    {path: 'parties/:party', component: PartyDetailComponent, canActivate: [AuthGuard]},
-    {path: 'parties/:party/join', component: PartyJoinComponent, canActivate: [AuthGuard]},
-    {path: 'parties/:party/:character', component: CharViewComponent},
-    {path: 'parties', component: PartyListComponent, canActivate: [AuthGuard]},
-    
-    {path: 'sheets/:character', component: CharViewComponent, canActivate: [AuthGuard]},
-    {path: 'sheets', component: CharListComponent, canActivate: [AuthGuard]},
+  { path: '', title: 'title.home', loadComponent: () => import('./index/index.component').then((m) => m.IndexComponent) },
 
-    {path: 'create/:game/:type', component: CharCreationComponent, canActivate: [AuthGuard]},
-    {path: 'create/:game', component: CharCreationComponent, canActivate: [AuthGuard]},
-    {path: 'create', component: AddDialogComponent, canActivate: [AuthGuard]},
-    
-    {path: 'editor/:game/:ttype', component: SheetEditorComponent},
-    
-    {path: 'import', component: CharImporterComponent, canActivate: [AuthGuard]},
-    {path: 'agent', component: DefaultComponent, canActivate: [AuthGuard]},
-    
-    { 
-        path: 'auth/callback',
-        redirectTo: 'agent'
-    },
+  // The archive: characters ("dossiers").
+  { path: 'sheets', title: 'title.archive', canActivate: [AuthGuard], loadComponent: () => import('./char-list/char-list.component').then((m) => m.CharListComponent) },
+  { path: 'sheets/new', title: 'title.newCharacter', canActivate: [AuthGuard], loadComponent: () => import('./add-dialog/add-dialog.component').then((m) => m.AddDialogComponent) },
+  { path: 'sheets/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
+  { path: 'create/:game/:type', title: 'title.creation', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/char-creation.component').then((m) => m.CharCreationComponent) },
+  { path: 'create/:game', redirectTo: 'sheets/new' },
+  { path: 'create', redirectTo: 'sheets/new' },
+  { path: 'import', title: 'title.import', canActivate: [AuthGuard], loadComponent: () => import('./char-importer/char-importer.component').then((m) => m.CharImporterComponent) },
 
-    
+  // Missions: parties.
+  { path: 'parties', title: 'title.missions', canActivate: [AuthGuard], loadComponent: () => import('./party-list/party-list.component').then((m) => m.PartyListComponent) },
+  { path: 'parties/new', title: 'title.newParty', canActivate: [AuthGuard], loadComponent: () => import('./create-party/create-party.component').then((m) => m.CreatePartyComponent) },
+  { path: 'parties/create', redirectTo: 'parties/new' },
+  { path: 'parties/:party', title: 'title.party', canActivate: [AuthGuard], loadComponent: () => import('./party-detail/party-detail.component').then((m) => m.PartyDetailComponent) },
+  { path: 'parties/:party/master', title: 'title.master', canActivate: [AuthGuard], loadComponent: () => import('./party-master/party-master.component').then((m) => m.PartyMasterComponent) },
+  { path: 'parties/:party/join', title: 'title.join', canActivate: [AuthGuard], loadComponent: () => import('./party-join/party-join.component').then((m) => m.PartyJoinComponent) },
+  { path: 'parties/:party/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
 
-    {path: '', component: IndexComponent}
+  { path: 'agent', title: 'title.agent', canActivate: [AuthGuard], loadComponent: () => import('./default/default.component').then((m) => m.DefaultComponent) },
+  { path: 'editor/:game/:ttype', title: 'title.editor', canActivate: [AuthGuard], loadComponent: () => import('./sheet-editor/sheet-editor.component').then((m) => m.SheetEditorComponent) },
+
+  { path: 'auth/callback', redirectTo: '' },
+  { path: '**', title: 'title.notFound', loadComponent: () => import('./not-found/not-found.component').then((m) => m.NotFoundComponent) },
 ];

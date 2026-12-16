@@ -20,7 +20,10 @@ import { QrComponent } from './qr/qr.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
 import { Slot, SlotBook } from '../live/slots';
-import { describe, forSeat, Line, Names, State, STATE_LABEL, stateFor } from '../live/messages';
+import { describe, forSeat, Line, Names, State, STATE_LABEL, stateFor, stripAsks } from '../live/messages';
+import { t } from '../i18n/i18n';
+import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
 
 type Action = 'change' | 'roll' | 'give' | 'take' | 'condition' | 'xp' | 'handout' | 'message';
 
@@ -28,15 +31,25 @@ interface Seat { cid: string; name: string; player: string; seat: string | null;
 
 /** What each action is called in the action bar, and whether the legacy channel can do it. */
 const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = [
-  { id: 'change', label: 'Change', icon: 'tune', legacy: true },
-  { id: 'roll', label: 'Ask a roll', icon: 'casino', legacy: true },
-  { id: 'give', label: 'Give', icon: 'redeem', legacy: false },
-  { id: 'take', label: 'Take', icon: 'remove_shopping_cart', legacy: false },
-  { id: 'condition', label: 'Condition', icon: 'healing', legacy: false },
-  { id: 'xp', label: 'XP', icon: 'military_tech', legacy: false },
-  { id: 'handout', label: 'Handout', icon: 'description', legacy: false },
-  { id: 'message', label: 'Message', icon: 'chat', legacy: true },
+  { id: 'change', label: 'master.act.change', icon: 'tune', legacy: true },
+  { id: 'roll', label: 'master.act.roll', icon: 'casino', legacy: true },
+  { id: 'give', label: 'master.act.give', icon: 'redeem', legacy: false },
+  { id: 'take', label: 'master.act.take', icon: 'remove_shopping_cart', legacy: false },
+  { id: 'condition', label: 'master.act.condition', icon: 'healing', legacy: false },
+  { id: 'xp', label: 'master.act.xp', icon: 'military_tech', legacy: false },
+  { id: 'handout', label: 'master.act.handout', icon: 'description', legacy: false },
+  { id: 'message', label: 'master.act.message', icon: 'chat', legacy: true },
 ];
+
+/** The master view's grid stylesheet (a separate bundle, see angular.json): loaded on this page only. */
+function loadGridStyles() {
+  if (document.getElementById('ag-grid-css')) return;
+  const l = document.createElement('link');
+  l.id = 'ag-grid-css';
+  l.rel = 'stylesheet';
+  l.href = 'ag-grid.css';
+  document.head.appendChild(l);
+}
 
 /**
  * The master's view of a party: who sits at the table and their sheets' slots (stress, coin,
@@ -50,9 +63,8 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe],
   templateUrl: './party-master.component.html',
-  styleUrl: './party-master.component.scss',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
   readonly actions = ACTIONS;
@@ -67,6 +79,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   busy = '';
   /** Why the live table could not start or connect (stays on the page, with the way out). */
   liveError = '';
+  /** The party is on the live table but its server can't be reached: retrying, never a second table. */
+  offline = false;
+  private retryTimer?: ReturnType<typeof setTimeout>;
 
   // The action bar.
   action: Action = 'change';
@@ -104,8 +119,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     private config: ConfigService,
     private liveSvc: LiveService,
     private zone: NgZone,
+    private i18n: I18nService,
   ) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
+    loadGridStyles();
   }
 
   // ------------------------------------------------------------------ loading
@@ -114,10 +131,11 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     this.p.getParty(this.partyId).subscribe({
       next: (party: any) => {
         this.party = party;
-        if (!party.is_master) { this.error = 'Only the master of this party can open the master view.'; return; }
+        this.i18n.setTitle('title.masterOf', { name: party.name });
+        if (!party.is_master) { this.error = t('master.onlyMaster'); return; }
         this.load().catch((e) => (this.error = this.why(e)));
       },
-      error: () => (this.error = 'Could not load this party.'),
+      error: (e) => (this.error = e?.status === 0 ? t('error.offline') : t('master.loadFailed')),
     });
   }
 
@@ -126,20 +144,34 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     this.seats = [];
     for (const cid of this.party.players || []) {
       const sheet = await new Promise<any>((res) => this.c.peekCharacter(cid).subscribe({ next: res, error: () => res(null) }));
-      this.seats.push({ cid, name: sheet?.name || 'A character', player: '', seat: null, sheet, online: false });
+      this.seats.push({ cid, name: sheet?.name || t('master.aCharacter'), player: '', seat: null, sheet, online: false });
     }
     this.pickDefaults();
     this.buildColumns();
     this.link = await this.liveSvc.table(this.partyId);
     this.applyLink();
-    if (this.link.transport === 'tabula' && this.link.party) {
-      try { await this.openLive(); } catch (e) {
-        this.liveError = `Could not reach the live table: ${this.why(e)}. You can try again by reloading, or use the old channel meanwhile.`;
-        this.link = { ...this.link, transport: 'mqtt' };
-        this.openLegacy();
-      }
-    } else this.openLegacy();
+    if (this.link.transport === 'tabula' && this.link.party) await this.tryLive();
+    else this.openLegacy();
     this.refreshRows();
+  }
+
+  /**
+   * Opens the live table; when its server can't be reached, says so ("offline, retrying") and
+   * tries again by itself. The party stays a live-table party: no second table is offered.
+   */
+  async tryLive() {
+    clearTimeout(this.retryTimer);
+    try {
+      await this.openLive();
+      this.offline = false;
+      this.liveError = '';
+    } catch (e: any) {
+      this.offline = true;
+      this.liveError = e?.status === undefined ? t('master.offlineText') : t('master.liveFailed', { why: this.why(e) });
+      this.retryTimer = setTimeout(() => this.tryLive(), 15000);
+    } finally {
+      this.refreshRows();
+    }
   }
 
   private applyLink() {
@@ -152,7 +184,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   get tabula(): boolean { return this.link?.transport === 'tabula' && !!this.live; }
 
   private async openLive() {
-    this.busy = 'Connecting to the live table…';
+    this.busy = t('master.connecting');
     try {
       // Players who joined since: an invite each.
       this.link = await this.liveSvc.inviteSeats(this.party);
@@ -178,7 +210,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       if (!data) return;
       const seat = this.seats.find((s) => s.cid === data.character);
       const text = data.op === 'roll' ? `${this.slotLabelByPath(data.field)}: ${(data.result?.rolls || []).map((x: any) => x.value).join(', ')}` : data.msg;
-      this.legacyLog.unshift({ id: `m${Date.now()}`, seq: 0, icon: data.op === 'roll' ? 'casino' : 'chat', who: seat?.name || 'Master', text, seats: [], type: data.op, at: new Date().toISOString() });
+      this.legacyLog.unshift({ id: `m${Date.now()}`, seq: 0, icon: data.op === 'roll' ? 'casino' : 'chat', who: seat?.name || t('role.master'), text, seats: [], type: data.op, at: new Date().toISOString() });
     }));
   }
 
@@ -187,14 +219,14 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   /** (Master) Starts the live table: creates the Tabula party and invites every seat. */
   async startLive() {
     if (!this.book) return;
-    this.busy = 'Creating the live table…';
+    this.busy = t('master.creating');
     this.liveError = '';
     try {
       this.link = await this.liveSvc.link(this.party, this.book);
       await this.openLive();
-      this.sb.open('The live table is on: players see changes at once, and everything is kept.', 'OK', { duration: 5000 });
+      this.sb.open(t('master.liveOn'), t('action.ok'), { duration: 5000 });
     } catch (e) {
-      this.liveError = `Could not start the live table: ${this.why(e)}`;
+      this.liveError = t('master.startFailed', { why: this.why(e) });
     } finally {
       this.busy = '';
       this.refreshRows();
@@ -204,7 +236,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   /** The per-party switch between the live table and the legacy channel. */
   async switchTo(transport: 'mqtt' | 'tabula') {
     if (transport === 'tabula' && !this.link?.party) return this.startLive();
-    this.busy = transport === 'tabula' ? 'Switching to the live table…' : 'Switching to the legacy channel…';
+    this.busy = t(transport === 'tabula' ? 'master.switchingLive' : 'master.switchingOld');
     try {
       this.link = await this.liveSvc.setTransport(this.partyId, transport);
       this.subs.forEach((s) => s.unsubscribe());
@@ -213,7 +245,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       this.live = undefined;
       if (transport === 'tabula') await this.openLive(); else this.openLegacy();
     } catch (e) {
-      this.sb.open(this.why(e), 'OK', { duration: 6000 });
+      this.sb.open(this.why(e), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = '';
       this.refreshRows();
@@ -258,7 +290,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     },
     character: (cid: string) => this.seats.find((x) => x.cid === cid)?.name || cid,
     slot: (id: string) => this.book?.slot(id)?.label || id,
-    master: 'You',
+    get master() { return t('msg.you'); },
   };
 
   private rebuildTimeline() {
@@ -310,14 +342,14 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const b = this.book!;
     const shown = [...b.numeric.slice(0, 10), ...b.flags.slice(0, 4)];
     this.colDefs = [
-      { headerName: 'Character', field: 'name', pinned: 'left', width: 130 },
-      { headerName: 'Here', colId: 'online', width: 82, valueGetter: (p) => (p.data.online ? '● here' : '○ away'), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
+      { headerName: t('master.col.character'), field: 'name', pinned: 'left', width: 130 },
+      { headerName: t('master.col.here'), colId: 'online', width: 82, valueGetter: (p) => (p.data.online ? t('master.here') : t('master.away')), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
       ...shown.map((s): ColDef => ({
         headerName: s.label, colId: s.id, width: Math.max(80, Math.min(130, 30 + s.label.length * 8)),
         valueGetter: (p) => p.data.values[s.id],
-        headerTooltip: `${s.label}${s.control === 'player' ? ' (the player keeps it)' : ''}`,
+        headerTooltip: s.control === 'player' ? t('master.playerKeeps', { name: s.label }) : s.label,
       })),
-      { headerName: 'Latest from you', colId: 'latest', minWidth: 220, flex: 1, valueGetter: (p) => p.data.latest, cellClass: (p) => `live-state-${p.data.latestState || 'none'}` },
+      { headerName: t('master.col.latest'), colId: 'latest', minWidth: 220, flex: 1, valueGetter: (p) => p.data.latest, cellClass: (p) => `live-state-${p.data.latestState || 'none'}` },
     ];
   }
 
@@ -412,7 +444,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   private whom(): string {
-    return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : 'everyone';
+    return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : t('msg.everyone');
   }
 
   private hasDc(): boolean {
@@ -429,15 +461,15 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     switch (this.action) {
       case 'change': return slot ? `${slot.label} ${sign} → ${this.whom()}` : '';
       case 'xp': return slot ? `${slot.label} ${sign} → ${this.whom()}` : '';
-      case 'roll': return `${slot?.label || 'A roll'}${this.hasDc() ? ` DC ${this.dc}` : ''} → ${this.whom()}`;
-      case 'condition': return slot ? `${slot.label}: ${this.flagOn ? 'on' : 'off'} → ${this.whom()}` : '';
+      case 'roll': return `${slot?.label || t('master.aRoll')}${this.hasDc() ? ` ${t('msg.dc', { n: this.dc })}` : ''} → ${this.whom()}`;
+      case 'condition': return slot ? `${t(this.flagOn ? 'msg.condOn' : 'msg.condOff', { name: slot.label })} → ${this.whom()}` : '';
       case 'give':
       case 'take': {
         const thing = this.what === 'item' ? `${this.qty > 1 ? `${this.qty} ` : ''}${this.itemName || '…'}` : `${this.qty} ${b.slot(this.what)?.label || this.what}`;
-        return `${this.action === 'give' ? 'Give' : 'Take'}: ${thing} → ${this.whom()}`;
+        return `${t(this.action === 'give' ? 'msg.give' : 'msg.take', { what: thing })} → ${this.whom()}`;
       }
-      case 'handout': return `Handout${this.title ? `: ${this.title}` : ''} → ${this.whom()}${this.targets.size && this.sealed ? ' (sealed)' : ''}`;
-      case 'message': return `Message → ${this.whom()}`;
+      case 'handout': return `${this.title ? t('msg.handout', { name: this.title }) : t('master.act.handout')} → ${this.whom()}${this.targets.size && this.sealed ? ` ${t('master.sealed')}` : ''}`;
+      case 'message': return `${t('master.act.message')} → ${this.whom()}`;
     }
   }
 
@@ -456,30 +488,30 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   /** What the send button still needs, in words (shown under it while it is greyed out). */
   get missing(): string {
     if (this.busy) return '';
-    if (!this.seats.length) return 'Nobody sits at this table yet.';
+    if (!this.seats.length) return t('master.nobody');
     if (this.ready) return '';
     switch (this.action) {
-      case 'change': case 'xp': return 'Choose how much to add (or take away with −).';
-      case 'give': case 'take': return this.what === 'item' ? 'Write the item\'s name.' : 'Choose how many.';
-      case 'handout': return 'Write a title and a text.';
-      case 'message': return 'Write the message.';
+      case 'change': case 'xp': return t('master.needAmount');
+      case 'give': case 'take': return this.what === 'item' ? t('master.needItem') : t('master.needQty');
+      case 'handout': return t('master.needHandout');
+      case 'message': return t('master.needMessage');
       default: return '';
     }
   }
 
   async send() {
     if (!this.ready || !this.book) return;
-    this.busy = 'Sending…';
+    this.busy = t('master.sending');
     const what = this.preview;
     try {
       if (this.tabula) await this.sendLive(); else this.sendLegacy();
-      this.sb.open(`Sent: ${what}`, 'OK', { duration: 3000 });
+      this.sb.open(t('master.sent', { what }), t('action.ok'), { duration: 3000 });
       this.amount = 1;
       if (this.action === 'message' || this.action === 'handout') this.text = '';
       if (this.action === 'handout') this.title = '';
       this.reason = '';
     } catch (e) {
-      this.sb.open(`Not sent: ${this.why(e)}`, 'OK', { duration: 8000 });
+      this.sb.open(t('live.notSent', { why: this.why(e) }), t('action.ok'), { duration: 8000 });
     } finally {
       this.busy = '';
       this.rebuildTimeline();
@@ -493,7 +525,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const slot = b.slot(this.slotId);
     const text = this.reason.trim();
     const seated = this.chosen.filter((s) => s.seat);
-    if (!seated.length) throw new Error('nobody has taken their seat yet: each player opens their sheet from the party page once');
+    if (!seated.length) throw new Error(t('master.noSeatTaken'));
     switch (this.action) {
       case 'change':
       case 'xp':
@@ -519,7 +551,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       case 'roll': {
         const r = b.slot(this.slotId);
         const seats = this.targets.size ? seated.map((s) => s.seat!) : undefined;
-        await live.send('roll.request', { check: { slot: r?.id || 'roll.check', label: r?.label || 'A roll' }, ...(seats ? { seats } : {}), ...(this.hasDc() ? { dc: Number(this.dc) } : {}), ...(text ? { text } : {}) }, { to: ['table'] });
+        await live.send('roll.request', { check: { slot: r?.id || 'roll.check', label: r?.label || t('master.aRoll') }, ...(seats ? { seats } : {}), ...(this.hasDc() ? { dc: Number(this.dc) } : {}), ...(text ? { text } : {}) }, { to: ['table'] });
         return;
       }
       case 'handout': {
@@ -557,20 +589,20 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
         this.conn.sendMessage(this.partyId, 'private', 'master', s.cid, this.text.trim());
       }
     }
-    this.legacyLog.unshift({ id: `l${Date.now()}`, seq: 0, icon: 'send', who: 'You', text: this.preview, seats: [], type: this.action, at: new Date().toISOString() });
+    this.legacyLog.unshift({ id: `l${Date.now()}`, seq: 0, icon: 'send', who: t('msg.you'), text: this.preview, seats: [], type: this.action, at: new Date().toISOString() });
     setTimeout(() => this.seats.forEach((s) => this.reload(s.cid)), 1500);
   }
 
   // ------------------------------------------------------------------ requests
 
-  describeRequest(e: any): string { return describe(e, this.names)?.text.replace(/^asks: /, '') || ''; }
+  describeRequest(e: any): string { return stripAsks(describe(e, this.names)?.text || ''); }
 
   async decide(e: any, ok: boolean) {
-    this.busy = ok ? 'Accepting…' : 'Refusing…';
+    this.busy = t(ok ? 'master.accepting' : 'master.refusing');
     try {
-      if (ok) await this.live!.accept(e.id); else await this.live!.reject(e.id, 'The master said no.');
+      if (ok) await this.live!.accept(e.id); else await this.live!.reject(e.id, t('master.saidNo'));
     } catch (x) {
-      this.sb.open(this.why(x), 'OK', { duration: 6000 });
+      this.sb.open(this.why(x), t('action.ok'), { duration: 6000 });
     } finally {
       this.busy = '';
       this.rebuildTimeline();
@@ -585,12 +617,13 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   showJoinLink() {
-    this.d.open(QrComponent, { data: { url: `${this.config.config.publicUrl}/parties/${encodeURIComponent(this.partyId)}/join` } });
+    this.d.open(QrComponent, { data: { url: `${this.config.config.publicUrl}/parties/${encodeURIComponent(this.partyId)}/join`, name: this.party?.name }, maxWidth: '95vw' });
   }
 
   trackLine(_: number, l: Line) { return l.id; }
 
   ngOnDestroy() {
+    clearTimeout(this.retryTimer);
     this.subs.forEach((s) => s.unsubscribe());
     this.refetch.forEach((t) => clearTimeout(t));
     this.live?.close();

@@ -1,90 +1,87 @@
-<div class="container">
-  <mat-card>
-    <mat-card-header>
-      <h1>Mission Creation</h1>
-    </mat-card-header>
-    <mat-card-content>
-      <form class="example-form" (ngSubmit)="create()">
-        <mat-form-field class="example-full-width">
-          <mat-label>Name</mat-label>
-          <input name="name" [(ngModel)]="party.name" matInput required maxlength="500">
-        </mat-form-field>
-        <mat-form-field class="example-full-width">
-          <mat-label>Select system</mat-label>
-          <mat-select name="system" [(ngModel)]="party.game" (selectionChange)="gameChanged()" required>
-            <mat-option *ngFor="let s of supported" [value]="s.id">{{s.name}}</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field class="example-full-width">
-          <mat-label>Description</mat-label>
-          <textarea name="description" [(ngModel)]="party.description" matInput rows="3"></textarea>
-        </mat-form-field>
+<div class="page page-narrow">
+  <a class="back-link" routerLink="/parties"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'nav.missions' | t }} · {{ 'nav.parties' | t }}</a>
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'createParty.eyebrow' | t }}</span>
+      <h1>{{ 'action.newParty' | t }}</h1>
+      <p class="lede">{{ 'createParty.lede' | t }}</p>
+    </div>
+  </header>
 
-        <mat-slide-toggle name="open" [(ngModel)]="party.open">Open Table</mat-slide-toggle>
-        <mat-slide-toggle *ngIf="party.open" name="scheduled" [(ngModel)]="party.scheduled">Scheduled</mat-slide-toggle>
-        <mat-form-field *ngIf="party.open && party.scheduled">
-          <mat-label>Session Schedule</mat-label>
-          <input name="schedule" [(ngModel)]="party.schedule" matInput [matDatepicker]="picker">
-          <mat-hint>MM/DD/YYYY</mat-hint>
-          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker #picker></mat-datepicker>
+  <form class="card form" (ngSubmit)="create()">
+    <mat-form-field>
+      <mat-label>{{ 'createParty.name' | t }}</mat-label>
+      <input name="name" [(ngModel)]="party.name" matInput required maxlength="500">
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'createParty.system' | t }}</mat-label>
+      <mat-select name="system" [(ngModel)]="party.game" (selectionChange)="gameChanged()" required>
+        <mat-optgroup [label]="'createParty.withSheet' | t">
+          <mat-option *ngFor="let s of withSheet" [value]="s.id">{{ s.name }}</mat-option>
+        </mat-optgroup>
+        <mat-optgroup [label]="'createParty.withoutSheet' | t">
+          <mat-option *ngFor="let s of withoutSheet" [value]="s.id">{{ s.name }}</mat-option>
+        </mat-optgroup>
+      </mat-select>
+      <mat-hint>{{ 'createParty.systemHint' | t }}</mat-hint>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'createParty.description' | t }}</mat-label>
+      <textarea name="description" [(ngModel)]="party.description" matInput rows="3"></textarea>
+    </mat-form-field>
+
+    <fieldset>
+      <legend>{{ 'createParty.whoGetsIn' | t }}</legend>
+      <mat-slide-toggle name="approve" [(ngModel)]="party.approve">{{ 'createParty.approve' | t }}</mat-slide-toggle>
+      <p class="hint">{{ (party.approve ? 'createParty.approveOn' : 'createParty.approveOff') | t }}</p>
+      <mat-slide-toggle name="byo" [(ngModel)]="party.bring_your_own">{{ 'createParty.byo' | t }}</mat-slide-toggle>
+      <mat-form-field *ngIf="party.game" class="mt">
+        <mat-label>{{ 'createParty.pregens' | t }}</mat-label>
+        <mat-select name="pregens" [(ngModel)]="party.pregens" multiple>
+          <mat-option *ngFor="let c of myCharacters" [value]="c.id">{{ c.name }}</mat-option>
+        </mat-select>
+        <mat-hint>{{ (myCharacters.length ? 'createParty.pregensHint' : 'createParty.noPregens') | t }}</mat-hint>
+      </mat-form-field>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'createParty.seatsLegend' | t }}</legend>
+      <div class="players">
+        <mat-form-field><mat-label>{{ 'createParty.min' | t }}</mat-label><input name="min" type="number" min="1" [(ngModel)]="party.min_players" matInput></mat-form-field>
+        <mat-form-field><mat-label>{{ 'createParty.max' | t }}</mat-label><input name="soft" type="number" min="1" [(ngModel)]="party.soft_max_players" matInput></mat-form-field>
+        <mat-form-field><mat-label>{{ 'createParty.hard' | t }}</mat-label><input name="hard" type="number" min="1" [(ngModel)]="party.hard_max_players" matInput></mat-form-field>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'createParty.openLegend' | t }}</legend>
+      <mat-slide-toggle name="open" [(ngModel)]="party.open">{{ 'createParty.open' | t }}</mat-slide-toggle>
+      <p class="hint">{{ 'createParty.openHint' | t }}</p>
+      <ng-container *ngIf="party.open">
+        <mat-form-field>
+          <mat-label>{{ 'createParty.schedule' | t }}</mat-label>
+          <input name="schedule" type="datetime-local" [(ngModel)]="party.schedule" matInput>
         </mat-form-field>
-
-        <div class="players">
-          <mat-form-field>
-            <mat-label>Min players</mat-label>
-            <input name="min" type="number" min="1" [(ngModel)]="party.min_players" matInput>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>Max players</mat-label>
-            <input name="soft" type="number" min="1" [(ngModel)]="party.soft_max_players" matInput>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>Hard limit</mat-label>
-            <input name="hard" type="number" min="1" [(ngModel)]="party.hard_max_players" matInput>
-          </mat-form-field>
-        </div>
-
-        <mat-slide-toggle name="byo" [(ngModel)]="party.bring_your_own">Players may bring their own characters</mat-slide-toggle>
-        <mat-form-field class="example-full-width" *ngIf="party.game">
-          <mat-label>Pregenerated characters</mat-label>
-          <mat-select name="pregens" [(ngModel)]="party.pregens" multiple>
-            <mat-option *ngFor="let c of myCharacters" [value]="c.id">{{c.name}}</mat-option>
-          </mat-select>
-          <mat-hint *ngIf="myCharacters.length === 0">You have no characters for this system to offer as pregens.</mat-hint>
-        </mat-form-field>
-
-        <mat-form-field *ngIf="party.open" class="example-chip-list">
-          <mat-label>Tags</mat-label>
-          <mat-chip-grid #chipGrid aria-label="Choose tags">
+        <mat-form-field>
+          <mat-label>{{ 'createParty.tags' | t }}</mat-label>
+          <mat-chip-grid #chipGrid [attr.aria-label]="'createParty.tags' | t">
             @for (tag of tags(); track tag) {
-              <mat-chip-row
-                (removed)="remove(tag)"
-                [editable]="true"
-                (edited)="edit(tag, $event)"
-                [aria-description]="'press enter to edit ' + tag"
-              >
-                {{tag}}
-                <button matChipRemove [attr.aria-label]="'remove ' + tag">
-                  <mat-icon>cancel</mat-icon>
-                </button>
+              <mat-chip-row (removed)="remove(tag)" [editable]="true" (edited)="edit(tag, $event)">
+                {{ tag }}
+                <button matChipRemove [attr.aria-label]="'createParty.removeTag' | t: { name: tag }"><mat-icon>cancel</mat-icon></button>
               </mat-chip-row>
             }
-            <input
-              placeholder="Tags..."
-              [matChipInputFor]="chipGrid"
-              [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
-              [matChipInputAddOnBlur]="addOnBlur"
-              (matChipInputTokenEnd)="add($event)"
-            />
+            <input [placeholder]="'createParty.tagsPlaceholder' | t" [matChipInputFor]="chipGrid" [matChipInputSeparatorKeyCodes]="separatorKeysCodes" [matChipInputAddOnBlur]="true" (matChipInputTokenEnd)="add($event)" />
           </mat-chip-grid>
         </mat-form-field>
+      </ng-container>
+    </fieldset>
 
-        <p class="error" *ngIf="error">{{ error }}</p>
-        <button mat-raised-button color="primary" type="submit" [disabled]="!valid || saving">
-          {{ saving ? 'Creating…' : 'Create' }}
-        </button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+    <p class="notice error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon>{{ error }}</p>
+    <div class="form-actions">
+      <a mat-button routerLink="/parties">{{ 'action.cancel' | t }}</a>
+      <span class="hint" *ngIf="problem">{{ problem | t }}</span>
+      <button mat-flat-button color="primary" type="submit" [disabled]="!!problem || saving">{{ (saving ? 'createParty.creating' : 'createParty.create') | t }}</button>
+    </div>
+  </form>
 </div>

@@ -1,1 +1,119 @@
-<p>index works!</p>
+<!-- Signed out: what AOTM is and how to start. -->
+<div class="landing" *ngIf="!auth.authenticated">
+  <section class="hero">
+    <img class="hero-seal" src="/assets/aotm/seal-256.webp" width="200" height="200" alt="{{ 'landing.sealAlt' | t }}">
+    <div class="hero-text">
+      <span class="eyebrow">{{ 'landing.eyebrow' | t }}</span>
+      <h1>{{ 'landing.title' | t }}</h1>
+      <p class="lede">{{ 'landing.lede' | t }}</p>
+      <div class="cta-row">
+        <button mat-flat-button color="primary" class="cta-big" (click)="signIn()"><mat-icon>login</mat-icon> {{ 'action.signIn' | t }}</button>
+        <a mat-stroked-button class="cta-big" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'landing.ctaCharacter' | t }}</a>
+        <a mat-stroked-button class="cta-big" routerLink="/parties"><mat-icon>groups</mat-icon> {{ 'landing.ctaParty' | t }}</a>
+      </div>
+      <p class="hint">{{ 'landing.signInHint' | t }}</p>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">{{ 'landing.howTitle' | t }}</h2>
+    <ol class="steps">
+      <li class="card"><span class="step-n">1</span><h3>{{ 'landing.step1Title' | t }}</h3><p>{{ 'landing.step1' | t }}</p></li>
+      <li class="card"><span class="step-n">2</span><h3>{{ 'landing.step2Title' | t }}</h3><p>{{ 'landing.step2' | t }}</p></li>
+      <li class="card"><span class="step-n">3</span><h3>{{ 'landing.step3Title' | t }}</h3><p>{{ 'landing.step3' | t }}</p></li>
+    </ol>
+    <p class="glossary hint">{{ 'landing.glossary' | t }}</p>
+  </section>
+</div>
+
+<!-- Signed in: the dashboard. -->
+<div class="page" *ngIf="auth.authenticated">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'dash.eyebrow' | t }}</span>
+      <h1>{{ session.me()?.name ? ('dash.welcome' | t: { name: session.me()?.name }) : ('dash.title' | t) }}</h1>
+    </div>
+    <div class="page-actions">
+      <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/parties/new"><mat-icon>group_add</mat-icon> {{ 'action.newParty' | t }}</a>
+      <button mat-icon-button [matMenuTriggerFor]="sect" [attr.aria-label]="'dash.customise' | t"><mat-icon>tune</mat-icon></button>
+      <mat-menu #sect="matMenu">
+        <button mat-menu-item *ngFor="let s of sections" (click)="$event.stopPropagation(); toggle(s)" role="menuitemcheckbox" [attr.aria-checked]="show(s)">
+          <mat-icon>{{ show(s) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>{{ 'dash.section.' + s | t }}
+        </button>
+      </mat-menu>
+    </div>
+  </header>
+
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()"></app-state>
+  <p class="loading" *ngIf="!error && chars === null" role="status">{{ 'state.loading' | t }}</p>
+
+  <ng-container *ngIf="chars && parties">
+    <!-- A first visit: the three steps. -->
+    <app-state *ngIf="!chars.length && !parties.length" icon="waving_hand" [title]="'dash.firstTitle' | t" [text]="'dash.firstText' | t">
+      <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/parties/new"><mat-icon>group_add</mat-icon> {{ 'action.newParty' | t }}</a>
+    </app-state>
+
+    <section class="section" *ngIf="show('requests') && requests.length" aria-labelledby="req-title">
+      <div class="section-head"><h2 id="req-title">{{ 'dash.section.requests' | t }}</h2></div>
+      <ul class="rows">
+        <li class="row" *ngFor="let p of requests">
+          <span class="row-main">
+            <img [src]="tile(p.game)" alt="" width="40" height="40">
+            <span>
+              <span class="row-title">{{ p.name }}</span>
+              <span class="row-sub" *ngIf="p.role === 'master'"> — {{ 'dash.requestsFor' | t: { n: p.requests } }}</span>
+              <span class="row-sub" *ngIf="p.role === 'pending'"> — {{ 'party.waitingShort' | t }}</span>
+            </span>
+          </span>
+          <span class="badge" [class.badge-master]="p.role === 'master'" [class.badge-pending]="p.role === 'pending'">{{ 'role.' + p.role | t }}</span>
+          <a mat-stroked-button [routerLink]="['/parties', p.id]">{{ p.role === 'master' ? ('dash.review' | t) : ('dash.openParty' | t) }}</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" *ngIf="show('continue') && playing.length" aria-labelledby="cont-title">
+      <div class="section-head"><h2 id="cont-title">{{ 'dash.section.continue' | t }}</h2></div>
+      <div class="grid">
+        <a class="card play-card" *ngFor="let x of playing" [routerLink]="x.link">
+          <img [src]="tile(x.party.game)" alt="" width="48" height="48">
+          <span>
+            <span class="badge" [class.badge-master]="x.role === 'master'" [class.badge-player]="x.role === 'player'">{{ 'role.' + x.role | t }}</span>
+            <span class="play-name">{{ x.party.name }}</span>
+            <span class="play-label">{{ x.label }} →</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" *ngIf="show('dossiers') && chars.length" aria-labelledby="dos-title">
+      <div class="section-head">
+        <h2 id="dos-title">{{ 'dash.section.dossiers' | t }}</h2>
+        <a routerLink="/sheets">{{ 'dash.allDossiers' | t: { n: chars.length } }}</a>
+      </div>
+      <div class="grid">
+        <app-dossier-card *ngFor="let c of chars.slice(0, 6)" [char]="c" [parties]="partiesOf.get(c.id)" (changed)="load()"></app-dossier-card>
+      </div>
+    </section>
+
+    <section class="section" *ngIf="show('missions') && parties.length" aria-labelledby="mis-title">
+      <div class="section-head">
+        <h2 id="mis-title">{{ 'dash.section.missions' | t }}</h2>
+        <a routerLink="/parties">{{ 'dash.allMissions' | t: { n: parties.length } }}</a>
+      </div>
+      <ul class="rows">
+        <li class="row" *ngFor="let p of parties">
+          <a class="row-main" [routerLink]="['/parties', p.id]">
+            <img [src]="tile(p.game)" alt="" width="40" height="40">
+            <span><span class="row-title">{{ p.name }}</span><br><span class="row-sub">{{ p.game_label || p.game }} · {{ 'party.seats' | t: { n: p.seated, max: p.hardMaxPlayers } }}</span></span>
+          </a>
+          <span class="badge" [class.badge-master]="p.role === 'master'" [class.badge-player]="p.role === 'player'" [class.badge-pending]="p.role === 'pending'">{{ 'role.' + p.role | t }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <p class="hint" *ngIf="hidden.size">{{ 'dash.hiddenHint' | t: { n: hidden.size } }}</p>
+  </ng-container>
+</div>

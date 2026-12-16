@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Writes src/assets/templates/systems.json: every system with its name (rules.json), its tile
+// image, the sheet types it has (<type>/sheet.html), guided creation (<type>/creation.json) and
+// an external builder (rules.characterCreation.mode "external"). The app's "New character",
+// "New party" and system labels read it. Run after adding or moving a template:
+//   node scripts/gen-systems.mjs
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = new URL('../src/assets/templates/', import.meta.url).pathname;
+const out = [];
+for (const id of readdirSync(root).sort()) {
+  const dir = join(root, id);
+  if (!statSync(dir).isDirectory()) continue;
+  let rules = {};
+  try { rules = JSON.parse(readFileSync(join(dir, 'rules.json'), 'utf8')); } catch { /* no rules */ }
+  const types = readdirSync(dir).filter((t) => statSync(join(dir, t)).isDirectory() && existsSync(join(dir, t, 'sheet.html')));
+  const sheets = types.sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));
+  const guided = sheets.filter((t) => existsSync(join(dir, t, 'creation.json')) && existsSync(join(dir, t, 'template.json')));
+  const cc = rules.characterCreation || {};
+  out.push({
+    id,
+    name: rules.name || id,
+    tile: existsSync(join(dir, 'tile.webp')) ? `/assets/templates/${id}/tile.webp` : '',
+    sheets,
+    guided,
+    external: cc.mode === 'external' && cc.url ? cc.url : '',
+  });
+}
+writeFileSync(join(root, 'systems.json'), JSON.stringify(out, null, 1) + '\n');
+console.log(`${out.length} systems, ${out.filter((s) => s.sheets.length).length} with a sheet`);

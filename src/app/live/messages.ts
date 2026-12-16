@@ -1,8 +1,10 @@
 /**
  * The table's messages in words: what the timeline, the master's grid and the player's cards say
  * about each log entry, and the states each message goes through (sent, seen, applied, refused,
- * disputed; a proposal: waiting, accepted, refused). Pure logic: no Angular.
+ * disputed; a proposal: waiting, accepted, refused). Pure logic: no Angular; the words come from
+ * the app's dictionaries (i18n/en.ts, it.ts) in the current language.
  */
+import { t } from '../i18n/i18n';
 
 export interface Names {
   /** A seat's player and character, as the table knows them. */
@@ -36,8 +38,8 @@ export function effectText(x: any, names: Names): string {
     case 'set': return `${names.slot(x.field)} = ${x.value}`;
     case 'item.add': return `+${x.item.qty > 1 ? `${x.item.qty} ` : ''}${x.item.name || x.item.id}`;
     case 'item.remove': return `−${x.item.qty > 1 ? `${x.item.qty} ` : ''}${x.item.name || x.item.id}`;
-    case 'condition.add': return `${names.slot(`conditions.${x.condition}`)}: on`;
-    case 'condition.remove': return `${names.slot(`conditions.${x.condition}`)}: off`;
+    case 'condition.add': return t('msg.condOn', { name: names.slot(`conditions.${x.condition}`) });
+    case 'condition.remove': return t('msg.condOff', { name: names.slot(`conditions.${x.condition}`) });
     case 'track': return `${x.track} ${signed(x.delta)}`;
     case 'clock': return `${x.label || x.clock} ${signed(x.ticks)}`;
     case 'note': return x.text;
@@ -56,23 +58,23 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
   if (!e || e.redacted) return null;
   const b = e.body || {};
   const fromSeat = e.from?.seat;
-  const who = e.from?.role === 'master' ? names.master : fromSeat ? names.seat(fromSeat) : e.from?.role === 'aotm' ? 'The table' : e.from?.user || '';
+  const who = e.from?.role === 'master' ? names.master : fromSeat ? names.seat(fromSeat) : e.from?.role === 'aotm' ? t('msg.theTable') : e.from?.user || '';
   const base = { id: e.id, seq: e.seq, who, seats: seatsOf(e), type: e.type, at: e.at?.real || '' };
   const to = (cid?: string) => (cid ? ` → ${names.character(cid)}` : '');
   switch (e.type) {
     case 'event.raise': {
       const text = (b.effects || []).map((x: any) => effectText(x, names)).join(', ') || b.event;
-      if (e.mode === 'propose') return { ...base, icon: 'help', text: `asks: ${text}`, detail: b.text };
+      if (e.mode === 'propose') return { ...base, icon: 'help', text: t('msg.asks', { what: text }), detail: b.text };
       return { ...base, icon: 'tune', text: `${text}${to(b.target?.character)}`, detail: b.text };
     }
     case 'resource.transfer': {
       const give = !!b.to?.character;
-      return { ...base, icon: give ? 'redeem' : 'remove_shopping_cart', text: `${give ? 'Give' : 'Take'}: ${quantities(b.items || [])}${to(give ? b.to.character : b.from?.character)}`, detail: b.reason };
+      return { ...base, icon: give ? 'redeem' : 'remove_shopping_cart', text: t(give ? 'msg.give' : 'msg.take', { what: quantities(b.items || []) }) + to(give ? b.to.character : b.from?.character), detail: b.reason };
     }
     case 'roll.request': {
-      const whom = b.seats?.length ? b.seats.map((s: string) => names.seat(s)).join(', ') : 'everyone';
-      const dc = b.dc !== undefined ? ` DC ${b.dc}` : b.difficulty !== undefined ? ` difficulty ${b.difficulty}` : '';
-      return { ...base, icon: 'casino', text: `Roll ${b.check?.label || names.slot(b.check?.slot)}${dc} → ${whom}`, detail: b.text };
+      const whom = b.seats?.length ? b.seats.map((s: string) => names.seat(s)).join(', ') : t('msg.everyone');
+      const dc = b.dc !== undefined ? ` ${t('msg.dc', { n: b.dc })}` : b.difficulty !== undefined ? ` ${t('msg.difficulty', { n: b.difficulty })}` : '';
+      return { ...base, icon: 'casino', text: `${t('msg.roll', { name: b.check?.label || names.slot(b.check?.slot) })}${dc} → ${whom}`, detail: b.text };
     }
     case 'roll.result': {
       const r = b.roll || {};
@@ -80,28 +82,28 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
       return { ...base, icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]` };
     }
     case 'handout.send':
-      return { ...base, icon: b.sealed ? 'lock' : 'description', text: `Handout: ${b.title}${b.sealed ? ` (sealed for ${seatsOf(e).map((s) => names.seat(s)).map((n) => (n === 'You' ? 'you' : n)).join(', ') || 'the master'})` : ''}`, detail: b.public?.text };
+      return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };
     case 'handout.reveal':
-      return { ...base, icon: 'lock_open', text: 'Handout revealed' };
+      return { ...base, icon: 'lock_open', text: t('msg.revealed') };
     case 'chat.message':
       return { ...base, icon: e.body.re ? 'report' : 'chat', text: b.text };
     case 'accept': {
       const p = byId?.get(b.ref);
-      return { ...base, icon: 'check_circle', text: `Accepted${p?.from?.seat ? ` ${names.seat(p.from.seat)}'s request` : ''}${p ? `: ${describe(p, names)?.text.replace(/^asks: /, '') || ''}` : ''}` };
+      return { ...base, icon: 'check_circle', text: (p?.from?.seat ? t('msg.acceptedOf', { name: names.seat(p.from.seat) }) : t('msg.accepted')) + (p ? `: ${stripAsks(describe(p, names)?.text || '')}` : '') };
     }
     case 'reject': {
       const p = byId?.get(b.ref);
-      const what = b.code === 'withdrawn' ? 'Withdrew' : 'Refused';
-      return { ...base, icon: 'cancel', text: `${what}${p?.from?.seat && b.code !== 'withdrawn' ? ` ${names.seat(p.from.seat)}'s request` : ' a request'}`, detail: b.why };
+      const text = b.code === 'withdrawn' ? t('msg.withdrew') : p?.from?.seat ? t('msg.refusedOf', { name: names.seat(p.from.seat) }) : t('msg.refused');
+      return { ...base, icon: 'cancel', text, detail: b.why };
     }
     case 'party.sync':
-      return { ...base, icon: 'groups', text: `At the table: ${(b.seats || []).map((s: any) => s.character?.name || s.user).join(', ') || 'nobody yet'}` };
+      return { ...base, icon: 'groups', text: t('msg.atTable', { names: (b.seats || []).map((s: any) => s.character?.name || s.user).join(', ') || t('msg.nobodyYet') }) };
     case 'character.patch':
-      return { ...base, icon: 'edit', text: `Sheet updated${to(b.character)}`, detail: b.reason };
+      return { ...base, icon: 'edit', text: t('msg.sheetUpdated') + to(b.character), detail: b.reason };
     case 'time.advance':
-      return { ...base, icon: 'schedule', text: `Time passes: ${(b.by || []).map((x: any) => `${x.n} ${x.unit}`).join(', ')}`, detail: b.reason };
-    case 'session.start': return { ...base, icon: 'play_arrow', text: `Session ${b.number} starts` };
-    case 'session.end': return { ...base, icon: 'stop', text: `Session ${b.number} ends`, detail: b.summary };
+      return { ...base, icon: 'schedule', text: t('msg.timePasses', { what: (b.by || []).map((x: any) => `${x.n} ${x.unit}`).join(', ') }), detail: b.reason };
+    case 'session.start': return { ...base, icon: 'play_arrow', text: t('msg.sessionStart', { n: b.number }) };
+    case 'session.end': return { ...base, icon: 'stop', text: t('msg.sessionEnd', { n: b.number }), detail: b.summary };
     default:
       return null;
   }
@@ -120,11 +122,19 @@ export function stateFor(e: any, seat: string, receipts: Map<string, Map<string,
   return 'sent';
 }
 
-/** Readable labels of the states (the chips in the grid and the timeline). */
-export const STATE_LABEL: Record<State, string> = {
-  sent: 'sent, not seen yet', seen: 'seen', applied: 'on their sheet', refused: 'their sheet refused it', disputed: 'says it is wrong',
-  waiting: 'waiting for you', accepted: 'accepted', declined: 'you refused it', rolled: 'rolled',
-};
+/** Readable labels of the states (the chips in the grid and the timeline), in the current language. */
+export function stateLabel(s: State): string {
+  return t(`state.${s}`);
+}
+
+/** The label of every state, read at use (follows the language). */
+export const STATE_LABEL: Record<State, string> = new Proxy({} as Record<State, string>, { get: (_, s: string) => t(`state.${s}`) });
+
+/** A request's text without its "asks: " prefix (in any language). */
+export function stripAsks(text: string): string {
+  const prefix = t('msg.asks', { what: '' });
+  return text.startsWith(prefix) ? text.slice(prefix.length) : text;
+}
 
 /** Whether an entry asks something of a seat (and so has a per-seat state). */
 export function forSeat(e: any, seat: string): boolean {

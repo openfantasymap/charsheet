@@ -31,8 +31,12 @@
               "src/_redirects"
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/purple-green.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "src/ag-grid.scss",
+                "bundleName": "ag-grid",
+                "inject": false
+              }
             ],
             "scripts": []
           },
@@ -41,13 +45,19 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "1.1mb",
+                  "maximumError": "1.2mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "3kb",
+                  "maximumError": "6kb"
+                },
+                {
+                  "type": "bundle",
+                  "name": "ag-grid",
+                  "maximumWarning": "350kb",
+                  "maximumError": "400kb"
                 }
               ],
               "outputHashing": "all"
@@ -93,7 +103,6 @@
               "src/_redirects"
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/indigo-pink.css",
               "src/styles.scss"
             ],
             "scripts": []

@@ -1,14 +1,57 @@
-<div class="save-state" *ngIf="saveState" [class.error]="saveState === 'error'">
-  {{ saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : 'Not saved' }}
-</div>
-<div class="sheet-error" *ngIf="error">{{ error }}</div>
-<div id="scrollable">
+<div class="sheet-page">
+  <header class="sheet-chrome">
+    <a class="back-link" [routerLink]="backLink"><mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>{{ partyId ? (party?.name || ('nav.parties' | t)) : ('nav.archive' | t) }}</span></a>
+    <div class="sheet-id" *ngIf="charData">
+      <span class="eyebrow">{{ 'dossier.label' | t }} · {{ systemName || charData.game }}</span>
+      <h1>{{ charData.name }}</h1>
+    </div>
+    <span class="spacer"></span>
+    <span *ngIf="charData" class="save-chip" role="status" [class.error]="saveState === 'error' && editable" [class.ro]="!editable">
+      <mat-icon aria-hidden="true">{{ !editable ? 'lock' : saveState === 'saving' ? 'sync' : saveState === 'error' ? 'error' : 'cloud_done' }}</mat-icon>{{ saveLabel }}
+    </span>
+    <button *ngIf="charData" mat-icon-button [matMenuTriggerFor]="sheetMenu" [attr.aria-label]="'sheet.menu' | t"><mat-icon>more_vert</mat-icon></button>
+    <mat-menu #sheetMenu="matMenu">
+      <a mat-menu-item *ngIf="partyId" [routerLink]="['/parties', partyId]"><mat-icon>assignment</mat-icon>{{ 'sheet.openParty' | t }}</a>
+      <button mat-menu-item *ngIf="editable" (click)="rename()"><mat-icon>edit</mat-icon>{{ 'action.rename' | t }}</button>
+      <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>{{ 'action.duplicate' | t }}</button>
+      <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
+    </mat-menu>
+  </header>
+
+  <app-state *ngIf="error" kind="error" icon="lock" [text]="error" (retry)="load()">
+    <a mat-stroked-button [routerLink]="backLink">{{ 'action.back' | t }}</a>
+  </app-state>
+
   <app-live-player *ngIf="link && partyId && charId" [partyId]="partyId" [charId]="charId" [link]="link" (rerender)="rerender()"></app-live-player>
-  <div class="{{charId}}" id="rollcontainer" [innerHtml]="content"></div>
-</div>
-<div class="table-log" *ngIf="partyId && messages.length">
-  <div *ngFor="let m of messages.slice(0, 5)">
-    <ng-container *ngIf="m.op === 'msg'">💬 {{ m.msg }}</ng-container>
-    <ng-container *ngIf="m.op === 'roll'">🎲 {{ m.field }}: {{ m.result?.value }}</ng-container>
+
+  <div class="notice ro-notice" *ngIf="charData && !editable">
+    <mat-icon aria-hidden="true">lock</mat-icon><p>{{ 'sheet.readOnlyText' | t }}</p>
+  </div>
+
+  <section class="folder" *ngIf="missing" aria-labelledby="nosheet-h">
+    <div class="state">
+      <mat-icon aria-hidden="true">description</mat-icon>
+      <h2 id="nosheet-h">{{ 'sheet.noSheetTitle' | t }}</h2>
+      <p>{{ 'sheet.noSheetText' | t: { game: systemName || charData?.game } }}</p>
+      <div class="state-actions"><button mat-flat-button color="primary" (click)="exportJson()"><mat-icon>download</mat-icon> {{ 'action.exportJson' | t }}</button></div>
+    </div>
+    <div class="readable">
+      <section *ngFor="let g of readable">
+        <h3>{{ g.group }}</h3>
+        <dl><ng-container *ngFor="let r of g.rows"><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></ng-container></dl>
+      </section>
+    </div>
+  </section>
+
+  <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable">
+    <div class="{{ charId }}" id="rollcontainer" [innerHtml]="content"></div>
+  </div>
+
+  <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">
+    <div *ngFor="let m of messages.slice(0, 5)">
+      <ng-container *ngIf="m.op === 'msg'">💬 {{ m.msg }}</ng-container>
+      <ng-container *ngIf="m.op === 'roll'">🎲 {{ m.field }}: {{ m.result?.value }}</ng-container>
+    </div>
   </div>
 </div>

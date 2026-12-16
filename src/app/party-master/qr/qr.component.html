@@ -1,8 +1,14 @@
-<h2 mat-dialog-title>Join Party</h2>
+<h2 mat-dialog-title>{{ 'qr.title' | t }}</h2>
 <mat-dialog-content>
-<qrcode [qrdata]="data.url" [width]="256" [errorCorrectionLevel]="'M'"></qrcode>
-{{data.url}}
+  <div class="qr-wrap">
+    <p>{{ 'qr.text' | t: { name: data.name || '' } }}</p>
+    <qrcode [qrdata]="data.url" [width]="220" [errorCorrectionLevel]="'M'" [alt]="'qr.alt' | t"></qrcode>
+    <code class="qr-url">{{ data.url }}</code>
+    <span class="qr-copied" role="status">{{ copied ? ('qr.copied' | t) : '' }}</span>
+  </div>
 </mat-dialog-content>
-<mat-dialog-actions>
-    <a [href]="data.url" target="_blank" mat-button>Join</a>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ 'action.close' | t }}</button>
+  <button mat-stroked-button *ngIf="canShare" (click)="share()"><mat-icon>share</mat-icon> {{ 'action.share' | t }}</button>
+  <button mat-flat-button color="primary" (click)="copy()" cdkFocusInitial><mat-icon>content_copy</mat-icon> {{ 'action.copyLink' | t }}</button>
 </mat-dialog-actions>

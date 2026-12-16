@@ -1,8 +1,38 @@
-<h1 mat-dialog-title>Create new Sheet</h1>
-<mat-dialog-content>
-<mat-grid-list [cols]="3" gutterSize="2">
-    <mat-grid-tile (click)="newChar(g.id)" *ngFor="let g of games" [ngStyle]="{'background-image': 'url(/assets/templates/'+g.id+'/icon.png)'}">
-        <mat-grid-tile-footer>{{g.name}}</mat-grid-tile-footer>
-    </mat-grid-tile>
-</mat-grid-list>
-</mat-dialog-content>
+<div class="page page-narrow">
+  <a class="back-link" routerLink="/sheets"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'nav.archive' | t }} · {{ 'nav.characters' | t }}</a>
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'newChar.eyebrow' | t }}</span>
+      <h1>{{ 'action.newCharacter' | t }}</h1>
+      <p class="lede">{{ 'newChar.lede' | t }}</p>
+    </div>
+  </header>
+
+  <p class="loading" *ngIf="systems === null" role="status">{{ 'state.loading' | t }}</p>
+
+  <ul class="systems" *ngIf="systems">
+    <li class="system card" *ngFor="let s of systems" [class.preferred]="s.id === game">
+      <div class="system-head">
+        <img [src]="s.tile" alt="" width="56" height="56">
+        <h2>{{ s.name }}</h2>
+        <span class="badge badge-player" *ngIf="s.id === game">{{ 'newChar.forParty' | t }}</span>
+      </div>
+      <div class="system-ways">
+        <a *ngIf="s.guided.length" mat-flat-button color="primary" [routerLink]="['/create', s.id, s.guided[0]]"><mat-icon>auto_stories</mat-icon> {{ 'newChar.guided' | t }}</a>
+        <button mat-stroked-button type="button" (click)="blank(s)" [disabled]="!!creating"><mat-icon>note_add</mat-icon> {{ creating === s.id ? ('newChar.creating' | t) : ('newChar.blank' | t) }}</button>
+        <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: s.id, party: party || null }"><mat-icon>upload_file</mat-icon> {{ 'newChar.import' | t }}</a>
+        <a *ngIf="s.external" mat-stroked-button [href]="s.external" target="_blank" rel="noopener" [attr.aria-label]="'newChar.externalLabel' | t: { name: host(s.external) }">
+          <mat-icon>open_in_new</mat-icon> {{ 'newChar.external' | t }} ↗
+        </a>
+      </div>
+      <p class="hint" *ngIf="s.external">{{ 'newChar.externalHint' | t: { name: host(s.external) } }}</p>
+    </li>
+  </ul>
+
+  <details class="section" *ngIf="others.length">
+    <summary>{{ 'newChar.othersTitle' | t: { n: others.length } }}</summary>
+    <p class="muted">{{ 'newChar.othersText' | t }}</p>
+    <p class="muted">{{ othersNames() }}</p>
+    <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+  </details>
+</div>

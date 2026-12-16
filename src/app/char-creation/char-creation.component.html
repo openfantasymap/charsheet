@@ -1,14 +1,50 @@
-<mat-toolbar>
-    <a mat-button [disabled]="currentStep===b.id" (click)="goTo(b.id)" *ngFor="let b of steps">{{b.title}}</a>
-    <span class="spacer"></span>
-    <a mat-icon-button><mat-icon>settings</mat-icon></a>
-</mat-toolbar>
-<div class="content">
-<character-creation-step [step]="currentStep"></character-creation-step>
-<div id="scrollable">
-</div>
-<button [disabled]="currentIndex===0" (click)="goPrev()" mat-raised-button type="button"><mat-icon>backward</mat-icon> Back</button>
-<button [disabled]="!ccData || currentIndex===ccData.sequence.length-1" (click)="goNext()" mat-raised-button type="button">Next <mat-icon>forward</mat-icon></button>
-<button (click)="done()" [disabled]="saving" mat-raised-button color="primary" type="button"><mat-icon>check</mat-icon> {{ saving ? 'Saving…' : 'Done' }}</button>
+<div class="page wizard">
+  <a class="back-link" routerLink="/sheets/new"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'action.newCharacter' | t }}</a>
 
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()">
+    <a mat-stroked-button routerLink="/sheets/new">{{ 'action.newCharacter' | t }}</a>
+  </app-state>
+
+  <ng-container *ngIf="ccData && current">
+    <header class="page-head wizard-head">
+      <div>
+        <span class="eyebrow">{{ 'wizard.eyebrow' | t: { name: systemName } }}</span>
+        <h1>{{ 'wizard.title' | t }}</h1>
+      </div>
+      <div class="wizard-progress">
+        <span>{{ 'wizard.progress' | t: { n: doneCount, total: steps.length } }}</span>
+        <span class="bar" role="progressbar" [attr.aria-valuenow]="doneCount" aria-valuemin="0" [attr.aria-valuemax]="steps.length" [attr.aria-label]="'wizard.progressLabel' | t">
+          <span [style.width.%]="100 * doneCount / steps.length"></span>
+        </span>
+      </div>
+    </header>
+
+    <nav [attr.aria-label]="'wizard.stepsLabel' | t">
+      <ol class="stepper">
+        <li *ngFor="let s of steps; let i = index">
+          <button type="button" (click)="goTo(i)" [class.current]="i === currentIndex" [class.done]="cc.isComplete(s.id)" [attr.aria-current]="i === currentIndex ? 'step' : null">
+            <span class="step-dot" aria-hidden="true"><mat-icon *ngIf="cc.isComplete(s.id)">check</mat-icon><ng-container *ngIf="!cc.isComplete(s.id)">{{ i + 1 }}</ng-container></span>
+            {{ s.title }}
+            <span class="visually-hidden">{{ cc.isComplete(s.id) ? ('wizard.stepDone' | t) : ('wizard.stepTodo' | t) }}</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <section class="step-panel" aria-live="polite">
+      <span id="step-top" tabindex="-1" class="eyebrow">{{ 'wizard.stepOf' | t: { n: currentIndex + 1, total: steps.length, name: current.title } }}</span>
+      <character-creation-step [step]="current.id"></character-creation-step>
+    </section>
+
+    <footer class="wizard-foot">
+      <button mat-stroked-button type="button" (click)="goTo(currentIndex - 1)" [disabled]="currentIndex === 0"><mat-icon>arrow_back</mat-icon> {{ 'action.back' | t }}</button>
+      <span class="wizard-foot-hint" *ngIf="last && missing.length">
+        {{ 'wizard.stillToDo' | t }}
+        <ng-container *ngFor="let m of missing; let l = last"><button type="button" class="linklike" (click)="goTo(steps.indexOf(m))">{{ m.title }}</button>{{ l ? '' : ', ' }}</ng-container>
+      </span>
+      <span class="spacer"></span>
+      <button *ngIf="!last" mat-flat-button color="primary" type="button" (click)="goTo(currentIndex + 1)">{{ 'action.next' | t }} <mat-icon iconPositionEnd>arrow_forward</mat-icon></button>
+      <button *ngIf="last" mat-flat-button color="accent" type="button" (click)="done()" [disabled]="saving || missing.length > 0"><mat-icon>check</mat-icon> {{ (saving ? 'wizard.saving' : 'wizard.done') | t }}</button>
+    </footer>
+  </ng-container>
 </div>

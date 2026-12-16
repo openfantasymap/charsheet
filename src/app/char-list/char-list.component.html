@@ -1,32 +1,39 @@
-
-<div class="folder">
-  <div
-    class="folder-container"
-    *ngFor="let char of chars"
-    
-  >
-    <div class="folder-tab" [routerLink]="['/sheets', char.id]">
-      <div class="folder-tab-label">
-        <div class="row">
-          <img
-            class="left"
-            src="/assets/templates/{{ char.game }}/icon.webp"
-            (error)="
-              altImg($event, '/assets/templates/' + char.game + '/icon.png')
-            "
-            height="62"
-          />
-          <div class="column center">
-            <span class="folder-tab-label-title">{{ char.name }}</span>
-            <span class="folder-tab-label-text">{{ char.game_label }}</span>
-          </div>
-        </div>
-      </div>
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'nav.archive' | t }} · {{ 'nav.characters' | t }}</span>
+      <h1>{{ 'archive.title' | t }}</h1>
+      <p class="lede">{{ 'archive.lede' | t }}</p>
     </div>
-    <span class="spacer"></span>
-    <button mat-icon-button><mat-icon>more_vert</mat-icon></button>
-  </div>
-</div>
+    <div class="page-actions">
+      <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+      <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
+    </div>
+  </header>
 
-<button id="add-button" (click)="addDialog()" mat-fab><mat-icon>add</mat-icon></button>
-<!--<button id="filter-button" mat-fab><mat-icon>list_filter</mat-icon></button>-->
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()"></app-state>
+  <p class="loading" *ngIf="!error && chars === null" role="status">{{ 'state.loading' | t }}</p>
+
+  <ng-container *ngIf="chars">
+    <app-state *ngIf="!chars.length" icon="folder_open" [title]="'archive.emptyTitle' | t" [text]="'archive.emptyText' | t">
+      <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+    </app-state>
+
+    <ng-container *ngIf="chars.length">
+      <div class="section-head">
+        <p class="muted" aria-live="polite">{{ 'archive.count' | t: { n: shown.length } }}</p>
+        <label class="search" *ngIf="chars.length > 6">
+          <span class="visually-hidden">{{ 'archive.search' | t }}</span>
+          <input type="search" [(ngModel)]="query" [placeholder]="'archive.search' | t">
+        </label>
+      </div>
+      <div class="grid">
+        <app-dossier-card *ngFor="let c of shown; trackBy: track" [char]="c" [parties]="partiesOf.get(c.id)" (changed)="load()"></app-dossier-card>
+        <article class="dossier new">
+          <a class="dossier-main" routerLink="/sheets/new"><mat-icon aria-hidden="true">add</mat-icon>{{ 'action.newCharacter' | t }}</a>
+        </article>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

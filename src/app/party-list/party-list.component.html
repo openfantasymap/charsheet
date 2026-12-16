@@ -1,14 +1,47 @@
-
-<div class="cabinet grid">
-    <div class="drawer {{char.game}}" *ngFor="let char of chars" [routerLink]="['/parties', char.id]">
-        <div class="drawer-structure {{char.game}}">
-            <img class="icon" src="/assets/templates/{{char.game}}/icon.webp" (error)="altImg($event, '/assets/templates/'+char.game+'/icon.png')" height="62">
-            <div class="drawer-label">
-                <div class="column">
-                    <span matListItemTitle>{{char.name}}</span>
-                </div>
-            </div>
-        </div>
-        <div class="drawer-overlay {{char.game}}"></div>
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'nav.missions' | t }} · {{ 'nav.parties' | t }}</span>
+      <h1>{{ 'missions.title' | t }}</h1>
+      <p class="lede">{{ 'missions.lede' | t }}</p>
     </div>
+    <div class="page-actions">
+      <a mat-flat-button color="primary" routerLink="/parties/new"><mat-icon>group_add</mat-icon> {{ 'action.newParty' | t }}</a>
+    </div>
+  </header>
+
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()"></app-state>
+  <p class="loading" *ngIf="!error && parties === null" role="status">{{ 'state.loading' | t }}</p>
+
+  <ng-container *ngIf="parties">
+    <app-state *ngIf="!parties.length" icon="assignment" [title]="'missions.emptyTitle' | t" [text]="'missions.emptyText' | t">
+      <a mat-flat-button color="primary" routerLink="/parties/new"><mat-icon>group_add</mat-icon> {{ 'action.newParty' | t }}</a>
+    </app-state>
+
+    <div class="grid" *ngIf="parties.length">
+      <article class="dossier mission" *ngFor="let p of parties">
+        <a class="dossier-main" [routerLink]="['/parties', p.id]">
+          <img class="dossier-tile" [src]="tile(p.game)" alt="" width="56" height="56">
+          <span class="dossier-text">
+            <span class="dossier-label">{{ 'missions.fileLabel' | t }}</span>
+            <span class="dossier-name">{{ p.name }}</span>
+            <span class="dossier-meta">{{ p.game_label || p.game }}</span>
+          </span>
+        </a>
+        <div class="dossier-foot">
+          <span class="badge" [class.badge-master]="p.role === 'master'" [class.badge-player]="p.role === 'player'" [class.badge-pending]="p.role === 'pending'">{{ 'role.' + p.role | t }}</span>
+          <span class="hint">{{ 'party.seats' | t: { n: p.seated, max: p.hardMaxPlayers } }}</span>
+          <span class="stamp" *ngIf="p.requests">{{ 'missions.requests' | t: { n: p.requests } }}</span>
+        </div>
+      </article>
+      <article class="dossier new">
+        <a class="dossier-main" routerLink="/parties/new"><mat-icon aria-hidden="true">add</mat-icon>{{ 'action.newParty' | t }}</a>
+      </article>
+    </div>
+
+    <div class="notice section">
+      <mat-icon aria-hidden="true">qr_code_2</mat-icon>
+      <p>{{ 'missions.joinHint' | t }}</p>
+    </div>
+  </ng-container>
 </div>

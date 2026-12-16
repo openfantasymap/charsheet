@@ -40,6 +40,10 @@ export class AotmService {
     return this.h.put(this.url('characters/' + encodeURIComponent(charId)), data);
   }
 
+  deleteCharacter(charId: string): Observable<any> {
+    return this.h.delete(this.url('characters/' + encodeURIComponent(charId)));
+  }
+
   getParties(): Observable<any[]> {
     return this.h.get<any[]>(this.url('parties'));
   }
@@ -54,6 +58,16 @@ export class AotmService {
 
   joinParty(partyId: string, characterId: string): Observable<any> {
     return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/join'), { character: characterId });
+  }
+
+  /** (Master) Seats a player who asked to join. */
+  acceptJoin(partyId: string, characterId: string): Observable<any> {
+    return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/accept/' + encodeURIComponent(characterId)), {});
+  }
+
+  /** Leaves a party (a player, with their character), refuses a request or removes a player (the master). */
+  leaveParty(partyId: string, characterId: string): Observable<any> {
+    return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/leave/' + encodeURIComponent(characterId)), {});
   }
 
   /** The party's live table: transport (mqtt | tabula), Tabula server and party, seats and invites. */

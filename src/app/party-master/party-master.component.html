@@ -1,56 +1,51 @@
 <div class="live-page">
   <div class="sheet-error" *ngIf="error">
     {{ error }}
-    <p><a routerLink="/parties">Back to your parties</a></p>
+    <p><a routerLink="/parties">{{ 'hub.backToList' | t }}</a></p>
   </div>
 
   <ng-container *ngIf="!error">
     <header class="live-head">
       <div class="live-title">
-        <h1>{{ party?.name || 'Your table' }}</h1>
-        <span class="live-chip" [class.on]="tabula" [class.warn]="live?.status === 'reconnecting' || live?.status === 'error'">
-          {{ tabula ? (live?.status === 'live' ? 'Live table: on' : 'Live table: ' + live?.status) : 'Legacy channel' }}
+        <span class="eyebrow">{{ 'master.eyebrow' | t }}</span>
+        <h1>{{ party?.name || ('master.yourTable' | t) }}</h1>
+        <span class="live-chip" role="status" [class.on]="tabula && live?.status === 'live'" [class.warn]="offline || live?.status === 'reconnecting' || live?.status === 'error'">
+          {{ offline ? ('master.chipOffline' | t) : tabula ? (live?.status === 'live' ? ('master.chipOn' | t) : ('master.chipStatus' | t: { status: live?.status })) : link?.transport === 'tabula' ? ('master.chipConnecting' | t) : ('glossary.oldChannel' | t) }}
         </span>
       </div>
       <div class="live-head-actions">
-        <button mat-stroked-button *ngIf="link && !tabula" (click)="switchTo('tabula')" [disabled]="!!busy">
-          <mat-icon>bolt</mat-icon> Start the live table
+        <button mat-stroked-button *ngIf="link && link.transport !== 'tabula'" (click)="switchTo('tabula')" [disabled]="!!busy">
+          <mat-icon>bolt</mat-icon> {{ 'master.start' | t }}
         </button>
+        <button mat-stroked-button *ngIf="offline" (click)="tryLive()" [disabled]="!!busy"><mat-icon>refresh</mat-icon> {{ 'action.retry' | t }}</button>
         <button mat-button *ngIf="tabula" (click)="switchTo('mqtt')" [disabled]="!!busy"
-          matTooltip="Back to the old channel: changes, rolls and messages only, nothing kept">Old channel</button>
-        <button mat-icon-button (click)="showJoinLink()" matTooltip="Invite players: their join link as a QR code" aria-label="Invite players">
-          <mat-icon>qr_code_2</mat-icon>
-        </button>
-        <a mat-icon-button [routerLink]="['/parties', partyId]" matTooltip="Back to the party" aria-label="Back to the party">
-          <mat-icon>arrow_back</mat-icon>
-        </a>
+          [matTooltip]="'master.oldTip' | t">{{ 'glossary.oldChannel' | t }}</button>
+        <button mat-stroked-button (click)="showJoinLink()"><mat-icon>qr_code_2</mat-icon> {{ 'qr.title' | t }}</button>
+        <a mat-button [routerLink]="['/parties', partyId]"><mat-icon>arrow_back</mat-icon> {{ 'master.backToParty' | t }}</a>
       </div>
     </header>
 
-    <p class="live-hint" *ngIf="link && !tabula">
-      This party uses the legacy channel: you can change values, ask rolls and send messages, but nothing is kept,
-      a player who reloads misses them, and anyone with the party's id can listen.
-      <b>Start the live table</b> to keep the session, see what each player saw and applied, and give items, conditions, XP and handouts.
-    </p>
-    <p class="live-hint" *ngIf="tabula && !seats.length">Nobody sits at this table yet: share the join link (the QR button above).</p>
-    <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">Loading the sheets…</p>
+    <p class="live-hint" *ngIf="link && link.transport !== 'tabula'">{{ 'master.oldHint' | t }}</p>
+    <p class="live-hint" *ngIf="tabula && !seats.length">{{ 'master.nobodyHint' | t }}</p>
+    <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">{{ 'master.loadingSheets' | t }}</p>
     <div class="live-busy" *ngIf="busy" role="status">{{ busy }}</div>
     <p class="live-hint live-problem" *ngIf="liveError" role="alert">{{ liveError }}
-      <button mat-button type="button" (click)="liveError = ''">Dismiss</button></p>
+      <button mat-button type="button" *ngIf="offline" (click)="tryLive()">{{ 'action.retry' | t }}</button>
+      <button mat-button type="button" *ngIf="!offline" (click)="liveError = ''">{{ 'action.dismiss' | t }}</button></p>
 
     <!-- The action bar: what, to whom, how much; the button says the whole message. -->
-    <section class="live-bar" aria-label="Send something to the table">
+    <section class="live-bar" [attr.aria-label]="'master.barLabel' | t">
       <div class="live-actions">
         <button type="button" *ngFor="let a of actions" class="live-action" [class.active]="action === a.id"
           [disabled]="!available(a)" (click)="setAction(a.id)"
-          [matTooltip]="available(a) ? '' : (tabula ? 'This system has no such slot' : 'Needs the live table')">
-          <mat-icon>{{ a.icon }}</mat-icon><span>{{ a.label }}</span>
+          [matTooltip]="available(a) ? '' : (tabula ? ('master.noSlot' | t) : ('master.needsLive' | t))">
+          <mat-icon aria-hidden="true">{{ a.icon }}</mat-icon><span>{{ a.label | t }}</span>
         </button>
       </div>
 
       <div class="live-row">
-        <span class="live-label">To</span>
-        <button type="button" class="live-target" [class.active]="!targets.size" (click)="toggleTarget(null)">Everyone</button>
+        <span class="live-label">{{ 'master.to' | t }}</span>
+        <button type="button" class="live-target" [class.active]="!targets.size" (click)="toggleTarget(null)">{{ 'master.everyone' | t }}</button>
         <button type="button" class="live-target" *ngFor="let s of seats" [class.active]="targets.has(s.cid)" (click)="toggleTarget(s.cid)">
           {{ s.name }}
         </button>
@@ -58,138 +53,138 @@
 
       <div class="live-row" [ngSwitch]="action">
         <ng-container *ngSwitchCase="'change'">
-          <label class="live-field"><span>What</span>
+          <label class="live-field"><span>{{ 'master.what' | t }}</span>
             <select [(ngModel)]="slotId" name="slot">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || 'Slots'">
+              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.slots' | t)">
                 <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
-          <div class="live-field live-amount"><span>Add (− to take away)</span>
+          <div class="live-field live-amount"><span>{{ 'master.add' | t }}</span>
             <div class="live-stepper">
-              <button type="button" (click)="amount = amount - 1" aria-label="One less">−</button>
-              <input type="number" [(ngModel)]="amount" name="amount" aria-label="Amount">
-              <button type="button" (click)="amount = amount + 1" aria-label="One more">+</button>
+              <button type="button" (click)="amount = amount - 1" [attr.aria-label]="'master.less' | t">−</button>
+              <input type="number" [(ngModel)]="amount" name="amount" [attr.aria-label]="'master.amount' | t">
+              <button type="button" (click)="amount = amount + 1" [attr.aria-label]="'master.more' | t">+</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngSwitchCase="'xp'">
-          <label class="live-field"><span>Which</span>
+          <label class="live-field"><span>{{ 'master.which' | t }}</span>
             <select [(ngModel)]="slotId" name="xp">
               <option *ngFor="let s of slotList" [value]="s.id">{{ s.label }}</option>
             </select>
           </label>
-          <div class="live-field live-amount"><span>Add (− to take away)</span>
+          <div class="live-field live-amount"><span>{{ 'master.add' | t }}</span>
             <div class="live-stepper">
-              <button type="button" (click)="amount = amount - 1" aria-label="One less">−</button>
-              <input type="number" [(ngModel)]="amount" name="xpamount" aria-label="Amount">
-              <button type="button" (click)="amount = amount + 1" aria-label="One more">+</button>
+              <button type="button" (click)="amount = amount - 1" [attr.aria-label]="'master.less' | t">−</button>
+              <input type="number" [(ngModel)]="amount" name="xpamount" [attr.aria-label]="'master.amount' | t">
+              <button type="button" (click)="amount = amount + 1" [attr.aria-label]="'master.more' | t">+</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngSwitchCase="'roll'">
-          <label class="live-field"><span>Roll</span>
+          <label class="live-field"><span>{{ 'master.rollLabel' | t }}</span>
             <select [(ngModel)]="slotId" name="roll">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || 'Rolls'">
+              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.rolls' | t)">
                 <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
-          <label class="live-field live-small"><span>DC (optional)</span>
+          <label class="live-field live-small"><span>{{ 'master.dc' | t }}</span>
             <input type="number" [(ngModel)]="dc" name="dc" placeholder="—">
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'condition'">
-          <label class="live-field"><span>Condition</span>
+          <label class="live-field"><span>{{ 'master.act.condition' | t }}</span>
             <select [(ngModel)]="slotId" name="cond">
-              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || 'Conditions'">
+              <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.conditions' | t)">
                 <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
-          <div class="live-field"><span>Set it</span>
+          <div class="live-field"><span>{{ 'live.setIt' | t }}</span>
             <div class="live-toggle">
-              <button type="button" [class.active]="flagOn" (click)="flagOn = true">On</button>
-              <button type="button" [class.active]="!flagOn" (click)="flagOn = false">Off</button>
+              <button type="button" [class.active]="flagOn" (click)="flagOn = true">{{ 'live.onCap' | t }}</button>
+              <button type="button" [class.active]="!flagOn" (click)="flagOn = false">{{ 'live.offCap' | t }}</button>
             </div>
           </div>
         </ng-container>
 
         <ng-container *ngSwitchCase="action === 'give' || action === 'take' ? action : ''">
-          <label class="live-field live-small"><span>What</span>
+          <label class="live-field live-small"><span>{{ 'master.what' | t }}</span>
             <select [(ngModel)]="what" name="what">
-              <option *ngIf="book?.inventory" value="item">An item</option>
+              <option *ngIf="book?.inventory" value="item">{{ 'master.anItem' | t }}</option>
               <option *ngFor="let m of book?.money" [value]="m.id">{{ m.label }}</option>
             </select>
           </label>
-          <label class="live-field" *ngIf="what === 'item'"><span>Item</span>
-            <input [(ngModel)]="itemName" name="item" placeholder="Potion of healing" maxlength="120">
+          <label class="live-field" *ngIf="what === 'item'"><span>{{ 'master.item' | t }}</span>
+            <input [(ngModel)]="itemName" name="item" [placeholder]="'master.itemPlaceholder' | t" maxlength="120">
           </label>
-          <label class="live-field live-small"><span>How many</span>
+          <label class="live-field live-small"><span>{{ 'master.howMany' | t }}</span>
             <input type="number" min="1" [(ngModel)]="qty" name="qty">
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'handout'">
-          <label class="live-field"><span>Title</span>
-            <input [(ngModel)]="title" name="title" placeholder="A note under the door" maxlength="200">
+          <label class="live-field"><span>{{ 'master.title' | t }}</span>
+            <input [(ngModel)]="title" name="title" [placeholder]="'master.titlePlaceholder' | t" maxlength="200">
           </label>
-          <label class="live-field live-wide"><span>Text</span>
+          <label class="live-field live-wide"><span>{{ 'master.text' | t }}</span>
             <textarea [(ngModel)]="text" name="htext" rows="3" maxlength="4000"></textarea>
           </label>
           <label class="live-check" *ngIf="targets.size">
-            <input type="checkbox" [(ngModel)]="sealed" name="sealed"> Sealed: only them (and you) can read it
+            <input type="checkbox" [(ngModel)]="sealed" name="sealed"> {{ 'master.sealedHint' | t }}
           </label>
         </ng-container>
 
         <ng-container *ngSwitchCase="'message'">
-          <label class="live-field live-wide"><span>Message</span>
+          <label class="live-field live-wide"><span>{{ 'live.message' | t }}</span>
             <textarea [(ngModel)]="text" name="mtext" rows="2" maxlength="2000"></textarea>
           </label>
         </ng-container>
       </div>
 
       <div class="live-row" *ngIf="action !== 'message' && action !== 'handout'">
-        <label class="live-field live-wide"><span>Why (they see it)</span>
-          <input [(ngModel)]="reason" name="reason" placeholder="optional, e.g. the explosion" maxlength="400">
+        <label class="live-field live-wide"><span>{{ 'master.why' | t }}</span>
+          <input [(ngModel)]="reason" name="reason" [placeholder]="'master.whyPlaceholder' | t" maxlength="400">
         </label>
       </div>
 
       <button mat-flat-button color="primary" class="live-send" type="button" [disabled]="!ready" (click)="send()">
-        <mat-icon>send</mat-icon> {{ preview || 'Send' }}
+        <mat-icon>send</mat-icon> {{ preview || ('action.send' | t) }}
       </button>
       <p class="live-hint" *ngIf="missing">{{ missing }}</p>
     </section>
 
     <!-- The players' requests: changes they made to slots you control. -->
-    <section class="live-requests" *ngIf="requests.length" aria-label="Requests from the players">
-      <h2>Requests</h2>
+    <section class="live-requests" *ngIf="requests.length" [attr.aria-label]="'master.requestsLabel' | t">
+      <h2>{{ 'master.requests' | t }}</h2>
       <div class="live-request" *ngFor="let r of requests">
-        <div><b>{{ names.seat(r.from.seat) }}</b> asks: {{ describeRequest(r) }}
+        <div><b>{{ names.seat(r.from.seat) }}</b> {{ 'msg.asks' | t: { what: describeRequest(r) } }}
           <div class="live-why" *ngIf="r.body.text">“{{ r.body.text }}”</div>
         </div>
         <div class="live-request-buttons">
-          <button mat-flat-button color="primary" (click)="decide(r, true)" [disabled]="!!busy">Accept</button>
-          <button mat-stroked-button (click)="decide(r, false)" [disabled]="!!busy">Refuse</button>
+          <button mat-flat-button color="primary" (click)="decide(r, true)" [disabled]="!!busy">{{ 'action.accept' | t }}</button>
+          <button mat-stroked-button (click)="decide(r, false)" [disabled]="!!busy">{{ 'action.refuse' | t }}</button>
         </div>
       </div>
     </section>
 
-    <section class="live-grid" aria-label="The characters at the table">
-      <h2>At the table</h2>
+    <section class="live-grid" [attr.aria-label]="'master.gridLabel' | t">
+      <h2>{{ 'master.atTable' | t }}</h2>
       <ag-grid-angular class="ag-theme-quartz live-ag" [columnDefs]="colDefs" [rowData]="rows" [domLayout]="'autoHeight'"
         (gridReady)="onGridReady($event)"></ag-grid-angular>
     </section>
 
-    <section class="live-timeline" aria-label="The session so far">
-      <h2>This session</h2>
-      <p class="live-hint" *ngIf="tabula && !visibleLines.length">Nothing yet: what you send appears here, with what each player did with it.</p>
+    <section class="live-timeline" [attr.aria-label]="'master.sessionLabel' | t">
+      <h2>{{ 'master.session' | t }}</h2>
+      <p class="live-hint" *ngIf="tabula && !visibleLines.length">{{ 'master.nothingYet' | t }}</p>
       <ol *ngIf="tabula">
         <li *ngFor="let l of visibleLines; trackBy: trackLine" class="live-line">
-          <mat-icon>{{ l.icon }}</mat-icon>
+          <mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>
           <div class="live-line-text">
             <div><b>{{ l.who }}</b> {{ l.text }}</div>
             <div class="live-why" *ngIf="l.detail">{{ l.detail }}</div>
@@ -197,18 +192,18 @@
               <span *ngFor="let s of statesOf(l)" class="live-state live-state-{{ s.state }}">{{ s.name }}: {{ label[s.state] }}</span>
             </div>
           </div>
-          <time>{{ l.at | date: 'HH:mm' }}</time>
+          <time>{{ l.at | ldate: 'time' }}</time>
         </li>
       </ol>
       <button mat-button *ngIf="tabula && lines.length > 30" (click)="showAllTimeline = !showAllTimeline">
-        {{ showAllTimeline ? 'Show the latest only' : 'Show the whole session' }}
+        {{ (showAllTimeline ? 'master.latestOnly' : 'master.wholeSession') | t }}
       </button>
-      <p class="live-hint" *ngIf="!tabula && !legacyLog.length">On the legacy channel nothing is kept: only what happens while this page is open shows here.</p>
+      <p class="live-hint" *ngIf="!tabula && !legacyLog.length">{{ 'master.oldNothingKept' | t }}</p>
       <ol *ngIf="!tabula">
         <li *ngFor="let l of legacyLog" class="live-line">
-          <mat-icon>{{ l.icon }}</mat-icon>
+          <mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>
           <div class="live-line-text"><b>{{ l.who }}</b> {{ l.text }}</div>
-          <time>{{ l.at | date: 'HH:mm' }}</time>
+          <time>{{ l.at | ldate: 'time' }}</time>
         </li>
       </ol>
     </section>

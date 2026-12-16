@@ -1,28 +1,53 @@
-<mat-sidenav-container class="example-container">
-  <mat-sidenav mode="side" position="end" opened>
-    <h1>Description</h1>
-    <div [innerHtml]="stepData.description"></div>
-  </mat-sidenav>
+<details class="step-intro" *ngIf="stepData.description" open>
+  <summary>{{ 'wizard.about' | t: { name: stepData.title } }}</summary>
+  <div [innerHtml]="stepData.description"></div>
+</details>
 
-  <mat-sidenav-content>
-    <h1>{{ stepData.name }}</h1>
-    <ng-container *ngIf="stepData.mode === 'choice'">
-      <div
-        (click)="select(itm)"
-        [ngClass]="{ selected: isSelected(itm) }"
-        *ngFor="let itm of items"
-      >
-        <div [innerHtml]="itm.template"></div>
-      </div>
-    </ng-container>
+<h2 class="step-name">{{ stepData.name }}</h2>
 
-    <ng-container *ngIf="stepData.mode === 'form'">
-      <div *ngFor="let field of stepData.fields">
-        <mat-form-field appearence="outline">
-          <mat-label>{{ field.label }}</mat-label>
-          <input [name]="field.name" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput />
-        </mat-form-field>
+<!-- Pick cards. -->
+<ng-container *ngIf="stepData.mode === 'choice'">
+  <p class="loading" *ngIf="loading" role="status">{{ 'state.loading' | t }}</p>
+  <div class="notice error" *ngIf="loadError" role="alert">
+    <mat-icon aria-hidden="true">report</mat-icon>
+    <p>{{ 'wizard.loadError' | t }}</p>
+    <button mat-stroked-button type="button" (click)="loadItems()">{{ 'action.retry' | t }}</button>
+  </div>
+  <p class="muted" *ngIf="!loading && !loadError && !items.length && stepData.ref">{{ 'wizard.noOptions' | t }}</p>
+  <fieldset class="choices" *ngIf="items.length">
+    <legend class="visually-hidden">{{ stepData.name }}</legend>
+    <label class="choice" *ngFor="let itm of items" [class.checked]="isSelected(itm)">
+      <input [type]="multiple ? 'checkbox' : 'radio'" [name]="'pick-' + step" [checked]="isSelected(itm)" (change)="select(itm)" class="visually-hidden">
+      <span class="choice-check" aria-hidden="true"><mat-icon>{{ isSelected(itm) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon></span>
+      <span class="choice-body" [innerHtml]="itm.template"></span>
+    </label>
+  </fieldset>
+</ng-container>
+
+<!-- A form. -->
+<div class="step-form" *ngIf="stepData.mode === 'form'">
+  <mat-form-field *ngFor="let field of stepData.fields">
+    <mat-label>{{ field.label }}</mat-label>
+    <input [name]="field.name" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput [required]="field.name === 'name'" />
+  </mat-form-field>
+</div>
+
+<!-- Dots (Blades' actions). -->
+<div class="dots-step" *ngIf="stepData.mode === 'dots'">
+  <p class="dots-left" role="status" [class.done]="left === 0">{{ 'wizard.dotsLeft' | t: { n: left } }}</p>
+  <p class="hint" *ngIf="!cc.choices['class']?.length && stepData.base">{{ 'wizard.dotsNeedBase' | t }}</p>
+  <div class="dots-groups">
+    <section class="dots-group" *ngFor="let g of groups">
+      <h3>{{ label(g.id) }}</h3>
+      <div class="dots-row" *ngFor="let k of g.keys">
+        <span class="dots-name" [id]="'dl-' + k">{{ label(k) }}</span>
+        <span class="dots" [attr.aria-label]="'wizard.dotsOf' | t: { name: label(k), n: base(k) + added(k) }" role="img">
+          <span *ngFor="let d of dotsOf(k)" class="dot dot-{{ d }}"></span>
+        </span>
+        <button mat-icon-button type="button" (click)="addDot(k, -1)" [disabled]="!added(k)" [attr.aria-label]="'wizard.dotLess' | t: { name: label(k) }"><mat-icon>remove</mat-icon></button>
+        <button mat-icon-button type="button" (click)="addDot(k, 1)" [disabled]="!canAdd(k)" [attr.aria-label]="'wizard.dotMore' | t: { name: label(k) }"><mat-icon>add</mat-icon></button>
       </div>
-    </ng-container>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+    </section>
+  </div>
+  <p class="hint">{{ 'wizard.dotsLegend' | t }}</p>
+</div>

@@ -1,0 +1,12 @@
+/* The master view's grid (ag-grid): a separate stylesheet, loaded only by that page. */
+@import '@ag-grid-community/styles/ag-grid.css';
+@import '@ag-grid-community/styles/ag-theme-quartz.css';
+.ag-theme-quartz {
+  --ag-foreground-color: #1e1a15;
+  --ag-background-color: #fffcf5;
+  --ag-header-background-color: #ece4d3;
+  --ag-border-color: #d8ccb6;
+  --ag-row-hover-color: #f3e7c4;
+  --ag-active-color: #8c6a12;
+  --ag-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

@@ -1,0 +1,46 @@
+/* Bureau dossier: the agency's case files. Warm paper, ink-black text, the seal's gold as the one
+   accent, stamp red for alerts. Every colour of the app comes from these tokens. */
+:root {
+  color-scheme: light;
+  --paper: #f6f1e6;          /* the page */
+  --paper-raised: #fffcf5;   /* cards, dialogs, fields */
+  --paper-sunk: #ece4d3;     /* wells, folder tabs */
+  --ink: #1e1a15;            /* text: 15.6:1 on paper */
+  --ink-2: #4d4538;          /* secondary text: 8.3:1 */
+  --ink-3: #635a4b;          /* hints, captions: 6.1:1 */
+  --line: #d8ccb6;
+  --line-strong: #b4a284;
+  --gold: #c29a2e;           /* the seal: fills and rules, never small text */
+  --gold-deep: #8c6a12;      /* borders and icons on paper: 4.6:1 */
+  --gold-ink: #6e520c;       /* gold text and links: 6.5:1 */
+  --gold-wash: #f3e7c4;
+  --stamp: #a3231a;          /* alerts, sealed, classified: 6.6:1 */
+  --stamp-wash: #f8e3de;
+  --ok: #2d6a39;
+  --ok-wash: #e2efdf;
+  --warn: #7f4d00;
+  --warn-wash: #f7ead2;
+  --focus: #1f5fbf;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 1px 2px rgba(30, 26, 21, .14), 0 3px 10px rgba(30, 26, 21, .06);
+  --shadow-lift: 0 2px 4px rgba(30, 26, 21, .16), 0 8px 22px rgba(30, 26, 21, .10);
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Zilla Slab", Rockwell, Georgia, serif;
+  --font-type: "Courier New", Courier, ui-monospace, monospace;
+  --bar-h: 60px;
+  --bottom-h: 0px;
+
+  /* The live table's tokens (src/live.scss), recoloured. */
+  --live-ink: var(--ink);
+  --live-muted: var(--ink-2);
+  --live-line: var(--line);
+  --live-bg: var(--paper-raised);
+  --live-accent: var(--gold-ink);
+  --live-ok: var(--ok);
+  --live-warn: var(--warn);
+  --live-bad: var(--stamp);
+}
+@media (max-width: 720px) {
+  :root { --bar-h: 56px; --bottom-h: 64px; }
+}

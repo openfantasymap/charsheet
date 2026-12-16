@@ -1,58 +1,144 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IMqttMessage, MqttModule, MqttService } from 'ngx-mqtt';
-import { Subscription } from 'rxjs';
-import { PartyService } from '../party.service';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { CharacterService } from '../character.service';
-import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { firstValueFrom } from 'rxjs';
+import { AotmService } from '../aotm.service';
+import { ConfigService } from '../config.service';
+import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { errorText, StateComponent } from '../ui/state.component';
+import { ConfirmData, ConfirmDialog } from '../ui/confirm.dialog';
+import { SystemsService } from '../systems.service';
 
+/**
+ * The party hub (a mission file): who runs it, how players get in, who sits with which
+ * character, the requests to join (the master accepts or refuses), invites, and each one's way
+ * to the table: the master view, or "Open my sheet"; Leave and Remove.
+ */
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [MqttModule, CommonModule, RouterModule, MatToolbarModule, MatIconModule, MatButtonModule, MatListModule],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent],
   templateUrl: './party-detail.component.html',
-  styleUrl: './party-detail.component.scss'
 })
-export class PartyDetailComponent {
-
-  partyId: string = "";
+export class PartyDetailComponent implements OnInit {
+  partyId = '';
   party: any;
-  partysub?: Subscription;
-  chars: any[] = [];
-  error?: string;
-  constructor(
-    private ar: ActivatedRoute,
-    private p: PartyService,
-    private c: CharacterService,
-  ){
-    const pid = ar.snapshot.paramMap.get('party');
-    if(pid){
-      this.partyId = pid;
-    }
-  } 
-  
-  altImg(event:ErrorEvent, path:string){
-    if (event.target)
-    (event.target as HTMLImageElement).src= path;
-    console.log(event, path);
+  /** 'mqtt' | 'tabula' for the master and the seated players; '' unknown. */
+  transport = '';
+  error = '';
+  busy = '';
 
+  constructor(
+    ar: ActivatedRoute,
+    private aotm: AotmService,
+    private config: ConfigService,
+    private dialog: MatDialog,
+    private sb: MatSnackBar,
+    private router: Router,
+    private i18n: I18nService,
+  ) {
+    this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
-  
-  ngOnInit(){
-    this.p.getParty(this.partyId).subscribe({
-      next: (data: any) => {
-        this.party = data;
-        for (const pp of this.party.players) {
-          this.c.peekCharacter(pp).subscribe(cdata => this.chars.push(cdata));
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.error = '';
+    this.aotm.getParty(this.partyId).subscribe({
+      next: (p) => {
+        this.party = p;
+        this.i18n.setTitle('title.party', undefined, p.name);
+        if (p.is_master || p.my_seats?.length) {
+          this.aotm.getTable(this.partyId).subscribe({ next: (t: any) => (this.transport = t.transport), error: () => (this.transport = '') });
         }
       },
-      error: () => this.error = 'Could not load this party.',
+      error: (e) => (this.error = errorText(e, (k, p) => this.i18n.t(k, p))),
     });
   }
-  ngOnDestroy(){
+
+  get role(): 'master' | 'player' | 'pending' | 'visitor' {
+    const p = this.party;
+    if (!p) return 'visitor';
+    if (p.is_master) return 'master';
+    if (p.my_seats?.length) return 'player';
+    if (p.my_pending?.length) return 'pending';
+    return 'visitor';
+  }
+
+  get mySeat(): any {
+    return (this.party?.seats || []).find((s: any) => s.mine) || (this.party?.my_seats?.[0] ? { character: this.party.my_seats[0] } : null);
+  }
+
+  get full(): boolean {
+    return (this.party?.players?.length || 0) >= (this.party?.hardMaxPlayers || 0);
+  }
+
+  tile(game: string) {
+    return SystemsService.tile(game);
+  }
+
+  invite() {
+    import('../party-master/qr/qr.component').then(({ QrComponent }) =>
+      this.dialog.open(QrComponent, { data: { url: `${this.config.config.publicUrl}/parties/${this.partyId}/join`, name: this.party?.name }, maxWidth: '95vw' }),
+    );
+  }
+
+  private ask(data: ConfirmData): Promise<boolean | undefined> {
+    return firstValueFrom(this.dialog.open(ConfirmDialog, { data }).afterClosed());
+  }
+
+  private async act(label: string, call: () => Promise<any>, done: string) {
+    this.busy = label;
+    try {
+      this.party = await call();
+      this.sb.open(done, this.i18n.t('action.ok'), { duration: 4000 });
+    } catch (e) {
+      this.sb.open(errorText(e, (k, p) => this.i18n.t(k, p)), this.i18n.t('action.ok'), { duration: 6000 });
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  accept(r: any) {
+    return this.act(r.character, () => firstValueFrom(this.aotm.acceptJoin(this.partyId, r.character)), this.i18n.t('hub.accepted', { name: r.name }));
+  }
+
+  async refuse(r: any) {
+    if (!(await this.ask({ title: this.i18n.t('hub.refuseTitle', { name: r.name }), text: this.i18n.t('hub.refuseText'), confirm: this.i18n.t('action.refuse'), danger: true }))) return;
+    return this.act(r.character, () => firstValueFrom(this.aotm.leaveParty(this.partyId, r.character)), this.i18n.t('hub.refused', { name: r.name }));
+  }
+
+  async remove(s: any) {
+    if (!(await this.ask({ title: this.i18n.t('hub.removeTitle', { name: s.name }), text: this.i18n.t('hub.removeText', { player: s.player_name }), confirm: this.i18n.t('action.remove'), danger: true }))) return;
+    return this.act(s.character, () => firstValueFrom(this.aotm.leaveParty(this.partyId, s.character)), this.i18n.t('hub.removed', { name: s.name }));
+  }
+
+  async leave() {
+    const cids: string[] = [...(this.party?.my_seats || []), ...(this.party?.my_pending || [])];
+    if (!cids.length) return;
+    const pending = this.role === 'pending';
+    const ok = await this.ask({
+      title: this.i18n.t(pending ? 'hub.withdrawTitle' : 'hub.leaveTitle', { name: this.party.name }),
+      text: this.i18n.t(pending ? 'hub.withdrawText' : 'hub.leaveText'),
+      confirm: this.i18n.t(pending ? 'action.withdraw' : 'action.leave'),
+      danger: true,
+    });
+    if (!ok) return;
+    this.busy = 'leave';
+    try {
+      for (const cid of cids) await firstValueFrom(this.aotm.leaveParty(this.partyId, cid));
+      this.sb.open(this.i18n.t(pending ? 'hub.withdrawn' : 'hub.left', { name: this.party.name }), this.i18n.t('action.ok'), { duration: 4000 });
+      this.router.navigate(['/parties']);
+    } catch (e) {
+      this.busy = '';
+      this.sb.open(errorText(e, (k, p) => this.i18n.t(k, p)), this.i18n.t('action.ok'), { duration: 6000 });
+    }
   }
 }

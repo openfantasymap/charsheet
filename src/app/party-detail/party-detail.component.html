@@ -1,16 +1,99 @@
+<div class="page">
+  <a class="back-link" routerLink="/parties"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'nav.missions' | t }} · {{ 'nav.parties' | t }}</a>
 
-<mat-list>
-    <mat-list-item *ngFor="let char of chars" [routerLink]="['/parties', partyId, char.aotm]">
-        <div class="row">
-            <img class="left" src="/assets/templates/{{char.game}}/icon.webp" (error)="altImg($event, '/assets/templates/'+char.game+'/icon.png')" height="62">
-            <div class="column">
-                <span matListItemTitle>{{char.name}}</span>
-                <span matListItemLine>{{char.game_label}}</span>
-            </div>
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()">
+    <a mat-stroked-button routerLink="/parties">{{ 'hub.backToList' | t }}</a>
+  </app-state>
+  <p class="loading" *ngIf="!error && !party" role="status">{{ 'state.loading' | t }}</p>
+
+  <ng-container *ngIf="party">
+    <header class="page-head hub-head">
+      <div class="hub-title">
+        <img class="dossier-tile" [src]="tile(party.game)" alt="" width="64" height="64">
+        <div>
+          <span class="eyebrow">{{ 'missions.fileLabel' | t }} · {{ party.game_label || party.game }}</span>
+          <h1>{{ party.name }}</h1>
+          <p class="hub-facts">
+            <span class="badge" [class.badge-master]="role === 'master'" [class.badge-player]="role === 'player'" [class.badge-pending]="role === 'pending'" *ngIf="role !== 'visitor'">{{ 'role.' + role | t }}</span>
+            <span>{{ 'hub.master' | t }}: <b>{{ party.master_name || '—' }}</b></span>
+            <span>{{ 'party.seats' | t: { n: party.players.length, max: party.hardMaxPlayers } }}</span>
+            <span *ngIf="transport" class="badge" [class.badge-live]="transport === 'tabula'" [class.badge-off]="transport !== 'tabula'">{{ (transport === 'tabula' ? 'glossary.liveTable' : 'glossary.oldChannel') | t }}</span>
+          </p>
         </div>
-    </mat-list-item>
-</mat-list>
+      </div>
+      <div class="page-actions">
+        <ng-container *ngIf="role === 'master'">
+          <a mat-flat-button color="primary" [routerLink]="['/parties', partyId, 'master']"><mat-icon>dashboard</mat-icon> {{ 'hub.openMaster' | t }}</a>
+          <button mat-stroked-button (click)="invite()"><mat-icon>qr_code_2</mat-icon> {{ 'qr.title' | t }}</button>
+        </ng-container>
+        <ng-container *ngIf="role === 'player' && mySeat">
+          <a mat-flat-button color="primary" [routerLink]="['/parties', partyId, mySeat.character]"><mat-icon>description</mat-icon> {{ 'hub.openMySheet' | t }}</a>
+          <button mat-stroked-button (click)="leave()" [disabled]="!!busy"><mat-icon>logout</mat-icon> {{ 'action.leave' | t }}</button>
+        </ng-container>
+        <a *ngIf="role === 'visitor'" mat-flat-button color="primary" [routerLink]="['/parties', partyId, 'join']"><mat-icon>login</mat-icon> {{ 'hub.join' | t }}</a>
+      </div>
+    </header>
 
-<hr>
+    <div class="notice warn" *ngIf="role === 'pending'" role="status">
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+      <div>
+        <p><b>{{ 'party.waitingTitle' | t }}</b></p>
+        <p>{{ 'party.waitingText' | t: { name: party.master_name || ('role.master' | t) } }}</p>
+        <button mat-button (click)="leave()" [disabled]="!!busy">{{ 'action.withdraw' | t }}</button>
+      </div>
+    </div>
 
-<div [routerLink]="['/','parties', partyId, 'master']">master</div>
+    <p class="hub-desc" *ngIf="party.description">{{ party.description }}</p>
+    <p class="hint">
+      <mat-icon inline aria-hidden="true">how_to_reg</mat-icon>
+      {{ (party.auto_accept ? 'hub.policyAuto' : 'hub.policyMaster') | t }}
+      <ng-container *ngIf="party.schedule"> · {{ 'hub.schedule' | t }}: {{ party.schedule | ldate: 'datetime' }}</ng-container>
+    </p>
+
+    <!-- Requests to join (the master). -->
+    <section class="section" *ngIf="role === 'master'" aria-labelledby="req-h">
+      <div class="section-head"><h2 id="req-h">{{ 'hub.requests' | t }}</h2></div>
+      <p class="muted" *ngIf="!party.requests?.length">{{ 'hub.noRequests' | t }}</p>
+      <ul class="rows" *ngIf="party.requests?.length">
+        <li class="row" *ngFor="let r of party.requests">
+          <span class="row-main"><img [src]="tile(r.game)" alt="" width="40" height="40">
+            <span><span class="row-title">{{ r.name }}</span><br><span class="row-sub">{{ 'hub.playedBy' | t: { name: r.player_name } }}</span></span></span>
+          <span class="row-actions">
+            <button mat-flat-button color="primary" (click)="accept(r)" [disabled]="!!busy || full"><mat-icon>check</mat-icon> {{ 'action.accept' | t }}</button>
+            <button mat-stroked-button (click)="refuse(r)" [disabled]="!!busy"><mat-icon>close</mat-icon> {{ 'action.refuse' | t }}</button>
+          </span>
+        </li>
+      </ul>
+      <p class="hint" *ngIf="full && party.requests?.length">{{ 'hub.fullHint' | t }}</p>
+    </section>
+
+    <!-- Who sits at the table. -->
+    <section class="section" aria-labelledby="seats-h">
+      <div class="section-head"><h2 id="seats-h">{{ 'hub.seated' | t }}</h2></div>
+      <ng-container *ngIf="party.seats?.length; else noNames">
+        <ul class="rows">
+          <li class="row" *ngFor="let s of party.seats">
+            <span class="row-main"><img [src]="tile(s.game)" alt="" width="40" height="40">
+              <span><span class="row-title">{{ s.name }}</span><br><span class="row-sub">{{ s.mine ? ('hub.you' | t) : ('hub.playedBy' | t: { name: s.player_name }) }}</span></span></span>
+            <span class="row-actions">
+              <a mat-button *ngIf="s.mine || role === 'master'" [routerLink]="['/parties', partyId, s.character]">{{ s.mine ? ('hub.openMySheet' | t) : ('hub.openSheet' | t) }}</a>
+              <button mat-button *ngIf="role === 'master'" (click)="remove(s)" [disabled]="!!busy" class="danger-btn">{{ 'action.remove' | t }}</button>
+            </span>
+          </li>
+        </ul>
+      </ng-container>
+      <ng-template #noNames>
+        <p class="muted" *ngIf="!party.players.length">{{ 'hub.nobody' | t }}</p>
+        <p class="muted" *ngIf="party.players.length">{{ 'hub.seatsHidden' | t: { n: party.players.length } }}</p>
+      </ng-template>
+      <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
+    </section>
+
+    <!-- Invites (the master). -->
+    <section class="section card" *ngIf="role === 'master'" aria-labelledby="inv-h">
+      <h2 id="inv-h">{{ 'hub.invites' | t }}</h2>
+      <p>{{ 'hub.invitesText' | t }}</p>
+      <button mat-flat-button color="primary" (click)="invite()"><mat-icon>qr_code_2</mat-icon> {{ 'qr.title' | t }}</button>
+    </section>
+  </ng-container>
+</div>

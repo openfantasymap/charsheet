@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, firstValueFrom, tap } from 'rxjs';
 import { ConfigService } from './config.service';
 import { AotmService } from './aotm.service';
+import { getPath, setPath } from './field-path';
 
 /**
  * State of a guided character creation (creation.json): choices per step and form values.
@@ -50,15 +51,39 @@ export class CharacterCreationService {
     this.forms[step] = { ...data };
   }
 
-  /** Steps that still need input (choice steps with a ref and fewer picks than required). */
+  /** Whether a step has what it needs: enough picks, its dots placed, a name. */
+  isComplete(id: string): boolean {
+    const s = this.ccdata?.steps?.[id];
+    if (s?.mode === 'choice' && s.ref) return (this.choices[id]?.length ?? 0) >= (s.choice ?? 1);
+    if (s?.mode === 'form') return !s.fields?.some((f: any) => f.name === 'name') || !!String(this.forms[id]?.['name'] ?? '').trim();
+    if (s?.mode === 'dots') return this.dotsUsed(id) === (s.points ?? 0);
+    return true;
+  }
+
+  /** Steps that still need input. */
   missingSteps(): string[] {
-    const steps = this.ccdata?.steps ?? {};
-    return (this.ccdata?.sequence ?? []).filter((id: string) => {
-      const s = steps[id];
-      if (s?.mode === 'choice' && s.ref) return (this.choices[id]?.length ?? 0) < (s.choice ?? 1);
-      if (s?.mode === 'form') return !this.forms[id]?.['name'] && s.fields?.some((f: any) => f.name === 'name');
-      return false;
-    });
+    return (this.ccdata?.sequence ?? []).filter((id: string) => !this.isComplete(id));
+  }
+
+  /** A dots step: the dots a choice already gives (e.g. the playbook's starting actions). */
+  baseDots(id: string): Record<string, number> {
+    const s = this.ccdata?.steps?.[id];
+    if (!s?.base) return {};
+    const [fromStep, ...rest] = String(s.base).split('.');
+    const picked = this.choices[fromStep]?.[0];
+    const raw = picked ? getPath(picked, rest.join('.')) : undefined;
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(raw || {})) out[k] = Number(Array.isArray(v) ? v[0] : v) || 0;
+    return out;
+  }
+
+  /** A dots step: the dots placed by the player, per key. */
+  dots(id: string): Record<string, number> {
+    return (this.forms[id] as Record<string, number>) ?? {};
+  }
+
+  dotsUsed(id: string): number {
+    return Object.values(this.dots(id)).reduce((a, b) => a + (Number(b) || 0), 0);
   }
 
   /** Builds the actor and saves it; resolves to the saved character (with `aotm` id). */
@@ -77,7 +102,23 @@ export class CharacterCreationService {
     actor.items = (actor.items ?? []).filter((i: any) => !chosenTypes.has(i.type));
     actor.items.push(...chosen.map((i: any) => ({ ...structuredClone(i), template: undefined })));
 
-    for (const form of Object.values(this.forms)) {
+    // A fresh character: the template's sample values (stress, xp, coin...) back to zero.
+    for (const [path, value] of Object.entries(this.ccdata?.reset ?? {})) setPath(actor, path, structuredClone(value));
+
+    const steps = this.ccdata?.steps ?? {};
+    for (const [id, form] of Object.entries(this.forms)) {
+      const st = steps[id];
+      if (st?.mode === 'dots') {
+        // Dots: the base (playbook) plus the player's, at each key's target path.
+        const base = this.baseDots(id);
+        for (const [group, keys] of Object.entries(st.groups ?? {}) as [string, string[]][]) {
+          for (const key of keys) {
+            const total = (base[key] ?? 0) + (Number((form as any)[key]) || 0);
+            setPath(actor, String(st.target).replace('{group}', group).replace('{key}', key), total);
+          }
+        }
+        continue;
+      }
       for (const [k, v] of Object.entries(form)) {
         if (v === undefined || v === '') continue;
         if (k === 'name') actor.name = v;

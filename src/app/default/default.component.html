@@ -1,52 +1,55 @@
-
-
-<div class="flex-horizontal centered black fill">
-  <div class="flex-vertical">
-    <div class="flex-horizontal">
-      <img class="badge" src="/assets/general/shield.png" />
+<div class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'agent.eyebrow' | t }}</span>
+      <h1>{{ 'agent.title' | t }}</h1>
     </div>
+  </header>
 
-    <div class="flex-vertical text-clear" id="agent-data">
-      <div class="flex-vertical">
-        <span class="title">Agent code:</span
-        ><span class="value alien">{{user?.aotm}}</span>
-      </div>
-      <div class="flex-vertical">
-        <span class="title">Agent name:</span
-        ><span class="value">{{user?.name}}</span>
-      </div>
-      <div class="flex-vertical">
-        <span class="title">Agent rank:</span
-        ><span class="value">{{user?.rank}}</span>
-      </div>
-      <div class="flex-vertical">
-        <span class="title">Agent nicks:</span
-        ><span class="value">{{user.nicknames?.join(", ")}}</span>
-      </div>
-    </div>
-  </div>
+  <app-state *ngIf="session.failed()" kind="error" [text]="'error.offline' | t" (retry)="session.load(true)"></app-state>
+  <p class="loading" *ngIf="!session.me() && !session.failed()" role="status">{{ 'state.loading' | t }}</p>
 
-  <div class="flex-vertical text-clear" id="achievements">
-    <h1>Honors</h1>
-    <div class="achievement flex-horizontal" *ngFor="let a of user.achievements">
-        <img [src]="a.icon" height="48" width="48">
-        <div class="flex-vertical spcleft">
-            <span class="title">{{a.name}}</span>
-            <span class="acquired">{{a.acquired}}</span>
-        </div>
-    </div>
+  <ng-container *ngIf="session.me() as me">
+    <article class="idcard" [attr.aria-label]="'agent.cardLabel' | t">
+      <div class="idcard-band">
+        <span>{{ 'agent.agency' | t }}</span>
+        <span class="stamp">{{ 'agent.classified' | t }}</span>
+      </div>
+      <div class="idcard-body">
+        <img class="idcard-seal" src="/assets/general/shield-480.webp" width="180" height="180" alt="{{ 'landing.sealAlt' | t }}">
+        <dl class="idcard-fields">
+          <div><dt>{{ 'agent.name' | t }}</dt><dd class="idcard-name">{{ me.name }}</dd></div>
+          <div><dt>{{ 'agent.rank' | t }}</dt><dd>{{ me.rank || ('agent.noRank' | t) }}</dd></div>
+          <div *ngIf="me.nicknames?.length"><dt>{{ 'agent.nicknames' | t }}</dt><dd>{{ me.nicknames.join(', ') }}</dd></div>
+          <div>
+            <dt>{{ 'agent.code' | t }}</dt>
+            <dd class="idcard-code">
+              <span class="code-text">{{ code(me.aotm) }}</span>
+              <span class="code-glyphs" aria-hidden="true">{{ me.aotm }}</span>
+              <button mat-icon-button type="button" (click)="copy(me.aotm)" [attr.aria-label]="'agent.copy' | t"><mat-icon>content_copy</mat-icon></button>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+
+    <section class="section" aria-labelledby="hon-title">
+      <h2 id="hon-title">{{ 'agent.honours' | t }}</h2>
+      <p class="muted" *ngIf="!me.achievements?.length">{{ 'agent.noHonours' | t }}</p>
+      <ul class="rows" *ngIf="me.achievements?.length">
+        <li class="row" *ngFor="let a of me.achievements">
+          <span class="row-main"><img [src]="a.icon" alt="" width="40" height="40"><span class="row-title">{{ a.name }}</span></span>
+          <span class="row-sub">{{ a.acquired | ldate }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="fr-title">
+      <h2 id="fr-title">{{ 'agent.known' | t }}</h2>
+      <p class="muted" *ngIf="!me.friends?.length">{{ 'agent.noKnown' | t }}</p>
+      <ul class="rows" *ngIf="me.friends?.length">
+        <li class="row" *ngFor="let f of me.friends"><span class="row-main"><span class="row-title">{{ f.name }}</span></span><span class="row-sub">{{ f.rank }}</span></li>
+      </ul>
+    </section>
+  </ng-container>
 </div>
-
-
-<div class="flex-vertical text-clear" id="friends">
-    <h1>Known Agents</h1>
-    <div class="friend flex-horizontal" *ngFor="let a of user.friends">
-        <img ngxGravatar [email]="a.username" width="48" height="48">
-        <div class="flex-vertical spcleft">
-            <span class="title">{{a.name}}</span>
-            <span class="rank">{{a.rank}}</span>
-        </div>
-    </div>
-</div>
-
-

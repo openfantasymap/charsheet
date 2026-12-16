@@ -1,6 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostBinding, HostListener } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, HostBinding, HostListener, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { TranslatePipe } from '../i18n/t.pipe';
+import { t } from '../i18n/i18n';
+import { GameSystem, SystemsService } from '../systems.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
@@ -15,20 +21,34 @@ interface ImportResult {
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-/** Import Foundry VTT actor exports (fvtt-Actor-*.json) by drag & drop or file picker. */
+/**
+ * Import character exports by drag & drop or file picker: Foundry VTT actors (they name their
+ * system) and Roll20 characters (they don't: the game picked here).
+ */
 @Component({
   selector: 'app-char-importer',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, RouterModule, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, TranslatePipe],
   templateUrl: './char-importer.component.html',
-  styleUrl: './char-importer.component.scss'
 })
-export class CharImporterComponent {
+export class CharImporterComponent implements OnInit {
+  systems: GameSystem[] = [];
+  /** The game of exports that don't say (Roll20). */
+  game = '';
+  /** ?party=: offer to join it with the imported character. */
+  party = '';
   @HostBinding('class.dragging') dragging = false;
   results: ImportResult[] = [];
   busy = false;
 
-  constructor(private aotm: AotmService) {}
+  constructor(private aotm: AotmService, private sys: SystemsService, ar: ActivatedRoute) {
+    this.game = ar.snapshot.queryParamMap.get('game') || '';
+    this.party = ar.snapshot.queryParamMap.get('party') || '';
+  }
+
+  async ngOnInit() {
+    this.systems = await this.sys.list();
+  }
 
   @HostListener('dragover', ['$event']) onDragOver(evt: DragEvent) {
     evt.preventDefault();
@@ -61,23 +81,28 @@ export class CharImporterComponent {
   }
 
   private async importOne(file: File): Promise<ImportResult> {
-    if (!file.name.toLowerCase().endsWith('.json')) return { file: file.name, error: 'Not a JSON file' };
-    if (file.size > MAX_FILE_BYTES) return { file: file.name, error: 'File too large (max 5 MB)' };
+    if (!file.name.toLowerCase().endsWith('.json')) return { file: file.name, error: t('import.notJson') };
+    if (file.size > MAX_FILE_BYTES) return { file: file.name, error: t('import.tooLarge') };
     let data: any;
     try {
       data = JSON.parse(await file.text());
     } catch {
-      return { file: file.name, error: 'Invalid JSON' };
+      return { file: file.name, error: t('import.badJson') };
+    }
+    if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.attribs) && !data.game && !data._stats?.systemId) {
+      // A Roll20 export: it doesn't say its game.
+      if (!this.game) return { file: file.name, error: t('import.pickGame') };
+      data.game = this.game;
     }
     if (!data || typeof data !== 'object' || Array.isArray(data) || !data.name || !(data.game || data._stats?.systemId)) {
-      return { file: file.name, error: 'Not a character export (needs name and game or Foundry _stats.systemId)' };
+      return { file: file.name, error: t('import.notCharacter') };
     }
     delete data.aotm; // always import as a new character
     try {
       const saved: any = await firstValueFrom(this.aotm.createCharacter(data));
       return { file: file.name, name: saved.name, id: saved.aotm };
     } catch (e: any) {
-      return { file: file.name, error: e?.error?.detail || 'Upload failed' };
+      return { file: file.name, error: e?.status === 0 ? t('error.offline') : e?.error?.detail || t('import.failed') };
     }
   }
 }

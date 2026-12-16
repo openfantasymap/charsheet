@@ -24,6 +24,9 @@ export class FieldComponent implements OnInit {
   public value?: string;
   public modalText?: string;
   public asList: boolean = true;
+  /** Plain values on your own sheet can be typed in place (a blank sheet fills up this way). */
+  public editable = false;
+  public label = '';
   constructor(
     private char: CharacterService,
     private ar: ActivatedRoute,
@@ -39,6 +42,18 @@ export class FieldComponent implements OnInit {
     if (this.modifier && this.value){
       this.value = Math.trunc((parseFloat(this.value)*this.modifier)).toString();
     }
+    const v: any = this.value;
+    this.editable = !this.char.readOnly && !this.modifier && !this.list && (v === undefined || v === null || typeof v === 'string' || typeof v === 'number');
+    this.label = this.field.split('.').filter((x) => !/^(system|value|\d+)$/.test(x)).join(' ').replace(/^@/, '') || this.field;
+  }
+
+  commit(e: Event) {
+    const text = ((e.target as HTMLElement).textContent || '').trim();
+    if (text === String(this.value ?? '')) return;
+    const old: any = this.value;
+    const next = typeof old === 'number' && text !== '' && !isNaN(Number(text)) ? Number(text) : text;
+    if (this.char.setField(this.field, next)) this.value = next as any;
+    else (e.target as HTMLElement).textContent = String(old ?? '');
   }
 
   showModal(){

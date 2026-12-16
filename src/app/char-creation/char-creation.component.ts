@@ -1,132 +1,120 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { Component, Inject, OnDestroy, Renderer2 } from '@angular/core';
-import { DomSanitizer, SafeHtml, SafeStyle } from '@angular/platform-browser';
+import { HttpClient } from '@angular/common/http';
+import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { CharacterService } from '../character.service';
-import { DiceTowerService } from '../dice-tower.service';
-import { GamerulesService } from '../gamerules.service';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { ConnectionService } from '../connection.service';
-import { Subscription } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { CharacterCreationService } from '../character-creation.service';
-import { StepComponent } from "./step/step.component";
+import { StepComponent } from './step/step.component';
 import { scopeCss } from '../sheet-style';
+import { TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { SystemsService } from '../systems.service';
+import { errorText, StateComponent } from '../ui/state.component';
 
-
+/**
+ * The guided creation wizard: a stepper that wraps on phones, with progress; each step's
+ * description as a collapsible intro; Back/Next in a sticky footer; Done once every step is done.
+ */
 @Component({
   selector: 'app-char-creation',
   standalone: true,
-  imports: [MatToolbarModule, MatIconModule, MatButtonModule, CommonModule, HttpClientModule, RouterModule, StepComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule, StepComponent, TranslatePipe, StateComponent],
   templateUrl: './char-creation.component.html',
-  styleUrl: './char-creation.component.scss'
 })
-export class CharCreationComponent implements OnDestroy {
-
-  game?: string|null;
-  gameRules: any = {};
-
-  content?: SafeHtml;
-  
-  style: string = "";
-  html: string = "";
-  js: string = "";
-
-  styleElement?: HTMLStyleElement;
-  scriptElement?: HTMLScriptElement;
-
-  type?: string|null;
-
+export class CharCreationComponent implements OnInit, OnDestroy {
+  game = '';
+  type = '';
+  systemName = '';
   ccData: any;
-
-  saving = false;
-
-  messages: any[] = [];
-
-  currentStep = "";
+  steps: any[] = [];
   currentIndex = 0;
-
-  steps:any[] = [];
+  saving = false;
+  error = '';
+  private styleElement?: HTMLStyleElement;
 
   constructor(
-    private ar: ActivatedRoute,
+    ar: ActivatedRoute,
     private h: HttpClient,
-    private d: DomSanitizer,
     private renderer: Renderer2,
-    private dt: DiceTowerService,
     private sb: MatSnackBar,
-    private gr: GamerulesService,
-    private cc: CharacterCreationService,
+    public cc: CharacterCreationService,
     private router: Router,
-
-    @Inject(DOCUMENT) private document: HTMLDocument
+    private i18n: I18nService,
+    private systems: SystemsService,
+    @Inject(DOCUMENT) private document: Document,
   ) {
-    this.game = ar.snapshot.paramMap.get('game');
-    this.type = ar.snapshot.paramMap.get('type');
-    
-    //this.dt.initialize();
+    this.game = ar.snapshot.paramMap.get('game') || '';
+    this.type = ar.snapshot.paramMap.get('type') || '';
   }
 
-  ngOnInit(){
-    if(!this.type){
-    }
-    if(this.game && this.type){
-      this.gr.loadFor(this.game);
-      this.cc.getFor(this.game, this.type).subscribe(data=>{
-        this.ccData = data; 
-        this.steps = this.ccData.sequence.map((x:any)=>{
-          let b = this.ccData.steps[x];
-          b['id'] = x;
-          return b;
+  ngOnInit() {
+    this.systems.get(this.game).then((s) => {
+      this.systemName = s?.name || this.game;
+      this.i18n.setTitle('title.creationOf', { name: this.systemName });
+    });
+    this.load();
+  }
+
+  load() {
+    this.error = '';
+    this.cc.getFor(this.game, this.type).subscribe({
+      next: (data: any) => {
+        this.ccData = data;
+        this.steps = data.sequence.map((id: string) => ({ ...data.steps[id], id }));
+        this.h.get(`/assets/templates/${encodeURIComponent(this.game)}/${encodeURIComponent(this.type)}/creation.css`, { responseType: 'text' }).subscribe({
+          next: (css) => {
+            this.styleElement = this.renderer.createElement('style') as HTMLStyleElement;
+            this.styleElement.appendChild(this.renderer.createText(scopeCss(css, 'app-char-creation')));
+            this.renderer.appendChild(this.document.head, this.styleElement);
+          },
+          error: () => { /* no extra style */ },
         });
-        this.h.get('/assets/templates/'+this.game+'/'+this.type+'/creation.css', {responseType:'text'}).subscribe(data => {
-          //this.style += "<style>"+d.bypassSecurityTrustStyle(data).toString().replaceAll('SafeValue must use [property]=binding: ', '').replaceAll('(see https://g.co/ng/security#xss)','')+"</style>";
-          this.style = data;
-          this.styleElement = this.renderer.createElement("style") as HTMLStyleElement;
-          this.styleElement.appendChild(this.renderer.createText(scopeCss(this.style, 'app-char-creation')));
-          this.renderer.appendChild(this.document.head, this.styleElement);
-        });
-        this.currentStep = this.ccData.sequence[this.currentIndex];
-      })
-    }
-    
+      },
+      error: (e) => (this.error = e?.status === 404 ? this.i18n.t('wizard.none') : errorText(e, (k, p) => this.i18n.t(k, p))),
+    });
   }
 
-  goNext(){
-    this.currentIndex = Math.min(++this.currentIndex, this.ccData.sequence.length);
-    this.currentStep = this.ccData.sequence[this.currentIndex];
-  }
-  goPrev(){
-    this.currentIndex = Math.max(--this.currentIndex, 0);
-    this.currentStep = this.ccData.sequence[this.currentIndex];
+  get current(): any {
+    return this.steps[this.currentIndex];
   }
 
-  goTo(id:string){
-    this.currentIndex = this.ccData.sequence.indexOf(id);
-    this.currentStep = this.ccData.sequence[this.currentIndex];
+  get last(): boolean {
+    return this.currentIndex === this.steps.length - 1;
   }
 
-  async done(){
-    const missing = this.cc.missingSteps();
-    if (missing.length) {
-      this.sb.open('Still to choose: ' + missing.map(m => this.ccData.steps[m]?.title ?? m).join(', '), 'OK', { duration: 5000 });
-      this.goTo(missing[0]);
+  get doneCount(): number {
+    return this.steps.filter((s) => this.cc.isComplete(s.id)).length;
+  }
+
+  get missing(): any[] {
+    return this.steps.filter((s) => !this.cc.isComplete(s.id));
+  }
+
+  goTo(i: number) {
+    this.currentIndex = Math.min(Math.max(i, 0), this.steps.length - 1);
+    this.document.getElementById('step-top')?.focus();
+    window.scrollTo({ top: 0 });
+  }
+
+  async done() {
+    if (this.missing.length) {
+      this.goTo(this.steps.indexOf(this.missing[0]));
       return;
     }
     this.saving = true;
     try {
       const saved = await this.cc.build();
+      this.sb.open(this.i18n.t('wizard.created', { name: saved.name }), this.i18n.t('action.ok'), { duration: 4000 });
       this.router.navigate(['/sheets', saved.aotm]);
     } catch (e: any) {
       this.saving = false;
-      this.sb.open(e?.error?.detail || 'Could not create the character', 'OK', { duration: 5000 });
+      this.sb.open(errorText(e, (k, p) => this.i18n.t(k, p)), this.i18n.t('action.ok'), { duration: 6000 });
     }
   }
 
-  ngOnDestroy(){
+  ngOnDestroy() {
     this.styleElement?.remove();
   }
 }

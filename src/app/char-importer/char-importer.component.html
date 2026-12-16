@@ -1,17 +1,44 @@
-<div class="importer">
-  <mat-icon class="big">upload_file</mat-icon>
-  <p>Drop Foundry VTT character exports (<code>.json</code>) here</p>
-  <label mat-raised-button class="pick">
-    <input type="file" accept=".json,application/json" multiple (change)="onPick($event)" hidden>
-    <span>Choose files</span>
-  </label>
-  <p *ngIf="busy">Importing…</p>
-  <ul class="results">
-    <li *ngFor="let r of results" [class.error]="r.error">
+<div class="page page-narrow">
+  <a class="back-link" routerLink="/sheets/new"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'action.newCharacter' | t }}</a>
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'nav.archive' | t }} · {{ 'nav.characters' | t }}</span>
+      <h1>{{ 'import.title' | t }}</h1>
+      <p class="lede">{{ 'import.lede' | t }}</p>
+    </div>
+  </header>
+
+  <mat-form-field>
+    <mat-label>{{ 'import.gameLabel' | t }}</mat-label>
+    <mat-select [(ngModel)]="game" name="game">
+      <mat-option value="">{{ 'import.gameAuto' | t }}</mat-option>
+      <mat-option *ngFor="let s of systems" [value]="s.id">{{ s.name }}</mat-option>
+    </mat-select>
+    <mat-hint>{{ 'import.gameHint' | t }}</mat-hint>
+  </mat-form-field>
+
+  <div class="dropzone" [class.over]="dragging">
+    <mat-icon aria-hidden="true">upload_file</mat-icon>
+    <p>{{ 'import.drop' | t }}</p>
+    <label class="pick mat-mdc-button-base">
+      <input type="file" accept=".json,application/json" multiple (change)="onPick($event)" class="visually-hidden">
+      <span class="pick-btn"><mat-icon aria-hidden="true">folder_open</mat-icon> {{ 'import.choose' | t }}</span>
+    </label>
+    <p class="hint">{{ 'import.where' | t }}</p>
+  </div>
+
+  <p *ngIf="busy" class="loading" role="status">{{ 'import.busy' | t }}</p>
+  <ul class="rows section" *ngIf="results.length" aria-live="polite">
+    <li class="row" *ngFor="let r of results">
       <ng-container *ngIf="!r.error; else failed">
-        ✅ <a [routerLink]="['/sheets', r.id]">{{ r.name }}</a> <small>({{ r.file }})</small>
+        <mat-icon class="ok-icon" aria-hidden="true">check_circle</mat-icon>
+        <span class="row-main"><span><a [routerLink]="['/sheets', r.id]" class="row-title">{{ r.name }}</a><br><span class="row-sub">{{ r.file }}</span></span></span>
+        <a *ngIf="party" mat-stroked-button [routerLink]="['/parties', party, 'join']">{{ 'import.joinWith' | t }}</a>
       </ng-container>
-      <ng-template #failed>❌ {{ r.file }}: {{ r.error }}</ng-template>
+      <ng-template #failed>
+        <mat-icon class="bad-icon" aria-hidden="true">error</mat-icon>
+        <span class="row-main"><span><span class="row-title">{{ r.file }}</span><br><span class="row-sub">{{ r.error }}</span></span></span>
+      </ng-template>
     </li>
   </ul>
 </div>

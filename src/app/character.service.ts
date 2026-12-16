@@ -3,6 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, tap } from 'rxjs';
 import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
+import { t } from './i18n/i18n';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -27,6 +28,8 @@ export class CharacterService {
    * to a slot the master controls becomes a request to the master instead).
    */
   guard?: (field: string, value: any, old: any) => boolean;
+  /** Someone else's sheet (e.g. the master reading a player's): nothing is changed or saved. */
+  readOnly = false;
 
   constructor(
     private aotm: AotmService,
@@ -62,6 +65,7 @@ export class CharacterService {
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
   setField(field: string, value: any): boolean {
+    if (this.readOnly) return false;
     if (this.data && this.guard && !this.guard(field, value, getPath(this.data, field))) return false;
     if (!this.data || !setPath(this.data, field, value)) {
       console.warn('Cannot set field', field);
@@ -96,7 +100,7 @@ export class CharacterService {
   /** Saves pending changes immediately (call before leaving a sheet). */
   flush() {
     clearTimeout(this.saveTimer);
-    if (!this.dirty || !this.data?.aotm) return;
+    if (!this.dirty || !this.data?.aotm || this.readOnly) return;
     this.dirty = false;
     this.saveState.emit('saving');
     this.aotm.saveCharacter(this.data.aotm, this.data).subscribe({
@@ -104,7 +108,7 @@ export class CharacterService {
       error: (e) => {
         this.dirty = true;
         this.saveState.emit('error');
-        this.sb.open(e?.status === 403 ? 'You can only change your own characters' : 'Could not save the character', 'OK', { duration: 5000 });
+        this.sb.open(t(e?.status === 403 ? 'sheet.onlyYours' : e?.status === 0 ? 'sheet.saveOffline' : 'sheet.saveFailed'), t('action.ok'), { duration: 5000 });
       },
     });
   }
