@@ -182,7 +182,11 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
 .wizard-progress { display: flex; flex-direction: column; gap: 4px; min-width: 200px; font-weight: 600; color: var(--ink-2); }
 .bar { display: block; height: 8px; background: var(--paper-sunk); border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
 .bar span { display: block; height: 100%; background: var(--gold); transition: width .2s; }
-.stepper { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; }
+/* The step bar is the containing block of what sits inside it (each step's visually-hidden
+   "done/to do" text is absolutely positioned): otherwise, once it scrolls sideways on a phone,
+   those spans escape its clipping and stretch the page to the bar's full length (~1000 px). */
+.stepper { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; max-width: 100%; }
+.wizard nav { min-width: 0; }
 .stepper button { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 4px; border-radius: 20px; border: 1px solid var(--line-strong);
   background: var(--paper-raised); color: var(--ink-2); font-weight: 600; cursor: pointer; }
 .stepper button.current { border: 2px solid var(--ink); color: var(--ink); }
@@ -263,7 +267,7 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
   .hero { gap: 16px; }
   .hero-seal { width: 96px; }
   /* The stepper scrolls sideways on a phone instead of taking the screen. */
-  .stepper { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .stepper { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; scrollbar-width: thin; }
   .stepper li { flex: none; }
   .wizard-head .wizard-progress { min-width: 0; width: 100%; }
   /* The sheet chrome on a phone: one compact row (Back, name, save state, ⋮). */

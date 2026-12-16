@@ -14,7 +14,7 @@ import { SystemsService } from '../systems.service';
 import { errorText, StateComponent } from '../ui/state.component';
 
 /**
- * The guided creation wizard: a stepper that wraps on phones, with progress; each step's
+ * The guided creation wizard: a step bar that scrolls sideways inside itself on phones, with progress; each step's
  * description as a collapsible intro; Back/Next in a sticky footer; Done once every step is done.
  */
 @Component({
