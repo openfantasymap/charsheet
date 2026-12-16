@@ -1,7 +1,8 @@
 {
   "version": "1.0",
-  "name": "Star Trek Adventures 1ed.",
+  "name": "Fallout: The Roleplaying Game (2d20)",
   "base": "Modiphius 2d20",
+  "sheetBound": false,
   "rules": {
     "roll": {
       "default": {

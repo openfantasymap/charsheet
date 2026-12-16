@@ -544,5 +544,50 @@
       }
     }
   ],
-  "slotsChecked": "2026-12-16"
+  "slotsChecked": "2026-12-16",
+  "aliases": {
+    "roll20": {
+      "items.class.name": "@playbook",
+      "items.heritage.name": "@heritage",
+      "items.background.name": "@background",
+      "items.vice.name": "@vice",
+      "system.alias": "@alias",
+      "system.look": "@look",
+      "system.stress.max": "@stress.max",
+      "system.trauma.max": "@trauma.max",
+      "system.experience_max": "=8",
+      "system.attributes.insight.exp_max": "=6",
+      "system.attributes.prowess.exp_max": "=6",
+      "system.attributes.resolve.exp_max": "=6",
+      "system.healing_clock.value": "@healing_clock",
+      "system.healing_clock.max": "=4",
+      "system.harm.light.one": "@harm1_1",
+      "system.harm.light.two": "@harm1_2",
+      "system.harm.medium.one": "@harm2_1",
+      "system.harm.medium.two": "@harm2_2",
+      "system.harm.heavy.one": "@harm3",
+      "items.ability": {
+        "repeating": "ability",
+        "fields": {
+          "name": "name",
+          "system.description": "description"
+        }
+      },
+      "items.item": {
+        "repeating": "item",
+        "fields": {
+          "name": "name",
+          "system.description": "description"
+        }
+      },
+      "system.acquaintances": {
+        "repeating": "friend",
+        "fields": {
+          "name": "name",
+          "description_short": "description",
+          "standing": "status"
+        }
+      }
+    }
+  }
 }

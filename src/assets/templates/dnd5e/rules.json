@@ -573,5 +573,25 @@
       }
     }
   ],
-  "slotsChecked": "2026-12-16"
+  "slotsChecked": "2026-12-16",
+  "aliases": {
+    "roll20": {
+      "items.class.name": "@class",
+      "items.class.system.levels": "@level",
+      "system.attributes.ac.value": "@ac",
+      "items.weapon": {
+        "repeating": "attack",
+        "fields": {
+          "name": "atkname"
+        }
+      },
+      "items.loot": {
+        "repeating": "inventory",
+        "fields": {
+          "name": "itemname",
+          "system.quantity": "itemcount"
+        }
+      }
+    }
+  }
 }

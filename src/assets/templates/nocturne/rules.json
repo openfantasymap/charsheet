@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "Blades in the Dark",
+  "name": "Nocturne (Forged in the Dark)",
   "base": "FitD",
   "style": {
     "dice": {
@@ -151,6 +151,180 @@
   },
   "tabula": {},
   "slots": [
+    {
+      "id": "currencies.coin",
+      "label": "Coin",
+      "kind": "track",
+      "group": "Money",
+      "min": 0,
+      "max": 4,
+      "control": "master",
+      "at": {
+        "aotm": "system.coins"
+      }
+    },
+    {
+      "id": "stash.coin",
+      "label": "Stash",
+      "kind": "track",
+      "group": "Money",
+      "min": 0,
+      "max": 40,
+      "control": "master",
+      "at": {
+        "aotm": "system.coins_stashed"
+      }
+    },
+    {
+      "id": "tracks.stress",
+      "label": "Stress",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "maxAt": {
+        "aotm": "system.stress.max"
+      },
+      "control": "player",
+      "at": {
+        "aotm": "system.stress.value"
+      }
+    },
+    {
+      "id": "tracks.trauma",
+      "label": "Trauma",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "maxAt": {
+        "aotm": "system.trauma.max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.value"
+      }
+    },
+    {
+      "id": "tracks.healing-clock",
+      "label": "Healing Clock",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "maxAt": {
+        "aotm": "system.healing_clock.max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.healing_clock.value"
+      }
+    },
+    {
+      "id": "experience",
+      "label": "Abilities",
+      "kind": "track",
+      "group": "Experience",
+      "min": 0,
+      "maxAt": {
+        "aotm": "system.experience_max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.experience"
+      }
+    },
+    {
+      "id": "conditions.cold",
+      "label": "Cold",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.cold"
+      }
+    },
+    {
+      "id": "conditions.haunted",
+      "label": "Haunted",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.haunted"
+      }
+    },
+    {
+      "id": "conditions.obsessed",
+      "label": "Obsessed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.obsessed"
+      }
+    },
+    {
+      "id": "conditions.paranoid",
+      "label": "Paranoid",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.paranoid"
+      }
+    },
+    {
+      "id": "conditions.reckless",
+      "label": "Reckless",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.reckless"
+      }
+    },
+    {
+      "id": "conditions.soft",
+      "label": "Soft",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.soft"
+      }
+    },
+    {
+      "id": "conditions.unstable",
+      "label": "Unstable",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.unstable"
+      }
+    },
+    {
+      "id": "conditions.vicious",
+      "label": "Vicious",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.vicious"
+      }
+    },
+    {
+      "id": "inventory",
+      "label": "Items",
+      "kind": "list",
+      "group": "Items",
+      "control": "master",
+      "at": {
+        "aotm": {
+          "array": "items",
+          "type": "item",
+          "name": "name"
+        }
+      }
+    },
     {
       "id": "roll.hunt",
       "label": "Hunt",

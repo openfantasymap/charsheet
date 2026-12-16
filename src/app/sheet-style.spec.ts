@@ -1,4 +1,4 @@
-import { scopeCss } from './sheet-style';
+import { isAppShell, scopeCss } from './sheet-style';
 
 describe('scopeCss', () => {
   const css = `@import url(x.css);
@@ -23,5 +23,27 @@ describe('scopeCss', () => {
     expect(scoped).toContain('@media (max-width: 600px)');
     expect(scoped).not.toContain('@keyframes');
     expect(out.match(/\{/g)!.length).toBe(out.match(/\}/g)!.length);
+  });
+
+  it('keeps a Google Fonts @import whole, though its URL has semicolons', () => {
+    if (!('CSSScopeRule' in window)) return;
+    const gf = "@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');";
+    const src = `@import url("https://fonts.cdnfonts.com/css/kirsty-2");\n${gf}\n\n.selected .class h1 { background-color: darkred; }\n.class { padding: 15px; }`;
+    const out = scopeCss(src, 'app-char-creation');
+    const scopeAt = out.indexOf('@scope (app-char-creation)');
+    expect(out.indexOf(gf)).toBeGreaterThanOrEqual(0);
+    expect(out.indexOf(gf)).toBeLessThan(scopeAt);
+    const scoped = out.slice(scopeAt);
+    expect(scoped).not.toContain('0,400');
+    expect(scoped).toContain('.selected .class h1 { background-color: darkred; }');
+    expect(scoped).toContain('.class { padding: 15px; }');
+  });
+});
+
+describe('isAppShell', () => {
+  it('spots the SPA fallback page, not a sheet', () => {
+    expect(isAppShell('<!doctype html><html lang="en"><head><base href="/"></head><body><app-root></app-root></body></html>')).toBe(true);
+    expect(isAppShell('<div class="sheet"><charsheet-field field="name"></charsheet-field></div>')).toBe(false);
+    expect(isAppShell('.title { color: red; }')).toBe(false);
   });
 });

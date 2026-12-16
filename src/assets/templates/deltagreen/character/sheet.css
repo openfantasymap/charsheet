@@ -1,0 +1,11 @@
+/* Delta Green: the page came from a stand-alone generator without its stylesheet; this keeps it
+   readable and inside the screen. It binds no character data yet (rules.json "sheetBound": false). */
+.container { max-width: 960px; margin: 0 auto; padding: 0 12px 48px; font-family: "Courier New", monospace; overflow-wrap: anywhere; }
+.dg-masthead { background: #1d3a1d; color: #fff; padding: 8px 16px; margin: 8px 0 16px; }
+.dg-title { margin: 0; letter-spacing: .3em; font-size: 28px; }
+.labeled-section { border: 1px solid #1d3a1d; margin-bottom: 16px; padding: 8px; }
+.label-text { font-weight: bold; text-transform: uppercase; margin: 0 0 8px; }
+input, select, textarea { max-width: 100%; box-sizing: border-box; font: inherit; }
+textarea, textarea.description { width: 100%; }
+table { max-width: 100%; display: block; overflow-x: auto; border-collapse: collapse; }
+img { max-width: 100%; height: auto; }

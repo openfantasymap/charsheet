@@ -5,11 +5,6 @@
 * Copyright 2019-2024 The Bootstrap Authors
 * Licensed under MIT (https://github.com/twbs/icons/blob/main/LICENSE)
 */
-@font-face {
-  font-display: block;
-  font-family: bootstrap-icons;
-  src: url(/static/media/bootstrap-icons.b7bcc075b395c14ce8c2.woff2) format("woff2"),url(/static/media/bootstrap-icons.39795c0b4513de014cf8.woff) format("woff")
-}
 
 .bi:before,[class*=" bi-"]:before,[class^=bi-]:before {
   font-feature-settings: normal;
@@ -409,13 +404,7 @@
   content: "ï…Ÿ"
 }
 
-.bi-badge-ad-fill:before {
-  content: "ï… "
-}
 
-.bi-badge-ad:before {
-  content: "ï…¡"
-}
 
 .bi-badge-ar-fill:before {
   content: "ï…¢"
@@ -4297,13 +4286,7 @@
   content: "ï”¬"
 }
 
-.bi-share-fill:before {
-  content: "ï”­"
-}
 
-.bi-share:before {
-  content: "ï”®"
-}
 
 .bi-shield-check:before {
   content: "ï”¯"
@@ -26577,11 +26560,7 @@ div.align-items-stretch>label.textinput-label {
   width: 100%
 }
 
-@font-face {
-  font-family: trekarrows;
-  font-style: normal;
-  src: url(/static/media/Trek_Arrowheads.2ebc047bdbf555c45ea8.ttf) format("truetype")
-}
+/* The LCARS arrowhead font (Trek_Arrowheads) is not shipped: a plain triangle stands in. */
 
 .delta {
   color: inherit;
@@ -26591,8 +26570,8 @@ div.align-items-stretch>label.textinput-label {
 
 .delta:after {
   color: #f9ac76;
-  content: "A";
-  font-family: trekarrows;
+  content: "\25B6";
+  font-family: inherit;
   font-size: 1rem
 }
 
@@ -26705,3 +26684,32 @@ table.selection-list .delta:after {
 }
 
 /*# sourceMappingURL=main.dffd2884.css.map*/
+
+/* ---------------------------------------------------------------- AOTM additions */
+/* The sheet sits in the app's page: a gutter instead of Bootstrap's negative row margins. */
+.sta-sheet { padding: 0 12px 48px; }
+.sta-sheet .text-white, .sta-list { overflow-wrap: anywhere; }
+.sta-sheet .view-field-label { font-size: 1.25rem; }
+/* Stress and determination: charsheet-boxed's boxes drawn as LCARS pills. */
+.sta-track .indicators { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sta-track .indicator { width: 40px; height: 24px; border: 2px solid #8c6996; border-radius: 12px; cursor: pointer; }
+.sta-track .indicator.full { background-color: #8c6996; }
+.sta-track .clear { margin-bottom: .5rem; border: 0; border-radius: 12px; background: #8c6996; color: #fff; padding: 2px 12px; font-family: var(--lcars-header-font); text-transform: uppercase; }
+/* Values, talents, focuses, weapons, equipment: one line each, the description under it. */
+.sta-list .item { border-bottom: 1px solid #8c6996; padding: .5rem 0; }
+.sta-list .name { font-weight: 600; }
+.sta-list .description { opacity: .8; font-size: .9em; }
+.sta-list .description:empty { display: none; }
+charsheet-rollable { display: block; cursor: pointer; }
+@media (pointer: coarse) {
+  .sta-track .indicator { min-width: 44px; height: 40px; border-radius: 20px; }
+  .sta-track .clear { min-height: 40px; }
+  charsheet-rollable .stat-pill { min-height: 40px; }
+  charsheet-rollable .stat-pill .stat-name, charsheet-rollable .stat-pill .stat-value { display: flex; align-items: center; justify-content: flex-end; }
+}
+@media (max-width: 767.98px) {
+  .sta-sheet .header-text { font-size: 28px; line-height: 30px; padding-left: 16px; }
+  .sta-sheet h2.header-text { font-size: 22px; line-height: 24px; padding-left: 16px; }
+  .sta-sheet .view-field-label { font-size: 1rem; padding-bottom: 0 !important; }
+  .sta-sheet .stat-pill .stat-name { flex-grow: 1; flex-shrink: 1; }
+}

@@ -13,7 +13,7 @@ import { DiceTowerService } from '../dice-tower.service';
 import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { AotmService } from '../aotm.service';
-import { scopeCss } from '../sheet-style';
+import { isAppShell, scopeCss } from '../sheet-style';
 import { registerSheetElements } from '../sheet-elements';
 import { LivePlayerComponent } from '../live/live-player.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
@@ -25,10 +25,6 @@ import { SystemsService } from '../systems.service';
 
 const PING_MS = 5000;
 
-/** The SPA's own index.html, served by the fallback for a sheet file that does not exist. */
-export function isAppShell(html: string): boolean {
-  return /<app-root[\s>]/i.test(html) || /<base href=/i.test(html) && /<html/i.test(html);
-}
 
 /**
  * A character's sheet in its system's own skin, inside the app's file-folder frame: name,
@@ -116,8 +112,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || data.game_label || data.game));
         this.gr.loaded.pipe(take(1)).subscribe((rules) => {
-          (this.char as any).useRules?.(rules);
-          this.loadTemplate(data.game, data.type || 'character');
+          this.char.useRules(rules);
+          // A page that binds no character data (sheetBound: false) is no sheet: show the data instead.
+          if (rules?.sheetBound === false) this.noSheet();
+          else this.loadTemplate(data.game, data.type || 'character');
         });
         this.gr.loadFor(data.game);
         this.startTable();

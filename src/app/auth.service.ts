@@ -3,6 +3,7 @@ import { AuthConfig, OAuthService } from 'angular-oauth2-oidc';
 import { BehaviorSubject, from, Observable } from 'rxjs';
 import { StatehandlerService } from './statehandler.service';
 import { ConfigService } from './config.service';
+import { t } from './i18n/i18n';
 
 const DEV_USER_KEY = 'aotm:dev-user';
 const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
@@ -62,7 +63,7 @@ export class AuthenticationService {
 
   /** Test mode: act as another user (e.g. GM in one browser, player in another). */
   public switchDevUser(): void {
-    const name = window.prompt('Test user name (letters, digits, . _ - @):', this.devUser)?.trim();
+    const name = window.prompt(t('shell.switchUserPrompt'), this.devUser)?.trim();
     if (!name || !/^[A-Za-z0-9_.@-]{1,64}$/.test(name)) return;
     localStorage.setItem(DEV_USER_KEY, name);
     window.location.reload();

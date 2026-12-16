@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Writes src/assets/templates/systems.json: every system with its name (rules.json), its tile
 // image, the sheet types it has (<type>/sheet.html), guided creation (<type>/creation.json) and
-// an external builder (rules.characterCreation.mode "external"). The app's "New character",
+// an external builder (rules.characterCreation.mode "external"). Pages flagged
+// `sheetBound: false` (they show no character data) don't count as sheets. The app's "New character",
 // "New party" and system labels read it. Run after adding or moving a template:
 //   node scripts/gen-systems.mjs
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -15,7 +16,8 @@ for (const id of readdirSync(root).sort()) {
   let rules = {};
   try { rules = JSON.parse(readFileSync(join(dir, 'rules.json'), 'utf8')); } catch { /* no rules */ }
   const types = readdirSync(dir).filter((t) => statSync(join(dir, t)).isDirectory() && existsSync(join(dir, t, 'sheet.html')));
-  const sheets = types.sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));
+  // A sheet page that binds no character data (sheetBound: false) is not a sheet for the app.
+  const sheets = rules.sheetBound === false ? [] : types.sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));
   const guided = sheets.filter((t) => existsSync(join(dir, t, 'creation.json')) && existsSync(join(dir, t, 'template.json')));
   const cc = rules.characterCreation || {};
   out.push({

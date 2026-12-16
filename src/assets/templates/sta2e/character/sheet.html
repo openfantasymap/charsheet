@@ -1,0 +1,179 @@
+<body>
+  <main class="sta-sheet">
+    <h1 class="header-text mb-4">
+      <div><charsheet-field field="system.rank"></charsheet-field> <charsheet-field field="name"></charsheet-field></div>
+    </h1>
+    <div class="row" style="align-items: baseline">
+      <div class="col-md-2 view-field-label pb-2">Species:</div>
+      <div class="col-md-4 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.species"></charsheet-field>&nbsp;</div></div>
+      <div class="col-md-2 view-field-label pb-2">Rank:</div>
+      <div class="col-md-4 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.rank"></charsheet-field>&nbsp;</div></div>
+    </div>
+    <div class="row" style="align-items: baseline">
+      <div class="col-md-2 view-field-label pb-2">Upbringing:</div>
+      <div class="col-md-4 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.upbringing"></charsheet-field>&nbsp;</div></div>
+      <div class="col-md-2 view-field-label pb-2">Environment:</div>
+      <div class="col-md-4 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.environment"></charsheet-field>&nbsp;</div></div>
+    </div>
+    <div class="row" style="align-items: baseline">
+      <div class="col-md-2 view-field-label pb-2">Assignment:</div>
+      <div class="col-md-10 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.assignment"></charsheet-field>&nbsp;</div></div>
+    </div>
+    <div class="row" style="align-items: baseline">
+      <div class="col-md-2 view-field-label pb-2">Traits:</div>
+      <div class="col-md-10 text-white"><div class="view-border-bottom pb-2"><charsheet-field field="system.traits"></charsheet-field>&nbsp;</div></div>
+    </div>
+    <div class="row">
+      <div class="col-xl-6 mt-4">
+        <h2 class="header-text"><div>Attributes</div></h2>
+        <div class="row row-cols-1 row-cols-md-3 mt-3">
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.control.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Control</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.control.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.fitness.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Fitness</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.fitness.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.presence.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Presence</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.presence.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.daring.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Daring</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.daring.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.insight.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Insight</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.insight.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.attributes.reason.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Reason</div>
+                <div class="stat-value purple"><charsheet-field field="system.attributes.reason.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+        </div>
+        <h2 class="header-text mt-4"><div>Disciplines</div></h2>
+        <div class="row row-cols-1 row-cols-md-3 mt-3">
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.command.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Command</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.command.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.security.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Security</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.security.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.science.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Science</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.science.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.conn.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Conn</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.conn.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.engineering.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Engineering</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.engineering.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+          <div class="col mb-2">
+            <charsheet-rollable roll="2d20" field="system.disciplines.medicine.value">
+              <div class="stat-pill">
+                <div class="stat-name purple">Medicine</div>
+                <div class="stat-value purple"><charsheet-field field="system.disciplines.medicine.value"></charsheet-field></div>
+              </div>
+            </charsheet-rollable>
+          </div>
+        </div>
+        <div class="row row-cols-1 row-cols-md-3 mt-3">
+          <div class="col mb-1">
+            <div class="stat-pill">
+              <div class="stat-name pink">Resistance</div>
+              <div class="stat-value pink"><charsheet-field field="system.resistance.value"></charsheet-field></div>
+            </div>
+          </div>
+          <div class="col mb-1">
+            <div class="stat-pill">
+              <div class="stat-name pink">Reputation</div>
+              <div class="stat-value pink"><charsheet-field field="system.reputation"></charsheet-field></div>
+            </div>
+          </div>
+          <div class="col mb-1">
+            <div class="stat-pill">
+              <div class="stat-name red">Reprimands</div>
+              <div class="stat-value red"><charsheet-field field="system.reprimand"></charsheet-field></div>
+            </div>
+          </div>
+        </div>
+        <h2 class="header-text mt-4"><div>Values</div></h2>
+        <charsheet-table class="sta-list" field="items.value" namefield="name" descriptionfield="system.description"></charsheet-table>
+        <h2 class="header-text mt-4"><div>Talents</div></h2>
+        <charsheet-table class="sta-list" field="items.talent" namefield="name" descriptionfield="system.description"></charsheet-table>
+      </div>
+      <div class="col-xl-6">
+        <div class="row">
+          <div class="col-xl-6 mt-4">
+            <h2 class="header-text"><div>Stress</div></h2>
+            <charsheet-boxed class="sta-track mt-3 mb-2" field="system.stress.value" max="system.stress.max" title="Stress" showtitle="false"></charsheet-boxed>
+            <h2 class="header-text mt-4"><div>Determination</div></h2>
+            <charsheet-boxed class="sta-track mt-3 mb-2" field="system.determination.value" maxvalue="3" title="Determination" showtitle="false"></charsheet-boxed>
+          </div>
+          <div class="col-xl-6 mt-4">
+            <h2 class="header-text"><div>Focuses</div></h2>
+            <charsheet-table class="sta-list" field="items.focus" namefield="name"></charsheet-table>
+          </div>
+        </div>
+        <div>
+        <h2 class="header-text mt-4"><div>Weapons</div></h2>
+        <charsheet-table class="sta-list" field="items.characterweapon" namefield="name" descriptionfield="system.description"></charsheet-table>
+        <h2 class="header-text mt-4"><div>Equipment</div></h2>
+        <charsheet-table class="sta-list" field="items.item" namefield="name" descriptionfield="system.description"></charsheet-table>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+
+<script></script>

@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
+import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -18,6 +19,8 @@ export class CharacterService {
   private data: any;
   private saveTimer?: ReturnType<typeof setTimeout>;
   private dirty = false;
+  /** The open sheet's system paths: a Foundry path → where a Roll20 (or AOTM) sheet keeps it. */
+  private paths?: PathTable;
 
   /** Emits {field, value} whenever a field changes locally. */
   readonly changed = new EventEmitter<{ field: string; value: any }>();
@@ -59,19 +62,34 @@ export class CharacterService {
     return this.data;
   }
 
+  /**
+   * The system's rules.json (slot table and aliases): templates bind Foundry paths, and a sheet
+   * imported from Roll20 is read and written where it keeps the same things (see sheet-paths.ts).
+   * Call it before the sheet's widgets render.
+   */
+  useRules(rules: any) {
+    this.paths = pathTable(rules);
+  }
+
   getField(field: string, asList = true) {
-    return getPath(this.data, field, asList);
+    return readField(this.paths, this.data, field, asList);
   }
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
   setField(field: string, value: any): boolean {
     if (this.readOnly) return false;
-    if (this.data && this.guard && !this.guard(field, value, getPath(this.data, field))) return false;
-    if (!this.data || !setPath(this.data, field, value)) {
+    const target = this.data ? writeTarget(this.paths, this.data, field, value) : null;
+    if (!target) {
       console.warn('Cannot set field', field);
       return false;
     }
-    this.changed.emit({ field, value });
+    // The live table's guard sees the sheet's own path (`@stress` on a Roll20 sheet), as its slots do.
+    if (this.guard && !this.guard(target.path, value, getPath(this.data, target.path))) return false;
+    if (!setPath(this.data, target.path, target.value)) {
+      console.warn('Cannot set field', field);
+      return false;
+    }
+    this.changed.emit({ field: target.path, value: target.value });
     this.dirty = true;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
