@@ -320,6 +320,109 @@
       "at": {}
     },
     {
+      "id": "tracks.healing-clock",
+      "label": "Healing Clock",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "maxAt": {
+        "aotm": "system.healing_clock.max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.healing_clock.value",
+        "foundry": "system.healing_clock.value"
+      }
+    },
+    {
+      "id": "conditions.cold",
+      "label": "Cold",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.cold",
+        "foundry": "system.trauma.list.cold"
+      }
+    },
+    {
+      "id": "conditions.haunted",
+      "label": "Haunted",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.haunted",
+        "foundry": "system.trauma.list.haunted"
+      }
+    },
+    {
+      "id": "conditions.obsessed",
+      "label": "Obsessed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.obsessed",
+        "foundry": "system.trauma.list.obsessed"
+      }
+    },
+    {
+      "id": "conditions.paranoid",
+      "label": "Paranoid",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.paranoid",
+        "foundry": "system.trauma.list.paranoid"
+      }
+    },
+    {
+      "id": "conditions.reckless",
+      "label": "Reckless",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.reckless",
+        "foundry": "system.trauma.list.reckless"
+      }
+    },
+    {
+      "id": "conditions.soft",
+      "label": "Soft",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.soft",
+        "foundry": "system.trauma.list.soft"
+      }
+    },
+    {
+      "id": "conditions.unstable",
+      "label": "Unstable",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.unstable",
+        "foundry": "system.trauma.list.unstable"
+      }
+    },
+    {
+      "id": "conditions.vicious",
+      "label": "Vicious",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.vicious",
+        "foundry": "system.trauma.list.vicious"
+      }
+    },
+    {
       "id": "roll.hunt",
       "label": "Hunt",
       "kind": "rollable",

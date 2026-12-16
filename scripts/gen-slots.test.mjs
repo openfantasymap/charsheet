@@ -43,7 +43,10 @@ test('a system without one gets slots from its old master columns and its sheet'
   assert.equal(r.tabula.model, undefined);
   assert.ok(r.slots.some((s) => s.id === 'tracks.hunger' && s.at.aotm === 'hunger'));
   const n = generate('nocturne', json(join(T, 'nocturne/rules.json')));
-  assert.ok(n.slots.every((s) => s.kind === 'rollable' && s.dice === 'pool:d6'));
+  // Its actions from the old master columns roll pools of d6; its sheet adds the tracks and flags.
+  const rolls = n.slots.filter((s) => s.kind === 'rollable');
+  assert.ok(rolls.length >= 12 && rolls.every((s) => s.dice === 'pool:d6'));
+  assert.ok(n.slots.some((s) => s.kind === 'track' || s.kind === 'counter'));
 });
 
 test('every system has a well-formed slot table; the generated ones are what the generator makes', () => {

@@ -15,7 +15,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { CharacterService } from '../character.service';
 import { DiceTowerService } from '../dice-tower.service';
 import { GamerulesService } from '../gamerules.service';
@@ -87,8 +87,12 @@ export class CharViewComponent implements OnInit, OnDestroy {
       this.char.getCharacter(this.charId).subscribe({
         next: (data) => {
           this.charData = data;
+          // The sheet renders once the rules are here: its widgets read Roll20 sheets through them.
+          this.gr.loaded.pipe(take(1)).subscribe((rules) => {
+            this.char.useRules(rules);
+            this.loadTemplate(data.game, data.type || 'character');
+          });
           this.gr.loadFor(data.game);
-          this.loadTemplate(data.game, data.type || 'character');
           this.startLive();
         },
         error: (e) => {
