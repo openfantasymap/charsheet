@@ -1,13 +1,16 @@
 {
-    "version": "1.0",
-    "name": "Star Trek Adventures 1ed.",
-    "base": "Year Zero d6 pool",
-    "rules": {
-        "roll": {
-            "default": {
-                "mode": "pool",
-                "threshold": 6
-            }
-        }
+  "version": "1.0",
+  "name": "Star Trek Adventures 1ed.",
+  "base": "Year Zero d6 pool",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "pool",
+        "threshold": 6
+      }
     }
+  },
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
 }

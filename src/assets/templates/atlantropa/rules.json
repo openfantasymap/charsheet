@@ -1,0 +1,7 @@
+{
+  "id": "atlantropa",
+  "name": "Atlantropa",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

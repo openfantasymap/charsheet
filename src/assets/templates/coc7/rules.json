@@ -1,13 +1,97 @@
 {
-    "version": "1.0",
-    "name": "Call of Cthulhu 7ed",
-    "base": "Chaosium BRP d100",
-    "rules": {
-        "roll": {
-            "default": {
-                "mode": "percentile",
-                "levels": true
-            }
-        }
+  "version": "1.0",
+  "name": "Call of Cthulhu 7ed",
+  "base": "Chaosium BRP d100",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "percentile",
+        "levels": true
+      }
     }
+  },
+  "tabula": {},
+  "slots": [
+    {
+      "id": "roll.str",
+      "label": "Str",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.str.value"
+      }
+    },
+    {
+      "id": "roll.con",
+      "label": "Con",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.con.value"
+      }
+    },
+    {
+      "id": "roll.siz",
+      "label": "Siz",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.siz.value"
+      }
+    },
+    {
+      "id": "roll.dex",
+      "label": "Dex",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.dex.value"
+      }
+    },
+    {
+      "id": "roll.app",
+      "label": "App",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.app.value"
+      }
+    },
+    {
+      "id": "roll.int",
+      "label": "Int",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.int.value"
+      }
+    },
+    {
+      "id": "roll.pow",
+      "label": "Pow",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.pow.value"
+      }
+    },
+    {
+      "id": "roll.edu",
+      "label": "Edu",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "1d100<=",
+      "at": {
+        "aotm": "system.characteristics.edu.value"
+      }
+    }
+  ],
+  "slotsGenerated": "scripts/gen-slots.mjs"
 }

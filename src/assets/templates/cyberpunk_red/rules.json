@@ -1,0 +1,7 @@
+{
+  "id": "cyberpunk_red",
+  "name": "Cyberpunk Red",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

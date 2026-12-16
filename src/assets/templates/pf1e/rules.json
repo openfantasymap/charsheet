@@ -1,0 +1,7 @@
+{
+  "id": "pf1e",
+  "name": "Pf1e",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

@@ -1,13 +1,16 @@
 {
-    "version": "1.0",
-    "name": "Star Trek Adventures 1ed.",
-    "base": "BRP d100",
-    "rules": {
-        "roll": {
-            "default": {
-                "mode": "percentile",
-                "levels": false
-            }
-        }
+  "version": "1.0",
+  "name": "Star Trek Adventures 1ed.",
+  "base": "BRP d100",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "percentile",
+        "levels": false
+      }
     }
+  },
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
 }

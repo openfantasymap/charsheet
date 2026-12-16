@@ -1,0 +1,60 @@
+<div class="dnd-sheet">
+  <header class="dnd-head">
+    <h2><charsheet-field field="name"></charsheet-field></h2>
+    <div class="dnd-sub">
+      <charsheet-field field="items.class.name"></charsheet-field>
+      · level <charsheet-field field="items.class.system.levels"></charsheet-field>
+    </div>
+  </header>
+
+  <section class="dnd-row">
+    <div class="dnd-box"><label>Hit points</label>
+      <div class="dnd-big"><charsheet-field field="system.attributes.hp.value"></charsheet-field> / <charsheet-field field="system.attributes.hp.max"></charsheet-field></div>
+    </div>
+    <div class="dnd-box"><label>Armour class</label>
+      <div class="dnd-big"><charsheet-field field="system.attributes.ac.value"></charsheet-field></div>
+    </div>
+    <div class="dnd-box"><label>XP</label>
+      <div class="dnd-big"><charsheet-field field="system.details.xp.value"></charsheet-field></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Abilities</h3>
+    <div class="dnd-abilities">
+      <div class="dnd-ability"><label>STR</label><charsheet-rollable field="system.abilities.str.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.str.save"></charsheet-field></small></div>
+      <div class="dnd-ability"><label>DEX</label><charsheet-rollable field="system.abilities.dex.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.dex.save"></charsheet-field></small></div>
+      <div class="dnd-ability"><label>CON</label><charsheet-rollable field="system.abilities.con.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.con.save"></charsheet-field></small></div>
+      <div class="dnd-ability"><label>INT</label><charsheet-rollable field="system.abilities.int.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.int.save"></charsheet-field></small></div>
+      <div class="dnd-ability"><label>WIS</label><charsheet-rollable field="system.abilities.wis.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.wis.save"></charsheet-field></small></div>
+      <div class="dnd-ability"><label>CHA</label><charsheet-rollable field="system.abilities.cha.value" roll="1d20"></charsheet-rollable><small>save <charsheet-field field="system.abilities.cha.save"></charsheet-field></small></div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Coins</h3>
+    <div class="dnd-row dnd-coins">
+      <span>PP <charsheet-field field="system.currency.pp"></charsheet-field></span>
+      <span>GP <charsheet-field field="system.currency.gp"></charsheet-field></span>
+      <span>EP <charsheet-field field="system.currency.ep"></charsheet-field></span>
+      <span>SP <charsheet-field field="system.currency.sp"></charsheet-field></span>
+      <span>CP <charsheet-field field="system.currency.cp"></charsheet-field></span>
+    </div>
+  </section>
+
+  <section>
+    <h3>Conditions</h3>
+    <div class="dnd-row">
+      <charsheet-toggle field="system.conditions.poisoned" label="Poisoned"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.prone" label="Prone"></charsheet-toggle>
+      <charsheet-toggle field="system.conditions.frightened" label="Frightened"></charsheet-toggle>
+    </div>
+  </section>
+
+  <section>
+    <h3>Equipment</h3>
+    <charsheet-table field="items.weapon" namefield="name"></charsheet-table>
+    <charsheet-table field="items.consumable" namefield="name"></charsheet-table>
+    <charsheet-table field="items.loot" namefield="name"></charsheet-table>
+  </section>
+</div>

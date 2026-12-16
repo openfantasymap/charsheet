@@ -1,0 +1,7 @@
+{
+  "id": "granmeccanismo",
+  "name": "Granmeccanismo",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

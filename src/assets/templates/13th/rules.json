@@ -1,0 +1,7 @@
+{
+  "id": "13th",
+  "name": "13th",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

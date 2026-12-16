@@ -1,0 +1,7 @@
+{
+  "id": "dnd35e",
+  "name": "Dnd35e",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

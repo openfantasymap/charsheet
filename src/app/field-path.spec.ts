@@ -61,4 +61,17 @@ describe('field-path', () => {
     expect(contextField('talents.$', 'name', 1)).toBe('talents.1.name');
     expect(contextField('', 'name')).toBe('name');
   });
+
+  it('reads and writes Roll20 attributes with @name', () => {
+    const r20: any = { name: 'Pell', attribs: [{ name: 'stress', current: '2', max: '' }, { name: 'hp', current: '7', max: '10' }, { name: 'gold', current: '1', max: '' }, { name: 'gold_max', current: '9', max: '' }] };
+    expect(getPath(r20, '@stress')).toBe('2');
+    expect(getPath(r20, '@hp.max')).toBe('10');
+    expect(getPath(r20, '@gold.max')).toBe('9');
+    expect(getPath(r20, '@missing')).toBeUndefined();
+    expect(setPath(r20, '@stress', 4)).toBeTrue();
+    expect(r20.attribs[0].current).toBe('4');
+    expect(setPath(r20, '@trauma', 1)).toBeTrue();
+    expect(getPath(r20, '@trauma')).toBe('1');
+    expect(setPath({ name: 'x' }, '@stress', 1)).toBeFalse();
+  });
 });

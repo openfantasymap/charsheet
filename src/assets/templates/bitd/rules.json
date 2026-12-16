@@ -1,75 +1,548 @@
 {
-    "version": "1.0",
-    "name": "Blades in the Dark",
-    "base": "FitD",
-    "id": "bitd",
-    
-    "style" :{
-        "dice": {
-            "default" :"#000000"
-        }
-    },
-
-    "characterCreation": {
-        "mode": "internal",
-        "types": ["character"]
-    },
-
-    "master": [
-        {"field": "name", "pinned": "left"},
-        {"width": 90, "type": ["editable"], "headerName": "Stress", "field": "system.stress.value"},
-        {"width": 90, "type": ["editable"], "headerName": "Coin", "field": "system.coins"},
-        {"width": 90, "type": ["editable"], "headerName": "Stash", "field": "system.coins_stashed"},
-        {"headerName":"Insight", "children":[
-            {"width": 90, "type": ["rollable"], "headerName": "Hunt", "field": "system.attributes.insight.skills.hunt.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Study", "field": "system.attributes.insight.skills.study.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Survey", "field": "system.attributes.insight.skills.survey.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Tinker", "field": "system.attributes.insight.skills.tinker.value"}
-        ]},
-        {"headerName": "Prowess", "children":[
-            {"width": 90, "type": ["rollable"], "headerName": "Finesse", "field": "system.attributes.prowess.skills.finesse.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Prowl", "field": "system.attributes.prowess.skills.prowl.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Skirmish", "field": "system.attributes.prowess.skills.skirmish.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Wreck", "field": "system.attributes.prowess.skills.wreck.value"}
-        ]},
-        {"headerName": "Resolve", "children":[
-            {"width": 90, "type": ["rollable"], "headerName": "Attune", "field": "system.attributes.resolve.skills.attune.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Command", "field": "system.attributes.resolve.skills.command.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Consort", "field": "system.attributes.resolve.skills.consort.value"},
-            {"width": 90, "type": ["rollable"], "headerName": "Sway", "field": "system.attributes.resolve.skills.sway.value"}    
-        ]}
-    ],
-
-    "rules": {
-        "roll": {
-            "default": {
-                "mode": "highest",
-                "criteria": "value",
-                "notable": ["success"],
-                "success": {"value": 6, "mode": "count"}
-            }
-        },
-        "dice": {
-            "roll":"d6",
-            "modifiers": [{
-                "name": "support",
-                "player": "others",
-                "roll": "1d20",
-                "min": 0,
-                "max": 1
-            },{
-                "name": "momentum",
-                "player": "self",
-                "roll": "1d20",
-                "min": 0,
-                "max": 2
-            },{
-                "name": "determination",
-                "player": "self",
-                "roll": "1d20",
-                "min": 0,
-                "max": 1
-            }]
-        }
+  "version": "1.0",
+  "name": "Blades in the Dark",
+  "base": "FitD",
+  "id": "bitd",
+  "style": {
+    "dice": {
+      "default": "#000000"
     }
+  },
+  "characterCreation": {
+    "mode": "internal",
+    "types": [
+      "character"
+    ]
+  },
+  "master": [
+    {
+      "field": "name",
+      "pinned": "left"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Stress",
+      "field": "system.stress.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Coin",
+      "field": "system.coins"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Stash",
+      "field": "system.coins_stashed"
+    },
+    {
+      "headerName": "Insight",
+      "children": [
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Hunt",
+          "field": "system.attributes.insight.skills.hunt.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Study",
+          "field": "system.attributes.insight.skills.study.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Survey",
+          "field": "system.attributes.insight.skills.survey.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Tinker",
+          "field": "system.attributes.insight.skills.tinker.value"
+        }
+      ]
+    },
+    {
+      "headerName": "Prowess",
+      "children": [
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Finesse",
+          "field": "system.attributes.prowess.skills.finesse.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Prowl",
+          "field": "system.attributes.prowess.skills.prowl.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Skirmish",
+          "field": "system.attributes.prowess.skills.skirmish.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Wreck",
+          "field": "system.attributes.prowess.skills.wreck.value"
+        }
+      ]
+    },
+    {
+      "headerName": "Resolve",
+      "children": [
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Attune",
+          "field": "system.attributes.resolve.skills.attune.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Command",
+          "field": "system.attributes.resolve.skills.command.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Consort",
+          "field": "system.attributes.resolve.skills.consort.value"
+        },
+        {
+          "width": 90,
+          "type": [
+            "rollable"
+          ],
+          "headerName": "Sway",
+          "field": "system.attributes.resolve.skills.sway.value"
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "highest",
+        "criteria": "value",
+        "notable": [
+          "success"
+        ],
+        "success": {
+          "value": 6,
+          "mode": "count"
+        }
+      }
+    },
+    "dice": {
+      "roll": "d6",
+      "modifiers": [
+        {
+          "name": "support",
+          "player": "others",
+          "roll": "1d20",
+          "min": 0,
+          "max": 1
+        },
+        {
+          "name": "momentum",
+          "player": "self",
+          "roll": "1d20",
+          "min": 0,
+          "max": 2
+        },
+        {
+          "name": "determination",
+          "player": "self",
+          "roll": "1d20",
+          "min": 0,
+          "max": 1
+        }
+      ]
+    }
+  },
+  "tabula": {
+    "model": "blades",
+    "foundry": "blades-in-the-dark",
+    "roll20": "Blades in the Dark"
+  },
+  "slots": [
+    {
+      "id": "currencies.coin",
+      "label": "Coin",
+      "kind": "counter",
+      "group": "Money",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.coins",
+        "roll20": "@coin"
+      }
+    },
+    {
+      "id": "stash.coin",
+      "label": "Stash",
+      "kind": "counter",
+      "group": "Money",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.coins_stashed",
+        "roll20": "@stash"
+      }
+    },
+    {
+      "id": "tracks.stress",
+      "label": "Stress",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 9,
+      "overflow": {
+        "into": "trauma"
+      },
+      "control": "player",
+      "at": {
+        "foundry": "system.stress.value",
+        "roll20": "@stress"
+      }
+    },
+    {
+      "id": "tracks.trauma",
+      "label": "Trauma",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 4,
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.value",
+        "roll20": "@trauma"
+      }
+    },
+    {
+      "id": "tracks.healing",
+      "label": "Healing Clock",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 4,
+      "control": "master",
+      "at": {
+        "foundry": "system.healing_clock.value"
+      }
+    },
+    {
+      "id": "experience",
+      "label": "Playbook Xp",
+      "kind": "counter",
+      "group": "Experience",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.experience",
+        "roll20": "@playbook_xp"
+      }
+    },
+    {
+      "id": "experience.insight",
+      "label": "Insight Xp",
+      "kind": "counter",
+      "group": "Experience",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.insight.exp",
+        "roll20": "@insight_xp"
+      }
+    },
+    {
+      "id": "experience.prowess",
+      "label": "Prowess Xp",
+      "kind": "counter",
+      "group": "Experience",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.prowess.exp",
+        "roll20": "@prowess_xp"
+      }
+    },
+    {
+      "id": "experience.resolve",
+      "label": "Resolve Xp",
+      "kind": "counter",
+      "group": "Experience",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.resolve.exp",
+        "roll20": "@resolve_xp"
+      }
+    },
+    {
+      "id": "inventory",
+      "label": "Items",
+      "kind": "list",
+      "group": "Items",
+      "control": "master",
+      "at": {}
+    },
+    {
+      "id": "conditions.cold",
+      "label": "Cold",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.cold",
+        "roll20": "@trauma_cold"
+      }
+    },
+    {
+      "id": "conditions.haunted",
+      "label": "Haunted",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.haunted",
+        "roll20": "@trauma_haunted"
+      }
+    },
+    {
+      "id": "conditions.obsessed",
+      "label": "Obsessed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.obsessed",
+        "roll20": "@trauma_obsessed"
+      }
+    },
+    {
+      "id": "conditions.paranoid",
+      "label": "Paranoid",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.paranoid",
+        "roll20": "@trauma_paranoid"
+      }
+    },
+    {
+      "id": "conditions.reckless",
+      "label": "Reckless",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.reckless",
+        "roll20": "@trauma_reckless"
+      }
+    },
+    {
+      "id": "conditions.soft",
+      "label": "Soft",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.soft",
+        "roll20": "@trauma_soft"
+      }
+    },
+    {
+      "id": "conditions.unstable",
+      "label": "Unstable",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.unstable",
+        "roll20": "@trauma_unstable"
+      }
+    },
+    {
+      "id": "conditions.vicious",
+      "label": "Vicious",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.trauma.list.vicious",
+        "roll20": "@trauma_vicious"
+      }
+    },
+    {
+      "id": "roll.hunt",
+      "label": "Hunt",
+      "kind": "rollable",
+      "group": "Insight",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.insight.skills.hunt.value",
+        "roll20": "@hunt"
+      }
+    },
+    {
+      "id": "roll.study",
+      "label": "Study",
+      "kind": "rollable",
+      "group": "Insight",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.insight.skills.study.value",
+        "roll20": "@study"
+      }
+    },
+    {
+      "id": "roll.survey",
+      "label": "Survey",
+      "kind": "rollable",
+      "group": "Insight",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.insight.skills.survey.value",
+        "roll20": "@survey"
+      }
+    },
+    {
+      "id": "roll.tinker",
+      "label": "Tinker",
+      "kind": "rollable",
+      "group": "Insight",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.insight.skills.tinker.value",
+        "roll20": "@tinker"
+      }
+    },
+    {
+      "id": "roll.finesse",
+      "label": "Finesse",
+      "kind": "rollable",
+      "group": "Prowess",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.prowess.skills.finesse.value",
+        "roll20": "@finesse"
+      }
+    },
+    {
+      "id": "roll.prowl",
+      "label": "Prowl",
+      "kind": "rollable",
+      "group": "Prowess",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.prowess.skills.prowl.value",
+        "roll20": "@prowl"
+      }
+    },
+    {
+      "id": "roll.skirmish",
+      "label": "Skirmish",
+      "kind": "rollable",
+      "group": "Prowess",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.prowess.skills.skirmish.value",
+        "roll20": "@skirmish"
+      }
+    },
+    {
+      "id": "roll.wreck",
+      "label": "Wreck",
+      "kind": "rollable",
+      "group": "Prowess",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.prowess.skills.wreck.value",
+        "roll20": "@wreck"
+      }
+    },
+    {
+      "id": "roll.attune",
+      "label": "Attune",
+      "kind": "rollable",
+      "group": "Resolve",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.resolve.skills.attune.value",
+        "roll20": "@attune"
+      }
+    },
+    {
+      "id": "roll.command",
+      "label": "Command",
+      "kind": "rollable",
+      "group": "Resolve",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.resolve.skills.command.value",
+        "roll20": "@command"
+      }
+    },
+    {
+      "id": "roll.consort",
+      "label": "Consort",
+      "kind": "rollable",
+      "group": "Resolve",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.resolve.skills.consort.value",
+        "roll20": "@consort"
+      }
+    },
+    {
+      "id": "roll.sway",
+      "label": "Sway",
+      "kind": "rollable",
+      "group": "Resolve",
+      "dice": "pool:d6",
+      "at": {
+        "foundry": "system.attributes.resolve.skills.sway.value",
+        "roll20": "@sway"
+      }
+    }
+  ],
+  "slotsChecked": "2026-12-16"
 }

@@ -1,10 +1,39 @@
 /**
+ * Roll20 characters keep their values as `attribs: [{name, current, max}]`; a path `@name`
+ * reads an attribute's current value and `@name.max` its maximum (or the `name_max` attribute).
+ */
+function getAttr(data: any, path: string): any {
+  const [name, field = 'current'] = path.slice(1).split('.');
+  const attribs: any[] = Array.isArray(data?.attribs) ? data.attribs : [];
+  const a = attribs.find((x) => x?.name === name);
+  if (field === 'max') {
+    if (a && a.max !== undefined && a.max !== '') return a.max;
+    return attribs.find((x) => x?.name === `${name}_max`)?.current;
+  }
+  return a ? a.current : undefined;
+}
+
+function setAttr(data: any, path: string, value: any): boolean {
+  if (!data || !Array.isArray(data.attribs)) return false;
+  const [name, field = 'current'] = path.slice(1).split('.');
+  if (field !== 'current' && field !== 'max') return false;
+  let a = data.attribs.find((x: any) => x?.name === name);
+  if (!a) {
+    a = { name, current: '', max: '' };
+    data.attribs.push(a);
+  }
+  a[field] = value === null || value === undefined ? '' : String(value);
+  return true;
+}
+
+/**
  * Field paths used by sheet templates, e.g. `system.attributes.insight.value` or
  * `items.heritage.name`. A step that lands on an array selects the elements whose
  * `type` equals the step (Foundry stores owned items in one `items` array):
  * one match yields the element, several yield a list (or a name→item map).
  */
 export function getPath(data: any, path: string, asList = true): any {
+  if (path.startsWith('@')) return getAttr(data, path);
   let ret = data;
   for (const step of path.split('.')) {
     if (ret === null || ret === undefined) return undefined;
@@ -28,6 +57,7 @@ export function getPath(data: any, path: string, asList = true): any {
  * Returns false if the path is ambiguous (an array step matching zero or several items).
  */
 export function setPath(data: any, path: string, value: any): boolean {
+  if (path.startsWith('@')) return setAttr(data, path, value);
   const steps = path.split('.');
   let cur = data;
   for (let i = 0; i < steps.length - 1; i++) {

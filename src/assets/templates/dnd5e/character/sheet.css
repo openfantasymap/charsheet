@@ -1,0 +1,11 @@
+.dnd-sheet { padding: 12px 16px 64px; max-width: 760px; margin: 0 auto; font-family: Georgia, serif; color: #2b1d0e; }
+.dnd-head h2 { margin: 0; font-size: 24px; }
+.dnd-sub { color: #6b5638; }
+.dnd-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.dnd-box { flex: 1 1 120px; border: 1px solid #c9b48a; border-radius: 8px; padding: 6px 10px; background: #fffaf0; }
+.dnd-box label, .dnd-ability label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #6b5638; }
+.dnd-big { font-size: 22px; }
+.dnd-abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dnd-ability { border: 1px solid #c9b48a; border-radius: 8px; padding: 6px; text-align: center; background: #fffaf0; display: flex; flex-direction: column; }
+.dnd-coins span { min-width: 64px; }
+h3 { font-size: 15px; margin: 16px 0 6px; border-bottom: 1px solid #c9b48a; }

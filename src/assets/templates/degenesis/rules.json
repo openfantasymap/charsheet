@@ -1,0 +1,7 @@
+{
+  "id": "degenesis",
+  "name": "Degenesis",
+  "tabula": {},
+  "slots": [],
+  "slotsGenerated": "scripts/gen-slots.mjs"
+}

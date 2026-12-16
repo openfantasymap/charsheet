@@ -1,14 +1,186 @@
 {
-    "version": "1.0",
-    "name": "Vampire the Masquerade 5",
-    "base": "Storyteller d10 pool",
-    "rules": {
-        "roll": {
-            "default": {
-                "mode": "pool",
-                "threshold": 6,
-                "criticalFace": 10
-            }
-        }
+  "version": "1.0",
+  "name": "Vampire the Masquerade 5",
+  "base": "Storyteller d10 pool",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "pool",
+        "threshold": 6,
+        "criticalFace": 10
+      }
     }
+  },
+  "tabula": {},
+  "slots": [
+    {
+      "id": "tracks.strength",
+      "label": "Strength",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.strength"
+      }
+    },
+    {
+      "id": "tracks.dexterity",
+      "label": "Dexterity",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.dexterity"
+      }
+    },
+    {
+      "id": "tracks.stamina",
+      "label": "Stamina",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.stamina"
+      }
+    },
+    {
+      "id": "tracks.charisma",
+      "label": "Charisma",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.charisma"
+      }
+    },
+    {
+      "id": "tracks.manipulation",
+      "label": "Manipulation",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.manipulation"
+      }
+    },
+    {
+      "id": "tracks.composure",
+      "label": "Composure",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.composure"
+      }
+    },
+    {
+      "id": "tracks.intelligence",
+      "label": "Intelligence",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.intelligence"
+      }
+    },
+    {
+      "id": "tracks.wits",
+      "label": "Wits",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.wits"
+      }
+    },
+    {
+      "id": "tracks.resolve",
+      "label": "Resolve",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.resolve"
+      }
+    },
+    {
+      "id": "tracks.maxhealth",
+      "label": "MaxHealth",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 15,
+      "control": "master",
+      "at": {
+        "aotm": "maxHealth"
+      }
+    },
+    {
+      "id": "tracks.willpower",
+      "label": "Willpower",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 15,
+      "control": "master",
+      "at": {
+        "aotm": "willpower"
+      }
+    },
+    {
+      "id": "tracks.humanity",
+      "label": "Humanity",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 10,
+      "control": "master",
+      "at": {
+        "aotm": "humanity"
+      }
+    },
+    {
+      "id": "tracks.hunger",
+      "label": "Hunger",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "hunger"
+      }
+    },
+    {
+      "id": "tracks.bloodpotency",
+      "label": "BloodPotency",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 10,
+      "control": "master",
+      "at": {
+        "aotm": "bloodPotency"
+      }
+    }
+  ],
+  "slotsGenerated": "scripts/gen-slots.mjs"
 }
