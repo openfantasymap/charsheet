@@ -111,6 +111,12 @@ UI: the system sans; typed labels: Courier. One icon font (Material Icons); shee
 Awesome import it in their own `sheet.css`. Sheets keep their own skins inside a neutral folder
 frame (the sheet chrome: name, system, party, save state, ⋮ menu, Back).
 
+**Dark mode** ("Bureau at night"): the same tokens redefined (`dark-tokens` in `_tokens.scss`)
+and a dark Material theme, on `html[data-theme="dark"]`. `ThemeService` follows
+`prefers-color-scheme` unless the user picks Light or Dark in the user menu (signed out: the
+language menu); the choice is kept in `localStorage['aotm:theme']`. Sheets keep their own light
+skins: their folder frame (`.folder`) carries the light tokens in both modes.
+
 **Systems.** `node scripts/gen-systems.mjs` writes `src/assets/templates/systems.json` (names,
 tiles, which sheet types exist, guided creation, external builders), which "New character",
 "New party" and the labels read. A page flagged `"sheetBound": false` in `rules.json` is not

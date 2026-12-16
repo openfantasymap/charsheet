@@ -36,6 +36,21 @@ $theme: mat.define-light-theme((
   density: 0,
 ));
 
+/* Bureau at night: light ink as primary (dark text on it), the seal's gold, a lighter stamp red. */
+$dark-theme: mat.define-dark-theme((
+  color: (
+    primary: mat.define-palette($ink, 100, 50, 200),
+    accent: mat.define-palette($gold, 400, 200, 500),
+    warn: mat.define-palette($stamp, 300, 200, 400),
+  ),
+  typography: $typography,
+  density: 0,
+));
+
 @include mat.core();
 @include mat.all-component-themes($theme);
 @include mat.typography-hierarchy($typography);
+:root[data-theme="dark"] { @include mat.all-component-colors($dark-theme); }
+/* (ThemeService always sets data-theme at start-up, so no media-query copy is needed here.) */
+/* The sheet's folder keeps the light theme for any Material control inside it. */
+.folder { @include mat.all-component-colors($theme); }

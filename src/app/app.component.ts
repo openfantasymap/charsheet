@@ -10,6 +10,7 @@ import { SessionService } from './session.service';
 import { I18nService } from './i18n/i18n.service';
 import { TranslatePipe } from './i18n/t.pipe';
 import { LANGS } from './i18n/i18n';
+import { ThemeService } from './theme.service';
 
 /**
  * The shell: a top bar with the seal, Archive · Characters, Missions · Parties, "New", the
@@ -25,12 +26,18 @@ import { LANGS } from './i18n/i18n';
 export class AppComponent implements OnInit {
   dstatus = false;
   readonly langs = LANGS;
+  readonly themes = [
+    { id: 'light', icon: 'light_mode', label: 'theme.light' },
+    { id: 'dark', icon: 'dark_mode', label: 'theme.dark' },
+    { id: 'system', icon: 'brightness_auto', label: 'theme.system' },
+  ] as const;
 
   constructor(
     private dt: DiceTowerService,
     public auth: AuthenticationService,
     public session: SessionService,
     public i18n: I18nService,
+    public theme: ThemeService,
   ) {
     dt.rolling.subscribe((status) => (this.dstatus = status));
   }

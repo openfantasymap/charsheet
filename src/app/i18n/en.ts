@@ -52,6 +52,10 @@ export const EN: Record<string, string> = {
   'shell.switchUser': 'Act as another test user',
   'shell.switchUserPrompt': 'Test user name (letters, digits, . _ - @):',
   'shell.signOut': 'Sign out',
+  'theme.title': 'Appearance',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+  'theme.system': 'Same as the system',
 
   // ------------------------------------------------------------ common actions and states
   'action.signIn': 'Sign in',

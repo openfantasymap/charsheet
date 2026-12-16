@@ -39,6 +39,12 @@
     <button mat-menu-item (click)="i18n.use('')" role="menuitemradio" [attr.aria-checked]="!i18n.choice">
       <mat-icon>{{ !i18n.choice ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ 'shell.langBrowser' | t }}
     </button>
+    <ng-container *ngIf="!auth.authenticated">
+      <div class="menu-section" role="presentation">{{ 'theme.title' | t }}</div>
+      <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
+        <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}
+      </button>
+    </ng-container>
   </mat-menu>
 
   <ng-container *ngIf="auth.authenticated; else signIn">
@@ -47,6 +53,11 @@
       <div class="menu-who" *ngIf="session.me() as me">{{ me.name }}<small *ngIf="auth.disabled">{{ 'shell.testUser' | t: { name: auth.devUser } }}</small></div>
       <a mat-menu-item routerLink="/agent"><mat-icon>badge</mat-icon>{{ 'shell.idCard' | t }}</a>
       <a mat-menu-item routerLink="/"><mat-icon>dashboard</mat-icon>{{ 'shell.dashboard' | t }}</a>
+      <div class="menu-section" role="presentation">{{ 'theme.title' | t }}</div>
+      <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
+        <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}
+      </button>
+
       <button mat-menu-item *ngIf="auth.disabled" (click)="auth.switchDevUser()"><mat-icon>switch_account</mat-icon>{{ 'shell.switchUser' | t }}</button>
       <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>
     </mat-menu>

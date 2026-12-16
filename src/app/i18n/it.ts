@@ -49,6 +49,10 @@ export const IT: Record<string, string> = {
   'shell.switchUser': 'Agisci come un altro utente di prova',
   'shell.switchUserPrompt': 'Nome dell’utente di prova (lettere, cifre, . _ - @):',
   'shell.signOut': 'Esci',
+  'theme.title': 'Aspetto',
+  'theme.light': 'Chiaro',
+  'theme.dark': 'Scuro',
+  'theme.system': 'Come il sistema',
 
   'action.signIn': 'Accedi',
   'action.newCharacter': 'Nuovo personaggio',

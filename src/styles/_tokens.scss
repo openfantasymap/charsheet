@@ -1,10 +1,15 @@
 /* Bureau dossier: the agency's case files. Warm paper, ink-black text, the seal's gold as the one
-   accent, stamp red for alerts. Every colour of the app comes from these tokens. */
-:root {
+   accent, stamp red for alerts. Every colour of the app comes from these tokens.
+   Dark mode ("Bureau at night"): the same tokens, redefined; it follows the system unless the
+   user picks Light or Dark (html[data-theme], set by ThemeService). Sheets keep their own skins:
+   their folder frame (.folder) always carries the light tokens. */
+
+@mixin light-tokens {
   color-scheme: light;
   --paper: #f6f1e6;          /* the page */
   --paper-raised: #fffcf5;   /* cards, dialogs, fields */
   --paper-sunk: #ece4d3;     /* wells, folder tabs */
+  --label-bg: #ffffff;       /* typed labels on cards */
   --ink: #1e1a15;            /* text: 15.6:1 on paper */
   --ink-2: #4d4538;          /* secondary text: 8.3:1 */
   --ink-3: #635a4b;          /* hints, captions: 6.1:1 */
@@ -14,33 +19,90 @@
   --gold-deep: #8c6a12;      /* borders and icons on paper: 4.6:1 */
   --gold-ink: #6e520c;       /* gold text and links: 6.5:1 */
   --gold-wash: #f3e7c4;
+  --gold-border: #e1cd92;
+  --on-accent: #ffffff;      /* text on gold-ink fills */
   --stamp: #a3231a;          /* alerts, sealed, classified: 6.6:1 */
   --stamp-wash: #f8e3de;
+  --stamp-border: #e9b3aa;
+  --band-stamp: #ff8f83;     /* the stamp on the ink band of the ID card */
   --ok: #2d6a39;
   --ok-wash: #e2efdf;
   --warn: #7f4d00;
   --warn-wash: #f7ead2;
+  --warn-border: #e7cc9c;
   --focus: #1f5fbf;
-  --radius: 6px;
-  --radius-lg: 10px;
+  --snack-action: #c29a2e;
+  --paper-texture: .22;
   --shadow: 0 1px 2px rgba(30, 26, 21, .14), 0 3px 10px rgba(30, 26, 21, .06);
   --shadow-lift: 0 2px 4px rgba(30, 26, 21, .16), 0 8px 22px rgba(30, 26, 21, .10);
+  --live-ink: #1e1a15;
+  --live-muted: #4d4538;
+  --live-line: #d8ccb6;
+  --live-bg: #fffcf5;
+  --live-accent: #6e520c;
+  --live-ok: #2d6a39;
+  --live-warn: #7f4d00;
+  --live-bad: #a3231a;
+}
+
+@mixin dark-tokens {
+  color-scheme: dark;
+  --paper: #16171d;          /* ink-navy charcoal */
+  --paper-raised: #1f2129;
+  --paper-sunk: #2a2c36;
+  --label-bg: #2a2c36;
+  --ink: #ede6d6;            /* warm off-white: 14.5:1 on paper */
+  --ink-2: #c9c0ad;          /* 9.8:1 */
+  --ink-3: #a69d8c;          /* 6.4:1 */
+  --line: #393b47;
+  --line-strong: #5a5d6e;
+  --gold: #d4ad45;
+  --gold-deep: #c9a23c;      /* icons, borders: 7:1 */
+  --gold-ink: #e2bf5f;       /* gold text and links: 9:1 */
+  --gold-wash: #3a3220;
+  --gold-border: #6b5a2c;
+  --on-accent: #16171d;
+  --stamp: #ff8a7a;          /* 7:1 */
+  --stamp-wash: #3d2220;
+  --stamp-border: #7a3a32;
+  --band-stamp: #a3231a;
+  --ok: #8fd19e;
+  --ok-wash: #1f3326;
+  --warn: #f0b860;
+  --warn-wash: #3a2e1a;
+  --warn-border: #6b5528;
+  --focus: #7fb0ff;
+  --snack-action: #6e520c;
+  --paper-texture: .04;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 3px 10px rgba(0, 0, 0, .3);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, .55), 0 8px 22px rgba(0, 0, 0, .4);
+  --live-ink: #ede6d6;
+  --live-muted: #c9c0ad;
+  --live-line: #393b47;
+  --live-bg: #1f2129;
+  --live-accent: #e2bf5f;
+  --live-ok: #8fd19e;
+  --live-warn: #f0b860;
+  --live-bad: #ff8a7a;
+}
+
+:root {
+  @include light-tokens;
+  --radius: 6px;
+  --radius-lg: 10px;
   --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-head: "Zilla Slab", Rockwell, Georgia, serif;
   --font-type: "Courier New", Courier, ui-monospace, monospace;
   --bar-h: 60px;
   --bottom-h: 0px;
-
-  /* The live table's tokens (src/live.scss), recoloured. */
-  --live-ink: var(--ink);
-  --live-muted: var(--ink-2);
-  --live-line: var(--line);
-  --live-bg: var(--paper-raised);
-  --live-accent: var(--gold-ink);
-  --live-ok: var(--ok);
-  --live-warn: var(--warn);
-  --live-bad: var(--stamp);
 }
+:root[data-theme="dark"] { @include dark-tokens; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark-tokens; }
+}
+/* The sheet's folder stays paper in the dark: the systems' own skins are light. */
+.folder, .paper-light, .choice { @include light-tokens; color: var(--ink); }
+
 @media (max-width: 720px) {
   :root { --bar-h: 56px; --bottom-h: 64px; }
 }
