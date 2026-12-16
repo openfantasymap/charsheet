@@ -1,3 +1,4 @@
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
 :root {
     --main-sheet-bg: url('/assets/general/parchment.jpg') repeat;
     --other-sheet-bg: url('/assets/templates/coc7/assets/background.webp');
