@@ -84,3 +84,7 @@
 /* Buttons on the live panels follow the Bureau theme (styles/_components.scss). */
 .live-problem { color: var(--live-bad); }
 .live-state-declined { color: var(--live-bad); }
+/* Phones: the master view's header buttons wrap whole, and nothing hides behind the bottom bar. */
+.live-page { padding-bottom: calc(48px + var(--bottom-h)); }
+.live-head-actions { flex-wrap: wrap; }
+.live-head-actions .mat-mdc-button-base { white-space: nowrap; }
