@@ -399,6 +399,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   available(a: { id: Action; legacy: boolean }): boolean {
+    // A live-table party whose server is away: nothing goes out (never on the old channel).
+    if (this.link?.transport === 'tabula' && !this.live) return false;
     if (!this.tabula && !a.legacy) return false;
     const b = this.book;
     if (!b) return false;
@@ -475,6 +477,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   get ready(): boolean {
     if (!this.seats.length || this.busy) return false;
+    if (this.link?.transport === 'tabula' && !this.live) return false;
     switch (this.action) {
       case 'change': case 'xp': return !!this.slotId && Number(this.amount) !== 0;
       case 'condition': return !!this.slotId;

@@ -1,6 +1,7 @@
 <div class="page">
   <a class="back-link" routerLink="/parties"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'nav.missions' | t }} · {{ 'nav.parties' | t }}</a>
 
+  <h1 class="visually-hidden" *ngIf="!party">{{ 'title.party' | t }}</h1>
   <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()">
     <a mat-stroked-button routerLink="/parties">{{ 'hub.backToList' | t }}</a>
   </app-state>

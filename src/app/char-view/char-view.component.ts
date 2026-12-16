@@ -47,6 +47,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
   messages: any[] = [];
   saveState?: string;
   error = '';
+  errorIcon = 'report';
   /** No sheet for this system yet: the readable view of its slots instead. */
   missing = false;
   readable: { group: string; rows: { label: string; value: string }[] }[] = [];
@@ -120,7 +121,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
         this.gr.loadFor(data.game);
         this.startTable();
       },
-      error: (e) => (this.error = e?.status === 403 ? this.i18n.t('sheet.noAccess') : errorText(e, (k, p) => this.i18n.t(k, p))),
+      error: (e) => {
+        this.errorIcon = e?.status === 403 ? 'lock' : 'report';
+        this.error = e?.status === 403 ? this.i18n.t('sheet.noAccess') : errorText(e, (k, p) => this.i18n.t(k, p));
+      },
     });
   }
 
@@ -211,6 +215,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
           this.renderer.appendChild(this.document.head, this.scriptElement);
         }
         this.cd.detectChanges();
+        // One h1 per page (the character's name in the chrome): a sheet's own h1s read as h2s.
+        this.document.querySelectorAll('#rollcontainer h1').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
         this.startLive();
       },
       error: () => this.noSheet(),

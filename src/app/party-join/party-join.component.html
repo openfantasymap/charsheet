@@ -1,4 +1,5 @@
 <div class="page page-narrow">
+  <h1 class="visually-hidden" *ngIf="!party">{{ 'title.join' | t }}</h1>
   <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()">
     <a mat-stroked-button routerLink="/parties">{{ 'hub.backToList' | t }}</a>
   </app-state>

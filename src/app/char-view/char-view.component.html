@@ -2,6 +2,7 @@
   <header class="sheet-chrome">
     <a class="back-link" [routerLink]="backLink"><mat-icon aria-hidden="true">arrow_back</mat-icon>
       <span class="back-text">{{ partyId ? (party?.name || ('nav.parties' | t)) : ('nav.archive' | t) }}</span></a>
+    <h1 class="visually-hidden" *ngIf="!charData">{{ 'title.sheet' | t }}</h1>
     <div class="sheet-id" *ngIf="charData">
       <span class="eyebrow">{{ 'dossier.label' | t }} · {{ systemName || charData.game }}</span>
       <h1>{{ charData.name }}</h1>
@@ -19,7 +20,7 @@
     </mat-menu>
   </header>
 
-  <app-state *ngIf="error" kind="error" icon="lock" [text]="error" (retry)="load()">
+  <app-state *ngIf="error" kind="error" [icon]="errorIcon" [text]="error" (retry)="load()">
     <a mat-stroked-button [routerLink]="backLink">{{ 'action.back' | t }}</a>
   </app-state>
 

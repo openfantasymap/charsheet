@@ -1,7 +1,9 @@
 <div class="live-page">
-  <div class="sheet-error" *ngIf="error">
-    {{ error }}
-    <p><a routerLink="/parties">{{ 'hub.backToList' | t }}</a></p>
+  <div class="state error" *ngIf="error" role="alert">
+    <mat-icon aria-hidden="true">report</mat-icon>
+    <h1>{{ 'title.master' | t }}</h1>
+    <p>{{ error }}</p>
+    <div class="state-actions"><a mat-stroked-button [routerLink]="['/parties', partyId]">{{ 'master.backToParty' | t }}</a><a mat-stroked-button routerLink="/parties">{{ 'hub.backToList' | t }}</a></div>
   </div>
 
   <ng-container *ngIf="!error">
@@ -38,7 +40,7 @@
       <div class="live-actions">
         <button type="button" *ngFor="let a of actions" class="live-action" [class.active]="action === a.id"
           [disabled]="!available(a)" (click)="setAction(a.id)"
-          [matTooltip]="available(a) ? '' : (tabula ? ('master.noSlot' | t) : ('master.needsLive' | t))">
+          [matTooltip]="available(a) ? '' : offline ? ('master.chipOffline' | t) : (tabula ? ('master.noSlot' | t) : ('master.needsLive' | t))">
           <mat-icon aria-hidden="true">{{ a.icon }}</mat-icon><span>{{ a.label | t }}</span>
         </button>
       </div>
@@ -198,7 +200,7 @@
       <button mat-button *ngIf="tabula && lines.length > 30" (click)="showAllTimeline = !showAllTimeline">
         {{ (showAllTimeline ? 'master.latestOnly' : 'master.wholeSession') | t }}
       </button>
-      <p class="live-hint" *ngIf="!tabula && !legacyLog.length">{{ 'master.oldNothingKept' | t }}</p>
+      <p class="live-hint" *ngIf="!tabula && link?.transport !== 'tabula' && !legacyLog.length">{{ 'master.oldNothingKept' | t }}</p>
       <ol *ngIf="!tabula">
         <li *ngFor="let l of legacyLog" class="live-line">
           <mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>
