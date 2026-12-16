@@ -165,6 +165,7 @@ export const EN: Record<string, string> = {
   'newChar.externalLabel': 'External builder: opens {name} in a new tab',
   'newChar.externalHint': 'The external builder opens {name} in a new tab; export your character there and import it here.',
   'newChar.untitled': 'New {game} character',
+  'newChar.noGuided': 'No guided creation for this game yet: start from a blank sheet and type in its fields, or import one.',
   'newChar.othersTitle': '{n, plural, one {# more game without a sheet yet} other {# more games without a sheet yet}}',
   'newChar.othersText': 'You can still import characters for these games: they show as a readable list of their details.',
 
@@ -301,7 +302,7 @@ export const EN: Record<string, string> = {
   'join.notFound': 'This party doesn’t exist, or the link is wrong.',
 
   'createParty.eyebrow': 'Missions · new mission file',
-  'createParty.lede': 'Name your party, choose its game, and decide who gets in. You can invite players right after.',
+  'createParty.lede': 'You run the party you create: you are its master. Name it, choose its game and decide who gets in; you invite players right after.',
   'createParty.name': 'Party name',
   'createParty.system': 'Game',
   'createParty.withSheet': 'With a character sheet',
@@ -317,6 +318,7 @@ export const EN: Record<string, string> = {
   'createParty.pregensHint': 'Your characters of this game that players can take.',
   'createParty.noPregens': 'You have no characters of this game to offer.',
   'createParty.seatsLegend': 'Seats',
+  'createParty.seatsHint': 'Players can join until the last limit; the middle number is the size you aim for.',
   'createParty.min': 'At least',
   'createParty.max': 'Ideally at most',
   'createParty.hard': 'Never more than',

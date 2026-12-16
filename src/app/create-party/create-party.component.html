@@ -46,6 +46,7 @@
 
     <fieldset>
       <legend>{{ 'createParty.seatsLegend' | t }}</legend>
+      <p class="hint">{{ 'createParty.seatsHint' | t }}</p>
       <div class="players">
         <mat-form-field><mat-label>{{ 'createParty.min' | t }}</mat-label><input name="min" type="number" min="1" [(ngModel)]="party.min_players" matInput></mat-form-field>
         <mat-form-field><mat-label>{{ 'createParty.max' | t }}</mat-label><input name="soft" type="number" min="1" [(ngModel)]="party.soft_max_players" matInput></mat-form-field>

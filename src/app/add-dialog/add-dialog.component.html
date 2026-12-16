@@ -25,12 +25,13 @@
           <mat-icon>open_in_new</mat-icon> {{ 'newChar.external' | t }} ↗
         </a>
       </div>
+      <p class="hint" *ngIf="!s.guided.length && !s.external">{{ 'newChar.noGuided' | t }}</p>
       <p class="hint" *ngIf="s.external">{{ 'newChar.externalHint' | t: { name: host(s.external) } }}</p>
     </li>
   </ul>
 
   <details class="section" *ngIf="others.length">
-    <summary>{{ 'newChar.othersTitle' | t: { n: others.length } }}</summary>
+    <summary><mat-icon aria-hidden="true">expand_more</mat-icon> {{ 'newChar.othersTitle' | t: { n: others.length } }}</summary>
     <p class="muted">{{ 'newChar.othersText' | t }}</p>
     <p class="muted">{{ othersNames() }}</p>
     <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>

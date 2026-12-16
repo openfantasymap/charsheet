@@ -157,6 +157,7 @@ export const IT: Record<string, string> = {
   'newChar.externalLabel': 'Generatore esterno: apre {name} in una nuova scheda',
   'newChar.externalHint': 'Il generatore esterno apre {name} in una nuova scheda del browser; esporta lì il personaggio e importalo qui.',
   'newChar.untitled': 'Nuovo personaggio di {game}',
+  'newChar.noGuided': 'Per questo gioco non c’è ancora una creazione guidata: parti da una scheda vuota e compila i campi, oppure importane una.',
   'newChar.othersTitle': '{n, plural, one {Un altro gioco ancora senza scheda} other {Altri # giochi ancora senza scheda}}',
   'newChar.othersText': 'Puoi comunque importare personaggi di questi giochi: appaiono come un elenco leggibile dei loro dati.',
 
@@ -289,7 +290,7 @@ export const IT: Record<string, string> = {
   'join.notFound': 'Questo gruppo non esiste, o il link è sbagliato.',
 
   'createParty.eyebrow': 'Missioni · nuovo dossier',
-  'createParty.lede': 'Dai un nome al gruppo, scegli il gioco e decidi chi entra. Potrai invitare i giocatori subito dopo.',
+  'createParty.lede': 'Il gruppo che crei lo conduci tu: ne sei il master. Dagli un nome, scegli il gioco e decidi chi entra; inviti i giocatori subito dopo.',
   'createParty.name': 'Nome del gruppo',
   'createParty.system': 'Gioco',
   'createParty.withSheet': 'Con una scheda del personaggio',
@@ -305,6 +306,7 @@ export const IT: Record<string, string> = {
   'createParty.pregensHint': 'I tuoi personaggi di questo gioco che i giocatori possono prendere.',
   'createParty.noPregens': 'Non hai personaggi di questo gioco da offrire.',
   'createParty.seatsLegend': 'Posti',
+  'createParty.seatsHint': 'I giocatori possono unirsi fino all’ultimo limite; il numero di mezzo è la dimensione a cui punti.',
   'createParty.min': 'Almeno',
   'createParty.max': 'Idealmente al massimo',
   'createParty.hard': 'Mai più di',
