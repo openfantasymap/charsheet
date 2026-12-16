@@ -9,10 +9,7 @@ export function scopeCss(css: string, scopeSelector: string): string {
     return css;
   }
   const hoisted: string[] = [];
-  let body = css.replace(/@(import|charset)[^;]*;/g, (m) => {
-    hoisted.push(m);
-    return '';
-  });
+  let body = extractStatements(css, /@(import|charset)\b/g, hoisted);
   body = extractBlocks(body, /@(font-face|keyframes|-webkit-keyframes)\b/g, hoisted);
   return hoisted.join('\n') + `\n@scope (${scopeSelector}) {\n${body}\n}\n`;
 }
@@ -31,6 +28,38 @@ function extractBlocks(css: string, re: RegExp, out: string[]): string {
     for (; end < css.length; end++) {
       if (css[end] === '{') depth++;
       else if (css[end] === '}' && --depth === 0) break;
+    }
+    result += css.slice(last, m.index);
+    out.push(css.slice(m.index, end + 1));
+    last = end + 1;
+    re.lastIndex = last;
+  }
+  return result + css.slice(last);
+}
+
+/**
+ * Removes at-rule statements (`@import ...;`) matching `re` from css into `out`. The statement
+ * ends at the first `;` outside quotes and parentheses: Google Fonts URLs carry `;` inside them
+ * (`...wght@0,300;0,400...`), and cutting there broke the rest of the stylesheet.
+ */
+function extractStatements(css: string, re: RegExp, out: string[]): string {
+  let result = '';
+  let last = 0;
+  let m: RegExpExecArray | null;
+  re.lastIndex = 0;
+  while ((m = re.exec(css))) {
+    let quote = '';
+    let depth = 0;
+    let end = m.index;
+    for (; end < css.length; end++) {
+      const ch = css[end];
+      if (quote) {
+        if (ch === '\\') end++;
+        else if (ch === quote) quote = '';
+      } else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      else if (ch === ';' && depth === 0) break;
     }
     result += css.slice(last, m.index);
     out.push(css.slice(m.index, end + 1));
