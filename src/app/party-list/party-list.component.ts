@@ -7,13 +7,13 @@ import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
-import { SystemsService } from '../systems.service';
+import { SystemNamePipe, SystemsService } from '../systems.service';
 
 /** Missions: the parties I run, sit in or asked to join, as mission files with my role. */
 @Component({
   selector: 'app-party-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent, SystemNamePipe],
   templateUrl: './party-list.component.html',
 })
 export class PartyListComponent implements OnInit {

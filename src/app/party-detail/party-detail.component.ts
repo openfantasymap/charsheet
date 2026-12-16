@@ -12,7 +12,7 @@ import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { ConfirmData, ConfirmDialog } from '../ui/confirm.dialog';
-import { SystemsService } from '../systems.service';
+import { SystemNamePipe, SystemsService } from '../systems.service';
 
 /**
  * The party hub (a mission file): who runs it, how players get in, who sits with which
@@ -22,7 +22,7 @@ import { SystemsService } from '../systems.service';
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe],
   templateUrl: './party-detail.component.html',
 })
 export class PartyDetailComponent implements OnInit {

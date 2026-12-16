@@ -9,7 +9,7 @@ import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
-import { SystemsService } from '../systems.service';
+import { SystemNamePipe, SystemsService } from '../systems.service';
 
 /**
  * The join page (the invite link / QR code): the party in short, how players get in, and the
@@ -18,7 +18,7 @@ import { SystemsService } from '../systems.service';
 @Component({
   selector: 'app-party-join',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent, SystemNamePipe],
   templateUrl: './party-join.component.html',
 })
 export class PartyJoinComponent implements OnInit {

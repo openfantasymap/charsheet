@@ -11,7 +11,7 @@
       <div class="hub-title">
         <img class="dossier-tile" [src]="tile(party.game)" alt="" width="64" height="64">
         <div>
-          <span class="eyebrow">{{ 'missions.fileLabel' | t }} · {{ party.game_label || party.game }}</span>
+          <span class="eyebrow">{{ 'missions.fileLabel' | t }} · {{ party.game | sysname: party.game_label }}</span>
           <h1>{{ party.name }}</h1>
           <p class="hub-facts">
             <span class="badge" [class.badge-master]="role === 'master'" [class.badge-player]="role === 'player'" [class.badge-pending]="role === 'pending'" *ngIf="role !== 'visitor'">{{ 'role.' + role | t }}</span>

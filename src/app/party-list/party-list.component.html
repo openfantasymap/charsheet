@@ -25,7 +25,7 @@
           <span class="dossier-text">
             <span class="dossier-label">{{ 'missions.fileLabel' | t }}</span>
             <span class="dossier-name">{{ p.name }}</span>
-            <span class="dossier-meta">{{ p.game_label || p.game }}</span>
+            <span class="dossier-meta">{{ p.game | sysname: p.game_label }}</span>
           </span>
         </a>
         <div class="dossier-foot">

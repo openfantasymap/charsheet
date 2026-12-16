@@ -1,14 +1,14 @@
 <div class="sheet-page">
   <header class="sheet-chrome">
     <a class="back-link" [routerLink]="backLink"><mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>{{ partyId ? (party?.name || ('nav.parties' | t)) : ('nav.archive' | t) }}</span></a>
+      <span class="back-text">{{ partyId ? (party?.name || ('nav.parties' | t)) : ('nav.archive' | t) }}</span></a>
     <div class="sheet-id" *ngIf="charData">
       <span class="eyebrow">{{ 'dossier.label' | t }} · {{ systemName || charData.game }}</span>
       <h1>{{ charData.name }}</h1>
     </div>
     <span class="spacer"></span>
     <span *ngIf="charData" class="save-chip" role="status" [class.error]="saveState === 'error' && editable" [class.ro]="!editable">
-      <mat-icon aria-hidden="true">{{ !editable ? 'lock' : saveState === 'saving' ? 'sync' : saveState === 'error' ? 'error' : 'cloud_done' }}</mat-icon>{{ saveLabel }}
+      <mat-icon aria-hidden="true">{{ !editable ? 'lock' : saveState === 'saving' ? 'sync' : saveState === 'error' ? 'error' : 'cloud_done' }}</mat-icon><span class="chip-text">{{ saveLabel }}</span>
     </span>
     <button *ngIf="charData" mat-icon-button [matMenuTriggerFor]="sheetMenu" [attr.aria-label]="'sheet.menu' | t"><mat-icon>more_vert</mat-icon></button>
     <mat-menu #sheetMenu="matMenu">

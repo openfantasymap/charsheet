@@ -12,7 +12,7 @@
           <span class="eyebrow">{{ 'join.eyebrow' | t }}</span>
           <h1>{{ 'join.title' | t: { name: party.name } }}</h1>
           <p class="hub-facts">
-            <span>{{ party.game_label || party.game }}</span>
+            <span>{{ party.game | sysname: party.game_label }}</span>
             <span>{{ 'hub.master' | t }}: <b>{{ party.master_name || '—' }}</b></span>
             <span>{{ 'party.seats' | t: { n: party.players.length, max: party.hardMaxPlayers } }}</span>
           </p>
@@ -56,7 +56,7 @@
 
         <section class="section" *ngIf="party.bringyourownchar" aria-labelledby="own-h">
           <h2 id="own-h">{{ 'join.yours' | t }}</h2>
-          <p class="muted" *ngIf="!mine.length">{{ 'join.noneForGame' | t: { game: party.game_label || party.game } }}</p>
+          <p class="muted" *ngIf="!mine.length">{{ 'join.noneForGame' | t: { game: (party.game | sysname: party.game_label) } }}</p>
           <ul class="rows" *ngIf="mine.length">
             <li class="row" *ngFor="let c of mine">
               <span class="row-main"><img [src]="tile(c.game)" alt="" width="40" height="40"><span class="row-title">{{ c.name }}</span></span>

@@ -12,7 +12,7 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { DossierCardComponent } from '../ui/dossier-card.component';
 import { errorText, StateComponent } from '../ui/state.component';
-import { SystemsService } from '../systems.service';
+import { SystemNamePipe, SystemsService } from '../systems.service';
 
 type Section = 'continue' | 'requests' | 'dossiers' | 'missions';
 const SECTIONS: Section[] = ['continue', 'requests', 'dossiers', 'missions'];
@@ -25,7 +25,7 @@ const HIDDEN_KEY = 'aotm:dashboard-hidden';
 @Component({
   selector: 'app-index',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, DossierCardComponent, StateComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, DossierCardComponent, StateComponent, SystemNamePipe],
   templateUrl: './index.component.html',
 })
 export class IndexComponent implements OnInit {

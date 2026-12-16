@@ -5,14 +5,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '../i18n/t.pipe';
-import { SystemsService } from '../systems.service';
+import { SystemNamePipe, SystemsService } from '../systems.service';
 import { CharacterActionsService } from '../character-actions.service';
 
 /** A character as a dossier card: typed label, name, system, its party, and a ⋮ menu. */
 @Component({
   selector: 'app-dossier-card',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, SystemNamePipe],
   template: `
     <article class="dossier">
       <a class="dossier-main" [routerLink]="link || ['/sheets', char.id]">
@@ -20,7 +20,7 @@ import { CharacterActionsService } from '../character-actions.service';
         <span class="dossier-text">
           <span class="dossier-label">{{ 'dossier.label' | t }}<ng-container *ngIf="char.character_type && char.character_type !== 'character'"> · {{ char.character_type }}</ng-container></span>
           <span class="dossier-name">{{ char.name }}</span>
-          <span class="dossier-meta">{{ char.game_label || char.game }}</span>
+          <span class="dossier-meta">{{ char.game | sysname: char.game_label }}</span>
         </span>
       </a>
       <div class="dossier-foot" *ngIf="menu || parties?.length">

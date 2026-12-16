@@ -7,6 +7,7 @@ import { GamerulesService } from '../gamerules.service';
 import { Subscription, take } from 'rxjs';
 import { ConnectionService } from '../connection.service';
 import { contextField } from '../field-path';
+import { t } from '../i18n/i18n';
 
 @Component({
   selector: 'app-boxed-indicator',
@@ -76,6 +77,11 @@ export class BoxedIndicatorComponent {
         setTimeout(() => this.doRoll(), 250);
       }
     });
+  }
+
+  /** "Clear Stress" for screen readers (the button itself just says Clear or ×). */
+  get clearLabel(): string {
+    return t('sheet.clear', { name: this.title || this.field.split('.').slice(-2, -1)[0] || '' });
   }
 
   ngOnDestroy() {

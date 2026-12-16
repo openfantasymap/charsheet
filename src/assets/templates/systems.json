@@ -223,7 +223,7 @@
  },
  {
   "id": "sta1e",
-  "name": "Star Trek Adventures 1ed.",
+  "name": "Star Trek Adventures 1e",
   "tile": "/assets/templates/sta1e/tile.webp",
   "sheets": [
    "character",
@@ -234,7 +234,7 @@
  },
  {
   "id": "sta2e",
-  "name": "Star Trek Adventures 2ed.",
+  "name": "Star Trek Adventures 2e",
   "tile": "/assets/templates/sta2e/tile.webp",
   "sheets": [
    "character",

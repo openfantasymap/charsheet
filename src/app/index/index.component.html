@@ -107,7 +107,7 @@
         <li class="row" *ngFor="let p of parties">
           <a class="row-main" [routerLink]="['/parties', p.id]">
             <img [src]="tile(p.game)" alt="" width="40" height="40">
-            <span><span class="row-title">{{ p.name }}</span><br><span class="row-sub">{{ p.game_label || p.game }} · {{ 'party.seats' | t: { n: p.seated, max: p.hardMaxPlayers } }}</span></span>
+            <span><span class="row-title">{{ p.name }}</span><br><span class="row-sub">{{ p.game | sysname: p.game_label }} · {{ 'party.seats' | t: { n: p.seated, max: p.hardMaxPlayers } }}</span></span>
           </a>
           <span class="badge" [class.badge-master]="p.role === 'master'" [class.badge-player]="p.role === 'player'" [class.badge-pending]="p.role === 'pending'">{{ 'role.' + p.role | t }}</span>
         </li>

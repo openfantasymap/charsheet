@@ -1,6 +1,6 @@
 <div class="charsheet-boxed" [ngClass]="{highlight:highlight}">
-  <div class="title" *ngIf="showtitle"><button *ngIf="interactive" mat-button class="clear" (click)="set(0)" type="button">Clear</button> {{ title }}</div>
-  <button class="clear" *ngIf="interactive && !showtitle" mat-button (click)="set(0)" type="button">Clear</button>
+  <div class="title" *ngIf="showtitle"><button *ngIf="interactive" mat-button class="clear" (click)="set(0)" type="button" [attr.aria-label]="clearLabel">Clear</button> {{ title }}</div>
+  <button class="clear" *ngIf="interactive && !showtitle" mat-button (click)="set(0)" type="button" [attr.aria-label]="clearLabel">Clear</button>
   <div *ngIf="dice" class="roll">
     <div (click)="doRoll()">Roll</div>
   </div>

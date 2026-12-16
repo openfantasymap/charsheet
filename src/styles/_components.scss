@@ -266,5 +266,13 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
   .stepper { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
   .stepper li { flex: none; }
   .wizard-head .wizard-progress { min-width: 0; width: 100%; }
-  .sheet-chrome .save-chip { order: 3; }
+  /* The sheet chrome on a phone: one compact row (Back, name, save state, ⋮). */
+  .sheet-chrome { flex-wrap: nowrap; gap: 4px; padding: 4px 4px 4px 8px; }
+  .sheet-chrome .back-link { min-width: 40px; justify-content: center; }
+  .sheet-chrome .back-text, .sheet-chrome .chip-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sheet-id { flex: 1 1 auto; }
+  .sheet-id h1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .sheet-id .eyebrow { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-chrome .spacer { display: none; }
+  .save-chip { padding: 6px; min-width: 32px; justify-content: center; }
 }

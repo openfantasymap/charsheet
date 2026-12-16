@@ -207,6 +207,7 @@ export const IT: Record<string, string> = {
   'sheet.noSheetTitle': 'Ancora nessuna scheda per questo gioco',
   'sheet.noSheetText': 'Per {game} non c’è ancora una scheda. Ecco i suoi dati in elenco; puoi esportarli in JSON.',
   'sheet.details': 'Dati',
+  'sheet.clear': 'Azzera {name}',
   'sheet.onlyYours': 'Puoi modificare solo i tuoi personaggi.',
   'sheet.saveOffline': 'Non salvato: l’archivio non è raggiungibile. La modifica verrà salvata alla prossima.',
   'sheet.saveFailed': 'Non è stato possibile salvare il personaggio.',
