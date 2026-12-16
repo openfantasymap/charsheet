@@ -1,3 +1,4 @@
-.cs-edit { display: inline-block; min-width: 3ch; min-height: 1.2em; border-bottom: 1px dashed rgba(30, 26, 21, .35); cursor: text; outline: none; }
+/* At least 3ch to tap, but never wider than its box: sheets put numbers in tight boxes (STA's 26px pills). */
+.cs-edit { display: inline-block; min-width: min(3ch, 100%); max-width: 100%; min-height: 1.2em; border-bottom: 1px dashed rgba(30, 26, 21, .35); cursor: text; outline: none; }
 .cs-edit:empty::before { content: '…'; opacity: .45; }
 .cs-edit:focus { background: rgba(243, 231, 196, .7); border-bottom-color: #8c6a12; }

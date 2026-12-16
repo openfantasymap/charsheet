@@ -18,22 +18,33 @@ body::before {
   background: url('/assets/general/paper.webp');
   opacity: var(--paper-texture);
 }
-h1, h2, h3 { font-family: var(--font-head); color: var(--ink); line-height: 1.2; margin: 0 0 .4em; font-weight: 700; }
-h1 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.01em; }
-h2 { font-size: clamp(20px, 2.6vw, 24px); }
-h3 { font-size: 18px; }
-p { margin: 0 0 .8em; }
-a { color: var(--gold-ink); text-underline-offset: 2px; }
-a:hover { color: var(--ink); }
+/* The app's element defaults stop at a game sheet (#rollcontainer): the sheets were drawn on the
+   old shell's type, which the block at the end of this file gives them back. */
+h1:where(:not(#rollcontainer *)), h2:where(:not(#rollcontainer *)), h3:where(:not(#rollcontainer *)) { font-family: var(--font-head); color: var(--ink); line-height: 1.2; margin: 0 0 .4em; font-weight: 700; }
+h1:where(:not(#rollcontainer *)) { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.01em; }
+h2:where(:not(#rollcontainer *)) { font-size: clamp(20px, 2.6vw, 24px); }
+h3:where(:not(#rollcontainer *)) { font-size: 18px; }
+p:where(:not(#rollcontainer *)) { margin: 0 0 .8em; }
+a:where(:not(#rollcontainer *)) { color: var(--gold-ink); text-underline-offset: 2px; }
+a:where(:not(#rollcontainer *)):hover { color: var(--ink); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-button, input, select, textarea { font: inherit; }
+:is(button, input, select, textarea):where(:not(#rollcontainer *)) { font: inherit; }
 img { max-width: 100%; }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
 }
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 2000; background: var(--ink); color: var(--paper-raised); padding: 8px 14px; border-radius: var(--radius); }
 .skip-link:focus { top: 8px; color: var(--paper-raised); }
-.spacer { flex: 1 1 1px; }
+.spacer:where(:not(#rollcontainer *)) { flex: 1 1 1px; }
 
 /* The dice box (3D dice) over everything while rolling. */
 .dice-box-canvas { z-index: 100000; position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
+
+/* ---------------------------------------------------------------- inside a game sheet
+   The base the sheets were made on (the old shell: Material's Roboto 14px/20px and its heading
+   sizes). Every selector is wrapped in :where(), so any rule of the sheet's own wins. */
+:where(#rollcontainer) { font: 400 14px/20px Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: .0178571429em; }
+:where(#rollcontainer h1) { font: 400 24px/32px Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: normal; margin: 0 0 16px; }
+:where(#rollcontainer h2) { font: 500 20px/32px Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: .0125em; margin: 0 0 16px; }
+:where(#rollcontainer h3) { font: 400 16px/28px Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: .009375em; margin: 0 0 16px; }
+:where(#rollcontainer p) { margin: 0 0 12px; }
