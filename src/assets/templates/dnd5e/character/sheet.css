@@ -9,3 +9,22 @@
 .dnd-ability { border: 1px solid #c9b48a; border-radius: 8px; padding: 6px; text-align: center; background: #fffaf0; display: flex; flex-direction: column; }
 .dnd-coins span { min-width: 64px; }
 h3 { font-size: 15px; margin: 16px 0 6px; border-bottom: 1px solid #c9b48a; }
+section { margin-top: 4px; }
+.dnd-coins { gap: 8px 20px; }
+.dnd-coins span { min-width: 0; }
+/* Conditions: chips with a visible checked state. */
+.dnd-sheet .togglable { display: inline-block; }
+.dnd-sheet .togglable .checkmark {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px;
+  border: 1px solid #c9b48a; border-radius: 16px; background: #fffaf0; cursor: pointer; user-select: none;
+}
+.dnd-sheet .togglable .checkmark.checked { background: #7a2e1d; border-color: #7a2e1d; color: #fff; }
+.dnd-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
+.dnd-sheet charsheet-table .item { padding: 4px 0; border-bottom: 1px dotted #d8c8a4; }
+/* Phones and other touch screens: bigger targets, two ability columns when narrow. */
+@media (pointer: coarse) {
+  .dnd-sheet .togglable .checkmark { min-height: 44px; padding: 0 18px; border-radius: 22px; }
+}
+@media (max-width: 360px) {
+  .dnd-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

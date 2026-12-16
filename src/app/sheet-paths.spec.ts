@@ -19,6 +19,9 @@ const roll20Blades = () => ({
     { name: 'repeating_item_-Nq1aB2cD3eF4gH5iJ6_name', current: 'Heavy weapon', max: '' },
     { name: 'repeating_item_-Nq7kL8mN9oP0qR1sT2_name', current: 'Burglary gear', max: '' },
     { name: 'repeating_item_-Nq7kL8mN9oP0qR1sT2_description', current: 'tools', max: '' },
+    { name: 'repeating_friend_-Nf2bbbbbbbbbbbbbbb_name', current: 'Quill the Blade', max: '' },
+    { name: 'repeating_friend_-Nf2bbbbbbbbbbbbbbb_status', current: 'down', max: '' },
+    { name: 'repeating_friend_-Nf2bbbbbbbbbbbbbbb_description', current: 'a duelist', max: '' },
   ],
 });
 
@@ -60,6 +63,8 @@ describe('sheet paths (one template, Foundry and Roll20 sheets)', () => {
     const items = readField(t, s, 'items.item');
     expect(items.map((i: any) => i.name)).toEqual(['Heavy weapon', 'Burglary gear']);
     expect(items[1].system.description).toBe('tools');
+    const friends = readField(t, s, 'system.acquaintances');
+    expect(friends).toEqual([jasmine.objectContaining({ name: 'Quill the Blade', description_short: 'a duelist', standing: 'down' })]);
   });
 
   it('leaves Foundry sheets alone', () => {

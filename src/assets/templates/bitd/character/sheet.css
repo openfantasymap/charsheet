@@ -753,3 +753,44 @@ table{width:100%}
 }
 
 }
+/* ---------------------------------------------------------------- AOTM: layout and touch */
+/* Wide screens: the action ratings in a column beside the sheet, in the flow (no absolute
+   position, no width from the viewport), so the app's chrome around the sheet can't cover it. */
+@media only screen and (min-width: 500px) {
+  .page-content { width: 100%; flex: 1 1 100%; min-width: 0; display: flow-root; }
+  .page-content > .attributes { float: right; width: 240px; margin-left: 16px; position: static; }
+}
+.portrait charsheet-image { width: 100%; }
+/* The rating's clear button shows its x only. */
+.subattributes .clear { font-size: 0; }
+.subattributes .clear::before { font-size: 13px; }
+.coins .indicator, .dotted .indicator, .big-teeth-section .indicator, .small-teeth .indicator, .small-teeth-inline .indicator { position: relative; cursor: pointer; }
+
+/* Touch screens: every box, tooth, dot and toggle answers a 40px finger. */
+@media (pointer: coarse) {
+  .clear { min-height: 40px; min-width: 40px; }
+  .subattributes .clear { width: 40px; }
+  .subattributes .clear::before { font-size: 16px; }
+  .roll { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; }
+  .togglable .checkmark { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; }
+  .coins .indicator, .coins .indicator.full { width: 24px; height: 24px; margin: 8px; }
+  .dotted .indicator, .dotted .indicator.full { width: 20px; height: 20px; margin: 8px; }
+  .big-teeth-section .indicator, .big-teeth-section .indicator.full { width: 24px; height: 64px; margin: 0 8px; }
+  .small-teeth .indicator, .small-teeth .indicator.full,
+  .small-teeth-inline .indicator, .small-teeth-inline .indicator.full { width: 20px; height: 44px; margin: 0 16px 0 0; }
+  /* The hit area reaches 40px around the drawn box. */
+  .coins .indicator::after, .dotted .indicator::after { content: ""; position: absolute; inset: -8px; }
+  .small-teeth .indicator::after, .small-teeth-inline .indicator::after { content: ""; position: absolute; inset: 0 -8px; }
+  .big-teeth-section .indicator::after { content: ""; position: absolute; inset: 0 -8px; }
+}
+/* Narrow phones: one action group per row, so the dots and teeth have room. */
+@media only screen and (max-width: 499px) {
+  /* The ratings come first in the markup: on phones they follow the name, coins and stress. */
+  .page-content { display: flex; flex-direction: column; }
+  .page-content > * { order: 1; }
+  .page-content > .name-alias, .page-content > .coins-stash, .page-content > .experience { order: 0; }
+  .attributes { flex-direction: column; }
+  .attribute { max-width: 100%; }
+  .portrait { width: 120px; }
+  #stress { width: auto; flex: 1 1 100%; }
+}

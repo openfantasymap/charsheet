@@ -339,3 +339,13 @@ td {
 #trauma{
   width: 100%;
 }
+/* AOTM: narrow phones keep every row inside the screen. */
+@media only screen and (max-width: 499px) {
+  .row, .flex, .flex-horizontal { flex-wrap: wrap; }
+  .row > *, .flex > * { min-width: 0; max-width: 100%; }
+  #stress, #trauma { width: auto; flex: 1 1 100%; }
+  .portrait { width: 120px; }
+  input, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .harm-armor, .harm-armor > *, .label-stripe { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  table { table-layout: fixed; }
+}
