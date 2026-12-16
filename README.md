@@ -15,7 +15,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | Public URL (QR join links) | `window.location.origin` | `AOTM_PUBLIC_URL` |
 | OIDC issuer / client id | `https://auth.fantasymaps.org` / `336784454796257311` | `AOTM_AUTH_ISSUER`, `AOTM_AUTH_CLIENT_ID` |
 | No-login test mode (API needs `AOTM_AUTH_DISABLED=1` too; never in production) | off | `AOTM_AUTH_DISABLED=1` |
-| MQTT broker | public `broker.hivemq.com` (**not private**) | `AOTM_MQTT_HOST`, `AOTM_MQTT_PORT`, `AOTM_MQTT_PATH`, `AOTM_MQTT_PROTOCOL`, `AOTM_MQTT_TOPIC_ROOT` |
+| MQTT broker (old channel only: connects only when a party on it is open) | public `broker.hivemq.com` (**not private**) | `AOTM_MQTT_HOST`, `AOTM_MQTT_PORT`, `AOTM_MQTT_PATH`, `AOTM_MQTT_PROTOCOL`, `AOTM_MQTT_TOPIC_ROOT` |
 | Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
@@ -67,12 +67,65 @@ the others derive a model from their slots. `node scripts/gen-slots.mjs` generat
 `slotsChecked` and are kept. `sh scripts/vendor-tabula.sh` refreshes the vendored Tabula library
 (`src/app/live/tabula/`) and models (`src/assets/tabula/models/`).
 
+## Words (glossary, EN · IT)
+
+The app pairs each theme word with a plain one, the same everywhere (menus, titles, messages):
+
+| Theme word · plain word (EN) | Italiano | What it is |
+|---|---|---|
+| **Archive · Characters** | **Archivio · Personaggi** | your characters; each one is a **dossier** (*fascicolo*) |
+| **Missions · Parties** | **Missioni · Gruppi** | your parties; each one is a **mission file** (*dossier di missione*) |
+| **Master** | **Master** | who runs a party |
+| **Live table** | **Tavolo dal vivo** | a party on Tabula/Lilienstern: everything kept, per-player states |
+| **Old channel** | **Canale vecchio** | the legacy MQTT channel: changes, rolls and messages only, nothing kept |
+
+The Vault is hidden until it exists.
+
+## Languages (i18n)
+
+English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
+
+- `en.ts` and `it.ts` hold every string, keyed (`nav.archive`, `hub.requests`...), as ICU-style
+  messages: `{name}` arguments, `{n, plural, one {...} other {...}}`, `{x, select, ...}`
+  (`format.ts`, a small formatter with `Intl.PluralRules`; no dependency). In Italian use the
+  typographic apostrophe (’): a straight one before `{` is an ICU escape.
+- `i18n.ts` is plain TypeScript (no Angular), so logic modules translate too (`live/messages.ts`,
+  snackbars, dialogs): `t('key', params)`. `I18nService` adds a signal, keeps `<html lang>` and the
+  tab title in step; templates use the `t` and `ldate` pipes (dates follow the language).
+- The language follows the browser (`navigator.languages`); the language menu in the top bar can pin
+  one (`localStorage['aotm:lang']`) or go back to "same as the browser".
+- `src/app/i18n/i18n.spec.ts` (in `scripts/test-logic.sh`) checks that both dictionaries have the
+  same keys and that every message formats. Route titles are keys too (`app.routes.ts`).
+
+Why not Angular's `@angular/localize`: it translates at build time, one bundle per language, and
+can't switch while the app runs; ngx-translate/Transloco would add a dependency for what a
+150-line module does, and wouldn't reach the plain-TypeScript live table code as easily.
+
+## Look (Bureau dossier)
+
+The agency's case files: warm paper, ink-black text, the seal's gold as the one accent, stamp red
+for alerts. Tokens in `src/styles/_tokens.scss` (the live table's `--live-*` too), one light
+Material theme in `src/styles/_theme.scss`, shared pieces (page heads, dossier cards, badges,
+stamps, empty and error states, forms) in `src/styles/_components.scss`. Headings: Zilla Slab;
+UI: the system sans; typed labels: Courier. One icon font (Material Icons); sheets that use Font
+Awesome import it in their own `sheet.css`. Sheets keep their own skins inside a neutral folder
+frame (the sheet chrome: name, system, party, save state, ⋮ menu, Back).
+
+**Systems.** `node scripts/gen-systems.mjs` writes `src/assets/templates/systems.json` (names,
+tiles, which sheet types exist, guided creation, external builders), which "New character",
+"New party" and the labels read. A page flagged `"sheetBound": false` in `rules.json` is not
+counted as a sheet: such characters show as a readable list. `tile.webp` (160 px) is each system's
+small image.
+
+**Test mode.** With `auth.disabled`, "Sign in" asks for a test user name and "Sign out" forgets
+it, so the signed-out landing page can be seen too.
+
 ## Tests
 
 `ng test` needs Chrome. Without it, the pure-logic specs run in Node:
 `sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted): the specs of
-`field-path`, `roll-eval`, `sheet-style` and the live table (`src/app/live/live.spec.ts`), and the
-slot generator's tests (`scripts/gen-slots.test.mjs`).
+`field-path`, `sheet-paths`, `roll-eval`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
+the i18n formatter and dictionaries, and the slot generator's tests (`scripts/gen-slots.test.mjs`).
 
 ---
 

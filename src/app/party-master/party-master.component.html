@@ -56,7 +56,7 @@
           <label class="live-field"><span>{{ 'master.what' | t }}</span>
             <select [(ngModel)]="slotId" name="slot">
               <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.slots' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
+                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
@@ -72,7 +72,7 @@
         <ng-container *ngSwitchCase="'xp'">
           <label class="live-field"><span>{{ 'master.which' | t }}</span>
             <select [(ngModel)]="slotId" name="xp">
-              <option *ngFor="let s of slotList" [value]="s.id">{{ s.label }}</option>
+              <option *ngFor="let s of slotList" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
             </select>
           </label>
           <div class="live-field live-amount"><span>{{ 'master.add' | t }}</span>
@@ -88,7 +88,7 @@
           <label class="live-field"><span>{{ 'master.rollLabel' | t }}</span>
             <select [(ngModel)]="slotId" name="roll">
               <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.rolls' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
+                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>
@@ -101,7 +101,7 @@
           <label class="live-field"><span>{{ 'master.act.condition' | t }}</span>
             <select [(ngModel)]="slotId" name="cond">
               <optgroup *ngFor="let g of groupsOf(slotList)" [label]="g.group || ('master.conditions' | t)">
-                <option *ngFor="let s of g.slots" [value]="s.id">{{ s.label }}</option>
+                <option *ngFor="let s of g.slots" [value]="s.id" [selected]="s.id === slotId">{{ s.label }}</option>
               </optgroup>
             </select>
           </label>

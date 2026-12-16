@@ -48,7 +48,7 @@
       <a mat-menu-item routerLink="/agent"><mat-icon>badge</mat-icon>{{ 'shell.idCard' | t }}</a>
       <a mat-menu-item routerLink="/"><mat-icon>dashboard</mat-icon>{{ 'shell.dashboard' | t }}</a>
       <button mat-menu-item *ngIf="auth.disabled" (click)="auth.switchDevUser()"><mat-icon>switch_account</mat-icon>{{ 'shell.switchUser' | t }}</button>
-      <button mat-menu-item *ngIf="!auth.disabled" (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>
+      <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>
     </mat-menu>
   </ng-container>
   <ng-template #signIn>

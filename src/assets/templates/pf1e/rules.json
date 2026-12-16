@@ -1,6 +1,6 @@
 {
   "id": "pf1e",
-  "name": "Pf1e",
+  "name": "Pathfinder 1e",
   "tabula": {},
   "slots": [],
   "slotsGenerated": "scripts/gen-slots.mjs"

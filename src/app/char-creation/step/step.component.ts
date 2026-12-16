@@ -31,6 +31,8 @@ export class StepComponent implements OnChanges {
   selecteds: any[] = [];
   data: any = {};
   groups: { id: string; keys: string[] }[] = [];
+  /** The step's description: open on wide screens, a tap away on phones. */
+  introOpen = typeof window === 'undefined' || window.innerWidth > 720;
 
   constructor(public cc: CharacterCreationService) {}
 

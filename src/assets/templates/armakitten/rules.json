@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "name": "Armakitten",
+  "name": "ArmaKitten",
   "base": "armakitten",
   "rules": {
     "style": {

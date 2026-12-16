@@ -1,4 +1,4 @@
-<details class="step-intro" *ngIf="stepData.description" open>
+<details class="step-intro" *ngIf="stepData.description" [open]="introOpen">
   <summary>{{ 'wizard.about' | t: { name: stepData.title } }}</summary>
   <div [innerHtml]="stepData.description"></div>
 </details>

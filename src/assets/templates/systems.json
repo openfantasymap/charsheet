@@ -1,7 +1,7 @@
 [
  {
   "id": "13th",
-  "name": "13th",
+  "name": "13th Age",
   "tile": "/assets/templates/13th/tile.webp",
   "sheets": [],
   "guided": [],
@@ -17,7 +17,7 @@
  },
  {
   "id": "7s2e",
-  "name": "7s2e",
+  "name": "7th Sea 2e",
   "tile": "/assets/templates/7s2e/tile.webp",
   "sheets": [],
   "guided": [],
@@ -25,7 +25,7 @@
  },
  {
   "id": "armakitten",
-  "name": "Armakitten",
+  "name": "ArmaKitten",
   "tile": "/assets/templates/armakitten/tile.webp",
   "sheets": [
    "character"
@@ -63,7 +63,7 @@
  },
  {
   "id": "cbrpnk",
-  "name": "Cbrpnk",
+  "name": "CBR+PNK",
   "tile": "/assets/templates/cbrpnk/tile.webp",
   "sheets": [],
   "guided": [],
@@ -115,7 +115,7 @@
  },
  {
   "id": "dnd35e",
-  "name": "Dnd35e",
+  "name": "D&D 3.5e",
   "tile": "/assets/templates/dnd35e/tile.webp",
   "sheets": [],
   "guided": [],
@@ -123,7 +123,7 @@
  },
  {
   "id": "dnd4e",
-  "name": "Dnd4e",
+  "name": "D&D 4e",
   "tile": "/assets/templates/dnd4e/tile.webp",
   "sheets": [],
   "guided": [],
@@ -167,7 +167,7 @@
  },
  {
   "id": "greenoaks",
-  "name": "Greenoaks",
+  "name": "Green Oaks",
   "tile": "/assets/templates/greenoaks/tile.webp",
   "sheets": [
    "character"
@@ -185,7 +185,7 @@
  },
  {
   "id": "mothership1e",
-  "name": "Mothership1e",
+  "name": "Mothership 1e",
   "tile": "/assets/templates/mothership1e/tile.webp",
   "sheets": [],
   "guided": [],
@@ -203,7 +203,7 @@
  },
  {
   "id": "pf1e",
-  "name": "Pf1e",
+  "name": "Pathfinder 1e",
   "tile": "/assets/templates/pf1e/tile.webp",
   "sheets": [
    "character"

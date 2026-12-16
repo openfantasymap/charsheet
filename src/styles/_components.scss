@@ -247,3 +247,24 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
   .sheet-chrome { top: var(--bar-h); padding: 6px 8px; }
   .folder { padding: 6px; margin-top: 8px; border-radius: 4px; }
 }
+
+/* ---------------------------------------------------------------- fixes after the first look */
+.mat-mdc-button-base .mat-icon, .state .state-actions .mat-icon { color: inherit !important; }
+.section-head a, .back-link { display: inline-flex; align-items: center; min-height: 40px; }
+.dossier-label { white-space: nowrap; }
+.choice-check { background: rgba(30, 26, 21, .85); border-radius: 50%; width: 28px; height: 28px; display: grid; place-items: center; }
+.choice-check .mat-icon { font-size: 22px; width: 22px; height: 22px; }
+.systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.page:has(.systems) { max-width: 1120px; }
+.live-field select, .live-field input { min-height: 40px; }
+.how h2 { margin-bottom: 24px; }
+.steps { row-gap: 28px; }
+@media (max-width: 720px) {
+  .hero { gap: 16px; }
+  .hero-seal { width: 96px; }
+  /* The stepper scrolls sideways on a phone instead of taking the screen. */
+  .stepper { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .stepper li { flex: none; }
+  .wizard-head .wizard-progress { min-width: 0; width: 100%; }
+  .sheet-chrome .save-chip { order: 3; }
+}

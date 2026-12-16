@@ -96,6 +96,7 @@ export class CharCreationComponent implements OnInit, OnDestroy {
     this.currentIndex = Math.min(Math.max(i, 0), this.steps.length - 1);
     this.document.getElementById('step-top')?.focus();
     window.scrollTo({ top: 0 });
+    setTimeout(() => this.document.querySelector('.stepper .current')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
   }
 
   async done() {

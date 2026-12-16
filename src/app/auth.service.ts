@@ -58,7 +58,11 @@ export class AuthenticationService {
   }
 
   public get devUser(): string {
-    return localStorage.getItem(DEV_USER_KEY) || 'tester';
+    return this.storedDevUser() || 'tester';
+  }
+
+  private storedDevUser(): string {
+    try { return localStorage.getItem(DEV_USER_KEY) || ''; } catch { return ''; }
   }
 
   /** Test mode: act as another user (e.g. GM in one browser, player in another). */
@@ -71,8 +75,9 @@ export class AuthenticationService {
 
   private update() {
     if (this.disabled) {
-      this._authenticated = true;
-      this._authenticationChanged.next(true);
+      // Test mode: signed in once a test user is chosen (Sign in asks for one), out after Sign out.
+      this._authenticated = !!this.storedDevUser();
+      this._authenticationChanged.next(this._authenticated);
       return;
     }
     this._authenticated = this.oauthService.hasValidIdToken();
@@ -100,6 +105,10 @@ export class AuthenticationService {
   /** Ensures a session, redirecting to Zitadel if there is none. */
   public async authenticate(setState: boolean = true): Promise<boolean> {
     await this.ensureConfigured();
+    if (!this.authenticated && this.disabled) {
+      this.switchDevUser();
+      return this.authenticated;
+    }
     if (!this.authenticated) {
       const newState = setState ? await this.statehandler.createState().toPromise() : undefined;
       this.oauthService.initCodeFlow(newState);
@@ -109,7 +118,8 @@ export class AuthenticationService {
 
   public signout(): void {
     if (this.disabled) {
-      this.switchDevUser();
+      try { localStorage.removeItem(DEV_USER_KEY); } catch { /* fine */ }
+      window.location.href = '/';
       return;
     }
     this.oauthService.logOut();

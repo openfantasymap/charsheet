@@ -243,14 +243,15 @@ export class CharViewComponent implements OnInit, OnDestroy {
       const walk = (obj: any, prefix: string, depth: number) => {
         for (const [k, v] of Object.entries(obj || {})) {
           if (rows.length >= 60 || k.startsWith('_') || k === 'aotm') continue;
-          const label = prefix ? `${prefix} › ${k}` : k;
+          const nice = k.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+          const label = prefix ? `${prefix} › ${nice}` : nice;
           if (v !== null && typeof v === 'object' && !Array.isArray(v) && depth < 2) walk(v, label, depth + 1);
           else if (Array.isArray(v)) rows.push({ label, value: v.map((x: any) => (typeof x === 'object' ? x?.name ?? '' : String(x))).filter(Boolean).join(', ') });
           else if (v !== '' && v !== null && v !== undefined) rows.push({ label, value: String(v) });
         }
       };
-      const { name, game, type, ...rest } = data;
-      walk(rest, '', 0);
+      const { name, game, type, system, ...rest } = data;
+      walk(system && typeof system === 'object' ? { ...system, ...rest } : rest, '', 0);
       groups.set(this.i18n.t('sheet.details'), rows.filter((r) => r.value));
     }
     this.readable = [...groups.entries()].map(([group, rows]) => ({ group, rows }));

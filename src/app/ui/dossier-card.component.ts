@@ -18,7 +18,7 @@ import { CharacterActionsService } from '../character-actions.service';
       <a class="dossier-main" [routerLink]="link || ['/sheets', char.id]">
         <img class="dossier-tile" [src]="tile(char.game)" alt="" width="56" height="56" (error)="fallback($event)">
         <span class="dossier-text">
-          <span class="dossier-label">{{ 'dossier.label' | t }} · {{ (char.character_type || 'character') === 'character' ? ('dossier.typeCharacter' | t) : char.character_type }}</span>
+          <span class="dossier-label">{{ 'dossier.label' | t }}<ng-container *ngIf="char.character_type && char.character_type !== 'character'"> · {{ char.character_type }}</ng-container></span>
           <span class="dossier-name">{{ char.name }}</span>
           <span class="dossier-meta">{{ char.game_label || char.game }}</span>
         </span>
