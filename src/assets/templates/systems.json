@@ -71,12 +71,14 @@
  },
  {
   "id": "coc7",
-  "name": "Call of Cthulhu 7ed",
+  "name": "Call of Cthulhu 7e",
   "tile": "/assets/templates/coc7/tile.webp",
   "sheets": [
    "character"
   ],
-  "guided": [],
+  "guided": [
+   "character"
+  ],
   "external": ""
  },
  {
@@ -209,6 +211,18 @@
    "character"
   ],
   "guided": [],
+  "external": ""
+ },
+ {
+  "id": "pf2e",
+  "name": "Pathfinder 2e",
+  "tile": "/assets/templates/pf2e/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [
+   "character"
+  ],
   "external": ""
  },
  {

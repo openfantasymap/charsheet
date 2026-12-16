@@ -1,0 +1,24 @@
+/* Pathfinder 2e: the creation wizard's cards and the boosts step (scoped to the wizard). */
+.pf2c { padding: 0 14px 12px; background: #fbfaf6; }
+.pf2c .choice-title { display: block; font: 700 18px/1.2 Georgia, serif; padding: 10px 14px; margin: 0 -14px 10px; background: #24506b; color: #fff; }
+.pf2c p { margin: 0 0 6px; line-height: 1.4; }
+.choice.checked .pf2c .choice-title { background: #8a2b1f; }
+
+.boost-source { margin: 0 0 14px; }
+.boost-source h3 { font: 700 15px/1.2 Georgia, serif; margin: 0 0 6px; }
+.boost-source h3 small { font: 400 13px/1 system-ui, sans-serif; color: #4b5560; margin-left: 6px; }
+.boost-keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.boost-key { min-height: 44px; border: 1px solid #9aa7b0; border-radius: 6px; background: #fff; font: 600 14px/1.1 system-ui, sans-serif; cursor: pointer; color: #1f2328; }
+.boost-key small { display: block; font-weight: 400; font-size: 11px; }
+.boost-picked { background: #24506b; border-color: #24506b; color: #fff; }
+.boost-fixed { background: #dfe9ef; border-color: #24506b; color: #24506b; cursor: default; }
+.boost-locked { opacity: .45; cursor: not-allowed; }
+.boost-key.flaw { border-style: dashed; border-color: #8a2b1f; }
+.boost-result dl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.boost-result dl > div { border: 1px solid #c4cdd4; border-radius: 6px; background: #fff; text-align: center; padding: 4px; }
+.boost-result dt { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #4b5560; }
+.boost-result dd { margin: 0; font: 700 20px/1.2 Georgia, serif; }
+
+@media (max-width: 560px) {
+  .boost-keys, .boost-result dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

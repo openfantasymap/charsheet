@@ -7,6 +7,9 @@ import { ConnectionService } from '../connection.service';
 import { CommonModule } from '@angular/common';
 import { evalTarget } from '../field-path';
 
+/** A d10 from WebCrypto (the extra tens dice of a d100 roll). */
+const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return 1 + (a[0] % 10); };
+
 /**
  * <charsheet-rollable field="system.attributes.control.value" roll="2d20"
  *     target="system.attributes.control.value + system.disciplines.command.value">
@@ -73,8 +76,16 @@ export class RollableComponent {
     const notation = byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
     const target = byValue ? value : this.targetValue();
 
+    // d100 games: bonus (+) or penalty (−) dice the sheet set for this roll, as extra tens dice.
+    const rule = this.gr.rollRule;
+    const bonus = rule.mode === 'percentile' && rule.bonusDiceAt ? Math.max(-2, Math.min(2, Math.trunc(Number(this.char.getField(rule.bonusDiceAt)) || 0))) : 0;
+
     this.dt.initialize();
     this.dt.result.pipe(take(1)).subscribe(result => {
+      if (bonus && result) {
+        result.bonus = bonus;
+        result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];
+      }
       this.gr.evaluateRoll(result, target);
       this.gr.display(result);
       this.dt.rolled.emit({ field: this.field, result: result });

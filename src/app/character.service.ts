@@ -5,6 +5,7 @@ import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
 import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
+import { derivedValues } from './derive';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -21,6 +22,9 @@ export class CharacterService {
   private dirty = false;
   /** The open sheet's system paths: a Foundry path → where a Roll20 (or AOTM) sheet keeps it. */
   private paths?: PathTable;
+  /** The system's deriver (rules.json `derive`) and the values it gave for the sheet as it is. */
+  private derive?: string;
+  private derivedCache?: Record<string, any>;
 
   /** Emits {field, value} whenever a field changes locally. */
   readonly changed = new EventEmitter<{ field: string; value: any }>();
@@ -56,6 +60,7 @@ export class CharacterService {
   setData(charData: any) {
     this.flush();
     this.data = charData;
+    this.derivedCache = undefined;
   }
 
   getData() {
@@ -69,10 +74,19 @@ export class CharacterService {
    */
   useRules(rules: any) {
     this.paths = pathTable(rules);
+    this.derive = typeof rules?.derive === 'string' ? rules.derive : undefined;
+    this.derivedCache = undefined;
   }
 
+  /**
+   * A field's value; where the sheet stores none, the value its system derives (a Foundry
+   * export's skill totals, a CoC characteristic's half): see derive.ts.
+   */
   getField(field: string, asList = true) {
-    return readField(this.paths, this.data, field, asList);
+    const v = readField(this.paths, this.data, field, asList);
+    if ((v !== undefined && v !== null && v !== '') || !this.derive || !this.data) return v;
+    this.derivedCache ??= derivedValues(this.derive, this.data, (p) => readField(this.paths, this.data, p));
+    return this.derivedCache[field] ?? v;
   }
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
@@ -90,6 +104,7 @@ export class CharacterService {
       return false;
     }
     this.changed.emit({ field: target.path, value: target.value });
+    this.derivedCache = undefined;
     this.dirty = true;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
@@ -103,6 +118,7 @@ export class CharacterService {
   replace(charData: any): Promise<void> {
     clearTimeout(this.saveTimer);
     this.data = charData;
+    this.derivedCache = undefined;
     this.dirty = true;
     return new Promise((resolve) => {
       if (!this.data?.aotm) { resolve(); return; }

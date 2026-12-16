@@ -205,6 +205,23 @@ export const EN: Record<string, string> = {
   'wizard.saving': 'Saving…',
   'wizard.created': '{name} is in your archive.',
   'wizard.none': 'There is no guided creation for this game yet.',
+  // Guided creation: scores, points, boosts, summary (Call of Cthulhu, Pathfinder 2e).
+  'wizard.scoresMethod': 'How to make them',
+  'wizard.scoresRoll': 'Roll the dice',
+  'wizard.scoresPoints': 'Spend points',
+  'wizard.rollAll': 'Roll them all',
+  'wizard.rollOne': 'Roll {name}',
+  'wizard.pointsLeft': '{n, plural, =0 {All points spent} one {# point left} other {# points left}}',
+  'wizard.pointsOver': '{n, plural, one {# point too many} other {# points too many}}',
+  'wizard.scoreRange': 'each between {min} and {max}',
+  'wizard.pointsNeedChoice': 'Make the earlier choice first: it gives these points.',
+  'wizard.lessPoints': '5 points less in {name}',
+  'wizard.morePoints': '5 points more in {name}',
+  'wizard.boostsOf': '{n, plural, =0 {done} one {# to choose} other {# to choose}}',
+  'wizard.boostFixed': 'given',
+  'wizard.boostFlaw': 'flaw',
+  'wizard.boostsResult': 'Attribute modifiers',
+  'wizard.summaryNote': 'Worked out from your choices so far; you can change them on the sheet later.',
 
   // ------------------------------------------------------------ the sheet
   'sheet.menu': 'More for this character',

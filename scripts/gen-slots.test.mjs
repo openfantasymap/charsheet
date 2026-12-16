@@ -76,3 +76,13 @@ test('every system has a well-formed slot table; the generated ones are what the
   }
   assert.ok(checked >= 5 && generated >= 20, `${checked} checked, ${generated} generated`);
 });
+
+test('a system with a curated table (scripts/slots-curated) gets exactly that table', async () => {
+  const { curatedTable } = await import('./gen-slots.mjs');
+  for (const d of ['pf1e', 'pf2e', 'coc7']) {
+    const c = curatedTable(d);
+    const r = generate(d, json(join(T, d, 'rules.json')));
+    assert.deepEqual(r.slots, c.slots, d);
+    assert.equal(r.tabula.foundry, c.tabula.foundry, d);
+  }
+});

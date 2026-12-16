@@ -26,10 +26,71 @@
 
 <!-- A form. -->
 <div class="step-form" *ngIf="stepData.mode === 'form'">
-  <mat-form-field *ngFor="let field of stepData.fields">
+  <mat-form-field *ngFor="let field of stepData.fields" [class.wide]="field.field === 'textarea'">
     <mat-label>{{ field.label }}</mat-label>
-    <input [name]="field.name" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput [required]="field.name === 'name'" />
+    <input *ngIf="field.field !== 'textarea'" [name]="field.name" [type]="field.field === 'number' ? 'number' : 'text'" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput [required]="field.name === 'name'" />
+    <textarea *ngIf="field.field === 'textarea'" [name]="field.name" [(ngModel)]="data[field.name]" (ngModelChange)="formChanged()" matInput rows="3"></textarea>
+    <mat-hint *ngIf="field.hint">{{ field.hint }}</mat-hint>
   </mat-form-field>
+</div>
+
+<!-- Scores: rolled with dice, or bought with points (Call of Cthulhu's characteristics). -->
+<div class="scores-step" *ngIf="stepData.mode === 'scores'">
+  <div class="scores-method" role="radiogroup" [attr.aria-label]="'wizard.scoresMethod' | t" *ngIf="stepData.pointBuy">
+    <button mat-stroked-button type="button" role="radio" [attr.aria-checked]="method === 'roll'" [class.on]="method === 'roll'" (click)="setMethod('roll')"><mat-icon>casino</mat-icon> {{ 'wizard.scoresRoll' | t }}</button>
+    <button mat-stroked-button type="button" role="radio" [attr.aria-checked]="method === 'points'" [class.on]="method === 'points'" (click)="setMethod('points')"><mat-icon>tune</mat-icon> {{ 'wizard.scoresPoints' | t }}</button>
+  </div>
+  <p class="dots-left" role="status" *ngIf="method === 'points' && stepData.pointBuy" [class.done]="buyLeft === 0">
+    {{ (buyLeft >= 0 ? 'wizard.pointsLeft' : 'wizard.pointsOver') | t: { n: buyLeft >= 0 ? buyLeft : -buyLeft } }} · {{ 'wizard.scoreRange' | t: { min: stepData.pointBuy.min, max: stepData.pointBuy.max } }}
+  </p>
+  <button *ngIf="method === 'roll'" mat-flat-button color="primary" type="button" (click)="rollAll()"><mat-icon>casino</mat-icon> {{ 'wizard.rollAll' | t }}</button>
+  <div class="scores-grid">
+    <div class="score-row" *ngFor="let k of stepData.keys">
+      <label class="score-name" [for]="'sc-' + k.key">{{ k.label }}<small *ngIf="k.roll">{{ k.roll }}</small></label>
+      <input class="score-input" [id]="'sc-' + k.key" type="number" inputmode="numeric" [ngModel]="scoreOf(k.key)" (ngModelChange)="setScore(k.key, $event)" [min]="isBought(k.key) ? stepData.pointBuy.min : 0" [max]="isBought(k.key) ? stepData.pointBuy.max : 999">
+      <button *ngIf="k.roll && !isBought(k.key)" mat-icon-button type="button" (click)="rollScore(k)" [attr.aria-label]="'wizard.rollOne' | t: { name: k.label }"><mat-icon>casino</mat-icon></button>
+      <span class="score-dice" *ngIf="rolledText(k.key)">{{ rolledText(k.key) }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Points spread over keys (Call of Cthulhu's occupation and interest points). -->
+<div class="points-step" *ngIf="stepData.mode === 'points'">
+  <p class="hint" *ngIf="!budget">{{ 'wizard.pointsNeedChoice' | t }}</p>
+  <p class="dots-left" role="status" *ngIf="budget" [class.done]="pointsLeft === 0">{{ (pointsLeft >= 0 ? 'wizard.pointsLeft' : 'wizard.pointsOver') | t: { n: pointsLeft >= 0 ? pointsLeft : -pointsLeft } }} ({{ budget }})</p>
+  <div class="points-grid" *ngIf="budget">
+    <div class="points-row" *ngFor="let k of pointKeys">
+      <span class="points-name" [id]="'pl-' + k">{{ pointLabel(k) }}</span>
+      <span class="points-total">{{ pointBase(k) }} → <b>{{ pointTotal(k) }}</b></span>
+      <button mat-icon-button type="button" (click)="addPoints(k, -5)" [disabled]="!data[k]" [attr.aria-label]="'wizard.lessPoints' | t: { name: pointLabel(k) }"><mat-icon>remove</mat-icon></button>
+      <input class="points-input" type="number" inputmode="numeric" min="0" [ngModel]="data[k] || 0" (ngModelChange)="setPoints(k, $event)" [attr.aria-labelledby]="'pl-' + k">
+      <button mat-icon-button type="button" (click)="addPoints(k, 5)" [disabled]="pointsLeft <= 0" [attr.aria-label]="'wizard.morePoints' | t: { name: pointLabel(k) }"><mat-icon>add</mat-icon></button>
+    </div>
+  </div>
+</div>
+
+<!-- Attribute boosts from each source (Pathfinder 2e). -->
+<div class="boosts-step" *ngIf="stepData.mode === 'boosts'">
+  <section class="boost-source" *ngFor="let src of boostSources">
+    <h3>{{ src.label }} <small>{{ 'wizard.boostsOf' | t: { n: boostsLeft(src) } }}</small></h3>
+    <div class="boost-keys" role="group" [attr.aria-label]="src.label">
+      <button type="button" *ngFor="let k of stepData.keys" class="boost-key boost-{{ boostState(src, k) }}" [class.flaw]="(src.flaws || []).includes(k)"
+        [attr.aria-pressed]="boostState(src, k) === 'picked' || boostState(src, k) === 'fixed'" [disabled]="boostState(src, k) === 'locked' || boostState(src, k) === 'fixed'"
+        (click)="toggleBoost(src, k)">
+        {{ label(k) }}<small *ngIf="boostState(src, k) === 'fixed'"> · {{ 'wizard.boostFixed' | t }}</small><small *ngIf="(src.flaws || []).includes(k)"> · {{ 'wizard.boostFlaw' | t }}</small>
+      </button>
+    </div>
+  </section>
+  <section class="boost-result">
+    <h3>{{ 'wizard.boostsResult' | t }}</h3>
+    <dl><ng-container *ngFor="let k of stepData.keys"><div><dt>{{ label(k) }}</dt><dd>{{ signed(boostResult[k]) }}</dd></div></ng-container></dl>
+  </section>
+</div>
+
+<!-- What the choices so far work out to. -->
+<div class="summary-step" *ngIf="stepData.mode === 'summary'">
+  <dl><ng-container *ngFor="let r of summary"><div><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></div></ng-container></dl>
+  <p class="hint">{{ 'wizard.summaryNote' | t }}</p>
 </div>
 
 <!-- Dots (Blades' actions). -->

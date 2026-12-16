@@ -1,0 +1,446 @@
+{
+ "reference": "Call of Cthulhu 7th edition, investigator creation: the steps and numbers only. Occupations here are AOTM's own examples; use your group's.",
+ "derive": "coc7",
+ "sequence": [
+  "characteristics",
+  "age",
+  "derived",
+  "occupation",
+  "occupation_skills",
+  "interests",
+  "backstory",
+  "identity"
+ ],
+ "derivedSet": {
+  "system.attribs.hp.max": "system.attribs.hp.max",
+  "system.attribs.hp.value": "system.attribs.hp.max",
+  "system.attribs.mp.max": "system.attribs.mp.max",
+  "system.attribs.mp.value": "system.attribs.mp.max",
+  "system.attribs.san.value": "system.characteristics.pow.value",
+  "system.attribs.san.max": "system.attribs.san.max",
+  "system.attribs.mov.value": "system.attribs.mov.value",
+  "system.attribs.build.value": "system.attribs.build.value",
+  "system.attribs.db.value": "system.attribs.db.value"
+ },
+ "steps": {
+  "characteristics": {
+   "title": "Characteristics",
+   "name": "Roll or buy your characteristics",
+   "description": "<p>Eight characteristics, each on a scale where 50 is average. Roll them: <b>3d6 × 5</b> for STR, CON, DEX, APP and POW, <b>(2d6 + 6) × 5</b> for SIZ, INT and EDU. Or, if your Keeper prefers, <b>spend 460 points</b> among the eight (each between 15 and 90).</p><p>Luck is always rolled: 3d6 × 5. You can still change any number by hand (age adjustments, the Keeper’s house rules).</p>",
+   "mode": "scores",
+   "target": "system.characteristics.{key}.value",
+   "keys": [
+    {
+     "key": "str",
+     "label": "STR",
+     "roll": "3d6*5"
+    },
+    {
+     "key": "con",
+     "label": "CON",
+     "roll": "3d6*5"
+    },
+    {
+     "key": "siz",
+     "label": "SIZ",
+     "roll": "(2d6+6)*5"
+    },
+    {
+     "key": "dex",
+     "label": "DEX",
+     "roll": "3d6*5"
+    },
+    {
+     "key": "app",
+     "label": "APP",
+     "roll": "3d6*5"
+    },
+    {
+     "key": "int",
+     "label": "INT",
+     "roll": "(2d6+6)*5"
+    },
+    {
+     "key": "pow",
+     "label": "POW",
+     "roll": "3d6*5"
+    },
+    {
+     "key": "edu",
+     "label": "EDU",
+     "roll": "(2d6+6)*5"
+    },
+    {
+     "key": "luck",
+     "label": "Luck",
+     "roll": "3d6*5",
+     "target": "system.attribs.lck.value"
+    }
+   ],
+   "pointBuy": {
+    "total": 460,
+    "min": 15,
+    "max": 90,
+    "keys": [
+     "str",
+     "con",
+     "siz",
+     "dex",
+     "app",
+     "int",
+     "pow",
+     "edu"
+    ]
+   }
+  },
+  "age": {
+   "title": "Age",
+   "name": "How old is your investigator?",
+   "description": "<p>Between 15 and 89. Age changes the numbers, if your group uses the age rules (they are optional here):</p><ul><li><b>15–19</b>: take 5 off STR and SIZ together and 5 off EDU; roll Luck twice and keep the higher.</li><li><b>20–39</b>: one improvement check for EDU.</li><li><b>40–49</b>: two EDU checks; take 5 off STR, CON and DEX together; APP −5; MOV −1.</li><li><b>50–59</b>: three EDU checks; −10 from STR, CON, DEX; APP −10; MOV −2.</li><li><b>60–69</b>: four EDU checks; −20; APP −15; MOV −3.</li><li><b>70–79</b>: four EDU checks; −40; APP −20; MOV −4.</li><li><b>80–89</b>: four EDU checks; −80; APP −25; MOV −5.</li></ul><p>An EDU improvement check: roll d100; above your EDU, add 1d10. Change the numbers on the Characteristics step; MOV follows the age by itself.</p>",
+   "mode": "form",
+   "fields": [
+    {
+     "label": "Age",
+     "name": "age",
+     "field": "number",
+     "path": "system.infos.age",
+     "hint": "15 to 89"
+    }
+   ]
+  },
+  "derived": {
+   "title": "Derived",
+   "name": "What your characteristics give",
+   "description": "<p>Hit points are (CON + SIZ) ÷ 10, magic points POW ÷ 5, starting Sanity equals POW. Damage bonus and build come from STR + SIZ, the move rate from STR, DEX and SIZ (less with age). Dodge starts at half DEX, your own language at EDU.</p>",
+   "mode": "summary",
+   "show": [
+    {
+     "label": "Hit points",
+     "path": "system.attribs.hp.max"
+    },
+    {
+     "label": "Magic points",
+     "path": "system.attribs.mp.max"
+    },
+    {
+     "label": "Sanity",
+     "path": "system.characteristics.pow.value"
+    },
+    {
+     "label": "Luck",
+     "path": "system.attribs.lck.value"
+    },
+    {
+     "label": "Move",
+     "path": "system.attribs.mov.value"
+    },
+    {
+     "label": "Build",
+     "path": "system.attribs.build.value"
+    },
+    {
+     "label": "Damage bonus",
+     "path": "system.attribs.db.value"
+    },
+    {
+     "label": "Dodge",
+     "path": "system.skills.dodge.value"
+    },
+    {
+     "label": "Language (own)",
+     "path": "system.skills.language-own.value"
+    }
+   ]
+  },
+  "occupation": {
+   "title": "Occupation",
+   "name": "Choose an occupation",
+   "description": "<p>Your occupation gives skill points to spend on its skills and on Credit Rating (how wealthy you are). These are AOTM’s own examples, with the usual formulas; your Keeper may have others: pick “Your own occupation” and agree on it.</p>",
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/coc7/character/occupations.json",
+   "set": {
+    "system.infos.occupation": "name"
+   },
+   "template": "<div class='coc-card'><b class='choice-title'>{{name}}</b><p>{{system.description}}</p><p><b>Skill points</b> {{system.pointsText}} · <b>Credit Rating</b> {{system.creditText}}</p><p><b>Skills</b> {{system.skillsText}}</p></div>"
+  },
+  "occupation_skills": {
+   "title": "Occupation skills",
+   "name": "Spend your occupation points",
+   "description": "<p>Add points to your occupation’s skills and to Credit Rating (keep it within the occupation’s range). A skill starts at its base value; at creation, keep skills at 90 or less.</p>",
+   "mode": "points",
+   "budget": {
+    "from": "occupation",
+    "path": "system.points"
+   },
+   "keys": {
+    "from": "occupation",
+    "path": "system.skills"
+   },
+   "extra": [
+    "credit-rating"
+   ],
+   "all": [
+    "accounting",
+    "anthropology",
+    "appraise",
+    "archaeology",
+    "charm",
+    "climb",
+    "credit-rating",
+    "disguise",
+    "dodge",
+    "drive-auto",
+    "elec-repair",
+    "fast-talk",
+    "fighting-brawl",
+    "firearms-handgun",
+    "firearms-rifle",
+    "first-aid",
+    "history",
+    "intimidate",
+    "jump",
+    "language-own",
+    "law",
+    "library-use",
+    "listen",
+    "locksmith",
+    "mech-repair",
+    "medicine",
+    "natural-world",
+    "navigate",
+    "occult",
+    "op-hv-machine",
+    "persuade",
+    "psychoanalysis",
+    "psychology",
+    "ride",
+    "sleight-of-hand",
+    "spot-hidden",
+    "stealth",
+    "swim",
+    "throw",
+    "track"
+   ],
+   "labels": {
+    "accounting": "Accounting",
+    "anthropology": "Anthropology",
+    "appraise": "Appraise",
+    "archaeology": "Archaeology",
+    "charm": "Charm",
+    "climb": "Climb",
+    "credit-rating": "Credit Rating",
+    "cthulhu-mythos": "Cthulhu Mythos",
+    "disguise": "Disguise",
+    "dodge": "Dodge",
+    "drive-auto": "Drive Auto",
+    "elec-repair": "Electrical Repair",
+    "fast-talk": "Fast Talk",
+    "fighting-brawl": "Fighting (Brawl)",
+    "firearms-handgun": "Firearms (Handgun)",
+    "firearms-rifle": "Firearms (Rifle/Shotgun)",
+    "first-aid": "First Aid",
+    "history": "History",
+    "intimidate": "Intimidate",
+    "jump": "Jump",
+    "language-own": "Language (Own)",
+    "law": "Law",
+    "library-use": "Library Use",
+    "listen": "Listen",
+    "locksmith": "Locksmith",
+    "mech-repair": "Mechanical Repair",
+    "medicine": "Medicine",
+    "natural-world": "Natural World",
+    "navigate": "Navigate",
+    "occult": "Occult",
+    "op-hv-machine": "Operate Heavy Machinery",
+    "persuade": "Persuade",
+    "psychoanalysis": "Psychoanalysis",
+    "psychology": "Psychology",
+    "ride": "Ride",
+    "sleight-of-hand": "Sleight of Hand",
+    "spot-hidden": "Spot Hidden",
+    "stealth": "Stealth",
+    "swim": "Swim",
+    "throw": "Throw",
+    "track": "Track"
+   },
+   "baseAt": "system.skills.{key}.value",
+   "target": "system.skills.{key}.value",
+   "max": 90
+  },
+  "interests": {
+   "title": "Interests",
+   "name": "Spend your personal interest points",
+   "description": "<p>INT × 2 points for any skills you like (not Cthulhu Mythos): hobbies, things learned along the way.</p>",
+   "mode": "points",
+   "budget": "int*2",
+   "keys": [
+    "*"
+   ],
+   "all": [
+    "accounting",
+    "anthropology",
+    "appraise",
+    "archaeology",
+    "charm",
+    "climb",
+    "credit-rating",
+    "disguise",
+    "dodge",
+    "drive-auto",
+    "elec-repair",
+    "fast-talk",
+    "fighting-brawl",
+    "firearms-handgun",
+    "firearms-rifle",
+    "first-aid",
+    "history",
+    "intimidate",
+    "jump",
+    "language-own",
+    "law",
+    "library-use",
+    "listen",
+    "locksmith",
+    "mech-repair",
+    "medicine",
+    "natural-world",
+    "navigate",
+    "occult",
+    "op-hv-machine",
+    "persuade",
+    "psychoanalysis",
+    "psychology",
+    "ride",
+    "sleight-of-hand",
+    "spot-hidden",
+    "stealth",
+    "swim",
+    "throw",
+    "track"
+   ],
+   "labels": {
+    "accounting": "Accounting",
+    "anthropology": "Anthropology",
+    "appraise": "Appraise",
+    "archaeology": "Archaeology",
+    "charm": "Charm",
+    "climb": "Climb",
+    "credit-rating": "Credit Rating",
+    "cthulhu-mythos": "Cthulhu Mythos",
+    "disguise": "Disguise",
+    "dodge": "Dodge",
+    "drive-auto": "Drive Auto",
+    "elec-repair": "Electrical Repair",
+    "fast-talk": "Fast Talk",
+    "fighting-brawl": "Fighting (Brawl)",
+    "firearms-handgun": "Firearms (Handgun)",
+    "firearms-rifle": "Firearms (Rifle/Shotgun)",
+    "first-aid": "First Aid",
+    "history": "History",
+    "intimidate": "Intimidate",
+    "jump": "Jump",
+    "language-own": "Language (Own)",
+    "law": "Law",
+    "library-use": "Library Use",
+    "listen": "Listen",
+    "locksmith": "Locksmith",
+    "mech-repair": "Mechanical Repair",
+    "medicine": "Medicine",
+    "natural-world": "Natural World",
+    "navigate": "Navigate",
+    "occult": "Occult",
+    "op-hv-machine": "Operate Heavy Machinery",
+    "persuade": "Persuade",
+    "psychoanalysis": "Psychoanalysis",
+    "psychology": "Psychology",
+    "ride": "Ride",
+    "sleight-of-hand": "Sleight of Hand",
+    "spot-hidden": "Spot Hidden",
+    "stealth": "Stealth",
+    "swim": "Swim",
+    "throw": "Throw",
+    "track": "Track"
+   },
+   "baseAt": "system.skills.{key}.value",
+   "target": "system.skills.{key}.value",
+   "max": 90
+  },
+  "backstory": {
+   "title": "Backstory",
+   "name": "Who is your investigator?",
+   "description": "<p>A few lines each: what they look like, what they believe, who and what matter to them. Leave blank what you don’t know yet.</p>",
+   "mode": "form",
+   "fields": [
+    {
+     "label": "Personal description",
+     "name": "bio0",
+     "field": "textarea",
+     "path": "system.biography.0.value"
+    },
+    {
+     "label": "Ideology and beliefs",
+     "name": "bio1",
+     "field": "textarea",
+     "path": "system.biography.1.value"
+    },
+    {
+     "label": "Significant people",
+     "name": "bio2",
+     "field": "textarea",
+     "path": "system.biography.2.value"
+    },
+    {
+     "label": "Meaningful locations",
+     "name": "bio3",
+     "field": "textarea",
+     "path": "system.biography.3.value"
+    },
+    {
+     "label": "Treasured possessions",
+     "name": "bio4",
+     "field": "textarea",
+     "path": "system.biography.4.value"
+    },
+    {
+     "label": "Traits",
+     "name": "bio5",
+     "field": "textarea",
+     "path": "system.biography.5.value"
+    }
+   ]
+  },
+  "identity": {
+   "title": "Name",
+   "name": "Name and details",
+   "description": "<p>Your investigator’s name, and where they live and come from.</p>",
+   "mode": "form",
+   "fields": [
+    {
+     "label": "Name",
+     "name": "name",
+     "field": "text"
+    },
+    {
+     "label": "Pronouns / sex",
+     "name": "sex",
+     "field": "text",
+     "path": "system.infos.sex"
+    },
+    {
+     "label": "Residence",
+     "name": "residence",
+     "field": "text",
+     "path": "system.infos.residence"
+    },
+    {
+     "label": "Birthplace",
+     "name": "birthplace",
+     "field": "text",
+     "path": "system.infos.birthplace"
+    }
+   ]
+  }
+ }
+}
