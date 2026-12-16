@@ -5,11 +5,6 @@
 * Copyright 2019-2024 The Bootstrap Authors
 * Licensed under MIT (https://github.com/twbs/icons/blob/main/LICENSE)
 */
-@font-face {
-  font-display: block;
-  font-family: bootstrap-icons;
-  src: url(/static/media/bootstrap-icons.b7bcc075b395c14ce8c2.woff2) format("woff2"),url(/static/media/bootstrap-icons.39795c0b4513de014cf8.woff) format("woff")
-}
 
 .bi:before,[class*=" bi-"]:before,[class^=bi-]:before {
   font-feature-settings: normal;
@@ -409,13 +404,7 @@
   content: "ï…Ÿ"
 }
 
-.bi-badge-ad-fill:before {
-  content: "ï… "
-}
 
-.bi-badge-ad:before {
-  content: "ï…¡"
-}
 
 .bi-badge-ar-fill:before {
   content: "ï…¢"
@@ -4297,13 +4286,7 @@
   content: "ï”¬"
 }
 
-.bi-share-fill:before {
-  content: "ï”­"
-}
 
-.bi-share:before {
-  content: "ï”®"
-}
 
 .bi-shield-check:before {
   content: "ï”¯"
@@ -26577,11 +26560,7 @@ div.align-items-stretch>label.textinput-label {
   width: 100%
 }
 
-@font-face {
-  font-family: trekarrows;
-  font-style: normal;
-  src: url(/static/media/Trek_Arrowheads.2ebc047bdbf555c45ea8.ttf) format("truetype")
-}
+/* The LCARS arrowhead font (Trek_Arrowheads) is not shipped: a plain triangle stands in. */
 
 .delta {
   color: inherit;
@@ -26591,8 +26570,8 @@ div.align-items-stretch>label.textinput-label {
 
 .delta:after {
   color: #f9ac76;
-  content: "A";
-  font-family: trekarrows;
+  content: "\25B6";
+  font-family: inherit;
   font-size: 1rem
 }
 

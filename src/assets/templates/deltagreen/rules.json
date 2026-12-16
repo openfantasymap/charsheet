@@ -1,7 +1,8 @@
 {
   "version": "1.0",
-  "name": "Star Trek Adventures 1ed.",
+  "name": "Delta Green",
   "base": "BRP d100",
+  "sheetBound": false,
   "rules": {
     "roll": {
       "default": {
