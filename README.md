@@ -16,6 +16,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | OIDC issuer / client id | `https://auth.fantasymaps.org` / `336784454796257311` | `AOTM_AUTH_ISSUER`, `AOTM_AUTH_CLIENT_ID` |
 | No-login test mode (API needs `AOTM_AUTH_DISABLED=1` too; never in production) | off | `AOTM_AUTH_DISABLED=1` |
 | MQTT broker | public `broker.hivemq.com` (**not private**) | `AOTM_MQTT_HOST`, `AOTM_MQTT_PORT`, `AOTM_MQTT_PATH`, `AOTM_MQTT_PROTOCOL`, `AOTM_MQTT_TOPIC_ROOT` |
+| Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
 - **Netlify**: `src/_redirects` proxies `/api/*` and `/archives/*` to the backends.
@@ -35,10 +36,43 @@ Rollables accept `target="a.b + c.d"` for the number rolls are judged against. R
 outcomes come from `rules.roll.default` in the game's `rules.json`
 (modes `separate`, `highest`, `pool`, `percentile`; see `src/app/roll-eval.ts`).
 
+## The live table (master ↔ sheets)
+
+A party talks over one of two channels, chosen per party by its master (`GET/PUT /api/parties/{pid}/table`):
+
+- **Tabula** (the live table): a hash-chained party log on a Lilienstern server (`tabula.url`),
+  [Tabula](https://github.com/openfantasymap/table-protocol)'s protocol. The master's view
+  (`/parties/{pid}/master`) has an action bar (change a slot, ask a roll, give or take an item or
+  coin, a condition, XP, a handout, sealed or public, a message), the players' requests to accept
+  or refuse, a grid of the characters' slots, and the session's timeline with each message's state
+  per player (sent, seen, applied, refused, disputed). The player's sheet applies the master's
+  changes at once, saves the sheet (with a `_tabula` stamp of the last log entry it reflects) and
+  shows a card for each, with a "That's wrong" reply; changes to slots the master controls become
+  requests. Everything is kept: a reload or an offline player catches up from the log. Sign-in is
+  AOTM's own (its Zitadel ID token; on test stacks an unsigned token, for a server started with
+  `LIL_TABULA_DEV_UNSIGNED=1`).
+- **MQTT** (legacy, `mqtt`): the old public broker; changes, rolls and messages only, nothing kept.
+
+The master's app creates the Tabula party (the server makes its random id, so nobody can create it
+first and become its master) and keeps each seat's one-time invite in AOTM, readable only by that
+seat's player, whose sheet takes the seat with it.
+
+**Slots.** Each system's `rules.json` has a slot table (`slots`, `tabula`; Tabula SPEC §13.3): the
+named things of its sheets (stress, coin, hit points, xp, conditions, inventory, rollable skills
+and saves) with their path in Foundry (`system.stress.value`), Roll20 (`@stress`) and AOTM sheets,
+so one command works on any of them. Systems with a Tabula model (`bitd`, `snv`, `dnd5e`, `sta1e`,
+`sta2e`, `mothership1e`) use the model's canonical names and rules (bounds, stress into trauma);
+the others derive a model from their slots. `node scripts/gen-slots.mjs` generates the tables
+(from the models, the old master columns and the sheets' widgets); tables checked by hand carry
+`slotsChecked` and are kept. `sh scripts/vendor-tabula.sh` refreshes the vendored Tabula library
+(`src/app/live/tabula/`) and models (`src/assets/tabula/models/`).
+
 ## Tests
 
 `ng test` needs Chrome. Without it, the pure-logic specs run in Node:
-`sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted).
+`sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted): the specs of
+`field-path`, `roll-eval`, `sheet-style` and the live table (`src/app/live/live.spec.ts`), and the
+slot generator's tests (`scripts/gen-slots.test.mjs`).
 
 ---
 

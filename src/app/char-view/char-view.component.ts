@@ -1,11 +1,13 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
+  ChangeDetectorRef,
   Component,
   Inject,
   OnDestroy,
   OnInit,
   Renderer2,
+  ViewChild,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -19,6 +21,8 @@ import { DiceTowerService } from '../dice-tower.service';
 import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { scopeCss } from '../sheet-style';
+import { LivePlayerComponent } from '../live/live-player.component';
+import { LiveService, TableLinkInfo } from '../live/live.service';
 
 const PING_MS = 5000;
 
@@ -32,6 +36,7 @@ const PING_MS = 5000;
     MatButtonModule,
     RouterModule,
     MatSnackBarModule,
+    LivePlayerComponent,
   ],
   templateUrl: './char-view.component.html',
   styleUrl: './char-view.component.scss',
@@ -44,6 +49,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
   messages: any[] = [];
   saveState?: string;
   error?: string;
+  /** The party's live table, when its master switched it to Tabula (else the legacy channel). */
+  link?: TableLinkInfo;
+  @ViewChild(LivePlayerComponent) livePlayer?: LivePlayerComponent;
+  private liveStarted = false;
 
   private styleElement?: HTMLStyleElement;
   private scriptElement?: HTMLScriptElement;
@@ -59,6 +68,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
     private dt: DiceTowerService,
     private gr: GamerulesService,
     private conn: ConnectionService,
+    private liveSvc: LiveService,
+    private cd: ChangeDetectorRef,
     @Inject(DOCUMENT) private document: Document
   ) {
     this.charId = ar.snapshot.paramMap.get('character');
@@ -67,7 +78,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dt.rolled.pipe(takeUntil(this.destroy$)).subscribe((roll) => {
-      if (this.partyId && this.charId)
+      if (this.partyId && this.charId && !this.link)
         this.messages.unshift(this.conn.sendRoll(this.charId, this.partyId, roll.field, roll.result));
     });
     this.char.saveState.pipe(takeUntil(this.destroy$)).subscribe((s) => (this.saveState = s));
@@ -78,6 +89,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
           this.charData = data;
           this.gr.loadFor(data.game);
           this.loadTemplate(data.game, data.type || 'character');
+          this.startLive();
         },
         error: (e) => {
           this.error = e?.status === 403 ? 'You don\'t have access to this character.' : 'Could not load the character.';
@@ -86,7 +98,42 @@ export class CharViewComponent implements OnInit, OnDestroy {
     }
 
     if (this.partyId && this.charId) {
-      // It's play time: presence pings, GM commands, table chat.
+      // It's play time: the party's live table, or the legacy channel.
+      const partyId = this.partyId;
+      this.liveSvc.table(partyId).then(
+        (t) => {
+          if (t.transport === 'tabula' && t.party) {
+            this.link = t;
+            this.cd.detectChanges();
+            this.startLive();
+          } else this.startLegacy();
+        },
+        () => this.startLegacy(),
+      );
+    }
+  }
+
+  /** Joins the live table once both the sheet and the table's link are here. */
+  private startLive() {
+    if (this.liveStarted || !this.link || !this.charData) return;
+    this.cd.detectChanges();
+    if (!this.livePlayer) return;
+    this.liveStarted = true;
+    this.livePlayer.start(this.charData.game);
+  }
+
+  /** Renders the sheet again: the widgets read the values the live table applied. */
+  rerender() {
+    const c = this.content;
+    this.content = undefined;
+    this.cd.detectChanges();
+    this.content = c;
+    this.cd.detectChanges();
+  }
+
+  /** The legacy MQTT channel: presence pings, GM commands, table chat. */
+  private startLegacy() {
+    if (this.partyId && this.charId) {
       const charId = this.charId;
       const partyId = this.partyId;
       this.conn.ping(charId, partyId);
@@ -149,7 +196,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.scriptElement?.remove();
     this.styleElement?.remove();
     clearInterval(this.pinger);
-    if (this.charId && this.partyId) {
+    if (this.charId && this.partyId && !this.link) {
       this.conn.disconnect(this.charId, this.partyId);
     }
   }

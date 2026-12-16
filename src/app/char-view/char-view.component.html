@@ -3,6 +3,7 @@
 </div>
 <div class="sheet-error" *ngIf="error">{{ error }}</div>
 <div id="scrollable">
+  <app-live-player *ngIf="link && partyId && charId" [partyId]="partyId" [charId]="charId" [link]="link" (rerender)="rerender()"></app-live-player>
   <div class="{{charId}}" id="rollcontainer" [innerHtml]="content"></div>
 </div>
 <div class="table-log" *ngIf="partyId && messages.length">

@@ -1,0 +1,383 @@
+import { Component, EventEmitter, Input, NgZone, OnDestroy, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { CharacterService } from '../character.service';
+import { LiveService, TableLinkInfo } from './live.service';
+import { LiveTable } from './live-table';
+import { rollSlot, Slot, SlotBook } from './slots';
+import { applyEntries, effectsOn } from './holder';
+import { describe, forSeat, Line, Names, State, stateFor } from './messages';
+
+interface Card extends Line {
+  kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
+  state?: State;
+  fresh?: boolean;
+  slot?: Slot;
+  dc?: number;
+  answered?: any;
+  sealed?: boolean;
+  opened?: string;
+  why?: string;
+}
+
+/**
+ * The player's side of a live table, on their sheet: the master's changes are applied at once
+ * (and saved), each shown as a card ("The master: Stress +2 (the explosion)") with a "That's
+ * wrong" reply; roll requests with a button to roll; handouts (sealed ones opened here); a
+ * small history; a request form; and changes the player makes to slots the master controls
+ * become requests instead of edits.
+ */
+@Component({
+  selector: 'app-live-player',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule],
+  templateUrl: './live-player.component.html',
+})
+export class LivePlayerComponent implements OnDestroy {
+  @Input() partyId = '';
+  @Input() charId = '';
+  @Input() link!: TableLinkInfo;
+  /** The sheet changed under the widgets: render it again. */
+  @Output() rerender = new EventEmitter<void>();
+
+  book?: SlotBook;
+  live?: LiveTable;
+  seat = '';
+  status = 'Joining the table…';
+  cards: Card[] = [];
+  history: Card[] = [];
+  showHistory = false;
+  showAsk = false;
+  showChat = false;
+  disputing = '';
+  disputeText = '';
+  askSlot = '';
+  askAmount = -1;
+  askWhy = '';
+  chatText = '';
+  chatToMaster = true;
+  busy = false;
+
+  private subs: Subscription[] = [];
+  private timer?: ReturnType<typeof setTimeout>;
+  private working = false;
+  private again = false;
+  private dismissed = new Set<string>();
+  private opened = new Map<string, string>();
+  private shownAt = Date.now();
+
+  constructor(
+    private char: CharacterService,
+    private liveSvc: LiveService,
+    private sb: MatSnackBar,
+    private zone: NgZone,
+  ) {}
+
+  private get dismissKey() { return `aotm:live-dismissed:${this.partyId}:${this.charId}`; }
+
+  async start(game: string) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.dismissKey) || '[]');
+      if (Array.isArray(saved)) this.dismissed = new Set(saved.slice(-500));
+    } catch { /* none kept */ }
+    try {
+      this.book = await this.liveSvc.book(game);
+      const sheet = this.char.getData();
+      const seat = await this.liveSvc.sit(this.link, this.charId, { format: this.book.formatIdOf(sheet), name: sheet?.name || '' });
+      if (!seat) { this.status = 'The master has not given this character a seat at the live table yet: ask them to open their master view.'; return; }
+      this.live = await this.liveSvc.open(this.link, this.book.model);
+      this.seat = this.live.seats.find((s: any) => s.character?.id === this.charId)?.seat || seat;
+      this.char.guard = (field, value, old) => this.onEdit(field, value, old);
+      this.subs.push(this.live.changed.subscribe(() => this.zone.run(() => this.schedule())));
+      this.subs.push(this.live.statusChanged.subscribe((s) => this.zone.run(() => (this.status = this.statusText(s)))));
+      this.status = this.statusText(this.live.status);
+      this.askSlot = this.askable[0]?.id || '';
+      await this.process();
+    } catch (e: any) {
+      this.status = `Could not join the live table: ${e?.body?.why || e?.message || e}`;
+    }
+  }
+
+  private statusText(s: string): string {
+    return s === 'live' ? 'Live table' : s === 'reconnecting' ? 'Reconnecting… (changes wait in the log)' : s === 'error' ? `Live table: ${this.live?.error}` : `Live table: ${s}`;
+  }
+
+  readonly names: Names = {
+    seat: (seat: string) => {
+      const s = this.live?.seats.find((x: any) => x.seat === seat);
+      return seat === this.seat ? 'You' : s?.character?.name || s?.user || seat;
+    },
+    character: (cid: string) => (cid === this.charId ? 'you' : this.live?.seats.find((x: any) => x.character?.id === cid)?.character?.name || cid),
+    slot: (id: string) => this.book?.slot(id)?.label || id,
+    master: 'The master',
+  };
+
+  private schedule() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.process(), 120);
+  }
+
+  /** Applies what the table decided about this character, saves it, and answers with receipts. */
+  private async process() {
+    if (this.working) { this.again = true; return; }
+    const live = this.live; const book = this.book;
+    if (!live || !book) return;
+    this.working = true;
+    try {
+      const r = applyEntries(book, this.char.getData(), this.charId, live.o.pid, live.entries, live.byId);
+      if (r.changed) {
+        await this.char.replace(r.sheet);
+        this.rerender.emit();
+      }
+      for (const x of r.refused) this.opened.set(`why:${x.id}`, x.why);
+      await this.answer(r.applied, r.refused);
+      this.buildCards();
+    } catch (e: any) {
+      console.warn('live table', e);
+    } finally {
+      this.working = false;
+      if (this.again) { this.again = false; this.schedule(); }
+    }
+  }
+
+  /** Whether an entry concerns this seat's character (for its state and its card). */
+  private concerns(e: any): boolean {
+    const b = e.body || {};
+    if (e.type === 'event.raise') return b.target?.character === this.charId;
+    if (e.type === 'resource.transfer') return b.to?.character === this.charId || b.from?.character === this.charId;
+    if (e.type === 'accept' || e.type === 'reject') return this.live?.byId.get(b.ref)?.from?.seat === this.seat;
+    return true;
+  }
+
+  private mine(e: any): boolean { return !!this.seat && forSeat(e, this.seat) && this.concerns(e); }
+
+  /** One receipt per state, for every entry addressed here that has none from this seat yet. */
+  private async answer(applied: string[], refused: { id: string; why: string }[]) {
+    const live = this.live!;
+    const by = `seat:${this.seat}`;
+    const has = (id: string) => !!live.receipts.get(id)?.get(by);
+    const app = applied.filter((id) => !has(id));
+    const ref = refused.filter((x) => !has(x.id));
+    const seen = live.entries.filter((e) => this.mine(e) && !has(e.id) && !applied.includes(e.id) && !refused.some((x) => x.id === e.id) && effectsOn(e, this.charId, live.byId).length === 0).map((e) => e.id);
+    const to = ['master', by];
+    const base = { character: this.charId };
+    try {
+      if (app.length) await live.send('receipt', { refs: app.slice(0, 64), state: 'applied', ...base, sheet: { seq: this.char.getData()?._tabula?.[live.o.pid]?.seq ?? 0 } }, { to });
+      for (const x of ref.slice(0, 16)) await live.send('receipt', { refs: [x.id], state: 'refused', ...base, why: x.why }, { to });
+      if (seen.length) await live.send('receipt', { refs: seen.slice(-64), state: 'seen', ...base }, { to });
+    } catch (e) {
+      console.warn('receipts', e);
+    }
+  }
+
+  private buildCards() {
+    const live = this.live!;
+    const lines: Card[] = [];
+    for (const e of live.entries) {
+      const mineFromMaster = this.mine(e);
+      const myOwn = e.from?.seat === this.seat && (e.mode === 'propose' || e.type === 'roll.result' || e.type === 'chat.message');
+      const chatToMe = e.type === 'chat.message' && e.from?.seat !== this.seat && ((e.to || []).includes('table') || (e.to || []).includes(`seat:${this.seat}`));
+      if (!mineFromMaster && !myOwn && !chatToMe) continue;
+      const l = describe(e, this.names, live.byId);
+      if (!l) continue;
+      const c: Card = { ...l, kind: 'chat' };
+      if (e.type === 'event.raise' || e.type === 'resource.transfer') {
+        if (e.mode === 'propose') {
+          c.kind = 'request';
+          c.text = `You asked: ${l.text.replace(/^asks: /, '')}`;
+          c.state = stateFor(e, this.seat, live.receipts, live.decisions);
+        } else {
+          c.kind = 'change';
+          c.state = (live.receipts.get(e.id)?.get(`seat:${this.seat}`) as State) || 'sent';
+          c.text = l.text.replace(/ → you$/, '');
+          c.why = this.opened.get(`why:${e.id}`);
+        }
+      } else if (e.type === 'roll.request') {
+        c.kind = 'roll';
+        c.slot = this.book?.slot(e.body.check?.slot);
+        c.dc = e.body.dc;
+        c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && x.from?.seat === this.seat);
+        c.text = `Roll ${e.body.check?.label || c.slot?.label || ''}${e.body.dc !== undefined ? ` (DC ${e.body.dc})` : ''}`;
+      } else if (e.type === 'roll.result') {
+        if (e.body.request) continue; // shown on its request's card
+        c.kind = 'result';
+      } else if (e.type === 'handout.send') {
+        c.kind = 'handout';
+        c.sealed = !!e.body.sealed;
+        c.opened = e.body.public?.text || this.opened.get(e.id);
+        if (c.sealed && !this.opened.has(e.id)) this.openSealed(e);
+      } else if (e.type === 'accept' || e.type === 'reject') {
+        c.kind = 'decision';
+        c.text = e.type === 'accept' ? `The master accepted your request: ${describe(live.byId.get(e.body.ref), this.names)?.text.replace(/^asks: /, '') || ''}` : `The master refused your request: ${describe(live.byId.get(e.body.ref), this.names)?.text.replace(/^asks: /, '') || ''}`;
+      }
+      if (l.who === 'The master' && c.kind === 'change') {
+        c.text = e.type === 'resource.transfer'
+          ? c.text.replace(/^Give: /, 'The master gives you: ').replace(/^Take: /, 'The master takes: ')
+          : `The master: ${c.text}`;
+      }
+      c.fresh = Date.parse(e.auth?.at || e.at?.real || '') > this.shownAt - 60_000;
+      lines.push(c);
+    }
+    this.history = lines.slice().reverse();
+    this.cards = this.history.filter((c) => !this.dismissed.has(c.id) && !(c.kind === 'request' && c.state !== 'waiting')).slice(0, 4);
+  }
+
+  private async openSealed(e: any) {
+    this.opened.set(e.id, '…');
+    try {
+      // openHandout gives { content, salt } (the salt is for a later reveal).
+      const r = await this.live!.open(e);
+      const content = r?.content ?? r;
+      this.opened.set(e.id, typeof content?.text === 'string' ? content.text : content ? JSON.stringify(content) : 'This handout was not sealed for this device: the master can send it again.');
+    } catch {
+      this.opened.set(e.id, 'This handout could not be opened on this device.');
+    }
+    this.zone.run(() => this.buildCards());
+  }
+
+  dismiss(c: Card) {
+    this.dismissed.add(c.id);
+    try { localStorage.setItem(this.dismissKey, JSON.stringify([...this.dismissed].slice(-500))); } catch { /* fine */ }
+    this.buildCards();
+  }
+
+  /** "That's wrong": a dispute receipt on the entry and a message to the master about it. */
+  async dispute(c: Card) {
+    const text = this.disputeText.trim() || 'That is wrong.';
+    this.busy = true;
+    try {
+      const to = ['master', `seat:${this.seat}`];
+      await this.live!.send('receipt', { refs: [c.id], state: 'disputed', character: this.charId, why: text.slice(0, 4000) }, { to });
+      await this.live!.send('chat.message', { text: `That's wrong (${c.text}): ${text}`.slice(0, 2000), re: c.id }, { to });
+      this.sb.open('Sent to the master.', 'OK', { duration: 3000 });
+      this.disputing = '';
+      this.disputeText = '';
+    } catch (e: any) {
+      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** Rolls a requested roll with this sheet's number and tells the table. */
+  async roll(c: Card) {
+    const e = this.live?.byId.get(c.id);
+    if (!e || !this.book) return;
+    const sheet = this.char.getData();
+    const slot = c.slot;
+    const n = slot ? this.book.rollNumber(sheet, slot) : 0;
+    const r = rollSlot(n, slot?.dice, e.body.dc);
+    this.busy = true;
+    try {
+      await this.live!.send('roll.result', {
+        request: e.id, seat: this.seat, character: this.charId,
+        check: { slot: e.body.check.slot, ...(e.body.check.label ? { label: e.body.check.label } : {}) },
+        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
+        total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
+      }, { to: ['table'], causes: [e.id] });
+    } catch (x: any) {
+      this.sb.open(`Not sent: ${x?.body?.why || x?.message}`, 'OK', { duration: 6000 });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  resultOf(c: Card): string {
+    const b = c.answered?.body;
+    if (!b) return '';
+    return `${b.total ?? b.roll?.value}${b.outcome ? ` — ${b.outcome}` : ''} (${b.roll?.dice}: ${(b.roll?.results || []).join(', ')})`;
+  }
+
+  // ------------------------------------------------------------------ requests and chat
+
+  /** The slots a player may ask the master to change. */
+  get askable(): Slot[] {
+    return (this.book?.slots || []).filter((s) => (s.kind === 'counter' || s.kind === 'track' || s.kind === 'flag') && this.book!.canWrite(this.char.getData(), s));
+  }
+
+  get askSlotDef(): Slot | undefined { return this.book?.slot(this.askSlot); }
+
+  /** A request to the master: a change to this character, applied if accepted. */
+  async ask(effects: any[], why: string) {
+    if (!this.live) return;
+    await this.live.propose('event.raise', { event: 'request', target: { character: this.charId }, effects, ...(why ? { text: why.slice(0, 4000) } : {}) }, { to: ['master', `seat:${this.seat}`] });
+  }
+
+  async sendAsk() {
+    const slot = this.askSlotDef;
+    if (!slot || !this.book) return;
+    const action = slot.kind === 'flag' ? { op: this.askAmount >= 0 ? 'on' : 'off' } : { op: 'adjust', delta: Number(this.askAmount) };
+    this.busy = true;
+    try {
+      await this.ask([this.book.effect(slot, action as any, this.charId)], this.askWhy.trim());
+      this.showAsk = false;
+      this.askWhy = '';
+      this.sb.open('Sent to the master: it applies when they accept it.', 'OK', { duration: 4000 });
+    } catch (e: any) {
+      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async sendChat() {
+    const text = this.chatText.trim();
+    if (!text || !this.live) return;
+    this.busy = true;
+    try {
+      await this.live.send('chat.message', { text }, { to: this.chatToMaster ? ['master', `seat:${this.seat}`] : ['table'] });
+      this.chatText = '';
+      this.showChat = false;
+    } catch (e: any) {
+      this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /**
+   * An edit on the sheet: a slot the master controls becomes a request (the sheet keeps its
+   * value until the master accepts); anything else is the player's own and is saved as usual.
+   */
+  private onEdit(field: string, value: any, old: any): boolean {
+    const book = this.book; const live = this.live;
+    if (!book || !live || live.status === 'closed') return true;
+    const slot = book.slotForField(this.char.getData(), field);
+    if (!slot || slot.control !== 'master') return true;
+    let effect: any;
+    if (slot.kind === 'flag') effect = book.effect(slot, { op: value ? 'on' : 'off' }, this.charId);
+    else if (slot.kind === 'counter' || slot.kind === 'track') {
+      const delta = Number(value) - Number(old || 0);
+      if (!Number.isFinite(delta) || delta === 0) return false;
+      effect = book.effect(slot, { op: 'adjust', delta }, this.charId);
+    } else return true;
+    this.ask([effect], 'Changed on my sheet').then(
+      () => this.sb.open(`${slot.label}: sent to the master as a request. It changes when they accept it.`, 'OK', { duration: 5000 }),
+      (e) => this.sb.open(`Not sent: ${e?.body?.why || e?.message}`, 'OK', { duration: 6000 }),
+    );
+    setTimeout(() => this.rerender.emit(), 0);
+    return false;
+  }
+
+  /** The numbers of this sheet the table talks about (for sheets whose template cannot show them). */
+  get summary(): { label: string; value: string }[] {
+    const b = this.book; const sheet = this.char.getData();
+    if (!b || !sheet) return [];
+    return b.slots.filter((s) => s.kind === 'counter' || s.kind === 'track' || (s.kind === 'flag' && b.read(sheet, s)) || s.kind === 'list')
+      .map((s) => ({ label: s.label, value: s.kind === 'flag' ? 'on' : b.display(sheet, s) }))
+      .filter((x) => x.value !== '—');
+  }
+
+  trackCard(_: number, c: Card) { return c.id; }
+
+  ngOnDestroy() {
+    clearTimeout(this.timer);
+    this.subs.forEach((s) => s.unsubscribe());
+    if (this.char.guard) this.char.guard = undefined;
+    this.live?.close();
+  }
+}

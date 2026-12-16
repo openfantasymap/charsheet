@@ -1,0 +1,106 @@
+/* The live table: the master's view (party-master) and the player's cards (char-view).
+   Global so the components stay under the style budget. Mobile first: 390 px wide works. */
+:root {
+  --live-ink: #1d1b20;
+  --live-muted: #5f5b66;
+  --live-line: #ddd8e3;
+  --live-bg: #fbf8fd;
+  --live-accent: #6b3fa0;
+  --live-ok: #1f7a3d;
+  --live-warn: #a15c00;
+  --live-bad: #b3261e;
+}
+
+.live-page { padding: 12px 16px 48px; max-width: 1200px; margin: 0 auto; color: var(--live-ink); box-sizing: border-box; }
+.live-page h1 { font-size: 22px; margin: 0; }
+.live-page h2 { font-size: 16px; margin: 20px 0 8px; }
+.live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.live-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.live-head-actions { display: flex; align-items: center; gap: 4px; }
+.live-chip { font-size: 12px; padding: 3px 10px; border-radius: 12px; background: #eee; color: var(--live-muted); }
+.live-chip.on { background: #e4f4e8; color: var(--live-ok); }
+.live-chip.warn { background: #fff1dc; color: var(--live-warn); }
+.live-hint { color: var(--live-muted); font-size: 14px; line-height: 1.4; margin: 8px 0; }
+.live-busy { font-size: 13px; color: var(--live-accent); margin: 6px 0; }
+
+.live-bar { margin-top: 12px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }
+.live-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.live-action, .live-target, .live-toggle button {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 12px; border-radius: 18px;
+  border: 1px solid var(--live-line); background: #fff; color: var(--live-ink); font: inherit; font-size: 14px; cursor: pointer;
+}
+.live-action mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.live-action.active, .live-target.active, .live-toggle button.active { background: var(--live-accent); border-color: var(--live-accent); color: #fff; }
+.live-action:disabled { opacity: .45; cursor: not-allowed; }
+.live-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.live-label { font-size: 13px; color: var(--live-muted); align-self: center; }
+.live-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--live-muted); min-width: 140px; flex: 1 1 160px; }
+.live-field.live-small { flex: 0 1 110px; min-width: 90px; }
+.live-field.live-wide { flex: 1 1 100%; }
+.live-field input, .live-field select, .live-field textarea {
+  font: inherit; font-size: 15px; color: var(--live-ink); padding: 7px 8px; border: 1px solid var(--live-line); border-radius: 8px; background: #fff;
+  box-sizing: border-box; width: 100%;
+}
+.live-amount { flex: 0 1 170px; }
+.live-stepper { display: flex; align-items: stretch; }
+.live-stepper button { width: 38px; font-size: 18px; border: 1px solid var(--live-line); background: #fff; cursor: pointer; }
+.live-stepper button:first-child { border-radius: 8px 0 0 8px; }
+.live-stepper button:last-child { border-radius: 0 8px 8px 0; }
+.live-stepper input { border-radius: 0; text-align: center; width: 64px; }
+.live-toggle { display: flex; gap: 4px; }
+.live-check { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.live-send { margin-top: 12px; width: 100%; min-height: 44px; white-space: normal; text-align: left; }
+
+.live-requests { margin-top: 12px; }
+.live-request { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #f0d9a8; margin-bottom: 6px; }
+.live-request-buttons { display: flex; gap: 6px; }
+.live-why { font-size: 13px; color: var(--live-muted); }
+
+.live-ag { width: 100%; }
+.live-online { color: var(--live-ok); }
+.live-away { color: var(--live-muted); }
+.live-state-applied, .live-state-accepted, .live-state-rolled { color: var(--live-ok); }
+.live-state-refused, .live-state-disputed { color: var(--live-bad); }
+.live-state-seen { color: var(--live-accent); }
+.live-state-sent, .live-state-waiting { color: var(--live-warn); }
+
+.live-timeline ol { list-style: none; padding: 0; margin: 0; }
+.live-line { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--live-line); font-size: 14px; }
+.live-line mat-icon { color: var(--live-muted); flex: none; }
+.live-line-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.live-line time { font-size: 12px; color: var(--live-muted); flex: none; }
+.live-states { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.live-state { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #f1edf4; }
+
+/* The player's side: cards on the sheet, and the table's history. */
+.live-strip { position: relative; padding: 8px 12px; background: var(--live-bg); border-bottom: 1px solid var(--live-line); color: var(--live-ink); }
+.live-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--live-muted); flex-wrap: wrap; }
+.live-strip-head .live-strip-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+.live-card { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: #fff; border: 1px solid var(--live-line); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.live-card.fresh { border-color: var(--live-accent); box-shadow: 0 0 0 2px rgba(107,63,160,.18); }
+.live-card.refused { border-color: var(--live-bad); }
+.live-card mat-icon { color: var(--live-accent); flex: none; }
+.live-card-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.live-card-title { font-size: 15px; }
+.live-card-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.live-card-buttons button { min-height: 36px; }
+.live-history { max-height: 40vh; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.live-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 8px 0; }
+.live-sealed { white-space: pre-wrap; background: #f7f3e9; border-radius: 8px; padding: 8px; margin-top: 6px; font-size: 14px; }
+.live-slots { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin: 6px 0; }
+.live-slots span b { font-weight: 600; }
+
+/* The app's Material theme is dark: its text buttons would be white on these light panels. */
+.live-page .mat-mdc-button:not(:disabled), .live-page .mat-mdc-outlined-button:not(:disabled), .live-page .mat-mdc-icon-button:not(:disabled),
+.live-strip .mat-mdc-button:not(:disabled), .live-strip .mat-mdc-outlined-button:not(:disabled) { color: var(--live-accent) !important; }
+.live-page .mat-mdc-outlined-button, .live-strip .mat-mdc-outlined-button { border-color: var(--live-accent) !important; }
+.live-page .mat-mdc-unelevated-button:not(:disabled), .live-strip .mat-mdc-unelevated-button:not(:disabled) { background: var(--live-accent) !important; color: #fff !important; }
+.live-page .mat-mdc-unelevated-button:disabled, .live-strip .mat-mdc-unelevated-button:disabled { background: #e6e0ec !important; color: #7d7787 !important; }
+
+/* The app's toolbar on a phone: everything fits in 390 px. */
+@media (max-width: 480px) {
+  .mat-toolbar .logo { height: 40px; width: 40px; }
+  .mat-toolbar .spacer26 { width: 6px; }
+  .mat-toolbar .mat-mdc-button { min-width: 0; padding: 0 6px; letter-spacing: 0; font-size: 13px; }
+  .mat-toolbar .avatar { display: none; }
+}

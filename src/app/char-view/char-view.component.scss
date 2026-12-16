@@ -36,3 +36,6 @@
     font-size: 13px;
     pointer-events: none;
 }
+
+/* Sheets that place parts absolutely do so inside the sheet, below the live table's cards. */
+#rollcontainer { position: relative; }

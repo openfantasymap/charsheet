@@ -16,6 +16,11 @@ export interface AppConfig {
   /** `disabled`: test stacks without login; the backend must run with AOTM_AUTH_DISABLED=1. */
   auth: { issuer: string; clientId: string; disabled?: boolean };
   mqtt: { hostname: string; port: number; path: string; protocol: 'ws' | 'wss'; topicRoot: string };
+  /**
+   * The Lilienstern server that keeps the parties' Tabula logs and their live rooms (a party
+   * uses it once its master switches it from the legacy MQTT channel to Tabula).
+   */
+  tabula: { url: string };
   grapesLicenseKey: string;
 }
 
@@ -33,6 +38,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     protocol: secure ? 'wss' : 'ws',
     topicRoot: 'aotm',
   },
+  tabula: { url: 'https://lilienstern.fantasymaps.org' },
   grapesLicenseKey: '',
 };
 
@@ -63,7 +69,9 @@ export class ConfigService {
       ...overrides,
       auth: { ...d.auth, ...(overrides.auth || {}) },
       mqtt: { ...d.mqtt, ...(overrides.mqtt || {}) },
+      tabula: { ...d.tabula, ...(overrides.tabula || {}) },
     };
+    this.cfg.tabula.url = this.cfg.tabula.url.replace(/\/+$/, '');
     this.cfg.apiUrl = withSlash(this.cfg.apiUrl);
     this.cfg.archivesUrl = withSlash(this.cfg.archivesUrl);
     this.cfg.publicUrl = this.cfg.publicUrl.replace(/\/$/, '');

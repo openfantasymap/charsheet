@@ -1,178 +1,572 @@
-import { Component } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { IMqttMessage, MqttModule, MqttService } from 'ngx-mqtt';
-import { PartyService } from '../party.service';
-import { CharacterService } from '../character.service';
-import { GamerulesService } from '../gamerules.service';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { IMqttMessage } from 'ngx-mqtt';
+import { Subscription } from 'rxjs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatListModule } from '@angular/material/list';
-import { Subscription, take } from 'rxjs';
-import { AgGridAngular } from 'ag-grid-angular'; // Angular Data Grid Component
-import { 
-  ColDef,
-  ColGroupDef,
-  GridApi,
-  GridOptions,
-  GridReadyEvent,
-  ModuleRegistry,
-  createGrid, } from 'ag-grid-community'; // Column Definition Type Interface
-import { RollComponent } from '../cells/roll/roll.component';
-import { ActionsComponent } from '../cells/actions/actions.component';
-import { ConnectionService } from '../connection.service';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import { MasterSheetService } from '../master-sheet.service';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { QrComponent } from './qr/qr.component';
-import { EditComponent } from '../cells/edit/edit.component';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AgGridAngular } from 'ag-grid-angular';
+import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { PartyService } from '../party.service';
+import { CharacterService } from '../character.service';
+import { ConnectionService } from '../connection.service';
 import { ConfigService } from '../config.service';
-import { TransformPipe } from '../transform.pipe';
+import { QrComponent } from './qr/qr.component';
+import { LiveService, TableLinkInfo } from '../live/live.service';
+import { LiveTable } from '../live/live-table';
+import { Slot, SlotBook } from '../live/slots';
+import { describe, forSeat, Line, Names, State, stateFor } from '../live/messages';
 
+type Action = 'change' | 'roll' | 'give' | 'take' | 'condition' | 'xp' | 'handout' | 'message';
+
+interface Seat { cid: string; name: string; player: string; seat: string | null; sheet: any; online: boolean }
+
+/** What each action is called in the action bar, and whether the legacy channel can do it. */
+const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = [
+  { id: 'change', label: 'Change', icon: 'tune', legacy: true },
+  { id: 'roll', label: 'Ask a roll', icon: 'casino', legacy: true },
+  { id: 'give', label: 'Give', icon: 'redeem', legacy: false },
+  { id: 'take', label: 'Take', icon: 'remove_shopping_cart', legacy: false },
+  { id: 'condition', label: 'Condition', icon: 'healing', legacy: false },
+  { id: 'xp', label: 'XP', icon: 'military_tech', legacy: false },
+  { id: 'handout', label: 'Handout', icon: 'description', legacy: false },
+  { id: 'message', label: 'Message', icon: 'chat', legacy: true },
+];
+
+/**
+ * The master's view of a party: who sits at the table and their sheets' slots (stress, coin,
+ * hit points...), an action bar to change them, ask rolls, give and take items, send handouts
+ * and messages, the players' requests to accept or refuse, and the session's timeline with each
+ * message's state per player (sent, seen, applied, refused, disputed).
+ *
+ * On a Tabula table (a party log on a Lilienstern server) everything is kept and signed in; on
+ * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
+ */
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [MqttModule, CommonModule,MatSidenavModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatListModule, AgGridAngular, TransformPipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular],
   templateUrl: './party-master.component.html',
-  styleUrl: './party-master.component.scss'
+  styleUrl: './party-master.component.scss',
 })
-export class PartyMasterComponent {
-  partyId: string = "";
+export class PartyMasterComponent implements OnInit, OnDestroy {
+  readonly actions = ACTIONS;
+  partyId = '';
   party: any;
-  partysub?: Subscription;
-  chars: any[] = [];
-  private gridApi!: GridApi<any>;
+  book?: SlotBook;
+  link?: TableLinkInfo;
+  live?: LiveTable;
+  seats: Seat[] = [];
+  error = '';
+  busy = '';
 
-  // Column Definitions: Defines the columns to be displayed.
+  // The action bar.
+  action: Action = 'change';
+  targets = new Set<string>();      // character ids; empty: everyone
+  slotId = '';
+  amount = 1;
+  dc: number | null = null;
+  itemName = '';
+  qty = 1;
+  what = 'item';                    // give/take: 'item' or a money slot id
+  flagOn = true;
+  title = '';
+  text = '';
+  reason = '';
+  sealed = true;
+
+  lines: Line[] = [];
+  requests: any[] = [];
+  legacyLog: Line[] = [];
+  showAllTimeline = false;
+
   colDefs: ColDef[] = [];
-
-  colTypes = {
-    rollable: { 
-        cellRenderer: RollComponent
-    },
-    editable: { 
-        cellRenderer: EditComponent
-    },
-  }; 
-
-  messages: any[] = [];
-  error?: string;
+  rows: any[] = [];
+  private gridApi?: GridApi;
   private subs: Subscription[] = [];
- 
+  private refetch = new Map<string, ReturnType<typeof setTimeout>>();
+
   constructor(
-    private ar: ActivatedRoute,
+    ar: ActivatedRoute,
     private p: PartyService,
     private c: CharacterService,
-    private g: GamerulesService,
     private conn: ConnectionService,
-    private ms: MasterSheetService,
     private d: MatDialog,
+    private sb: MatSnackBar,
     private config: ConfigService,
-  ){
-    const pid = ar.snapshot.paramMap.get('party');
-    if(pid){
-      this.partyId = pid;
+    private liveSvc: LiveService,
+    private zone: NgZone,
+  ) {
+    this.partyId = ar.snapshot.paramMap.get('party') || '';
+  }
+
+  // ------------------------------------------------------------------ loading
+
+  ngOnInit() {
+    this.p.getParty(this.partyId).subscribe({
+      next: (party: any) => {
+        this.party = party;
+        if (!party.is_master) { this.error = 'Only the master of this party can open the master view.'; return; }
+        this.load().catch((e) => (this.error = this.why(e)));
+      },
+      error: () => (this.error = 'Could not load this party.'),
+    });
+  }
+
+  private async load() {
+    this.book = await this.liveSvc.book(this.party.game);
+    this.seats = [];
+    for (const cid of this.party.players || []) {
+      const sheet = await new Promise<any>((res) => this.c.peekCharacter(cid).subscribe({ next: res, error: () => res(null) }));
+      this.seats.push({ cid, name: sheet?.name || 'A character', player: '', seat: null, sheet, online: false });
+    }
+    this.pickDefaults();
+    this.buildColumns();
+    this.link = await this.liveSvc.table(this.partyId);
+    this.applyLink();
+    if (this.link.transport === 'tabula' && this.link.party) await this.openLive();
+    else this.openLegacy();
+    this.refreshRows();
+  }
+
+  private applyLink() {
+    for (const s of this.link?.seats || []) {
+      const seat = this.seats.find((x) => x.cid === s.character);
+      if (seat) { seat.player = s.player || ''; seat.seat = s.seat; }
     }
   }
-  altImg(event:ErrorEvent, path:string){
-    if (event.target)
-    (event.target as HTMLImageElement).src= path;
-    console.log(event, path);
 
+  get tabula(): boolean { return this.link?.transport === 'tabula' && !!this.live; }
+
+  private async openLive() {
+    this.busy = 'Connecting to the live table…';
+    try {
+      // Players who joined since: an invite each.
+      this.link = await this.liveSvc.inviteSeats(this.party);
+      this.applyLink();
+      this.live?.close();
+      this.live = await this.liveSvc.open(this.link, this.book!.model);
+      this.subs.push(this.live.changed.subscribe((e) => this.zone.run(() => this.onEntry(e))));
+      this.subs.push(this.live.statusChanged.subscribe(() => this.zone.run(() => this.refreshRows())));
+      this.rebuildTimeline();
+    } finally {
+      this.busy = '';
+    }
   }
 
-  ngOnInit(){
-    this.g.loaded.pipe(take(1)).subscribe(() => {
-      this.colDefs = this.g.masterView(this.colTypes).map(x => ({ ...x, cellRendererParams: { partyId: this.partyId } }));
-      this.colDefs.unshift({ headerName: 'connection', pinned: 'left', field: 'connection', width: 50 });
-      this.colDefs.push({ headerName: "Actions", pinned: 'right', cellRenderer: ActionsComponent, cellRendererParams: { partyId: this.partyId } });
-      for (const ch of this.party.players) {
-        this.c.peekCharacter(ch).subscribe((cdata: any) => this.upsert(cdata));
+  private openLegacy() {
+    this.subs.push(this.conn.getStatusConnection(this.partyId).subscribe((m: IMqttMessage) => {
+      const data = this.parse(m.payload.toString());
+      const seat = this.seats.find((s) => s.cid === data?.character);
+      if (seat) { seat.online = data.status !== 'down'; this.refreshRows(); }
+    }));
+    this.subs.push(this.conn.getChatConnection('', this.partyId).subscribe((m: IMqttMessage) => {
+      const data = this.parse(m.payload.toString());
+      if (!data) return;
+      const seat = this.seats.find((s) => s.cid === data.character);
+      const text = data.op === 'roll' ? `${this.slotLabelByPath(data.field)}: ${(data.result?.rolls || []).map((x: any) => x.value).join(', ')}` : data.msg;
+      this.legacyLog.unshift({ id: `m${Date.now()}`, seq: 0, icon: data.op === 'roll' ? 'casino' : 'chat', who: seat?.name || 'Master', text, seats: [], type: data.op, at: new Date().toISOString() });
+    }));
+  }
+
+  private parse(s: string): any { try { return JSON.parse(s); } catch { return null; } }
+
+  /** (Master) Starts the live table: creates the Tabula party and invites every seat. */
+  async startLive() {
+    if (!this.book) return;
+    this.busy = 'Creating the live table…';
+    try {
+      this.link = await this.liveSvc.link(this.party, this.book);
+      await this.openLive();
+      this.sb.open('The live table is on: players see changes at once, and everything is kept.', 'OK', { duration: 5000 });
+    } catch (e) {
+      this.sb.open(`Could not start the live table: ${this.why(e)}`, 'OK', { duration: 8000 });
+    } finally {
+      this.busy = '';
+      this.refreshRows();
+    }
+  }
+
+  /** The per-party switch between the live table and the legacy channel. */
+  async switchTo(transport: 'mqtt' | 'tabula') {
+    if (transport === 'tabula' && !this.link?.party) return this.startLive();
+    this.busy = transport === 'tabula' ? 'Switching to the live table…' : 'Switching to the legacy channel…';
+    try {
+      this.link = await this.liveSvc.setTransport(this.partyId, transport);
+      this.subs.forEach((s) => s.unsubscribe());
+      this.subs = [];
+      this.live?.close();
+      this.live = undefined;
+      if (transport === 'tabula') await this.openLive(); else this.openLegacy();
+    } catch (e) {
+      this.sb.open(this.why(e), 'OK', { duration: 6000 });
+    } finally {
+      this.busy = '';
+      this.refreshRows();
+    }
+  }
+
+  // ------------------------------------------------------------------ the log
+
+  private onEntry(e: any) {
+    if (!e) { this.refreshRows(); return; }
+    // A seat applied something, or changed its sheet: read the sheet again (once).
+    const seat = this.live?.seats.find((s: any) => s.seat === e.from?.seat);
+    if (seat?.character?.id && (e.type === 'receipt' || e.type === 'event.raise')) this.reload(seat.character.id);
+    if (e.type === 'party.sync') this.syncSeats();
+    this.rebuildTimeline();
+  }
+
+  /** Seats taken since (a player opened their sheet): their seat ids, from the log. */
+  private syncSeats() {
+    for (const s of this.live?.seats || []) {
+      const mine = this.seats.find((x) => x.cid === s.character?.id);
+      if (mine) { mine.seat = s.seat; mine.player = mine.player || s.user; }
+    }
+  }
+
+  private reload(cid: string) {
+    clearTimeout(this.refetch.get(cid));
+    this.refetch.set(cid, setTimeout(() => {
+      this.c.peekCharacter(cid).subscribe({
+        next: (sheet: any) => {
+          const s = this.seats.find((x) => x.cid === cid);
+          if (s) { s.sheet = sheet; s.name = sheet?.name || s.name; this.refreshRows(); }
+        },
+      });
+    }, 300));
+  }
+
+  readonly names: Names = {
+    seat: (seat: string) => {
+      const s = this.seats.find((x) => x.seat === seat);
+      return s ? s.name : seat;
+    },
+    character: (cid: string) => this.seats.find((x) => x.cid === cid)?.name || cid,
+    slot: (id: string) => this.book?.slot(id)?.label || id,
+    master: 'You',
+  };
+
+  private rebuildTimeline() {
+    const live = this.live;
+    if (!live) return;
+    this.syncSeats();
+    this.lines = live.entries.map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
+    this.requests = live.pending.filter((p) => p.from?.role === 'player');
+    this.refreshRows();
+  }
+
+  /** The state chips of a timeline line: one per seat it asks something of. */
+  statesOf(line: Line): { name: string; state: State }[] {
+    const live = this.live;
+    const e = live?.byId.get(line.id);
+    if (!live || !e) return [];
+    if (e.mode === 'propose') return [{ name: this.names.seat(e.from.seat), state: stateFor(e, e.from.seat, live.receipts, live.decisions) }];
+    if (e.from?.role !== 'master') return [];
+    return this.seats.filter((s) => s.seat && forSeat(e, s.seat) && this.concerns(e, s))
+      .map((s) => ({ name: s.name, state: this.rolled(e, s) || stateFor(e, s.seat!, live.receipts, live.decisions) }));
+  }
+
+  private concerns(e: any, s: Seat): boolean {
+    const b = e.body || {};
+    if (e.type === 'event.raise') return b.target?.character === s.cid;
+    if (e.type === 'resource.transfer') return b.to?.character === s.cid || b.from?.character === s.cid;
+    if (e.type === 'accept' || e.type === 'reject') return this.live?.byId.get(b.ref)?.from?.seat === s.seat;
+    return true;
+  }
+
+  private rolled(e: any, s: Seat): State | null {
+    if (e.type !== 'roll.request') return null;
+    return this.live?.entries.some((x) => x.type === 'roll.result' && x.body.request === e.id && x.from?.seat === s.seat) ? 'rolled' : null;
+  }
+
+  get visibleLines(): Line[] {
+    const shown = this.lines.filter((l) => l.type !== 'party.sync' || this.showAllTimeline);
+    return this.showAllTimeline ? shown : shown.slice(0, 30);
+  }
+
+  // ------------------------------------------------------------------ the grid
+
+  private pickDefaults() {
+    const b = this.book!;
+    this.slotId = b.slot('tracks.stress')?.id || b.numeric[0]?.id || '';
+  }
+
+  private buildColumns() {
+    const b = this.book!;
+    const shown = [...b.numeric.slice(0, 10), ...b.flags.slice(0, 4)];
+    this.colDefs = [
+      { headerName: 'Character', field: 'name', pinned: 'left', width: 130 },
+      { headerName: 'Here', colId: 'online', width: 82, valueGetter: (p) => (p.data.online ? '● here' : '○ away'), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
+      ...shown.map((s): ColDef => ({
+        headerName: s.label, colId: s.id, width: Math.max(80, Math.min(130, 30 + s.label.length * 8)),
+        valueGetter: (p) => p.data.values[s.id],
+        headerTooltip: `${s.label}${s.control === 'player' ? ' (the player keeps it)' : ''}`,
+      })),
+      { headerName: 'Latest from you', colId: 'latest', minWidth: 220, flex: 1, valueGetter: (p) => p.data.latest, cellClass: (p) => `live-state-${p.data.latestState || 'none'}` },
+    ];
+  }
+
+  refreshRows() {
+    const b = this.book;
+    if (!b) return;
+    this.rows = this.seats.map((s) => {
+      const values: Record<string, string> = {};
+      for (const slot of b.slots) values[slot.id] = s.sheet ? b.display(s.sheet, slot) : '…';
+      const latest = this.latestFor(s);
+      return { cid: s.cid, name: s.name, online: this.live ? this.live.online(s.player) : s.online, values, latest: latest?.text || '', latestState: latest?.state };
+    });
+    this.gridApi?.setGridOption('rowData', this.rows);
+  }
+
+  private latestFor(s: Seat): { text: string; state: State } | null {
+    const live = this.live;
+    if (!live || !s.seat) return null;
+    for (let i = live.entries.length - 1; i >= 0; i--) {
+      const e = live.entries[i];
+      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message') continue;
+      const line = describe(e, this.names, live.byId);
+      if (!line) continue;
+      const state = this.rolled(e, s) || stateFor(e, s.seat, live.receipts, live.decisions);
+      return { text: `${state}: ${line.text}`, state };
+    }
+    return null;
+  }
+
+  onGridReady(ev: GridReadyEvent) {
+    this.gridApi = ev.api;
+    this.gridApi.setGridOption('rowData', this.rows);
+  }
+
+  // ------------------------------------------------------------------ the action bar
+
+  setAction(a: Action) {
+    this.action = a;
+    const b = this.book;
+    if (!b) return;
+    const first = (l: Slot[]) => (l.some((s) => s.id === this.slotId) ? this.slotId : l[0]?.id || '');
+    if (a === 'change') this.slotId = first(b.numeric);
+    if (a === 'roll') this.slotId = first(b.rollables);
+    if (a === 'condition') this.slotId = first(b.flags);
+    if (a === 'xp') this.slotId = first(b.experience);
+    if (a === 'give' || a === 'take') this.what = b.inventory ? 'item' : b.money[0]?.id || 'item';
+  }
+
+  available(a: { id: Action; legacy: boolean }): boolean {
+    if (!this.tabula && !a.legacy) return false;
+    const b = this.book;
+    if (!b) return false;
+    if (a.id === 'roll') return true;
+    if (a.id === 'condition') return b.flags.length > 0;
+    if (a.id === 'xp') return b.experience.length > 0;
+    if (a.id === 'change') return b.numeric.length > 0;
+    if (a.id === 'give' || a.id === 'take') return !!b.inventory || b.money.length > 0;
+    return true;
+  }
+
+  why(e: any): string {
+    return e?.body?.why || e?.error?.detail || e?.message || String(e);
+  }
+
+  toggleTarget(cid: string | null) {
+    if (cid === null) { this.targets.clear(); return; }
+    if (this.targets.has(cid)) this.targets.delete(cid); else this.targets.add(cid);
+  }
+
+  get chosen(): Seat[] { return this.targets.size ? this.seats.filter((s) => this.targets.has(s.cid)) : this.seats; }
+  get slotList(): Slot[] {
+    const b = this.book;
+    if (!b) return [];
+    switch (this.action) {
+      case 'change': return b.numeric;
+      case 'roll': return b.rollables;
+      case 'condition': return b.flags;
+      case 'xp': return b.experience;
+      default: return [];
+    }
+  }
+
+  groupsOf(list: Slot[]): { group: string; slots: Slot[] }[] {
+    const out: { group: string; slots: Slot[] }[] = [];
+    for (const s of list) {
+      const g = s.group || '';
+      let x = out.find((o) => o.group === g);
+      if (!x) out.push((x = { group: g, slots: [] }));
+      x.slots.push(s);
+    }
+    return out;
+  }
+
+  private whom(): string {
+    return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : 'everyone';
+  }
+
+  private hasDc(): boolean {
+    return this.dc !== null && this.dc !== undefined && String(this.dc) !== '' && Number.isFinite(Number(this.dc));
+  }
+
+  /** What the send button says: the whole message in a few words ("Stress +2 → Isra"). */
+  get preview(): string {
+    const b = this.book;
+    if (!b) return '';
+    const slot = b.slot(this.slotId);
+    const n = Number(this.amount) || 0;
+    const sign = n > 0 ? `+${n}` : `${n}`;
+    switch (this.action) {
+      case 'change': return slot ? `${slot.label} ${sign} → ${this.whom()}` : '';
+      case 'xp': return slot ? `${slot.label} ${sign} → ${this.whom()}` : '';
+      case 'roll': return `${slot?.label || 'A roll'}${this.hasDc() ? ` DC ${this.dc}` : ''} → ${this.whom()}`;
+      case 'condition': return slot ? `${slot.label}: ${this.flagOn ? 'on' : 'off'} → ${this.whom()}` : '';
+      case 'give':
+      case 'take': {
+        const thing = this.what === 'item' ? `${this.qty > 1 ? `${this.qty} ` : ''}${this.itemName || '…'}` : `${this.qty} ${b.slot(this.what)?.label || this.what}`;
+        return `${this.action === 'give' ? 'Give' : 'Take'}: ${thing} → ${this.whom()}`;
       }
-
-      this.subs.push(this.conn.getStatusConnection(this.partyId).subscribe((message: IMqttMessage) => {
-        const data = this.parse(message.payload.toString());
-        if (!data?.character) return;
-        if (data.status === 'join') {
-          // Only trust the character id; load the sheet from the API (access-checked).
-          this.c.peekCharacter(data.character).subscribe({ next: (cdata: any) => this.upsert(cdata, 'up') });
-          return;
-        }
-        const row = this.getCharacter(data.character);
-        if (row) {
-          row.connection = data.status;
-          this.refresh();
-        } else if (data.status === 'up') {
-          this.c.peekCharacter(data.character).subscribe({ next: (cdata: any) => this.upsert(cdata, 'up') });
-        }
-      }));
-
-      this.subs.push(this.conn.getChatConnection('', this.partyId).subscribe((message: IMqttMessage) => {
-        const data = this.parse(message.payload.toString());
-        if (!data) return;
-        this.messages.unshift(data);
-        if (data.op === 'roll') {
-          this.ms.emit(data.character, data.field, data.result);
-        }
-      }));
-    });
-    this.p.getParty(this.partyId).subscribe({
-      next: (data: any) => {
-        this.party = data;
-        if (!data.is_master) {
-          this.error = 'Only the master of this party can open the master view.';
-          return;
-        }
-        this.g.loadFor(this.party.game);
-      },
-      error: () => this.error = 'Could not load this party.',
-    });
+      case 'handout': return `Handout${this.title ? `: ${this.title}` : ''} → ${this.whom()}${this.targets.size && this.sealed ? ' (sealed)' : ''}`;
+      case 'message': return `Message → ${this.whom()}`;
+    }
   }
+
+  get ready(): boolean {
+    if (!this.seats.length || this.busy) return false;
+    switch (this.action) {
+      case 'change': case 'xp': return !!this.slotId && Number(this.amount) !== 0;
+      case 'condition': return !!this.slotId;
+      case 'roll': return true;
+      case 'give': case 'take': return this.qty > 0 && (this.what !== 'item' || !!this.itemName.trim());
+      case 'handout': return !!this.title.trim() && !!this.text.trim();
+      case 'message': return !!this.text.trim();
+    }
+  }
+
+  async send() {
+    if (!this.ready || !this.book) return;
+    this.busy = 'Sending…';
+    try {
+      if (this.tabula) await this.sendLive(); else this.sendLegacy();
+      if (this.action === 'message' || this.action === 'handout') this.text = '';
+      if (this.action === 'handout') this.title = '';
+      this.reason = '';
+    } catch (e) {
+      this.sb.open(`Not sent: ${this.why(e)}`, 'OK', { duration: 8000 });
+    } finally {
+      this.busy = '';
+      this.rebuildTimeline();
+    }
+  }
+
+  private seatTo(s: Seat): string[] { return s.seat ? ['master', `seat:${s.seat}`] : ['master']; }
+
+  private async sendLive() {
+    const b = this.book!; const live = this.live!;
+    const slot = b.slot(this.slotId);
+    const text = this.reason.trim();
+    const seated = this.chosen.filter((s) => s.seat);
+    if (!seated.length) throw new Error('nobody has taken their seat yet: each player opens their sheet from the party page once');
+    switch (this.action) {
+      case 'change':
+      case 'xp':
+      case 'condition': {
+        const act = this.action === 'condition' ? { op: this.flagOn ? 'on' : 'off' } : { op: 'adjust', delta: Number(this.amount) };
+        for (const s of seated) {
+          await live.send('event.raise', { event: this.action === 'condition' ? 'condition' : this.action === 'xp' ? 'xp' : 'slot', target: { character: s.cid }, effects: [b.effect(slot!, act as any, s.cid)], ...(text ? { text } : {}) }, { to: this.seatTo(s) });
+        }
+        return;
+      }
+      case 'give':
+      case 'take': {
+        const money = this.what !== 'item' ? b.slot(this.what) : null;
+        const q = money
+          ? { kind: 'currency', id: money.id.split('.')[1], name: money.label, qty: Number(this.qty) }
+          : { kind: 'item', id: this.slug(this.itemName), name: this.itemName.trim(), qty: Number(this.qty) };
+        for (const s of seated) {
+          const ends = this.action === 'give' ? { from: { world: true }, to: { character: s.cid } } : { from: { character: s.cid }, to: { world: true } };
+          await live.send('resource.transfer', { ...ends, items: [q], ...(text ? { reason: text } : {}) }, { to: this.seatTo(s) });
+        }
+        return;
+      }
+      case 'roll': {
+        const r = b.slot(this.slotId);
+        const seats = this.targets.size ? seated.map((s) => s.seat!) : undefined;
+        await live.send('roll.request', { check: { slot: r?.id || 'roll.check', label: r?.label || 'A roll' }, ...(seats ? { seats } : {}), ...(this.hasDc() ? { dc: Number(this.dc) } : {}), ...(text ? { text } : {}) }, { to: ['table'] });
+        return;
+      }
+      case 'handout': {
+        if (this.targets.size && this.sealed) {
+          await live.sendSealed(this.title.trim(), { text: this.text.trim() }, seated.map((s) => s.seat!));
+        } else {
+          await live.send('handout.send', { title: this.title.trim(), public: { text: this.text.trim() } }, { to: ['table'] });
+        }
+        return;
+      }
+      case 'message': {
+        const to = this.targets.size ? ['master', ...seated.map((s) => `seat:${s.seat}`)] : ['table'];
+        await live.send('chat.message', { text: this.text.trim() }, { to });
+        return;
+      }
+    }
+  }
+
+  private slug(s: string): string {
+    return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'item';
+  }
+
+  /** The legacy channel: a value set at a raw path, a roll asked, a message. Nothing is kept. */
+  private sendLegacy() {
+    const b = this.book!;
+    const slot = b.slot(this.slotId);
+    for (const s of this.chosen) {
+      const path = s.sheet ? slot?.at?.[b.originOf(s.sheet)] : undefined;
+      if (this.action === 'change' && slot && typeof path === 'string') {
+        const value = b.number(s.sheet, slot) + Number(this.amount);
+        this.conn.sendCommand(this.partyId, s.cid, { op: 'set', field: path, value });
+      } else if (this.action === 'roll' && typeof path === 'string') {
+        this.conn.sendCommand(this.partyId, s.cid, { op: 'forceroll', field: path });
+      } else if (this.action === 'message') {
+        this.conn.sendMessage(this.partyId, 'private', 'master', s.cid, this.text.trim());
+      }
+    }
+    this.legacyLog.unshift({ id: `l${Date.now()}`, seq: 0, icon: 'send', who: 'You', text: this.preview, seats: [], type: this.action, at: new Date().toISOString() });
+    setTimeout(() => this.seats.forEach((s) => this.reload(s.cid)), 1500);
+  }
+
+  // ------------------------------------------------------------------ requests
+
+  describeRequest(e: any): string { return describe(e, this.names)?.text.replace(/^asks: /, '') || ''; }
+
+  async decide(e: any, ok: boolean) {
+    this.busy = ok ? 'Accepting…' : 'Refusing…';
+    try {
+      if (ok) await this.live!.accept(e.id); else await this.live!.reject(e.id, 'The master said no.');
+    } catch (x) {
+      this.sb.open(this.why(x), 'OK', { duration: 6000 });
+    } finally {
+      this.busy = '';
+      this.rebuildTimeline();
+    }
+  }
+
+  // ------------------------------------------------------------------ misc
+
+  slotLabelByPath(path: string): string {
+    const s = this.book?.slots.find((x) => Object.values(x.at || {}).includes(path));
+    return s?.label || path;
+  }
+
+  showJoinLink() {
+    this.d.open(QrComponent, { data: { url: `${this.config.config.publicUrl}/parties/${encodeURIComponent(this.partyId)}/join` } });
+  }
+
+  trackLine(_: number, l: Line) { return l.id; }
 
   ngOnDestroy() {
-    this.subs.forEach(s => s.unsubscribe());
-  }
-
-  private parse(payload: string): any {
-    try { return JSON.parse(payload); } catch { return null; }
-  }
-
-  private upsert(cdata: any, connection?: string) {
-    const existing = this.getCharacter(cdata.aotm);
-    if (existing) {
-      Object.assign(existing, cdata);
-      if (connection) existing.connection = connection;
-    } else {
-      this.chars.push(connection ? { ...cdata, connection } : cdata);
-    }
-    this.refresh();
-  }
-
-  private refresh() {
-    this.gridApi?.setGridOption("rowData", [...this.chars]);
-  }
-
-  onGridReady(params: GridReadyEvent<any>) {
-    this.gridApi = params.api;
-  }
-
-  getResult(message:any){
-    return (message.result?.rolls ?? []).map((x:any)=>x.value).join(', ');
-  }
-
-  getCharacter(charId: string): any {
-    return this.chars.find(x => x.aotm === charId);
-  }
-
-  characterName(charId: string): string {
-    return this.getCharacter(charId)?.name ?? 'Master';
-  }
-
-  showJoinLink(party: string){
-    this.d.open(QrComponent, {data: {
-      url: this.config.config.publicUrl + "/parties/" + encodeURIComponent(party) + "/join"
-    }})
+    this.subs.forEach((s) => s.unsubscribe());
+    this.refetch.forEach((t) => clearTimeout(t));
+    this.live?.close();
   }
 }

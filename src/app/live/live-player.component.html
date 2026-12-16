@@ -1,0 +1,93 @@
+<section class="live-strip" aria-label="The live table">
+  <div class="live-strip-head">
+    <span><mat-icon inline>bolt</mat-icon> {{ status }}</span>
+    <div class="live-strip-buttons" *ngIf="live">
+      <button mat-button type="button" (click)="showAsk = !showAsk; showChat = false">
+        <mat-icon>help</mat-icon> Ask the master
+      </button>
+      <button mat-button type="button" (click)="showChat = !showChat; showAsk = false">
+        <mat-icon>chat</mat-icon> Message
+      </button>
+      <button mat-button type="button" (click)="showHistory = !showHistory">
+        <mat-icon>history</mat-icon> {{ showHistory ? 'Hide history' : 'History (' + history.length + ')' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="live-slots" *ngIf="live && summary.length">
+    <span *ngFor="let s of summary">{{ s.label }}: <b>{{ s.value }}</b></span>
+  </div>
+
+  <form class="live-form" *ngIf="showAsk" (ngSubmit)="sendAsk()" aria-label="Ask the master for a change">
+    <label class="live-field"><span>Change</span>
+      <select [(ngModel)]="askSlot" name="askSlot">
+        <option *ngFor="let s of askable" [value]="s.id">{{ s.label }}</option>
+      </select>
+    </label>
+    <label class="live-field live-small" *ngIf="askSlotDef?.kind !== 'flag'"><span>By</span>
+      <input type="number" [(ngModel)]="askAmount" name="askAmount">
+    </label>
+    <div class="live-field" *ngIf="askSlotDef?.kind === 'flag'"><span>Set it</span>
+      <div class="live-toggle">
+        <button type="button" [class.active]="askAmount >= 0" (click)="askAmount = 1">On</button>
+        <button type="button" [class.active]="askAmount < 0" (click)="askAmount = -1">Off</button>
+      </div>
+    </div>
+    <label class="live-field live-wide"><span>Why</span>
+      <input [(ngModel)]="askWhy" name="askWhy" placeholder="I indulged my vice" maxlength="400">
+    </label>
+    <button mat-flat-button color="primary" type="submit" [disabled]="busy || !askSlot">Send the request</button>
+    <button mat-button type="button" (click)="showAsk = false">Cancel</button>
+  </form>
+
+  <form class="live-form" *ngIf="showChat" (ngSubmit)="sendChat()" aria-label="Send a message">
+    <label class="live-field live-wide"><span>Message</span>
+      <input [(ngModel)]="chatText" name="chatText" maxlength="2000">
+    </label>
+    <label class="live-check"><input type="checkbox" [(ngModel)]="chatToMaster" name="chatToMaster"> Only to the master</label>
+    <button mat-flat-button color="primary" type="submit" [disabled]="busy || !chatText.trim()">Send</button>
+    <button mat-button type="button" (click)="showChat = false">Cancel</button>
+  </form>
+
+  <div class="live-card" *ngFor="let c of cards; trackBy: trackCard" [class.fresh]="c.fresh" [class.refused]="c.state === 'refused'" role="status">
+    <mat-icon>{{ c.icon }}</mat-icon>
+    <div class="live-card-body">
+      <div class="live-card-title">
+        <ng-container *ngIf="c.kind === 'chat' || c.kind === 'result'"><b>{{ c.who }}:</b> </ng-container>{{ c.text }}
+        <span *ngIf="c.kind === 'change' && c.state" class="live-state live-state-{{ c.state }}">{{ c.state === 'applied' ? 'on your sheet' : c.state }}</span>
+        <span *ngIf="c.kind === 'request'" class="live-state live-state-{{ c.state }}">{{ c.state }}</span>
+      </div>
+      <div class="live-why" *ngIf="c.detail && c.kind !== 'handout'">{{ c.detail }}</div>
+      <div class="live-why" *ngIf="c.why">The sheet could not take it: {{ c.why }}</div>
+      <div class="live-sealed" *ngIf="c.kind === 'handout' && c.opened">{{ c.opened }}</div>
+      <div class="live-why" *ngIf="c.kind === 'roll' && c.answered">You rolled {{ resultOf(c) }}</div>
+
+      <form class="live-form" *ngIf="disputing === c.id" (ngSubmit)="dispute(c)">
+        <label class="live-field live-wide"><span>What is wrong?</span>
+          <input [(ngModel)]="disputeText" name="disputeText" placeholder="I had already cleared that stress" maxlength="1000">
+        </label>
+        <button mat-flat-button color="primary" type="submit" [disabled]="busy">Tell the master</button>
+        <button mat-button type="button" (click)="disputing = ''">Cancel</button>
+      </form>
+
+      <div class="live-card-buttons" *ngIf="disputing !== c.id">
+        <button mat-flat-button color="primary" type="button" *ngIf="c.kind === 'roll' && !c.answered" (click)="roll(c)" [disabled]="busy">
+          <mat-icon>casino</mat-icon> Roll {{ c.slot?.label || '' }}
+        </button>
+        <button mat-stroked-button type="button" *ngIf="c.kind === 'change'" (click)="disputing = c.id; disputeText = ''">That's wrong</button>
+        <button mat-button type="button" (click)="dismiss(c)">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <ol class="live-history" *ngIf="showHistory" aria-label="History of the table">
+    <li class="live-line" *ngFor="let l of history">
+      <mat-icon>{{ l.icon }}</mat-icon>
+      <div class="live-line-text"><b>{{ l.who }}</b> {{ l.text }}
+        <div class="live-why" *ngIf="l.detail">{{ l.detail }}</div>
+      </div>
+      <time>{{ l.at | date: 'HH:mm' }}</time>
+    </li>
+    <li *ngIf="!history.length" class="live-hint">Nothing yet.</li>
+  </ol>
+</section>

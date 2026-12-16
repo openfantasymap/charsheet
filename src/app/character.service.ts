@@ -22,6 +22,11 @@ export class CharacterService {
   readonly changed = new EventEmitter<{ field: string; value: any }>();
   /** Emits 'saving' | 'saved' | 'error'. */
   readonly saveState = new EventEmitter<'saving' | 'saved' | 'error'>();
+  /**
+   * The live table's say on an edit before it is made: false keeps the sheet as it is (a change
+   * to a slot the master controls becomes a request to the master instead).
+   */
+  guard?: (field: string, value: any, old: any) => boolean;
 
   constructor(
     private aotm: AotmService,
@@ -57,6 +62,7 @@ export class CharacterService {
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
   setField(field: string, value: any): boolean {
+    if (this.data && this.guard && !this.guard(field, value, getPath(this.data, field))) return false;
     if (!this.data || !setPath(this.data, field, value)) {
       console.warn('Cannot set field', field);
       return false;
@@ -66,6 +72,25 @@ export class CharacterService {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
     return true;
+  }
+
+  /**
+   * Replaces the sheet with one the live table folded (the master's changes applied) and saves
+   * it now, so that the stored sheet and the log agree.
+   */
+  replace(charData: any): Promise<void> {
+    clearTimeout(this.saveTimer);
+    this.data = charData;
+    this.dirty = true;
+    return new Promise((resolve) => {
+      if (!this.data?.aotm) { resolve(); return; }
+      this.dirty = false;
+      this.saveState.emit('saving');
+      this.aotm.saveCharacter(this.data.aotm, this.data).subscribe({
+        next: () => { this.saveState.emit('saved'); resolve(); },
+        error: () => { this.dirty = true; this.saveState.emit('error'); resolve(); },
+      });
+    });
   }
 
   /** Saves pending changes immediately (call before leaving a sheet). */

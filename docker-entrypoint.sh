@@ -19,6 +19,11 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
     [ "$AOTM_AUTH_DISABLED" = "1" ] && printf '%s"disabled": true' "$sep" && sep=','
     printf '}'; sep=','
   fi
+  if [ -n "$AOTM_TABULA_URL" ]; then
+    printf '%s"tabula": {' "$sep"; sep=''
+    emit url "$AOTM_TABULA_URL"
+    printf '}'; sep=','
+  fi
   if [ -n "$AOTM_MQTT_HOST" ]; then
     printf '%s"mqtt": {' "$sep"; sep=''
     emit hostname "$AOTM_MQTT_HOST"; emit path "${AOTM_MQTT_PATH:-/mqtt}"
