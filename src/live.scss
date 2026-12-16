@@ -104,3 +104,5 @@
   .mat-toolbar .mat-mdc-button { min-width: 0; padding: 0 6px; letter-spacing: 0; font-size: 13px; }
   .mat-toolbar .avatar { display: none; }
 }
+.live-problem { color: var(--live-bad); }
+.live-state-declined { color: var(--live-bad); }

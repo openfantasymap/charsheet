@@ -55,7 +55,7 @@
       <div class="live-card-title">
         <ng-container *ngIf="c.kind === 'chat' || c.kind === 'result'"><b>{{ c.who }}:</b> </ng-container>{{ c.text }}
         <span *ngIf="c.kind === 'change' && c.state" class="live-state live-state-{{ c.state }}">{{ c.state === 'applied' ? 'on your sheet' : c.state }}</span>
-        <span *ngIf="c.kind === 'request'" class="live-state live-state-{{ c.state }}">{{ c.state }}</span>
+        <span *ngIf="c.kind === 'request'" class="live-state live-state-{{ c.state }}">{{ c.state === 'declined' ? 'refused' : c.state === 'waiting' ? 'waiting for the master' : c.state === 'applied' ? 'on your sheet' : c.state }}</span>
       </div>
       <div class="live-why" *ngIf="c.detail && c.kind !== 'handout'">{{ c.detail }}</div>
       <div class="live-why" *ngIf="c.why">The sheet could not take it: {{ c.why }}</div>
@@ -72,10 +72,10 @@
 
       <div class="live-card-buttons" *ngIf="disputing !== c.id">
         <button mat-flat-button color="primary" type="button" *ngIf="c.kind === 'roll' && !c.answered" (click)="roll(c)" [disabled]="busy">
-          <mat-icon>casino</mat-icon> Roll {{ c.slot?.label || '' }}
+          <mat-icon>casino</mat-icon> Roll {{ c.slot?.label || '' }}{{ bonusOf(c) }}
         </button>
         <button mat-stroked-button type="button" *ngIf="c.kind === 'change'" (click)="disputing = c.id; disputeText = ''">That's wrong</button>
-        <button mat-button type="button" (click)="dismiss(c)">OK</button>
+        <button mat-button type="button" (click)="dismiss(c)">{{ c.kind === 'roll' && !c.answered ? 'Hide' : 'OK' }}</button>
       </div>
     </div>
   </div>

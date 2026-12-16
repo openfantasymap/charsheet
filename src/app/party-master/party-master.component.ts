@@ -20,7 +20,7 @@ import { QrComponent } from './qr/qr.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
 import { Slot, SlotBook } from '../live/slots';
-import { describe, forSeat, Line, Names, State, stateFor } from '../live/messages';
+import { describe, forSeat, Line, Names, State, STATE_LABEL, stateFor } from '../live/messages';
 
 type Action = 'change' | 'roll' | 'give' | 'take' | 'condition' | 'xp' | 'handout' | 'message';
 
@@ -56,6 +56,7 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
   readonly actions = ACTIONS;
+  readonly label = STATE_LABEL;
   partyId = '';
   party: any;
   book?: SlotBook;
@@ -64,6 +65,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   seats: Seat[] = [];
   error = '';
   busy = '';
+  /** Why the live table could not start or connect (stays on the page, with the way out). */
+  liveError = '';
 
   // The action bar.
   action: Action = 'change';
@@ -129,8 +132,13 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     this.buildColumns();
     this.link = await this.liveSvc.table(this.partyId);
     this.applyLink();
-    if (this.link.transport === 'tabula' && this.link.party) await this.openLive();
-    else this.openLegacy();
+    if (this.link.transport === 'tabula' && this.link.party) {
+      try { await this.openLive(); } catch (e) {
+        this.liveError = `Could not reach the live table: ${this.why(e)}. You can try again by reloading, or use the old channel meanwhile.`;
+        this.link = { ...this.link, transport: 'mqtt' };
+        this.openLegacy();
+      }
+    } else this.openLegacy();
     this.refreshRows();
   }
 
@@ -180,12 +188,13 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   async startLive() {
     if (!this.book) return;
     this.busy = 'Creating the live table…';
+    this.liveError = '';
     try {
       this.link = await this.liveSvc.link(this.party, this.book);
       await this.openLive();
       this.sb.open('The live table is on: players see changes at once, and everything is kept.', 'OK', { duration: 5000 });
     } catch (e) {
-      this.sb.open(`Could not start the live table: ${this.why(e)}`, 'OK', { duration: 8000 });
+      this.liveError = `Could not start the live table: ${this.why(e)}`;
     } finally {
       this.busy = '';
       this.refreshRows();
@@ -333,7 +342,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       const line = describe(e, this.names, live.byId);
       if (!line) continue;
       const state = this.rolled(e, s) || stateFor(e, s.seat, live.receipts, live.decisions);
-      return { text: `${state}: ${line.text}`, state };
+      return { text: `${STATE_LABEL[state]}: ${line.text}`, state };
     }
     return null;
   }
@@ -444,11 +453,28 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** What the send button still needs, in words (shown under it while it is greyed out). */
+  get missing(): string {
+    if (this.busy) return '';
+    if (!this.seats.length) return 'Nobody sits at this table yet.';
+    if (this.ready) return '';
+    switch (this.action) {
+      case 'change': case 'xp': return 'Choose how much to add (or take away with −).';
+      case 'give': case 'take': return this.what === 'item' ? 'Write the item\'s name.' : 'Choose how many.';
+      case 'handout': return 'Write a title and a text.';
+      case 'message': return 'Write the message.';
+      default: return '';
+    }
+  }
+
   async send() {
     if (!this.ready || !this.book) return;
     this.busy = 'Sending…';
+    const what = this.preview;
     try {
       if (this.tabula) await this.sendLive(); else this.sendLegacy();
+      this.sb.open(`Sent: ${what}`, 'OK', { duration: 3000 });
+      this.amount = 1;
       if (this.action === 'message' || this.action === 'handout') this.text = '';
       if (this.action === 'handout') this.title = '';
       this.reason = '';

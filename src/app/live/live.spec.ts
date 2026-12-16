@@ -185,6 +185,6 @@ describe('the timeline', () => {
     const p = entry({ type: 'event.raise', mode: 'propose', from: ana, body: { event: 'request', effects: [] } });
     expect(stateFor(p, 's1', receipts, decisions)).toBe('waiting');
     decisions.set(p.id, { type: 'reject' });
-    expect(stateFor(p, 's1', receipts, decisions)).toBe('refused');
+    expect(stateFor(p, 's1', receipts, decisions)).toBe('declined');
   });
 });

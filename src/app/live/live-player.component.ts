@@ -286,6 +286,13 @@ export class LivePlayerComponent implements OnDestroy {
     }
   }
 
+  /** The number this sheet adds to a roll, as the button shows it ("+5"). */
+  bonusOf(c: Card): string {
+    if (!c.slot || !this.book || !/\+$/.test(c.slot.dice || '')) return '';
+    const n = this.book.rollNumber(this.char.getData(), c.slot);
+    return ` (${n >= 0 ? '+' : ''}${n})`;
+  }
+
   resultOf(c: Card): string {
     const b = c.answered?.body;
     if (!b) return '';

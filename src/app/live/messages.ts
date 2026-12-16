@@ -12,7 +12,7 @@ export interface Names {
   master: string;
 }
 
-export type State = 'sent' | 'seen' | 'applied' | 'refused' | 'disputed' | 'waiting' | 'accepted' | 'rolled';
+export type State = 'sent' | 'seen' | 'applied' | 'refused' | 'disputed' | 'waiting' | 'accepted' | 'declined' | 'rolled';
 
 export interface Line {
   id: string;
@@ -113,7 +113,7 @@ export function stateFor(e: any, seat: string, receipts: Map<string, Map<string,
     const d = decisions.get(e.id);
     if (!d) return 'waiting';
     if (d.type === 'accept') return receipts.get(e.id)?.get(`seat:${seat}`) === 'applied' ? 'applied' : 'accepted';
-    return 'refused';
+    return 'declined';
   }
   const r = receipts.get(e.id)?.get(`seat:${seat}`);
   if (r) return r as State;
@@ -122,8 +122,8 @@ export function stateFor(e: any, seat: string, receipts: Map<string, Map<string,
 
 /** Readable labels of the states (the chips in the grid and the timeline). */
 export const STATE_LABEL: Record<State, string> = {
-  sent: 'sent', seen: 'seen', applied: 'applied', refused: 'refused', disputed: 'disputed',
-  waiting: 'waiting', accepted: 'accepted', rolled: 'rolled',
+  sent: 'sent, not seen yet', seen: 'seen', applied: 'on their sheet', refused: 'their sheet refused it', disputed: 'says it is wrong',
+  waiting: 'waiting for you', accepted: 'accepted', declined: 'you refused it', rolled: 'rolled',
 };
 
 /** Whether an entry asks something of a seat (and so has a per-seat state). */

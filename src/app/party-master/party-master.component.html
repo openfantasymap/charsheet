@@ -17,7 +17,7 @@
           <mat-icon>bolt</mat-icon> Start the live table
         </button>
         <button mat-button *ngIf="tabula" (click)="switchTo('mqtt')" [disabled]="!!busy"
-          matTooltip="The old channel: changes, rolls and messages only, nothing kept">Use the legacy channel</button>
+          matTooltip="Back to the old channel: changes, rolls and messages only, nothing kept">Old channel</button>
         <button mat-icon-button (click)="showJoinLink()" matTooltip="Invite players: their join link as a QR code" aria-label="Invite players">
           <mat-icon>qr_code_2</mat-icon>
         </button>
@@ -35,6 +35,8 @@
     <p class="live-hint" *ngIf="tabula && !seats.length">Nobody sits at this table yet: share the join link (the QR button above).</p>
     <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">Loading the sheets…</p>
     <div class="live-busy" *ngIf="busy" role="status">{{ busy }}</div>
+    <p class="live-hint live-problem" *ngIf="liveError" role="alert">{{ liveError }}
+      <button mat-button type="button" (click)="liveError = ''">Dismiss</button></p>
 
     <!-- The action bar: what, to whom, how much; the button says the whole message. -->
     <section class="live-bar" aria-label="Send something to the table">
@@ -63,7 +65,7 @@
               </optgroup>
             </select>
           </label>
-          <div class="live-field live-amount"><span>By</span>
+          <div class="live-field live-amount"><span>Add (− to take away)</span>
             <div class="live-stepper">
               <button type="button" (click)="amount = amount - 1" aria-label="One less">−</button>
               <input type="number" [(ngModel)]="amount" name="amount" aria-label="Amount">
@@ -78,7 +80,7 @@
               <option *ngFor="let s of slotList" [value]="s.id">{{ s.label }}</option>
             </select>
           </label>
-          <div class="live-field live-amount"><span>By</span>
+          <div class="live-field live-amount"><span>Add (− to take away)</span>
             <div class="live-stepper">
               <button type="button" (click)="amount = amount - 1" aria-label="One less">−</button>
               <input type="number" [(ngModel)]="amount" name="xpamount" aria-label="Amount">
@@ -152,13 +154,14 @@
 
       <div class="live-row" *ngIf="action !== 'message' && action !== 'handout'">
         <label class="live-field live-wide"><span>Why (they see it)</span>
-          <input [(ngModel)]="reason" name="reason" placeholder="the explosion" maxlength="400">
+          <input [(ngModel)]="reason" name="reason" placeholder="optional, e.g. the explosion" maxlength="400">
         </label>
       </div>
 
       <button mat-flat-button color="primary" class="live-send" type="button" [disabled]="!ready" (click)="send()">
         <mat-icon>send</mat-icon> {{ preview || 'Send' }}
       </button>
+      <p class="live-hint" *ngIf="missing">{{ missing }}</p>
     </section>
 
     <!-- The players' requests: changes they made to slots you control. -->
@@ -191,7 +194,7 @@
             <div><b>{{ l.who }}</b> {{ l.text }}</div>
             <div class="live-why" *ngIf="l.detail">{{ l.detail }}</div>
             <div class="live-states">
-              <span *ngFor="let s of statesOf(l)" class="live-state live-state-{{ s.state }}">{{ s.name }}: {{ s.state }}</span>
+              <span *ngFor="let s of statesOf(l)" class="live-state live-state-{{ s.state }}">{{ s.name }}: {{ label[s.state] }}</span>
             </div>
           </div>
           <time>{{ l.at | date: 'HH:mm' }}</time>
