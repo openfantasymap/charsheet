@@ -729,3 +729,9 @@
     .sheet-portrait img{
       max-width: 120px;
     }
+/* ---------------------------------------------------------------- AOTM: the portrait is the
+   character's picture; the clan's symbol (line art) sits by the clan, hidden while it has none. */
+.clan-icon { width: 28px; height: 28px; margin-left: 6px; flex: 0 0 28px; }
+.clan-icon img { width: 28px; height: 28px; object-fit: contain; }
+.clan-icon img.sheet-portrait-placeholder { display: none; }
+.sheet-portrait .photo img { width: 100%; height: auto; object-fit: cover; }

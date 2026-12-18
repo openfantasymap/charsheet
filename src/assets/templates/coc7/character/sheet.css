@@ -2,7 +2,7 @@
 .coc-sheet {
   --coc-ink: #1d201c; --coc-ink-2: #535a52; --coc-accent: #2e4a3b; --coc-alert: #8a2b1f;
   --coc-line: #c9cfc4; --coc-paper: #fbfaf5; --coc-box: #ffffff; --coc-wash: #e8eee7;
-  --coc-on-accent: #ffffff; --coc-chip: #ffffff; --coc-chip-line: var(--coc-line); --coc-photo: sepia(.25);
+  --coc-on-accent: #ffffff; --coc-chip: #ffffff; --coc-chip-line: var(--coc-line);
   max-width: 1000px; margin: 0 auto; padding: 12px 14px 40px; color: var(--coc-ink); background: var(--coc-paper);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
 }
@@ -13,7 +13,7 @@
 
 .coc-head { display: flex; gap: 14px; align-items: flex-start; }
 .coc-portrait { flex: 0 0 88px; width: 88px; height: 104px; border: 1px solid var(--coc-line); overflow: hidden; background: var(--coc-wash); }
-.coc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; filter: var(--coc-photo); }
+.coc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .coc-who { min-width: 0; flex: 1; }
 .coc-kicker { margin: 0; font: 700 11px/1 "Courier New", Courier, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--coc-alert); }
 .coc-name { margin: 2px 0 6px; font: 700 26px/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
@@ -81,6 +81,6 @@
   :scope.sheet-dark .coc-sheet {
     --coc-ink: #e6e9e3; --coc-ink-2: #aeb8ab; --coc-accent: #8fc8a5; --coc-alert: #f0907d;
     --coc-line: #3f4b42; --coc-paper: #181b18; --coc-box: #202420; --coc-wash: #26302a;
-    --coc-on-accent: #141714; --coc-chip: #202420; --coc-chip-line: #7d8a7f; --coc-photo: sepia(.25) brightness(.85);
+    --coc-on-accent: #141714; --coc-chip: #202420; --coc-chip-line: #7d8a7f;
   }
 }

@@ -41,6 +41,11 @@ export class ImagefieldComponent {
     this.alt = typeof name === 'string' && name.trim() ? name.trim() : '';
   }
 
+  /** The "no portrait" card is line art (the dark sheets turn it over); a portrait never is. */
+  get placeholder(): boolean {
+    return this.value === PORTRAIT_PLACEHOLDER;
+  }
+
   /** A path that 404s (or answers with the app's HTML) shows the placeholder instead. */
   broken() {
     if (this.value !== PORTRAIT_PLACEHOLDER) this.value = PORTRAIT_PLACEHOLDER;

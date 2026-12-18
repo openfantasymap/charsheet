@@ -2140,3 +2140,12 @@
   :scope.sheet-auto-dark .go_scheda_epilogo_container .indicator { border-color: #000; }
   :scope.sheet-auto-dark .go_scheda_epilogo_container .indicator.full { background-color: #000; }
 }
+
+/* AOTM: the character's portrait, above the name. */
+.go-portrait { display: block; width: 112px; margin: 24px auto -48px; position: relative; z-index: 1; }
+.go-portrait img { width: 112px; height: 112px; object-fit: cover; border-radius: 50%; border: 3px solid #2eb6ce; }
+/* AOTM: inside the folder the sheet is a page, not a full-screen layer, on phones too (it was
+   `position: fixed` there: it covered the app in light, and folded to nothing in dark). */
+@media (max-width: 766px) {
+  .go_scheda { position: relative; height: auto; z-index: auto; }
+}

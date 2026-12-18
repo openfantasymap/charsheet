@@ -51,7 +51,10 @@
   </section>
 
   <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable" [class.folder-dark]="folderDark">
-    <div class="{{ charId }}" id="rollcontainer" [class.sheet-dark]="sheetClass === 'sheet-dark'" [class.sheet-auto-dark]="sheetClass === 'sheet-auto-dark'" [innerHtml]="content"></div>
+    <div class="sheet-stage" #stage [class.sheet-night]="nightLens">
+      <div class="{{ charId }}" id="rollcontainer" #sheet [class.sheet-dark]="sheetClass === 'sheet-dark'" [class.sheet-auto-dark]="sheetClass === 'sheet-auto-dark'" [innerHtml]="content"></div>
+      <div class="sheet-night-lens" #lens aria-hidden="true"></div>
+    </div>
   </div>
 
   <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">

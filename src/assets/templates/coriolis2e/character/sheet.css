@@ -86,3 +86,6 @@
     }
   }
   
+/* AOTM: the character's portrait, in the header. */
+.cor-portrait { display: block; width: 120px; max-width: 40vw; margin: 0 auto; }
+.cor-portrait img { width: 100%; height: auto; border-radius: 4px; }

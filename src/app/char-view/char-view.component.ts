@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, Inject, Injector, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Inject, Injector, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,6 +23,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemsService } from '../systems.service';
 import { SHEET_THEMES, SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeService } from '../theme.service';
+import { NightLens } from '../sheet-night';
 
 const PING_MS = 5000;
 
@@ -38,7 +39,7 @@ const PING_MS = 5000;
   imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent],
   templateUrl: './char-view.component.html',
 })
-export class CharViewComponent implements OnInit, OnDestroy {
+export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   charId?: string | null;
   partyId?: string | null;
   party: any;
@@ -59,6 +60,13 @@ export class CharViewComponent implements OnInit, OnDestroy {
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
   @ViewChild(LivePlayerComponent) livePlayer?: LivePlayerComponent;
+  @ViewChild('sheet') sheetEl?: ElementRef<HTMLElement>;
+  @ViewChild('lens') lensEl?: ElementRef<HTMLElement>;
+  /** The generic dark pass's lens (sheet-night.ts), while the sheet takes it. */
+  private lens?: NightLens;
+  private lensFor?: HTMLElement;
+  /** Whether this browser draws the lens (else the stylesheet's filter fallback). */
+  private readonly lensSupported = NightLens.supported();
   private liveStarted = false;
 
   private styleElement?: HTMLStyleElement;
@@ -276,6 +284,27 @@ export class CharViewComponent implements OnInit, OnDestroy {
     return sheetDarkClass(this.theme.sheetDark(), this.darkMode);
   }
 
+  /** The lens is on: the generic dark pass, in a browser that can draw it. */
+  get nightLens(): boolean {
+    return this.lensSupported && this.sheetClass === 'sheet-auto-dark';
+  }
+
+  /** Starts or stops the lens's holes over the sheet's pictures as the sheet and the setting change. */
+  ngAfterViewChecked() {
+    const sheet = this.sheetEl?.nativeElement;
+    const want = this.nightLens && !!sheet && !!this.lensEl;
+    if (want && this.lensFor !== sheet) {
+      this.lens?.stop();
+      this.lens = new NightLens(sheet!, this.lensEl!.nativeElement);
+      this.lensFor = sheet;
+      this.lens.start();
+    } else if (!want && this.lens) {
+      this.lens.stop();
+      this.lens = undefined;
+      this.lensFor = undefined;
+    }
+  }
+
   /** The folder frame goes dark with the sheet (and with the readable list of a sheetless system). */
   get folderDark(): boolean {
     return this.theme.sheetDark() && (this.missing || this.darkMode !== 'off');
@@ -312,6 +341,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.lens?.stop();
     this.char.flush();
     this.char.readOnly = false;
     this.destroy$.next();

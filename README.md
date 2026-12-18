@@ -125,15 +125,22 @@ Each system says how its sheet goes dark in `rules.json` → `sheetDark`:
 - `"tuned"`: `#rollcontainer` gets `.sheet-dark`, and the sheet's own `sheet.css` redefines its
   palette (its variables, textures, accents) under `:scope.sheet-dark` inside `@media screen`
   (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, drukmahora);
-- `"auto"`: `.sheet-auto-dark`, the generic pass in `src/styles/_sheet-dark.scss` (the sheet turned
-  over with `filter: invert(1) hue-rotate(180deg) contrast(.86)`, photos and portraits turned back,
-  line art left turned); a sheet may add small fixes under `:scope.sheet-auto-dark` (armakitten,
-  coriolis2e, greenoaks, vtm5);
+- `"auto"`: `.sheet-auto-dark`, the generic pass in `src/styles/_sheet-dark.scss` and
+  `src/app/sheet-night.ts`: the sheet itself is not filtered; a lens over it
+  (`backdrop-filter: invert(1) hue-rotate(180deg) contrast(.86)`) turns its paper over, with a hole
+  over every character picture (`img`, `picture`, `video`, `canvas`, `iframe`, `.sheet-photo`,
+  `.keep-colors`, a CSS background sized to cover or contain), whatever its file name, so photos
+  and portraits are never filtered. Only line art marked `.sheet-line-art` (and the portrait
+  placeholder, which `charsheet-image` marks) turns over with the page. A sheet may add small fixes
+  under `:scope.sheet-auto-dark` (coriolis2e, greenoaks, vtm5). Browsers without
+  `backdrop-filter` get the old filter with pictures turned back;
 - `"off"` or nothing: the sheet stays on paper, in its light folder (the ⋮ menu says so).
 
 The folder frame goes dark with the sheet (`.folder-dark`). Printing keeps the paper look (all dark
 rules are `@media screen`). `src/app/sheet-theme.spec.ts` checks every system's setting and that
-its dark rules stay under the class and on screens.
+its dark rules stay under the class and on screens; that no sheet filters a portrait or photo, and
+that the generic pass's logos and icons are marked line art. Tuned sheets never filter portraits
+either.
 
 **Systems.** `node scripts/gen-systems.mjs` writes `src/assets/templates/systems.json` (names,
 tiles, which sheet types exist, guided creation, external builders), which "New character",

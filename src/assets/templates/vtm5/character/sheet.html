@@ -1,11 +1,11 @@
 <div class="container">
     <div class="logo">
-    <img src="/assets/templates/vtm5/icon_wide.png">
+    <img class="sheet-line-art" src="/assets/templates/vtm5/icon_wide.png" alt="Vampire: the Masquerade">
 </div>
     <section class="sheet-header">
         <div class="flexrow">
             <div class="sheet-portrait">
-                <charsheet-image class="photo" field="clan" pattern="/assets/templates/vtm5/assets/clanIcons/{{field}}.webp" title="Character"></charsheet-image>
+                <charsheet-image class="photo" field="img" title="Character"></charsheet-image>
             </div>
             <div class="flexrow">
 
@@ -29,6 +29,7 @@
                     <div class="row flexrow">
                         <label>Clan :</label>
                         <charsheet-field field="clan"></charsheet-field>
+                        <charsheet-image class="clan-icon sheet-line-art" field="clan" pattern="/assets/templates/vtm5/assets/clanIcons/{{field}}.webp" title="Clan"></charsheet-image>
                     </div>
                     <div class="row flexrow">
                         <label>Ambition :</label>
@@ -116,7 +117,7 @@
                     <template id="disctemplate">
                         <div class="flexrow">
                             <div style="max-width:30px; height: 25px;" title="{{discipline}}">
-                                <img src="/assets/templates/vtm5/assets/Rombo_Disciplines/rombo_{{discipline}}.svg" />
+                                <img class="sheet-line-art" src="/assets/templates/vtm5/assets/Rombo_Disciplines/rombo_{{discipline}}.svg" alt="" />
                             </div>
                             <div>
                                 <h2>{{name}}<charsheet-boxed interactive="false" value="{{level}}" minvalue="0" maxvalue="5"></charsheet-boxed></h2>
