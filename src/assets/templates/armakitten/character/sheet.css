@@ -1,86 +1,92 @@
-* {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-  }
-  #i4ay{
-    background-repeat:repeat;
-    background-position:left top;
-    background-attachment:scroll;
-    background-size:auto;
-    background-image:linear-gradient(#ffffff 0%, #ffffff 100%);
-  }
-  .gjs-row{
-    display:flex;
-    justify-content:flex-start;
-    align-items:stretch;
-    flex-wrap:nowrap;
-    padding:10px;
-  }
-  .gjs-cell{
-    min-height:75px;
-    flex-grow:1;
-    flex-basis:100%;
-  }
-  #ily1k{
-    padding:10px;
-  }
-  #id4i{
-    text-align:center;
-  }
-  #i6a7m{
-    color:black;
-    width: 128px;
-  }
-  #segno{
-    box-shadow:unset;
-  }
-  @keyframes fadeEffect{
-    from{
-      opacity:0;
-    }
-    to{
-      opacity:1;
-    }
-  }
-  @media (max-width: 768px){
-    .gjs-row{
-      flex-wrap:wrap;
-    }
-  }
-  
-  .section {
-    border-top: 2px solid #430656;
-    padding: 0;
-    margin: 0;
-  }
+/* ArmaKitten: an AOTM layout for the F.U.S.A. agent profile (the purple of its seal, a lilac band
+   for the sections, an ID card with the agent's photo). 390 px and up. */
+.ak-sheet {
+  --ak-ink: #221a29; --ak-ink-2: #5b4c66; --ak-accent: #4a1660; --ak-band: #efe1f5; --ak-line: #d8c8e0;
+  --ak-paper: #fcf9fd; --ak-box: #ffffff; --ak-on-accent: #ffffff; --ak-seal: transparent; --ak-shadow: rgba(60, 20, 80, .18);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--ak-ink); background: var(--ak-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+.ak-sheet h3 { margin: 22px 0 10px; padding: 6px 12px; border-radius: 0 0 0 16px; background: var(--ak-band); color: var(--ak-accent);
+  border-top: 2px solid var(--ak-accent); font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
+.ak-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--ak-ink-2); }
+.ak-hint { display: block; margin-top: 2px; font: 400 13px/1.3 system-ui, sans-serif; color: var(--ak-ink-2); }
+.ak-label { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ak-ink-2); }
+.ak-of { color: var(--ak-ink-2); margin: 0 3px; }
 
-  .section h1{
-    background-color: #e6ccef;
-    border-bottom-left-radius: 20px8;
-    color:#430656;
-    text-transform: capitalize;
-    padding-left:20px;
-  }
+/* Head: the seal (line art on its own disc), the office, the document. */
+.ak-head { display: flex; align-items: center; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--ak-accent); }
+.ak-seal { flex: 0 0 auto; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--ak-seal); }
+.ak-seal img { width: 88px; height: auto; display: block; }
+.ak-org p { margin: 0; }
+.ak-org-name { font: 800 17px/1.2 system-ui, sans-serif; color: var(--ak-accent); }
+.ak-org-unit { font-size: 14px; color: var(--ak-ink-2); }
+.ak-doc { margin: 6px 0 0; font: 800 13px/1 ui-monospace, Consolas, "Courier New", monospace; letter-spacing: .3em; text-transform: uppercase; }
 
-  .picture{
-    width:40vh;
-    height: 40vh;
-    display: block;
-    border: 2px solid #430656;
-    background-color: white;
-    position: absolute;
-    left: 50%;
-    top: 250px;
-    transform: rotate(11deg);
-    box-shadow: 8px 8px 8px gray;
-    background-image: url('https://images.unsplash.com/photo-1573865526739-10659fec78a5?q=80&w=1315&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-    background-size: cover;
-  }
-/* ---------------------------------------------------------------- AOTM: the generic dark pass
-   (rules.json sheetDark "auto"). The cat's photo is a CSS background: it is turned back like the
-   sheets' pictures (see styles/_sheet-dark.scss), its shadow with it. */
+/* The ID card: photo (never filtered) and the agent's data. */
+.ak-id { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; margin-top: 16px; align-items: start; }
+.ak-photo { margin: 6px 0 0; padding: 8px 8px 6px; background: var(--ak-box); border: 1px solid var(--ak-line); box-shadow: 4px 5px 10px var(--ak-shadow); transform: rotate(-2.5deg); }
+.ak-photo charsheet-image, .ak-photo img { display: block; width: 100%; }
+.ak-photo img { aspect-ratio: 4 / 5; object-fit: cover; }
+.ak-photo figcaption { margin-top: 4px; text-align: center; font: 600 12px/1.2 system-ui, sans-serif; color: var(--ak-ink-2); }
+.ak-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0; }
+.ak-data div { border-bottom: 1px solid var(--ak-line); padding-bottom: 4px; min-width: 0; }
+.ak-data .ak-wide { grid-column: 1 / -1; }
+.ak-data dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ak-ink-2); }
+.ak-data dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; min-height: 1.3em; }
+.ak-data .ak-name { font: 800 24px/1.15 system-ui, sans-serif; color: var(--ak-accent); }
+
+.ak-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.ak-box { border: 1px solid var(--ak-line); border-radius: 8px; padding: 6px 12px 8px; background: var(--ak-box); }
+.ak-big { font: 800 24px/1.15 system-ui, sans-serif; }
+
+/* The roll: one attribute and one discipline, picked like radio buttons. */
+.ak-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ak-col { min-width: 0; }
+.ak-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--ak-line); }
+.ak-stat .togglable { flex: 1; }
+.ak-stat .checkmark { display: block; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; color: var(--ak-ink); border: 1px solid transparent; }
+.ak-stat .checkmark::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; border: 2px solid var(--ak-accent); vertical-align: -1px; }
+.ak-stat .checkmark.checked { background: var(--ak-band); border-color: var(--ak-accent); color: var(--ak-accent); }
+.ak-stat .checkmark.checked::before { background: var(--ak-accent); box-shadow: inset 0 0 0 2px var(--ak-band); }
+.ak-stat .checkmark:focus-visible { outline: 2px solid var(--ak-accent); outline-offset: 2px; }
+.ak-val { font: 800 20px/1 system-ui, sans-serif; min-width: 2.2em; text-align: right; }
+.ak-go { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.ak-chip { border: 1px solid var(--ak-line); border-radius: 8px; padding: 5px 10px; background: var(--ak-box); font-weight: 700; }
+.ak-chip small { display: block; font: 400 11px/1.3 system-ui, sans-serif; color: var(--ak-ink-2); }
+.ak-rollbtn { display: block; padding: 12px; border-radius: 8px; text-align: center; cursor: pointer; font: 800 16px/1 system-ui, sans-serif;
+  background: var(--ak-accent); color: var(--ak-on-accent); }
+.ak-rollbtn::before { content: "\2684"; margin-right: 8px; }
+.ak-rollbtn:hover { filter: brightness(1.12); }
+
+.ak-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 20px; }
+.ak-sheet .item .name { padding: 4px 0; border-bottom: 1px dashed var(--ak-line); }
+.ak-notes { margin: 0; white-space: pre-wrap; }
+
+@media (max-width: 760px) {
+  .ak-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ak-go { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .ak-sheet { padding: 10px 10px 32px; font-size: 14px; }
+  .ak-head { gap: 10px; }
+  .ak-seal { width: 72px; height: 72px; }
+  .ak-seal img { width: 66px; }
+  .ak-org-name { font-size: 15px; }
+  .ak-id { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+  .ak-data { grid-template-columns: 1fr; }
+  .ak-data .ak-name { font-size: 20px; }
+  .ak-pick { grid-template-columns: 1fr; }
+  .ak-tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ak-box { padding: 6px 8px; }
+  .ak-big { font-size: 20px; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The profile at night: plum-black paper, the seal's purple lit to lilac, the seal on a pale disc
+   so the line art keeps its colours. The light values above stay for paper and print. */
 @media screen {
-  :scope.sheet-auto-dark .picture { filter: contrast(1.1628) hue-rotate(180deg) invert(1); box-shadow: 8px 8px 12px rgba(0, 0, 0, .25); }
+  :scope.sheet-dark .ak-sheet {
+    --ak-ink: #f1e8f6; --ak-ink-2: #c3b0cf; --ak-accent: #dcaef0; --ak-band: #2f2139; --ak-line: #4a3a56;
+    --ak-paper: #17121c; --ak-box: #211a28; --ak-on-accent: #1c0f24; --ak-seal: #f3e9f8; --ak-shadow: rgba(0, 0, 0, .5);
+  }
 }

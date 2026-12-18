@@ -1,0 +1,199 @@
+{
+ "tabula": {},
+ "slots": [
+  {
+   "id": "tracks.stress",
+   "label": "Stress",
+   "kind": "counter",
+   "group": "Tracce",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "foundry": "system.stress.value",
+    "aotm": "system.stress.value"
+   },
+   "maxAt": {
+    "foundry": "system.stress.max",
+    "aotm": "system.stress.max"
+   }
+  },
+  {
+   "id": "tracks.determination",
+   "label": "Determinazione",
+   "kind": "track",
+   "group": "Tracce",
+   "min": 0,
+   "max": 3,
+   "control": "master",
+   "at": {
+    "foundry": "system.determination.value",
+    "aotm": "system.determination.value"
+   }
+  },
+  {
+   "id": "values.reputation",
+   "label": "Reputazione",
+   "kind": "value",
+   "type": "number",
+   "group": "Agente",
+   "control": "master",
+   "at": {
+    "foundry": "system.reputation",
+    "aotm": "system.reputation"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Equipaggiamento",
+   "kind": "list",
+   "group": "Oggetti",
+   "control": "master",
+   "at": {
+    "foundry": {
+     "array": "items",
+     "type": "item",
+     "name": "name",
+     "qty": "system.quantity"
+    },
+    "aotm": {
+     "array": "items",
+     "type": "item",
+     "name": "name",
+     "qty": "system.quantity"
+    }
+   }
+  },
+  {
+   "id": "roll.control",
+   "label": "Controllo",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.control.value",
+    "aotm": "system.attributes.control.value"
+   }
+  },
+  {
+   "id": "roll.daring",
+   "label": "Audacia",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.daring.value",
+    "aotm": "system.attributes.daring.value"
+   }
+  },
+  {
+   "id": "roll.fitness",
+   "label": "Forma fisica",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.fitness.value",
+    "aotm": "system.attributes.fitness.value"
+   }
+  },
+  {
+   "id": "roll.insight",
+   "label": "Intuito",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.insight.value",
+    "aotm": "system.attributes.insight.value"
+   }
+  },
+  {
+   "id": "roll.presence",
+   "label": "Presenza",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.presence.value",
+    "aotm": "system.attributes.presence.value"
+   }
+  },
+  {
+   "id": "roll.reason",
+   "label": "Ragione",
+   "kind": "rollable",
+   "group": "Attributi",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.attributes.reason.value",
+    "aotm": "system.attributes.reason.value"
+   }
+  },
+  {
+   "id": "roll.command",
+   "label": "Comando",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.command.value",
+    "aotm": "system.disciplines.command.value"
+   }
+  },
+  {
+   "id": "roll.conn",
+   "label": "Guida",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.conn.value",
+    "aotm": "system.disciplines.conn.value"
+   }
+  },
+  {
+   "id": "roll.security",
+   "label": "Sicurezza",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.security.value",
+    "aotm": "system.disciplines.security.value"
+   }
+  },
+  {
+   "id": "roll.engineering",
+   "label": "Ingegneria",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.engineering.value",
+    "aotm": "system.disciplines.engineering.value"
+   }
+  },
+  {
+   "id": "roll.science",
+   "label": "Scienza",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.science.value",
+    "aotm": "system.disciplines.science.value"
+   }
+  },
+  {
+   "id": "roll.medicine",
+   "label": "Medicina",
+   "kind": "rollable",
+   "group": "Discipline",
+   "dice": "2d20<=",
+   "at": {
+    "foundry": "system.disciplines.medicine.value",
+    "aotm": "system.disciplines.medicine.value"
+   }
+  }
+ ]
+}

@@ -1,61 +1,69 @@
-<body id="i4ay">
-    <div class="gjs-row" id="iti7">
-      <div class="gjs-cell" id="ivpo">
-        <div class="gjs-row" id="ihoa">
-            <div class="gjs-cell" id="id4i">
-              <img id="i6a7m" src="/assets/templates/armakitten/FUSA_logo.png"/>
-            </div>
-          <div class="gjs-cell">
-            <div id="ily1k">
-                <span style="font-weight: bolder;">Felini Uniti per la Supremazia e l'Armakitten</span>
-              <br/>Sezione Risorse Feline
-              <br/>PROFILO AGENTE
-              <br/>
-              <br/>
-            </div>
-          </div>
-          <div class="gjs-cell" id="ieh9m">
-          </div>
-        </div>
-      </div>
+<div class="ak-sheet">
+  <header class="ak-head">
+    <span class="ak-seal"><img class="sheet-line-art" src="/assets/templates/armakitten/FUSA_logo.png" alt="F.U.S.A."></span>
+    <div class="ak-org">
+      <p class="ak-org-name">Felini Uniti per la Supremazia e l’Armakitten</p>
+      <p class="ak-org-unit">Sezione Risorse Feline</p>
+      <h2 class="ak-doc">Profilo agente</h2>
     </div>
-    <div class="gjs-row section" id="i6qjh">
-      <div class="gjs-cell">
-          <h1>Dati</h1>
-          <div class="gjs-row" id="i0lmn">
-          <div>Nome Agente:&nbsp;</div><charsheet-field field="name"></charsheet-field>
-      </div>
-      <div class="gjs-row" id="i0lmn">
-      <div>età:&nbsp;</div><charsheet-field field="age"></charsheet-field>
-  </div>
-  <div class="gjs-row" id="i0lmn">
-  <div>colore:&nbsp;</div><charsheet-field field="color"></charsheet-field>
-</div>
-</div>
-</div>
-    <div class="gjs-row section" id="iuafn">
-      <div class="gjs-cell">
-        <h1>CATS</h1>
-        <div class="gjs-row" id="i0lmn">
-          <div class="gjs-cell">
-            <charsheet-rollable field="name" roll="3d6">
-              <charsheet-field field="name"></charsheet-field>
-            </charsheet-rollable>
-          </div>
-        </div>
-          <div class="gjs-cell" id="ibbzx">
-            <h1>Segno</h1>
-          </div>
-      </div>
-      <div class="gjs-cell">
-      </div>
-    </div>
-    <div id="segno" title="Segno" class="gjs-row section">
-      <div class="gjs-cell" id="ienhb">
-        <div class="picture">
+  </header>
 
-        </div>
+  <section class="ak-id" aria-label="Dati dell’agente">
+    <figure class="ak-photo"><charsheet-image field="img"></charsheet-image><figcaption>Segni particolari</figcaption></figure>
+    <dl class="ak-data">
+      <div class="ak-wide"><dt>Nome agente</dt><dd class="ak-name"><charsheet-field field="name"></charsheet-field></dd></div>
+      <div><dt>Età</dt><dd><charsheet-field field="system.age"></charsheet-field></dd></div>
+      <div><dt>Colore del manto</dt><dd><charsheet-field field="system.color"></charsheet-field></dd></div>
+      <div><dt>Specie</dt><dd><charsheet-field field="system.species"></charsheet-field></dd></div>
+      <div><dt>Incarico</dt><dd><charsheet-field field="system.assignment"></charsheet-field></dd></div>
+      <div><dt>Ambiente</dt><dd><charsheet-field field="system.environment"></charsheet-field></dd></div>
+      <div><dt>Educazione</dt><dd><charsheet-field field="system.upbringing"></charsheet-field></dd></div>
+      <div class="ak-wide"><dt>Tratti</dt><dd><charsheet-field field="system.traits"></charsheet-field></dd></div>
+    </dl>
+  </section>
+
+  <section class="ak-tracks" aria-label="Tracce">
+    <div class="ak-box"><span class="ak-label">Stress</span><div class="ak-big"><charsheet-field field="system.stress.value"></charsheet-field><span class="ak-of">/</span><charsheet-field field="system.stress.max"></charsheet-field></div></div>
+    <div class="ak-box"><span class="ak-label">Determinazione</span><div class="ak-big"><charsheet-field field="system.determination.value"></charsheet-field><span class="ak-of">/</span>3</div></div>
+    <div class="ak-box"><span class="ak-label">Reputazione</span><div class="ak-big"><charsheet-field field="system.reputation"></charsheet-field></div></div>
+  </section>
+
+  <section aria-labelledby="ak-roll-h">
+    <h3 id="ak-roll-h">Tiro <small class="ak-hint">scegli un attributo e una disciplina, poi tira 2d20: ogni dado pari o sotto la somma è un successo, un 1 ne vale due, un 20 è una complicazione</small></h3>
+    <div class="ak-pick">
+      <div class="ak-col" role="radiogroup" aria-labelledby="ak-at-h">
+        <h4 id="ak-at-h">Attributi</h4>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.control.selected" label="Controllo"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.control.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.daring.selected" label="Audacia"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.daring.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.fitness.selected" label="Forma fisica"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.fitness.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.insight.selected" label="Intuito"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.insight.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.presence.selected" label="Presenza"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.presence.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-attribute" field="system.attributes.reason.selected" label="Ragione"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.attributes.reason.value"></charsheet-field></span></div>
+      </div>
+      <div class="ak-col" role="radiogroup" aria-labelledby="ak-di-h">
+        <h4 id="ak-di-h">Discipline</h4>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.command.selected" label="Comando"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.command.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.conn.selected" label="Guida"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.conn.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.security.selected" label="Sicurezza"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.security.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.engineering.selected" label="Ingegneria"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.engineering.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.science.selected" label="Scienza"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.science.value"></charsheet-field></span></div>
+        <div class="ak-stat"><charsheet-toggle group="ak-discipline" field="system.disciplines.medicine.selected" label="Medicina"></charsheet-toggle><span class="ak-val"><charsheet-field field="system.disciplines.medicine.value"></charsheet-field></span></div>
+      </div>
+      <div class="ak-col ak-go">
+        <h4>Il tiro</h4>
+        <div class="ak-chip"><span class="ak-label">Difficoltà</span><charsheet-field field="flags.aotm.difficulty"></charsheet-field><small>0–5; 1 se vuota</small></div>
+        <div class="ak-chip"><span class="ak-label">Dadi</span><charsheet-field field="flags.aotm.dice"></charsheet-field><small>2–5 d20 (Slancio, Determinazione, aiuto)</small></div>
+        <charsheet-rollable roll="2d20" field="system.roll.target"><span class="ak-rollbtn">Tira 2d20</span></charsheet-rollable>
       </div>
     </div>
-  </body>
-  <script></script>
+  </section>
+
+  <div class="ak-cols">
+    <section aria-labelledby="ak-val-h"><h3 id="ak-val-h">Valori</h3><charsheet-table field="items.value" namefield="name"></charsheet-table></section>
+    <section aria-labelledby="ak-foc-h"><h3 id="ak-foc-h">Focus</h3><charsheet-table field="items.focus" namefield="name"></charsheet-table></section>
+    <section aria-labelledby="ak-tal-h"><h3 id="ak-tal-h">Talenti</h3><charsheet-table field="items.talent" namefield="name"></charsheet-table></section>
+    <section aria-labelledby="ak-arm-h"><h3 id="ak-arm-h">Armi</h3><charsheet-table field="items.characterweapon" namefield="name"></charsheet-table></section>
+    <section aria-labelledby="ak-eq-h"><h3 id="ak-eq-h">Equipaggiamento</h3><charsheet-table field="items.item" namefield="name"></charsheet-table></section>
+    <section aria-labelledby="ak-note-h"><h3 id="ak-note-h">Note</h3><p class="ak-notes"><charsheet-field field="system.notes"></charsheet-field></p></section>
+  </div>
+</div>
