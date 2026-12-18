@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Star Trek Adventures 1e",
   "base": "Modiphius 2d20",
+  "sheetDark": "tuned",
   "style": {
     "dice": {
       "default": "#eca104",

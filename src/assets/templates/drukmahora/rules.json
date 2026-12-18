@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Drukmahora",
   "base": "Modiphius 2d20",
+  "sheetDark": "tuned",
   "rules": {
     "roll": {
       "default": {

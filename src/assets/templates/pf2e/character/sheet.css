@@ -2,6 +2,7 @@
 .pf2-sheet {
   --pf2-ink: #1f2328; --pf2-ink-2: #4b5560; --pf2-accent: #24506b; --pf2-accent-2: #8a2b1f;
   --pf2-line: #c4cdd4; --pf2-paper: #fbfaf6; --pf2-box: #ffffff;
+  --pf2-on-accent: #ffffff; --pf2-chip: #ffffff; --pf2-chip-line: var(--pf2-line); --pf2-roll: #e7eef2; --pf2-wash: #eef1f3;
   max-width: 980px; margin: 0 auto; padding: 12px 14px 40px; color: var(--pf2-ink); background: var(--pf2-paper);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
 }
@@ -11,7 +12,7 @@
 .pf2-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pf2-ink-2); }
 
 .pf2-head { display: flex; gap: 14px; align-items: flex-start; }
-.pf2-portrait { flex: 0 0 88px; width: 88px; height: 88px; border: 1px solid var(--pf2-line); border-radius: 6px; overflow: hidden; background: #eef1f3; }
+.pf2-portrait { flex: 0 0 88px; width: 88px; height: 88px; border: 1px solid var(--pf2-line); border-radius: 6px; overflow: hidden; background: var(--pf2-wash); }
 .pf2-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf2-who { min-width: 0; flex: 1; }
 .pf2-name { margin: 0 0 6px; font: 700 26px/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
@@ -35,9 +36,9 @@
 .pf2-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-bottom: 1px dotted var(--pf2-line); }
 .pf2-check charsheet-field { font: 700 18px/1 Georgia, serif; min-width: 3ch; text-align: right; }
 .pf2-roll { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 18px; cursor: pointer; user-select: none;
-  background: #e7eef2; color: var(--pf2-accent); font-weight: 600; }
+  background: var(--pf2-roll); color: var(--pf2-accent); font-weight: 600; }
 .pf2-roll::before { content: "\2684"; margin-right: 6px; font-size: 16px; opacity: .8; }
-.pf2-roll:hover { background: var(--pf2-accent); color: #fff; }
+.pf2-roll:hover { background: var(--pf2-accent); color: var(--pf2-on-accent); }
 
 .pf2-tracks { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .pf2-valued { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px 12px; margin: 10px 0; }
@@ -46,14 +47,14 @@
 
 /* The widgets: boxes, chips, lists. */
 .pf2-sheet .charsheet-boxed .title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pf2-ink-2); display: flex; align-items: center; gap: 6px; }
-.pf2-sheet .charsheet-boxed .clear { font-size: 11px; border: 1px solid var(--pf2-line); background: #fff; border-radius: 10px; padding: 2px 8px; cursor: pointer; }
+.pf2-sheet .charsheet-boxed .clear { font-size: 11px; border: 1px solid var(--pf2-chip-line); background: var(--pf2-chip); color: inherit; border-radius: 10px; padding: 2px 8px; cursor: pointer; }
 .pf2-sheet .indicators { display: flex; gap: 6px; margin-top: 4px; }
 .pf2-sheet .indicator { width: 26px; height: 26px; border: 2px solid var(--pf2-accent); border-radius: 50%; cursor: pointer; box-sizing: border-box; }
 .pf2-sheet .indicator.full { background: var(--pf2-accent-2); border-color: var(--pf2-accent-2); }
 .pf2-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pf2-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--pf2-line);
-  border-radius: 17px; background: #fff; cursor: pointer; user-select: none; }
-.pf2-sheet .togglable .checkmark.checked { background: var(--pf2-accent-2); border-color: var(--pf2-accent-2); color: #fff; }
+.pf2-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--pf2-chip-line);
+  border-radius: 17px; background: var(--pf2-chip); cursor: pointer; user-select: none; }
+.pf2-sheet .togglable .checkmark.checked { background: var(--pf2-accent-2); border-color: var(--pf2-accent-2); color: var(--pf2-on-accent); }
 .pf2-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
 .pf2-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
 .pf2-sheet charsheet-table .item { padding: 5px 0; border-bottom: 1px dotted var(--pf2-line); }
@@ -73,4 +74,14 @@
   .pf2-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf2-checks, .pf2-skills { grid-template-columns: 1fr; }
   .pf2-coins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   Pathfinder 2e at night: slate charcoal, the slate-blue rules lit to steel, the red to ember. */
+@media screen {
+  :scope.sheet-dark .pf2-sheet {
+    --pf2-ink: #e8ebee; --pf2-ink-2: #b0b9c1; --pf2-accent: #8fc3e3; --pf2-accent-2: #ef9a85;
+    --pf2-line: #3d4a55; --pf2-paper: #181b1e; --pf2-box: #20252a;
+    --pf2-on-accent: #13171a; --pf2-chip: #20252a; --pf2-chip-line: #8a95a0; --pf2-roll: #1f3240; --pf2-wash: #262d33;
+  }
 }

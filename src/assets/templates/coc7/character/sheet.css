@@ -2,6 +2,7 @@
 .coc-sheet {
   --coc-ink: #1d201c; --coc-ink-2: #535a52; --coc-accent: #2e4a3b; --coc-alert: #8a2b1f;
   --coc-line: #c9cfc4; --coc-paper: #fbfaf5; --coc-box: #ffffff; --coc-wash: #e8eee7;
+  --coc-on-accent: #ffffff; --coc-chip: #ffffff; --coc-chip-line: var(--coc-line); --coc-photo: sepia(.25);
   max-width: 1000px; margin: 0 auto; padding: 12px 14px 40px; color: var(--coc-ink); background: var(--coc-paper);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
 }
@@ -12,7 +13,7 @@
 
 .coc-head { display: flex; gap: 14px; align-items: flex-start; }
 .coc-portrait { flex: 0 0 88px; width: 88px; height: 104px; border: 1px solid var(--coc-line); overflow: hidden; background: var(--coc-wash); }
-.coc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.25); }
+.coc-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; filter: var(--coc-photo); }
 .coc-who { min-width: 0; flex: 1; }
 .coc-kicker { margin: 0; font: 700 11px/1 "Courier New", Courier, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--coc-alert); }
 .coc-name { margin: 2px 0 6px; font: 700 26px/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
@@ -36,7 +37,7 @@
 
 .coc-roll { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; cursor: pointer; user-select: none;
   background: var(--coc-wash); color: var(--coc-accent); font: 700 13px/1.1 "Courier New", Courier, monospace; letter-spacing: .04em; border: 1px solid transparent; }
-.coc-roll:hover { background: var(--coc-accent); color: #fff; }
+.coc-roll:hover { background: var(--coc-accent); color: var(--coc-on-accent); }
 
 .coc-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 18px; }
 .coc-skill { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px dotted var(--coc-line); }
@@ -46,9 +47,9 @@
 .coc-sv { font: 700 18px/1 Georgia, serif; min-width: 3ch; text-align: right; }
 
 .coc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.coc-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--coc-line);
-  background: #fff; cursor: pointer; user-select: none; font-weight: 600; }
-.coc-sheet .togglable .checkmark.checked { background: var(--coc-alert); border-color: var(--coc-alert); color: #fff; }
+.coc-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--coc-chip-line);
+  background: var(--coc-chip); cursor: pointer; user-select: none; font-weight: 600; }
+.coc-sheet .togglable .checkmark.checked { background: var(--coc-alert); border-color: var(--coc-alert); color: var(--coc-on-accent); }
 .coc-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
 
 .coc-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 20px; }
@@ -71,4 +72,15 @@
   .coc-name { font-size: 22px; }
   .coc-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .coc-skills { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The case file at night: green-black paper, the same bottle-green rules lit up, typed labels in
+   pale ink, the alert red warmer. The light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .coc-sheet {
+    --coc-ink: #e6e9e3; --coc-ink-2: #aeb8ab; --coc-accent: #8fc8a5; --coc-alert: #f0907d;
+    --coc-line: #3f4b42; --coc-paper: #181b18; --coc-box: #202420; --coc-wash: #26302a;
+    --coc-on-accent: #141714; --coc-chip: #202420; --coc-chip-line: #7d8a7f; --coc-photo: sepia(.25) brightness(.85);
+  }
 }

@@ -3,6 +3,7 @@
   "id": "pf1e",
   "name": "Pathfinder 1e",
   "base": "d20 (OGL)",
+  "sheetDark": "tuned",
   "derive": "pf1e",
   "style": {
     "dice": {

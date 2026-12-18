@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Scum and Villainy",
   "base": "FitD",
+  "sheetDark": "tuned",
   "style": {
     "dice": {
       "default": "#000000"

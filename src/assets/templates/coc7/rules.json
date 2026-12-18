@@ -3,6 +3,7 @@
   "id": "coc7",
   "name": "Call of Cthulhu 7e",
   "base": "d100 roll-under",
+  "sheetDark": "tuned",
   "derive": "coc7",
   "style": {
     "dice": {

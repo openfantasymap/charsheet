@@ -1,14 +1,19 @@
-.dnd-sheet { padding: 12px 16px 64px; max-width: 760px; margin: 0 auto; font-family: Georgia, serif; color: #2b1d0e; }
+.dnd-sheet {
+  --dnd-ink: #2b1d0e; --dnd-ink-2: #6b5638; --dnd-line: #c9b48a; --dnd-dots: #d8c8a4; --dnd-box: #fffaf0;
+  --dnd-on: #7a2e1d; --dnd-on-ink: #fff; --dnd-paper: transparent; --dnd-chip-line: var(--dnd-line);
+  background: var(--dnd-paper);
+  padding: 12px 16px 64px; max-width: 760px; margin: 0 auto; font-family: Georgia, serif; color: var(--dnd-ink);
+}
 .dnd-head h2 { margin: 0; font-size: 24px; }
-.dnd-sub { color: #6b5638; }
+.dnd-sub { color: var(--dnd-ink-2); }
 .dnd-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.dnd-box { flex: 1 1 120px; border: 1px solid #c9b48a; border-radius: 8px; padding: 6px 10px; background: #fffaf0; }
-.dnd-box label, .dnd-ability label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #6b5638; }
+.dnd-box { flex: 1 1 120px; border: 1px solid var(--dnd-line); border-radius: 8px; padding: 6px 10px; background: var(--dnd-box); }
+.dnd-box label, .dnd-ability label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--dnd-ink-2); }
 .dnd-big { font-size: 22px; }
 .dnd-abilities { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.dnd-ability { border: 1px solid #c9b48a; border-radius: 8px; padding: 6px; text-align: center; background: #fffaf0; display: flex; flex-direction: column; }
+.dnd-ability { border: 1px solid var(--dnd-line); border-radius: 8px; padding: 6px; text-align: center; background: var(--dnd-box); display: flex; flex-direction: column; }
 .dnd-coins span { min-width: 64px; }
-h3 { font-size: 15px; margin: 16px 0 6px; border-bottom: 1px solid #c9b48a; }
+h3 { font-size: 15px; margin: 16px 0 6px; border-bottom: 1px solid var(--dnd-line); }
 section { margin-top: 4px; }
 .dnd-coins { gap: 8px 20px; }
 .dnd-coins span { min-width: 0; }
@@ -16,15 +21,23 @@ section { margin-top: 4px; }
 .dnd-sheet .togglable { display: inline-block; }
 .dnd-sheet .togglable .checkmark {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px;
-  border: 1px solid #c9b48a; border-radius: 16px; background: #fffaf0; cursor: pointer; user-select: none;
+  border: 1px solid var(--dnd-chip-line); border-radius: 16px; background: var(--dnd-box); cursor: pointer; user-select: none;
 }
-.dnd-sheet .togglable .checkmark.checked { background: #7a2e1d; border-color: #7a2e1d; color: #fff; }
+.dnd-sheet .togglable .checkmark.checked { background: var(--dnd-on); border-color: var(--dnd-on); color: var(--dnd-on-ink); }
 .dnd-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
-.dnd-sheet charsheet-table .item { padding: 4px 0; border-bottom: 1px dotted #d8c8a4; }
+.dnd-sheet charsheet-table .item { padding: 4px 0; border-bottom: 1px dotted var(--dnd-dots); }
 /* Phones and other touch screens: bigger targets, two ability columns when narrow. */
 @media (pointer: coarse) {
   .dnd-sheet .togglable .checkmark { min-height: 44px; padding: 0 18px; border-radius: 22px; }
 }
 @media (max-width: 360px) {
   .dnd-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The adventurer's sheet by candlelight: dark leather brown, parchment ink, the same red for what is on. */
+@media screen {
+  :scope.sheet-dark .dnd-sheet {
+    --dnd-ink: #efe4d2; --dnd-ink-2: #c9b48f; --dnd-line: #6a5638; --dnd-dots: #4d3f2a; --dnd-box: #241c14;
+    --dnd-on: #e7967f; --dnd-on-ink: #1b140e; --dnd-paper: #1a140f; --dnd-chip-line: #8a7556;
+  }
 }

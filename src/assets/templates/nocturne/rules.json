@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Nocturne (Forged in the Dark)",
   "base": "FitD",
+  "sheetDark": "tuned",
   "style": {
     "dice": {
       "default": "#000000"

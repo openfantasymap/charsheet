@@ -26689,3 +26689,21 @@ table.selection-list .delta:after {
 }
 
 /*# sourceMappingURL=main.dffd2884.css.map*/
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   LCARS as it is on the bridge: a black screen, the orange and lilac bars lit, black type on the
+   coloured pills (LCARS' own rule), white values. The light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark { --bs-white-rgb: 255, 255, 255; --bs-body-color: #fff; color: #fff; background: #000; }
+  :scope.sheet-dark .view-field-label { color: #d2b0df; }
+  :scope.sheet-dark :is(.view-border-bottom, .sta-list .item) { border-color: #a283b3; }
+  :scope.sheet-dark :is(.stat-name, .stat-value, .stat-entry-name, .pill-left, .pill-right) { color: #000; }
+  :scope.sheet-dark .pill-left .delta:after { color: #000; }
+  :scope.sheet-dark :is(.stat-name.purple, .stat-value.purple, .stat-entry-name) { background-color: #a283b3; }
+  :scope.sheet-dark .empty-pill { border-color: #a283b3; }
+  :scope.sheet-dark .empty-pill.solid { background-color: #a283b3; }
+  :scope.sheet-dark .sta-track .indicator { border-color: #a283b3; }
+  :scope.sheet-dark .sta-track .indicator.full { background-color: #a283b3; }
+  :scope.sheet-dark .sta-track .clear { background: #a283b3; color: #000; }
+  :scope.sheet-dark .sta-list .description { opacity: 1; color: #d3cbe0; }
+}

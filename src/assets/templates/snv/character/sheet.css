@@ -1,6 +1,14 @@
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
 @import url("https://fonts.cdnfonts.com/css/kirsty-2");
 
+:scope {
+  /* The Forged in the Dark skin's colours. The light values; the dark ones at the end of the file. */
+  --fd-paper: #fff;
+  --fd-ink: #000;           /* the pips' rims, the ratings' names */
+  --fd-fill: #343;          /* a filled coin or dot */
+  --fd-red: red;            /* a trauma taken */
+}
+
 textarea {
   margin-top: 10px;
   margin-bottom: 20px;
@@ -208,7 +216,7 @@ td {
   width: 10px;
   height: 10px;
   margin:5px;
-  border: 1px solid black;
+  border: 1px solid var(--fd-ink);
 }
 
 .coins .indicators{
@@ -220,8 +228,8 @@ td {
   width: 10px;
   height: 10px;
   margin: 5px;
-  border: 1px solid black;
-  background-color: #343;
+  border: 1px solid var(--fd-ink);
+  background-color: var(--fd-fill);
 
 }
 
@@ -230,7 +238,7 @@ td {
 }
 
 .togglable .checked{
-  color: red;
+  color: var(--fd-red);
 }
 
 .small-teeth-inline .indicator{
@@ -275,21 +283,21 @@ td {
   width: 10px;
   height: 10px;
   border-radius: 100%;
-  border: 2px solid black;
+  border: 2px solid var(--fd-ink);
   display: inline-block;
   margin: 3px;
 }
 
 .dotted .indicator.full{
   margin: 3px;
-  border: 2px solid black;
-  background-color: #343;
+  border: 2px solid var(--fd-ink);
+  background-color: var(--fd-fill);
 
 }
 
 .subattributes .title{
-  background-color: white;
-  color:black;
+  background-color: var(--fd-paper);
+  color: var(--fd-ink);
   display: inline-block;
 }
 
@@ -348,4 +356,25 @@ td {
   input, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
   .harm-armor, .harm-armor > *, .label-stripe { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   table { table-layout: fixed; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   Scum and Villainy at night, like Blades: a charcoal page, bone-white ink, the black bands kept black with
+   a hairline, red for what hurts. */
+@media screen {
+  :scope.sheet-dark {
+    --fd-paper: #1b1a19;
+    --fd-ink: #e9e4da;
+    --fd-fill: #e9e4da;
+    --fd-red: #ff6b5c;
+    color: #e9e4da;
+    background: #1b1a19;
+  }
+  :scope.sheet-dark .title, :scope.sheet-dark .black-label, :scope.sheet-dark .label-stripe { box-shadow: 0 0 0 1px #4a4540; }
+  :scope.sheet-dark .subattributes .title { box-shadow: none; }
+  :scope.sheet-dark .gray-label, :scope.sheet-dark .label-stripe-gray { background-color: #8a857d; color: #000; }
+  :scope.sheet-dark :is(input, textarea, select):not(.loadout select) { background-color: #262422; color: #e9e4da; border: 1px solid #7a746b; }
+  :scope.sheet-dark .clear { border-color: #7a746b; }
+  :scope.sheet-dark .highlight { border-color: #ff6b5c; }
+  :scope.sheet-dark .togglable .checked { text-decoration: underline 2px; text-underline-offset: 3px; }
 }

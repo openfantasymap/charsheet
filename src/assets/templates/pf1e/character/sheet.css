@@ -2,6 +2,7 @@
 .pf1-sheet {
   --pf1-ink: #1f2328; --pf1-ink-2: #4b5560; --pf1-accent: #6b2a1f; --pf1-accent-2: #24506b;
   --pf1-line: #d6c8bc; --pf1-paper: #fbfaf6; --pf1-box: #ffffff;
+  --pf1-on-accent: #ffffff; --pf1-chip: #ffffff; --pf1-chip-line: var(--pf1-line); --pf1-roll: #f3e6e1; --pf1-wash: #f2ece6;
   max-width: 980px; margin: 0 auto; padding: 12px 14px 40px; color: var(--pf1-ink); background: var(--pf1-paper);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
 }
@@ -11,7 +12,7 @@
 .pf1-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pf1-ink-2); }
 
 .pf1-head { display: flex; gap: 14px; align-items: flex-start; }
-.pf1-portrait { flex: 0 0 88px; width: 88px; height: 88px; border: 1px solid var(--pf1-line); border-radius: 6px; overflow: hidden; background: #f2ece6; }
+.pf1-portrait { flex: 0 0 88px; width: 88px; height: 88px; border: 1px solid var(--pf1-line); border-radius: 6px; overflow: hidden; background: var(--pf1-wash); }
 .pf1-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf1-who { min-width: 0; flex: 1; }
 .pf1-name { margin: 0 0 6px; font: 700 26px/1.15 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
@@ -38,18 +39,18 @@
 .pf1-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-bottom: 1px dotted var(--pf1-line); }
 .pf1-check charsheet-field { font: 700 18px/1 Georgia, serif; min-width: 3ch; text-align: right; }
 .pf1-roll { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 18px; cursor: pointer; user-select: none;
-  background: #f3e6e1; color: var(--pf1-accent); font-weight: 600; }
+  background: var(--pf1-roll); color: var(--pf1-accent); font-weight: 600; }
 .pf1-roll::before { content: "\2684"; margin-right: 6px; font-size: 16px; opacity: .8; }
-.pf1-roll:hover { background: var(--pf1-accent); color: #fff; }
+.pf1-roll:hover { background: var(--pf1-accent); color: var(--pf1-on-accent); }
 
 .pf1-coins > div { background: var(--pf1-box); border: 1px solid var(--pf1-line); border-radius: 6px; padding: 4px 8px; font: 700 18px/1.3 Georgia, serif; }
 .pf1-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 
 /* The widgets: chips, lists. */
 .pf1-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pf1-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--pf1-line);
-  border-radius: 17px; background: #fff; cursor: pointer; user-select: none; }
-.pf1-sheet .togglable .checkmark.checked { background: var(--pf1-accent-2); border-color: var(--pf1-accent-2); color: #fff; }
+.pf1-sheet .togglable .checkmark { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--pf1-chip-line);
+  border-radius: 17px; background: var(--pf1-chip); cursor: pointer; user-select: none; }
+.pf1-sheet .togglable .checkmark.checked { background: var(--pf1-accent-2); border-color: var(--pf1-accent-2); color: var(--pf1-on-accent); }
 .pf1-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
 .pf1-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
 .pf1-sheet charsheet-table .item { padding: 5px 0; border-bottom: 1px dotted var(--pf1-line); }
@@ -68,4 +69,14 @@
   .pf1-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf1-checks, .pf1-skills { grid-template-columns: 1fr; }
   .pf1-coins { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   Pathfinder by lamplight: warm charcoal, the oxblood rules turned to ember, the blue to steel. */
+@media screen {
+  :scope.sheet-dark .pf1-sheet {
+    --pf1-ink: #ece7e1; --pf1-ink-2: #b9b0a7; --pf1-accent: #ef9a85; --pf1-accent-2: #8fc3e3;
+    --pf1-line: #4a403b; --pf1-paper: #1b1918; --pf1-box: #242120;
+    --pf1-on-accent: #161414; --pf1-chip: #242120; --pf1-chip-line: #8a7b70; --pf1-roll: #3a2521; --pf1-wash: #2c2725;
+  }
 }

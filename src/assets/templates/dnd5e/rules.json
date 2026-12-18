@@ -1,6 +1,7 @@
 {
   "id": "dnd5e",
   "name": "D&D 5e",
+  "sheetDark": "tuned",
   "tabula": {
     "model": "dnd-5.2",
     "foundry": "dnd5e",
