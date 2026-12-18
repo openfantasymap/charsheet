@@ -34,9 +34,13 @@ The OIDC redirect URI is `<origin>/auth/callback`; register it in Zitadel for ev
 `<charsheet-table>`, `<charsheet-image>` read Foundry-style field paths
 (`system.attributes.x.value`, `items.<type>.name`, `list.0.name`). Track boxes and toggles
 write back through `CharacterService.setField()`, which saves to the API (debounced).
-Rollables accept `target="a.b + c.d"` for the number rolls are judged against. Roll
-outcomes come from `rules.roll.default` in the game's `rules.json`
-(modes `separate`, `highest`, `pool`, `percentile`; see `src/app/roll-eval.ts`).
+Rollables accept `target="a.b + c.d"` for the number rolls are judged against (its paths read as the
+sheet keeps them: Roll20 names, derived values), read when the roll is made. Roll outcomes come from
+`rules.roll.default` in the game's `rules.json` (modes `separate`, `highest`, `pool`, `percentile`,
+`d20`, `2d20`; see `src/app/roll-eval.ts`). The `2d20` mode (Fallout, ArmaKitten) counts a success
+per die at or under the target, two at or under the rollable's `crit` (a tag skill's rank), a
+complication from `complicationAt`, and judges the difficulty and dice the sheet sets
+(`difficultyAt`, `diceAt`). `<charsheet-toggle group="g">` makes toggles one choice among several.
 
 ## The live table (master ↔ sheets)
 
@@ -124,7 +128,7 @@ Each system says how its sheet goes dark in `rules.json` → `sheetDark`:
 
 - `"tuned"`: `#rollcontainer` gets `.sheet-dark`, and the sheet's own `sheet.css` redefines its
   palette (its variables, textures, accents) under `:scope.sheet-dark` inside `@media screen`
-  (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, drukmahora);
+  (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, drukmahora, fallout, armakitten);
 - `"auto"`: `.sheet-auto-dark`, the generic pass in `src/styles/_sheet-dark.scss` and
   `src/app/sheet-night.ts`: the sheet itself is not filtered; a lens over it
   (`backdrop-filter: invert(1) hue-rotate(180deg) contrast(.86)`) turns its paper over, with a hole

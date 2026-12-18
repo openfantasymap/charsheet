@@ -1,55 +1,807 @@
 {
   "version": "1.0",
+  "id": "fallout",
   "name": "Fallout: The Roleplaying Game (2d20)",
   "base": "Modiphius 2d20",
-  "sheetBound": false,
+  "sheetDark": "tuned",
+  "derive": "fallout",
+  "style": {
+    "dice": {
+      "default": "#1f8a4c"
+    }
+  },
   "rules": {
     "roll": {
       "default": {
-        "mode": "separate",
+        "mode": "2d20",
         "criteria": "lower",
-        "notable": [
-          "critical",
-          "failure"
-        ],
         "critical": {
-          "value": 1,
-          "mode": "count"
+          "value": 1
         },
-        "failure": {
-          "value": 20,
-          "mode": "count"
-        }
+        "complicationAt": "system.complication",
+        "difficultyAt": "flags.aotm.difficulty",
+        "diceAt": "flags.aotm.dice",
+        "extra": "AP"
       }
     },
     "dice": {
       "roll": "2d20",
       "modifiers": [
         {
-          "name": "support",
-          "player": "others",
-          "roll": "1d20",
-          "min": 0,
-          "max": 1
-        },
-        {
-          "name": "momentum",
+          "name": "action points",
           "player": "self",
           "roll": "1d20",
           "min": 0,
-          "max": 2
-        },
-        {
-          "name": "determination",
-          "player": "self",
-          "roll": "1d20",
-          "min": 0,
-          "max": 1
+          "max": 3
         }
       ]
     }
   },
-  "tabula": {},
-  "slots": [],
+  "master": [
+    {
+      "field": "name",
+      "pinned": "left"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "HP",
+      "field": "system.health.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Luck",
+      "field": "system.luckPoints"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Rads",
+      "field": "system.radiation"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Caps",
+      "field": "system.currency.caps"
+    }
+  ],
+  "aliases": {
+    "roll20": {
+      "system.attributes.str.value": "@strength_total",
+      "system.attributes.per.value": "@perception_total",
+      "system.attributes.end.value": "@endurance_total",
+      "system.attributes.cha.value": "@charisma_total",
+      "system.attributes.int.value": "@intelligence_total",
+      "system.attributes.agi.value": "@agility_total",
+      "system.attributes.luc.value": "@luck_total.max",
+      "system.skills.athletics.value": "@athletics_total",
+      "system.skills.athletics.tag": {
+        "path": "@athletics_tag",
+        "kind": "flag"
+      },
+      "system.skills.athletics.crit": "@athletics_cs",
+      "system.skills.barter.value": "@barter_total",
+      "system.skills.barter.tag": {
+        "path": "@barter_tag",
+        "kind": "flag"
+      },
+      "system.skills.barter.crit": "@barter_cs",
+      "system.skills.big-guns.value": "@big_guns_total",
+      "system.skills.big-guns.tag": {
+        "path": "@big_guns_tag",
+        "kind": "flag"
+      },
+      "system.skills.big-guns.crit": "@big_guns_cs",
+      "system.skills.energy-weapons.value": "@energy_weapons_total",
+      "system.skills.energy-weapons.tag": {
+        "path": "@energy_weapons_tag",
+        "kind": "flag"
+      },
+      "system.skills.energy-weapons.crit": "@energy_weapons_cs",
+      "system.skills.explosives.value": "@explosives_total",
+      "system.skills.explosives.tag": {
+        "path": "@explosives_tag",
+        "kind": "flag"
+      },
+      "system.skills.explosives.crit": "@explosives_cs",
+      "system.skills.lockpick.value": "@lockpick_total",
+      "system.skills.lockpick.tag": {
+        "path": "@lockpick_tag",
+        "kind": "flag"
+      },
+      "system.skills.lockpick.crit": "@lockpick_cs",
+      "system.skills.medicine.value": "@medicine_total",
+      "system.skills.medicine.tag": {
+        "path": "@medicine_tag",
+        "kind": "flag"
+      },
+      "system.skills.medicine.crit": "@medicine_cs",
+      "system.skills.melee-weapons.value": "@melee_weapons_total",
+      "system.skills.melee-weapons.tag": {
+        "path": "@melee_weapons_tag",
+        "kind": "flag"
+      },
+      "system.skills.melee-weapons.crit": "@melee_weapons_cs",
+      "system.skills.pilot.value": "@pilot_total",
+      "system.skills.pilot.tag": {
+        "path": "@pilot_tag",
+        "kind": "flag"
+      },
+      "system.skills.pilot.crit": "@pilot_cs",
+      "system.skills.repair.value": "@repair_total",
+      "system.skills.repair.tag": {
+        "path": "@repair_tag",
+        "kind": "flag"
+      },
+      "system.skills.repair.crit": "@repair_cs",
+      "system.skills.science.value": "@science_total",
+      "system.skills.science.tag": {
+        "path": "@science_tag",
+        "kind": "flag"
+      },
+      "system.skills.science.crit": "@science_cs",
+      "system.skills.small-guns.value": "@small_guns_total",
+      "system.skills.small-guns.tag": {
+        "path": "@small_guns_tag",
+        "kind": "flag"
+      },
+      "system.skills.small-guns.crit": "@small_guns_cs",
+      "system.skills.sneak.value": "@sneak_total",
+      "system.skills.sneak.tag": {
+        "path": "@sneak_tag",
+        "kind": "flag"
+      },
+      "system.skills.sneak.crit": "@sneak_cs",
+      "system.skills.speech.value": "@speech_total",
+      "system.skills.speech.tag": {
+        "path": "@speech_tag",
+        "kind": "flag"
+      },
+      "system.skills.speech.crit": "@speech_cs",
+      "system.skills.survival.value": "@survival_total",
+      "system.skills.survival.tag": {
+        "path": "@survival_tag",
+        "kind": "flag"
+      },
+      "system.skills.survival.crit": "@survival_cs",
+      "system.skills.throwing.value": "@throwing_total",
+      "system.skills.throwing.tag": {
+        "path": "@throwing_tag",
+        "kind": "flag"
+      },
+      "system.skills.throwing.crit": "@throwing_cs",
+      "system.skills.unarmed.value": "@unarmed_total",
+      "system.skills.unarmed.tag": {
+        "path": "@unarmed_tag",
+        "kind": "flag"
+      },
+      "system.skills.unarmed.crit": "@unarmed_cs",
+      "system.defense.value": "@defense_total",
+      "system.initiative.value": "@initiative_total",
+      "system.meleeDamage.value": "@melee_damage_total",
+      "system.carryWeight.value": "@carry_weight.max",
+      "system.carryWeight.total": "@carry_weight",
+      "system.resistance.physical": "@base_physical_dr_total",
+      "system.resistance.energy": "@base_energy_dr_total",
+      "system.resistance.radiation": "@base_rad_dr_total",
+      "system.resistance.poison": "@base_poison_dr_total",
+      "system.level.nextLevelXP": "@xp_next_level",
+      "system.origin": "@origin_name",
+      "system.biography": "@personal_trinket",
+      "system.conditions.wellRested": {
+        "path": "@well_rested",
+        "kind": "flag"
+      },
+      "items.perk": {
+        "repeating": "perks",
+        "fields": {
+          "name": "perkname",
+          "system.rank.value": "perkrank",
+          "system.description": "perkeffect"
+        }
+      },
+      "items.weapon": {
+        "repeating": "weapons",
+        "fields": {
+          "name": "weaponname"
+        }
+      },
+      "items.miscellany": {
+        "repeating": "items",
+        "fields": {
+          "name": "itemname",
+          "system.weight": "itemweight",
+          "system.description": "itemdescription"
+        }
+      },
+      "items.ammo": {
+        "repeating": "ammo",
+        "fields": {
+          "name": "ammoname",
+          "system.quantity": "ammoqty"
+        }
+      }
+    }
+  },
+  "tabula": {
+    "foundry": "fallout",
+    "roll20": "Fallout 2d20"
+  },
+  "slots": [
+    {
+      "id": "tracks.hp",
+      "label": "Health",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.health.value",
+        "aotm": "system.health.value",
+        "roll20": "@hp"
+      },
+      "maxAt": {
+        "foundry": "system.health.max",
+        "aotm": "system.health.max",
+        "roll20": "@hp.max"
+      }
+    },
+    {
+      "id": "tracks.luck",
+      "label": "Luck points",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.luckPoints",
+        "aotm": "system.luckPoints",
+        "roll20": "@luck_total"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.luc.value",
+        "aotm": "system.attributes.luc.value",
+        "roll20": "@luck_total.max"
+      }
+    },
+    {
+      "id": "tracks.radiation",
+      "label": "Radiation damage",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.radiation",
+        "aotm": "system.radiation",
+        "roll20": "@rad_damage"
+      }
+    },
+    {
+      "id": "tracks.hunger",
+      "label": "Hunger",
+      "kind": "track",
+      "group": "Conditions",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.hunger",
+        "aotm": "system.conditions.hunger",
+        "roll20": "@hunger"
+      }
+    },
+    {
+      "id": "tracks.thirst",
+      "label": "Thirst",
+      "kind": "track",
+      "group": "Conditions",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.thirst",
+        "aotm": "system.conditions.thirst",
+        "roll20": "@thirst"
+      }
+    },
+    {
+      "id": "tracks.sleep",
+      "label": "Sleep",
+      "kind": "track",
+      "group": "Conditions",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.sleep",
+        "aotm": "system.conditions.sleep",
+        "roll20": "@sleep"
+      }
+    },
+    {
+      "id": "tracks.fatigue",
+      "label": "Fatigue",
+      "kind": "track",
+      "group": "Conditions",
+      "min": 0,
+      "max": 9,
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.fatigue",
+        "aotm": "system.conditions.fatigue",
+        "roll20": "@fatigue"
+      }
+    },
+    {
+      "id": "tracks.intoxication",
+      "label": "Intoxication",
+      "kind": "track",
+      "group": "Conditions",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.intoxication",
+        "aotm": "system.conditions.intoxication"
+      }
+    },
+    {
+      "id": "currencies.caps",
+      "label": "Caps",
+      "kind": "counter",
+      "group": "Money",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.currency.caps",
+        "aotm": "system.currency.caps",
+        "roll20": "@caps"
+      }
+    },
+    {
+      "id": "experience.xp",
+      "label": "XP",
+      "kind": "counter",
+      "group": "Experience",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "foundry": "system.level.currentXP",
+        "aotm": "system.level.currentXP",
+        "roll20": "@xp"
+      }
+    },
+    {
+      "id": "values.level",
+      "label": "Level",
+      "kind": "value",
+      "type": "number",
+      "group": "Experience",
+      "control": "master",
+      "at": {
+        "foundry": "system.level.value",
+        "aotm": "system.level.value",
+        "roll20": "@level"
+      }
+    },
+    {
+      "id": "conditions.well-rested",
+      "label": "Well rested",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.wellRested",
+        "aotm": "system.conditions.wellRested",
+        "roll20": "@well_rested"
+      }
+    },
+    {
+      "id": "inventory",
+      "label": "Gear",
+      "kind": "list",
+      "group": "Items",
+      "control": "master",
+      "at": {
+        "foundry": {
+          "array": "items",
+          "type": "miscellany",
+          "name": "name",
+          "qty": "system.quantity"
+        },
+        "aotm": {
+          "array": "items",
+          "type": "miscellany",
+          "name": "name",
+          "qty": "system.quantity"
+        }
+      }
+    },
+    {
+      "id": "roll.athletics",
+      "label": "Athletics (STR)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.athletics.value",
+        "aotm": "system.skills.athletics.value",
+        "roll20": "@athletics_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.str.value",
+        "aotm": "system.attributes.str.value",
+        "roll20": "@strength_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.athletics.crit",
+        "aotm": "system.skills.athletics.crit",
+        "roll20": "@athletics_cs"
+      }
+    },
+    {
+      "id": "roll.barter",
+      "label": "Barter (CHA)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.barter.value",
+        "aotm": "system.skills.barter.value",
+        "roll20": "@barter_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.cha.value",
+        "aotm": "system.attributes.cha.value",
+        "roll20": "@charisma_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.barter.crit",
+        "aotm": "system.skills.barter.crit",
+        "roll20": "@barter_cs"
+      }
+    },
+    {
+      "id": "roll.big-guns",
+      "label": "Big Guns (END)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.big-guns.value",
+        "aotm": "system.skills.big-guns.value",
+        "roll20": "@big_guns_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.end.value",
+        "aotm": "system.attributes.end.value",
+        "roll20": "@endurance_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.big-guns.crit",
+        "aotm": "system.skills.big-guns.crit",
+        "roll20": "@big_guns_cs"
+      }
+    },
+    {
+      "id": "roll.energy-weapons",
+      "label": "Energy Weapons (PER)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.energy-weapons.value",
+        "aotm": "system.skills.energy-weapons.value",
+        "roll20": "@energy_weapons_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.per.value",
+        "aotm": "system.attributes.per.value",
+        "roll20": "@perception_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.energy-weapons.crit",
+        "aotm": "system.skills.energy-weapons.crit",
+        "roll20": "@energy_weapons_cs"
+      }
+    },
+    {
+      "id": "roll.explosives",
+      "label": "Explosives (PER)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.explosives.value",
+        "aotm": "system.skills.explosives.value",
+        "roll20": "@explosives_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.per.value",
+        "aotm": "system.attributes.per.value",
+        "roll20": "@perception_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.explosives.crit",
+        "aotm": "system.skills.explosives.crit",
+        "roll20": "@explosives_cs"
+      }
+    },
+    {
+      "id": "roll.lockpick",
+      "label": "Lockpick (PER)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.lockpick.value",
+        "aotm": "system.skills.lockpick.value",
+        "roll20": "@lockpick_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.per.value",
+        "aotm": "system.attributes.per.value",
+        "roll20": "@perception_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.lockpick.crit",
+        "aotm": "system.skills.lockpick.crit",
+        "roll20": "@lockpick_cs"
+      }
+    },
+    {
+      "id": "roll.medicine",
+      "label": "Medicine (INT)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.medicine.value",
+        "aotm": "system.skills.medicine.value",
+        "roll20": "@medicine_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.int.value",
+        "aotm": "system.attributes.int.value",
+        "roll20": "@intelligence_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.medicine.crit",
+        "aotm": "system.skills.medicine.crit",
+        "roll20": "@medicine_cs"
+      }
+    },
+    {
+      "id": "roll.melee-weapons",
+      "label": "Melee Weapons (STR)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.melee-weapons.value",
+        "aotm": "system.skills.melee-weapons.value",
+        "roll20": "@melee_weapons_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.str.value",
+        "aotm": "system.attributes.str.value",
+        "roll20": "@strength_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.melee-weapons.crit",
+        "aotm": "system.skills.melee-weapons.crit",
+        "roll20": "@melee_weapons_cs"
+      }
+    },
+    {
+      "id": "roll.pilot",
+      "label": "Pilot (PER)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.pilot.value",
+        "aotm": "system.skills.pilot.value",
+        "roll20": "@pilot_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.per.value",
+        "aotm": "system.attributes.per.value",
+        "roll20": "@perception_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.pilot.crit",
+        "aotm": "system.skills.pilot.crit",
+        "roll20": "@pilot_cs"
+      }
+    },
+    {
+      "id": "roll.repair",
+      "label": "Repair (INT)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.repair.value",
+        "aotm": "system.skills.repair.value",
+        "roll20": "@repair_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.int.value",
+        "aotm": "system.attributes.int.value",
+        "roll20": "@intelligence_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.repair.crit",
+        "aotm": "system.skills.repair.crit",
+        "roll20": "@repair_cs"
+      }
+    },
+    {
+      "id": "roll.science",
+      "label": "Science (INT)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.science.value",
+        "aotm": "system.skills.science.value",
+        "roll20": "@science_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.int.value",
+        "aotm": "system.attributes.int.value",
+        "roll20": "@intelligence_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.science.crit",
+        "aotm": "system.skills.science.crit",
+        "roll20": "@science_cs"
+      }
+    },
+    {
+      "id": "roll.small-guns",
+      "label": "Small Guns (AGI)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.small-guns.value",
+        "aotm": "system.skills.small-guns.value",
+        "roll20": "@small_guns_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.agi.value",
+        "aotm": "system.attributes.agi.value",
+        "roll20": "@agility_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.small-guns.crit",
+        "aotm": "system.skills.small-guns.crit",
+        "roll20": "@small_guns_cs"
+      }
+    },
+    {
+      "id": "roll.sneak",
+      "label": "Sneak (AGI)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.sneak.value",
+        "aotm": "system.skills.sneak.value",
+        "roll20": "@sneak_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.agi.value",
+        "aotm": "system.attributes.agi.value",
+        "roll20": "@agility_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.sneak.crit",
+        "aotm": "system.skills.sneak.crit",
+        "roll20": "@sneak_cs"
+      }
+    },
+    {
+      "id": "roll.speech",
+      "label": "Speech (CHA)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.speech.value",
+        "aotm": "system.skills.speech.value",
+        "roll20": "@speech_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.cha.value",
+        "aotm": "system.attributes.cha.value",
+        "roll20": "@charisma_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.speech.crit",
+        "aotm": "system.skills.speech.crit",
+        "roll20": "@speech_cs"
+      }
+    },
+    {
+      "id": "roll.survival",
+      "label": "Survival (END)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.survival.value",
+        "aotm": "system.skills.survival.value",
+        "roll20": "@survival_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.end.value",
+        "aotm": "system.attributes.end.value",
+        "roll20": "@endurance_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.survival.crit",
+        "aotm": "system.skills.survival.crit",
+        "roll20": "@survival_cs"
+      }
+    },
+    {
+      "id": "roll.throwing",
+      "label": "Throwing (AGI)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.throwing.value",
+        "aotm": "system.skills.throwing.value",
+        "roll20": "@throwing_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.agi.value",
+        "aotm": "system.attributes.agi.value",
+        "roll20": "@agility_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.throwing.crit",
+        "aotm": "system.skills.throwing.crit",
+        "roll20": "@throwing_cs"
+      }
+    },
+    {
+      "id": "roll.unarmed",
+      "label": "Unarmed (STR)",
+      "kind": "rollable",
+      "group": "Skills",
+      "dice": "2d20<=",
+      "at": {
+        "foundry": "system.skills.unarmed.value",
+        "aotm": "system.skills.unarmed.value",
+        "roll20": "@unarmed_total"
+      },
+      "plus": {
+        "foundry": "system.attributes.str.value",
+        "aotm": "system.attributes.str.value",
+        "roll20": "@strength_total"
+      },
+      "critAt": {
+        "foundry": "system.skills.unarmed.crit",
+        "aotm": "system.skills.unarmed.crit",
+        "roll20": "@unarmed_cs"
+      }
+    }
+  ],
   "slotsGenerated": "scripts/gen-slots.mjs"
 }

@@ -5,6 +5,9 @@ import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 
+/** Toggles that are one choice among several (`group`): turning one on turns the others off. */
+const GROUPS = new Map<string, Set<ToggleComponent>>();
+
 @Component({
   selector: 'app-toggle',
   standalone: true,
@@ -16,6 +19,8 @@ export class ToggleComponent {
 
   @Input() label: string = "";
   @Input() field: string = "";
+  /** One choice among the toggles of this group (an attribute to roll with...). */
+  @Input() group: string = "";
 
   value = false;
 
@@ -33,12 +38,31 @@ export class ToggleComponent {
 
   ngOnInit(){
     this.field = contextField(this.context, this.field, this.index);
-    this.value = !!this.char.getField(this.field);
+    const v = this.char.getField(this.field);
+    this.value = typeof v === 'string' ? !['', '0', 'off', 'false', 'no'].includes(v.trim().toLowerCase()) : !!v;
+    if (this.group) {
+      if (!GROUPS.has(this.group)) GROUPS.set(this.group, new Set());
+      GROUPS.get(this.group)!.add(this);
+    }
+  }
+
+  ngOnDestroy() {
+    GROUPS.get(this.group)?.delete(this);
   }
 
   toggle(){
     this.value = !this.value;
     this.char.setField(this.field, this.value);
+    if (this.value && this.group) {
+      for (const other of GROUPS.get(this.group) ?? []) {
+        if (other !== this && other.value) { other.value = false; this.char.setField(other.field, false); }
+      }
+    }
+  }
+
+  /** The keyboard works it like a checkbox (Space or Enter). */
+  key(e: KeyboardEvent) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.toggle(); }
   }
 
 }

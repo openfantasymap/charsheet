@@ -86,13 +86,14 @@ export function setPath(data: any, path: string, value: any): boolean {
  * (spaces required, paths may contain hyphens), e.g.
  * `system.attributes.control.value + system.disciplines.command.value`.
  */
-export function evalTarget(data: any, expr: string): number {
+export function evalTarget(data: any, expr: string, read?: (path: string) => any): number {
   const tokens = expr.trim().split(/\s+([+-])\s+/);
   let total = 0;
   for (let i = 0; i < tokens.length; i += 2) {
     const sign = tokens[i - 1] === '-' ? -1 : 1;
     const term = tokens[i];
-    const n = /^-?\d+(\.\d+)?$/.test(term) ? parseFloat(term) : parseFloat(getPath(data, term));
+    // A path is read as the sheet keeps it (`read`: through Roll20 names, derived values) or as is.
+    const n = /^-?\d+(\.\d+)?$/.test(term) ? parseFloat(term) : parseFloat(read ? read(term) : getPath(data, term));
     total += sign * (isNaN(n) ? 0 : n);
   }
   return total;

@@ -17,6 +17,10 @@ const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomVal
  * - rollvalue="true": roll <field value> dice of type `dice` (dice pools).
  * - otherwise roll `roll` (or `dice` if `roll` is empty).
  * - the roll is evaluated against `target` (an expression) or, if absent, the field value.
+ * - 2d20 games (rules mode `2d20`): `crit` (an expression) is the face at or under which a die
+ *   scores two (a tag skill's rank); the difficulty, the number of dice and the complication range
+ *   come from the sheet paths the rules name (`difficultyAt`, `diceAt`, `complicationAt`).
+ * Values are read when the roll is made, so what was just typed in (or derived from it) counts.
  */
 @Component({
   selector: 'charsheet-rollable',
@@ -36,6 +40,8 @@ export class RollableComponent {
   @Input() target: string = "";
   @Input() rollvalue?: boolean | string = false;
   @Input() dice: string = "d20";
+  /** 2d20: the critical range (an expression: `system.skills.small-guns.crit`). */
+  @Input() crit: string = "";
   public value: string = "";
 
   highlight = false;
@@ -65,16 +71,42 @@ export class RollableComponent {
     });
   }
 
+  /** An expression's number, its paths read as the sheet has them now (stored or derived). */
+  private evalNow(expr: string): number {
+    return evalTarget(this.char.getData(), expr, (p) => this.char.getField(p));
+  }
+
   private targetValue(): number {
-    if (this.target) return evalTarget(this.char.getData(), this.target);
+    if (this.target) return this.evalNow(this.target);
     return parseInt(this.value, 10) || 0;
   }
 
+  /** A sheet number a 2d20 rule points at (`difficultyAt`...), or the default. */
+  private sheetNumber(at: unknown, dflt: number, min: number, max: number): number {
+    if (typeof at === 'number') return Math.max(min, Math.min(max, at));
+    if (typeof at !== 'string' || !at) return dflt;
+    const raw = this.char.getField(at);
+    const n = parseInt(raw, 10);
+    return raw === undefined || raw === null || raw === '' || !Number.isFinite(n) ? dflt : Math.max(min, Math.min(max, n));
+  }
+
   doRoll() {
+    // The field as it is now: a value typed in a moment ago, or one derived from others.
+    const now = this.field ? this.char.getField(this.field) : undefined;
+    if (now !== undefined && now !== null && typeof now !== 'object') this.value = now;
     const value = parseInt(this.value, 10) || 0;
     const byValue = this.rollvalue === true || this.rollvalue === 'true';
-    const notation = byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
+    let notation = byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
     const target = byValue ? value : this.targetValue();
+    // 2d20: the dice bought, the critical range, the complication range, the difficulty.
+    const r2 = this.gr.rollRule.mode === '2d20' ? this.gr.rollRule : null;
+    const extra2d20: any = {};
+    if (r2) {
+      notation = `${this.sheetNumber(r2.diceAt, 2, 1, 5)}d20`;
+      extra2d20.critAt = this.crit ? Math.max(1, this.evalNow(this.crit)) : (r2.critical?.value ?? 1);
+      extra2d20.complicationAt = this.sheetNumber(r2.complicationAt, 20, 2, 20);
+      extra2d20.difficulty = this.sheetNumber(r2.difficultyAt, 1, 0, 5);
+    }
 
     // d100 games: bonus (+) or penalty (−) dice the sheet set for this roll, as extra tens dice.
     const rule = this.gr.rollRule;
@@ -82,6 +114,7 @@ export class RollableComponent {
 
     this.dt.initialize();
     this.dt.result.pipe(take(1)).subscribe(result => {
+      if (r2 && result) Object.assign(result, extra2d20);
       if (bonus && result) {
         result.bonus = bonus;
         result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];

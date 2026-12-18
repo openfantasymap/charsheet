@@ -155,7 +155,9 @@
   "id": "fallout",
   "name": "Fallout: The Roleplaying Game (2d20)",
   "tile": "/assets/templates/fallout/tile.webp",
-  "sheets": [],
+  "sheets": [
+   "character"
+  ],
   "guided": [],
   "external": ""
  },

@@ -296,7 +296,7 @@ export class LivePlayerComponent implements OnDestroy {
     const sheet = this.char.getData();
     const slot = c.slot;
     const n = slot ? this.book.rollNumber(sheet, slot) : 0;
-    const r = rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptions);
+    const r = rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptionsFor(sheet, slot));
     this.busy = true;
     try {
       await this.live!.send('roll.result', {

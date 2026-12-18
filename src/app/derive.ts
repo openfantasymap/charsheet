@@ -9,8 +9,10 @@
  * rules.json names its deriver: `"derive": "pf2e"`. Pure logic: no Angular.
  *
  * Mechanics only: Pathfinder 1e (OGL 1.0a, the PRD), Pathfinder 2e (ORC: the remaster's
- * attribute boosts and proficiency), and facts of Call of Cthulhu 7e (half and fifth values,
- * hit points, magic points, damage bonus and build, movement).
+ * attribute boosts and proficiency), facts of Call of Cthulhu 7e (half and fifth values,
+ * hit points, magic points, damage bonus and build, movement) and of the Fallout 2d20 game
+ * (health, defence, initiative, melee bonus, carry weight, the next level's XP, skills with their
+ * attribute, the critical range of tag skills), and ArmaKitten's 2d20 pick (attribute + discipline).
  */
 import { getPath, setPath } from './field-path';
 
@@ -415,7 +417,186 @@ export const COC_ROLL20_STORY: [string, string][] = [
   ['encounters_with_strange_entities', 'Encounters with strange entities'],
 ];
 
-export const DERIVERS: Record<string, Deriver> = { pf1e, pf2e, coc7 };
+
+// ------------------------------------------------------------------------------- Fallout 2d20
+
+/** The S.P.E.C.I.A.L. attributes: Foundry key, Roll20 attribute (its total), label. */
+export const FALLOUT_ATTRIBUTES: [string, string, string][] = [
+  ['str', 'strength', 'Strength'], ['per', 'perception', 'Perception'], ['end', 'endurance', 'Endurance'],
+  ['cha', 'charisma', 'Charisma'], ['int', 'intelligence', 'Intelligence'], ['agi', 'agility', 'Agility'], ['luc', 'luck', 'Luck'],
+];
+
+/** The 17 skills: AOTM key, label, the attribute they roll with by default, the Roll20 name. Facts of the game. */
+export const FALLOUT_SKILLS: { key: string; label: string; attr: string; r20: string }[] = [
+  { key: 'athletics', label: 'Athletics', attr: 'str', r20: 'athletics' },
+  { key: 'barter', label: 'Barter', attr: 'cha', r20: 'barter' },
+  { key: 'big-guns', label: 'Big Guns', attr: 'end', r20: 'big_guns' },
+  { key: 'energy-weapons', label: 'Energy Weapons', attr: 'per', r20: 'energy_weapons' },
+  { key: 'explosives', label: 'Explosives', attr: 'per', r20: 'explosives' },
+  { key: 'lockpick', label: 'Lockpick', attr: 'per', r20: 'lockpick' },
+  { key: 'medicine', label: 'Medicine', attr: 'int', r20: 'medicine' },
+  { key: 'melee-weapons', label: 'Melee Weapons', attr: 'str', r20: 'melee_weapons' },
+  { key: 'pilot', label: 'Pilot', attr: 'per', r20: 'pilot' },
+  { key: 'repair', label: 'Repair', attr: 'int', r20: 'repair' },
+  { key: 'science', label: 'Science', attr: 'int', r20: 'science' },
+  { key: 'small-guns', label: 'Small Guns', attr: 'agi', r20: 'small_guns' },
+  { key: 'sneak', label: 'Sneak', attr: 'agi', r20: 'sneak' },
+  { key: 'speech', label: 'Speech', attr: 'cha', r20: 'speech' },
+  { key: 'survival', label: 'Survival', attr: 'end', r20: 'survival' },
+  { key: 'throwing', label: 'Throwing', attr: 'agi', r20: 'throwing' },
+  { key: 'unarmed', label: 'Unarmed', attr: 'str', r20: 'unarmed' },
+];
+
+/** Body locations of a humanoid: Foundry key, label. */
+export const FALLOUT_LOCATIONS: [string, string][] = [['head', 'Head'], ['torso', 'Torso'], ['armL', 'Left arm'], ['armR', 'Right arm'], ['legL', 'Left leg'], ['legR', 'Right leg']];
+
+const truthy = (v: any) => (typeof v === 'string' ? !['', '0', 'off', 'false', 'no'].includes(v.trim().toLowerCase()) : !!v);
+
+/** Melee damage bonus (extra CD) from Strength: 7–8 +1, 9–10 +2, 11+ +3. */
+export function falloutMelee(str: number): number {
+  return str >= 11 ? 3 : str >= 9 ? 2 : str >= 7 ? 1 : 0;
+}
+
+/** XP to reach the level after `level`: (level + 1) × level / 2 × 100. */
+export function falloutNextXp(level: number): number {
+  return level > 0 ? ((level + 1) * level / 2) * 100 : 0;
+}
+
+/** Fallout 2d20: what Foundry computes when it loads a character, and the sheet's lists. */
+export const fallout: Deriver = (sheet, get) => {
+  const out: Record<string, any> = {};
+  const at: Record<string, number> = {};
+  for (const [k] of FALLOUT_ATTRIBUTES) {
+    const v = get(`system.attributes.${k}.value`);
+    if (has(v)) at[k] = num(v);
+  }
+  const level = has(get('system.level.value')) ? num(get('system.level.value'), 1) : 1;
+  const rads = num(get('system.radiation'));
+  if (has(at['end']) && has(at['luc'])) {
+    out['system.health.max'] = Math.max(0, at['end'] + at['luc'] + level - 1 - rads + num(get('system.health.bonus')) + (truthy(get('system.conditions.wellRested')) ? 2 : 0));
+  }
+  if (has(at['agi'])) out['system.defense.value'] = (at['agi'] <= 8 ? 1 : 2) + num(get('system.defense.bonus'));
+  if (has(at['per']) && has(at['agi'])) out['system.initiative.value'] = at['per'] + at['agi'] + num(get('system.initiative.bonus'));
+  if (has(at['str'])) {
+    out['system.meleeDamage.value'] = falloutMelee(at['str']) + num(get('system.meleeDamage.bonus'));
+    out['system.carryWeight.value'] = 150 + at['str'] * 10 + num(get('system.carryWeight.mod'));
+  }
+  out['system.level.nextLevelXP'] = falloutNextXp(level);
+  if (!has(get('system.complication'))) out['system.complication'] = 20;
+
+  // Skills: Foundry keeps them as items (rank in system.value, system.tag); AOTM and Roll20 by key.
+  const items = itemsOf(sheet, 'skill');
+  for (const s of FALLOUT_SKILLS) {
+    const it = items.find((i) => slug(i?.name) === s.key);
+    const stored = get(`system.skills.${s.key}.value`);
+    const rank = has(stored) ? num(stored) : it ? num(it.system?.value) : 0;
+    const storedTag = get(`system.skills.${s.key}.tag`);
+    const tag = has(storedTag) ? truthy(storedTag) : !!it?.system?.tag;
+    const attr = (it?.system?.defaultAttribute && FALLOUT_ATTRIBUTES.some(([k]) => k === it.system.defaultAttribute)) ? it.system.defaultAttribute : s.attr;
+    out[`system.skills.${s.key}.value`] = rank;
+    out[`system.skills.${s.key}.tag`] = tag;
+    out[`system.skills.${s.key}.attr`] = attr.toUpperCase();
+    out[`system.skills.${s.key}.crit`] = tag ? Math.max(1, rank) : 1;
+    if (has(at[attr])) out[`system.skills.${s.key}.target`] = at[attr] + rank;
+  }
+
+  // Weapons, as one list for the sheet: Foundry items or Roll20 rows (through the aliases).
+  const skillOf = (name: any) => {
+    const k = slug(String(name ?? '').replace(/([a-z])([A-Z])/g, '$1-$2'));
+    return k ? FALLOUT_SKILLS.find((s) => s.key === k || s.r20 === k.replace(/-/g, '_')) : undefined;
+  };
+  const weapons: any[] = [];
+  const wlist = Array.isArray(get('items.weapon')) ? get('items.weapon') : [];
+  for (const w of wlist) {
+    if (!w || !has(w.name)) continue;
+    const sys = w.system || {};
+    const sk = skillOf(sys.skill) || skillOf(sys.weaponType) || skillOf(w.weaponskill) || (sys.melee ? FALLOUT_SKILLS[7] : undefined);
+    const skillTarget = sk ? out[`system.skills.${sk.key}.target`] : undefined;
+    const types = sys.damage?.damageType && typeof sys.damage.damageType === 'object'
+      ? Object.entries(sys.damage.damageType).filter(([, v]) => v).map(([k]) => k).join(', ')
+      : String(w.weapontype ?? sys.damageType ?? '');
+    const flags = (o: any) => (o && typeof o === 'object' ? Object.entries(o).filter(([, v]: any) => v?.value).map(([k, v]: any) => `${k.replace(/_x$/, '').replace(/_/g, ' ')}${v.rank > 1 || /_x$/.test(k) ? ' ' + v.rank : ''}`).join(', ') : '');
+    weapons.push({
+      name: String(w.name),
+      skill: sk ? sk.label : String(sys.skill || w.weaponskill || ''),
+      tn: has(skillTarget) ? skillTarget : '',
+      crit: sk ? out[`system.skills.${sk.key}.crit`] : 1,
+      damage: has(sys.damage?.rating) ? `${sys.damage.rating} CD` : String(w.weapondamage ?? ''),
+      type: types,
+      effects: flags(sys.damage?.damageEffect) || String(w.weaponeffects ?? ''),
+      qualities: flags(sys.damage?.weaponQuality) || String(w.weaponqualities ?? ''),
+      rate: has(sys.fireRate) ? String(sys.fireRate) : String(w.weaponrate ?? ''),
+      range: String(sys.range ?? w.weaponrange ?? ''),
+    });
+    const last = weapons[weapons.length - 1];
+    last.notes = [last.effects, last.qualities, last.rate !== '' ? `rate ${last.rate}` : '', last.range].filter((x) => x && String(x).trim()).join(' · ');
+  }
+  if (weapons.length) out['system.arsenal'] = weapons;
+
+  // Apparel, perks, gear and what weighs.
+  const all: any[] = Array.isArray(sheet?.items) ? sheet.items : [];
+  const kept = (i: any) => !['skill', 'perk', 'trait', 'special_ability', 'addiction', 'disease', 'weapon_mod', 'apparel_mod', 'robot_mod'].includes(i?.type);
+  let weight = 0;
+  for (const i of all) if (kept(i) && !i.system?.stashed) weight += num(i.system?.weight) * (has(i.system?.quantity) ? num(i.system.quantity) : 1);
+  if (all.length) out['system.carryWeight.total'] = Math.round(weight * 10) / 10;
+  // Gear: what isn't a weapon, apparel, skill or perk (Foundry items, Roll20's gear and ammo rows).
+  const gear: any[] = [];
+  const row = (i: any) => ({ name: String(i.name), qty: has(i.system?.quantity) ? num(i.system.quantity) : 1, weight: has(i.system?.weight) ? num(i.system.weight) : '' });
+  if (all.length) {
+    for (const i of all) if (kept(i) && i.type !== 'weapon' && i.type !== 'apparel' && has(i?.name)) gear.push(row(i));
+  } else {
+    for (const p of ['items.miscellany', 'items.ammo']) {
+      const v = get(p);
+      if (Array.isArray(v)) for (const i of v) if (has(i?.name)) gear.push(row(i));
+    }
+  }
+  if (gear.length) out['system.gear'] = gear;
+  // Damage resistance per location: the best equipped apparel covering it, plus the base.
+  const worn = itemsOf(sheet, 'apparel').filter((a) => a.system?.equipped && !a.system?.stashed);
+  for (const [loc] of FALLOUT_LOCATIONS) {
+    for (const t of ['physical', 'energy', 'radiation']) {
+      let best = 0;
+      for (const a of worn) if (a.system?.location?.[loc]) best = Math.max(best, num(a.system?.resistance?.[t]));
+      out[`system.body_parts.${loc}.resistance.${t}`] = best + num(get(`system.resistance.${t}`));
+    }
+  }
+  return out;
+};
+
+// ------------------------------------------------------------------------------- ArmaKitten
+
+/** ArmaKitten's attributes and disciplines (the 2d20 shape its characters have: key, label). */
+export const ARMAKITTEN_ATTRIBUTES: [string, string][] = [['control', 'Controllo'], ['daring', 'Audacia'], ['fitness', 'Forma fisica'], ['insight', 'Intuito'], ['presence', 'Presenza'], ['reason', 'Ragione']];
+export const ARMAKITTEN_DISCIPLINES: [string, string][] = [['command', 'Comando'], ['conn', 'Guida'], ['security', 'Sicurezza'], ['engineering', 'Ingegneria'], ['science', 'Scienza'], ['medicine', 'Medicina']];
+
+/** ArmaKitten: the roll the sheet has picked (one attribute + one discipline: the target number). */
+export const armakitten: Deriver = (_sheet, get) => {
+  const pick = (group: string, list: [string, string][]) => list.find(([k]) => truthy(get(`system.${group}.${k}.selected`)));
+  const a = pick('attributes', ARMAKITTEN_ATTRIBUTES);
+  const d = pick('disciplines', ARMAKITTEN_DISCIPLINES);
+  const av = a ? num(get(`system.attributes.${a[0]}.value`)) : 0;
+  const dv = d ? num(get(`system.disciplines.${d[0]}.value`)) : 0;
+  return {
+    'system.roll.target': av + dv,
+    'system.roll.label': `${a ? `${a[1]} ${av}` : '—'} + ${d ? `${d[1]} ${dv}` : '—'} = ${av + dv}`,
+  };
+};
+
+export const DERIVERS: Record<string, Deriver> = { pf1e, pf2e, coc7, fallout, armakitten };
+
+/**
+ * Values a system's Foundry data model computes each time it loads an actor and never stores: its
+ * exports keep the template's placeholder (a 0), so on a Foundry sheet the derived value wins.
+ */
+const RECOMPUTED: Record<string, RegExp> = {
+  fallout: /^system\.(health\.max|defense\.value|initiative\.value|meleeDamage\.value|carryWeight\.(value|total)|level\.nextLevelXP|body_parts\.\w+\.resistance\.(physical|energy|radiation))$/,
+};
+
+/** Whether the derived value of `path` wins over the stored one on this sheet (see RECOMPUTED). */
+export function derivedWins(name: string | undefined, sheet: any, path: string): boolean {
+  const re = name ? RECOMPUTED[name] : undefined;
+  return !!re && typeof sheet?._stats?.systemId === 'string' && re.test(path);
+}
 
 /** The derived values of a sheet: template path → value (empty for an unknown deriver). */
 export function derivedValues(name: string | undefined, sheet: any, get?: Get): Record<string, any> {
@@ -429,14 +610,14 @@ export function derivedValues(name: string | undefined, sheet: any, get?: Get): 
 }
 
 /**
- * A copy of `sheet` with derived values written where it has none, for `paths` (all when
- * absent), and the parents of `ensure` created: what the live table writes needs a place.
+ * A copy of `sheet` with derived values written where it has none (or where the system always
+ * recomputes them, see RECOMPUTED), for `paths` (all when absent), and the parents of `ensure` created: what the live table writes needs a place.
  * Never for a Roll20 sheet (attributes, not paths).
  */
 export function materialize(name: string | undefined, sheet: any, paths?: string[], ensure: string[] = []): any {
   if (!sheet || Array.isArray(sheet.attribs)) return sheet;
   const values = derivedValues(name, sheet);
-  const want = (paths || Object.keys(values)).filter((p) => has(values[p]) && !has(getPath(sheet, p)));
+  const want = (paths || Object.keys(values)).filter((p) => has(values[p]) && (!has(getPath(sheet, p)) || derivedWins(name, sheet, p)));
   const parents = ensure.filter((p) => typeof p === 'string' && !p.startsWith('@') && p.includes('.') && getPath(sheet, p.split('.').slice(0, -1).join('.')) === undefined);
   if (!want.length && !parents.length) return sheet;
   const out = structuredClone(sheet);

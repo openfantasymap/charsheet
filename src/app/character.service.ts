@@ -5,7 +5,7 @@ import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
 import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
-import { derivedValues } from './derive';
+import { derivedValues, derivedWins } from './derive';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -84,7 +84,8 @@ export class CharacterService {
    */
   getField(field: string, asList = true) {
     const v = readField(this.paths, this.data, field, asList);
-    if ((v !== undefined && v !== null && v !== '') || !this.derive || !this.data) return v;
+    if (!this.derive || !this.data) return v;
+    if (v !== undefined && v !== null && v !== '' && !derivedWins(this.derive, this.data, field)) return v;
     this.derivedCache ??= derivedValues(this.derive, this.data, (p) => readField(this.paths, this.data, p));
     return this.derivedCache[field] ?? v;
   }

@@ -14,12 +14,17 @@
  *  - d20        a d20 plus the number (a modifier); with a DC (`roll.dc`), success or failure, or
  *               with `degrees: "pf2e"` four degrees: ±10 for the critical ones, a natural 20 one
  *               step up and a natural 1 one step down. Pathfinder.
+ *  - 2d20       Modiphius 2d20 (Fallout, Star Trek Adventures): each die at or under the target
+ *               is a success, at or under `roll.critAt` (a tag skill's rank; 1 otherwise) two,
+ *               at or over `roll.complicationAt` (20; 19 with Fallout's unreliable weapons or a
+ *               group's rule) a complication; with a difficulty (`roll.difficulty`), passed when
+ *               the successes reach it, the extra ones are Action Points (`extra` names them).
  *  - sum        (default) total of the dice.
  *
  * `notable` lists names of face counters, each defined as `{value: face}` (e.g. 2d20 crits on 1).
  */
 export interface RollRule {
-  mode?: 'separate' | 'highest' | 'pool' | 'percentile' | 'd20' | 'sum';
+  mode?: 'separate' | 'highest' | 'pool' | 'percentile' | 'd20' | '2d20' | 'sum';
   criteria?: 'lower' | 'higher' | 'value';
   notable?: string[];
   threshold?: number;
@@ -31,7 +36,39 @@ export interface RollRule {
   degrees?: 'pf2e' | 'simple';
   /** percentile: the sheet path of the bonus (+) or penalty (−) dice for the next roll. */
   bonusDiceAt?: string;
+  /** 2d20: complications from this face up (a number, or the sheet path that says; 20). */
+  complicationAt?: number | string;
+  /** 2d20: the sheet path of the difficulty the player picked (0–5; 1 when the sheet says none). */
+  difficultyAt?: string;
+  /** 2d20: the sheet path of how many d20 to roll (2–5: dice bought with AP or Momentum). */
+  diceAt?: string;
+  /** 2d20: what the extra successes are called ("AP", "Momentum"). */
+  extra?: string;
   [key: string]: any;
+}
+
+/** A 2d20 roll judged: successes (a critical counts two), criticals, complications, the outcome. */
+export function judge2d20(faces: number[], target: number, critAt = 1, complicationAt = 20, difficulty?: number) {
+  const crit = Math.max(1, Math.trunc(Number(critAt) || 1));
+  const comp = Math.min(20, Math.max(2, Math.trunc(Number(complicationAt) || 20)));
+  let successes = 0;
+  let criticals = 0;
+  let complications = 0;
+  for (const f of faces) {
+    if (f <= target) successes++;
+    if (f <= crit) { successes++; criticals++; }
+    if (f >= comp) complications++;
+  }
+  const out: { successes: number; criticals: number; complications: number; critAt: number; complicationAt: number; difficulty?: number; outcome: string; extra?: number } = {
+    successes, criticals, complications, critAt: crit, complicationAt: comp, outcome: successes > 0 ? 'success' : 'failure',
+  };
+  if (difficulty !== undefined && difficulty !== null && Number.isFinite(Number(difficulty))) {
+    const d = Math.max(0, Math.trunc(Number(difficulty)));
+    out.difficulty = d;
+    out.outcome = successes >= d ? 'success' : 'failure';
+    out.extra = Math.max(0, successes - d);
+  }
+  return out;
 }
 
 export const DEGREES = ['critical-failure', 'failure', 'success', 'critical-success'];
@@ -164,6 +201,19 @@ export function evaluate(rule: RollRule, roll: any, value: number): any {
       }
       break;
     }
+    case '2d20': {
+      const critAt = roll?.critAt ?? rule.critical?.value ?? 1;
+      const compAt = roll?.complicationAt ?? (typeof rule.complicationAt === 'number' ? rule.complicationAt : 20);
+      const j = judge2d20(dice, Number(value) || 0, critAt, compAt, roll?.difficulty);
+      Object.assign(results, j, { target: Number(value) || 0 });
+      (roll.rolls ?? []).forEach((r: any) => {
+        const f = Number(r.value);
+        r.result = f <= results.target ? 'success' : 'insuccess';
+        if (f <= j.critAt) r.notable = 'critical';
+        else if (f >= j.complicationAt) r.notable = 'complication';
+      });
+      break;
+    }
     default:
       results.total = Number(roll.value ?? dice.reduce((a, b) => a + b, 0));
   }
@@ -187,6 +237,13 @@ export function describe(rule: RollRule, roll: any): string {
       const mod = res.total - res.natural;
       const sum = `${res.natural} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${res.total}`;
       return `Rolled ${sum}${res.natural === 20 ? ' (natural 20)' : res.natural === 1 ? ' (natural 1)' : ''}${res.outcome ? ` vs DC ${res.dc}: ${res.outcome}` : ''}`;
+    }
+    case '2d20': {
+      const faces = dice.map((f) => (f <= res.critAt ? `${f}✦` : f <= res.target ? `${f}✓` : f >= res.complicationAt ? `${f}⚠` : `${f}`)).join(', ');
+      const crit = res.criticals ? ` (${res.criticals} critical)` : '';
+      const vs = res.difficulty !== undefined ? ` · difficulty ${res.difficulty}: ${res.outcome}${res.extra ? `, +${res.extra} ${rule.extra || 'Momentum'}` : ''}` : '';
+      const comp = res.complications ? ` · ${res.complications} complication${res.complications > 1 ? 's' : ''}` : '';
+      return `Rolled ${faces} vs ${res.target}: ${res.successes} success${res.successes === 1 ? '' : 'es'}${crit}${vs}${comp}`;
     }
     default:
       return `Rolled ${roll.value} (${dice.join(', ')})`;

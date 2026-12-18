@@ -74,4 +74,12 @@ describe('field-path', () => {
     expect(getPath(r20, '@trauma')).toBe('1');
     expect(setPath({ name: 'x' }, '@stress', 1)).toBeFalse();
   });
+
+  it('evaluates a target with paths read as the sheet keeps them (Roll20 names, derived values)', () => {
+    const data = { system: { a: { value: 3 } } };
+    expect(evalTarget(data, 'system.a.value + 2')).toBe(5);
+    const read = (p: string) => (p === 'system.skills.x.target' ? '11' : p === 'system.a.value' ? 7 : undefined);
+    expect(evalTarget(data, 'system.skills.x.target - system.a.value', read)).toBe(4);
+    expect(evalTarget(data, '12', read)).toBe(12);
+  });
 });

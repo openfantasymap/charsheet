@@ -1,0 +1,658 @@
+{
+ "name": "Mara Quill",
+ "type": "character",
+ "img": "icons/svg/mystery-man.svg",
+ "system": {
+  "attributes": {
+   "str": {
+    "value": 5
+   },
+   "per": {
+    "value": 7
+   },
+   "end": {
+    "value": 6
+   },
+   "cha": {
+    "value": 5
+   },
+   "int": {
+    "value": 8
+   },
+   "agi": {
+    "value": 9
+   },
+   "luc": {
+    "value": 5
+   }
+  },
+  "health": {
+   "value": 12,
+   "max": 0,
+   "bonus": 0
+  },
+  "defense": {
+   "value": 0,
+   "bonus": 0
+  },
+  "initiative": {
+   "value": 0,
+   "bonus": 0
+  },
+  "meleeDamage": {
+   "value": 0,
+   "bonus": 0
+  },
+  "luckPoints": 3,
+  "radiation": 1,
+  "resistance": {
+   "physical": 0,
+   "energy": 0,
+   "radiation": 0,
+   "poison": 1
+  },
+  "carryWeight": {
+   "base": 0,
+   "mod": 0,
+   "total": 0,
+   "value": 0
+  },
+  "conditions": {
+   "hunger": 1,
+   "thirst": 2,
+   "sleep": 0,
+   "fatigue": 0,
+   "intoxication": 0,
+   "wellRested": false,
+   "alcoholic": false
+  },
+  "currency": {
+   "caps": 143,
+   "other": ""
+  },
+  "materials": {
+   "junk": 4,
+   "common": 2,
+   "uncommon": 0,
+   "rare": 0
+  },
+  "level": {
+   "value": 3,
+   "currentXP": 320,
+   "nextLevelXP": 0,
+   "rewardXP": 0
+  },
+  "origin": "Survivor",
+  "trait": "",
+  "biography": "<p>A scavenger who fixes radios for water.</p>",
+  "description": "",
+  "complication": 20,
+  "body_parts": {
+   "head": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   },
+   "torso": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   },
+   "armL": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   },
+   "armR": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   },
+   "legL": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   },
+   "legR": {
+    "injuries": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "injuryOpenCount": 0,
+    "injuryTreatedCount": 0,
+    "resistance": {
+     "energy": 0,
+     "physical": 0,
+     "poison": 0,
+     "radiation": 0
+    },
+    "status": "healthy"
+   }
+  },
+  "bodyType": "humanoid",
+  "immunities": {
+   "poison": false,
+   "radiation": false
+  }
+ },
+ "items": [
+  {
+   "_id": "sk00000000000001",
+   "name": "Athletics",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "str",
+    "summary": "",
+    "tag": false,
+    "value": 1,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000002",
+   "name": "Barter",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "cha",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000003",
+   "name": "Big Guns",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "end",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000004",
+   "name": "Energy Weapons",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "per",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000005",
+   "name": "Explosives",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "per",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000006",
+   "name": "Lockpick",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "per",
+    "summary": "",
+    "tag": true,
+    "value": 2,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000007",
+   "name": "Medicine",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "int",
+    "summary": "",
+    "tag": false,
+    "value": 1,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000008",
+   "name": "Melee Weapons",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "str",
+    "summary": "",
+    "tag": false,
+    "value": 1,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000009",
+   "name": "Pilot",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "per",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000010",
+   "name": "Repair",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "int",
+    "summary": "",
+    "tag": true,
+    "value": 3,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000011",
+   "name": "Science",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "int",
+    "summary": "",
+    "tag": false,
+    "value": 2,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000012",
+   "name": "Small Guns",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "agi",
+    "summary": "",
+    "tag": true,
+    "value": 3,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000013",
+   "name": "Sneak",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "agi",
+    "summary": "",
+    "tag": false,
+    "value": 2,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000014",
+   "name": "Speech",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "cha",
+    "summary": "",
+    "tag": false,
+    "value": 1,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000015",
+   "name": "Survival",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "end",
+    "summary": "",
+    "tag": false,
+    "value": 2,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000016",
+   "name": "Throwing",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "agi",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "sk00000000000017",
+   "name": "Unarmed",
+   "type": "skill",
+   "img": "systems/fallout/assets/icons/skill.svg",
+   "system": {
+    "defaultAttribute": "str",
+    "summary": "",
+    "tag": false,
+    "value": 0,
+    "description": "",
+    "source": ""
+   }
+  },
+  {
+   "_id": "pk00000000000001",
+   "name": "Steady Hands",
+   "type": "perk",
+   "system": {
+    "rank": {
+     "value": 1,
+     "max": 2,
+     "levelStart": 1,
+     "levelIncrease": 0
+    },
+    "requirements": "",
+    "description": "<p>Invented for this sample.</p>"
+   }
+  },
+  {
+   "_id": "pk00000000000002",
+   "name": "Scrap Whisperer",
+   "type": "perk",
+   "system": {
+    "rank": {
+     "value": 2,
+     "max": 3,
+     "levelStart": 1,
+     "levelIncrease": 0
+    },
+    "requirements": "",
+    "description": ""
+   }
+  },
+  {
+   "_id": "tr00000000000001",
+   "name": "Survivor",
+   "type": "trait",
+   "system": {
+    "description": ""
+   }
+  },
+  {
+   "_id": "wp00000000000001",
+   "name": "10mm pistol",
+   "type": "weapon",
+   "system": {
+    "weaponType": "smallGuns",
+    "skill": "",
+    "melee": false,
+    "fireRate": 2,
+    "range": "close",
+    "ammo": "10mm",
+    "damage": {
+     "rating": 4,
+     "damageType": {
+      "physical": true,
+      "energy": false,
+      "poison": false,
+      "radiation": false
+     },
+     "damageEffect": {
+      "vicious": {
+       "value": false,
+       "rank": 0
+      }
+     },
+     "weaponQuality": {
+      "close_quarters": {
+       "value": true,
+       "rank": 0
+      },
+      "reliable": {
+       "value": true,
+       "rank": 0
+      }
+     }
+    },
+    "weight": 4,
+    "quantity": 1,
+    "equipped": true
+   }
+  },
+  {
+   "_id": "wp00000000000002",
+   "name": "Machete",
+   "type": "weapon",
+   "system": {
+    "weaponType": "meleeWeapons",
+    "skill": "",
+    "melee": true,
+    "fireRate": 0,
+    "range": "close",
+    "ammo": "",
+    "damage": {
+     "rating": 3,
+     "damageType": {
+      "physical": true,
+      "energy": false,
+      "poison": false,
+      "radiation": false
+     },
+     "damageEffect": {
+      "piercing_x": {
+       "value": true,
+       "rank": 1
+      }
+     },
+     "weaponQuality": {}
+    },
+    "weight": 2,
+    "quantity": 1,
+    "equipped": true
+   }
+  },
+  {
+   "_id": "ap00000000000001",
+   "name": "Patched leather jacket",
+   "type": "apparel",
+   "system": {
+    "apparelType": "armor",
+    "equipped": true,
+    "stashed": false,
+    "location": {
+     "head": false,
+     "torso": true,
+     "armL": true,
+     "armR": true,
+     "legL": false,
+     "legR": false
+    },
+    "resistance": {
+     "physical": 1,
+     "energy": 1,
+     "radiation": 0
+    },
+    "weight": 5,
+    "quantity": 1
+   }
+  },
+  {
+   "_id": "ap00000000000002",
+   "name": "Hard hat",
+   "type": "apparel",
+   "system": {
+    "apparelType": "headgear",
+    "equipped": true,
+    "stashed": false,
+    "location": {
+     "head": true,
+     "torso": false,
+     "armL": false,
+     "armR": false,
+     "legL": false,
+     "legR": false
+    },
+    "resistance": {
+     "physical": 2,
+     "energy": 0,
+     "radiation": 0
+    },
+    "weight": 2,
+    "quantity": 1
+   }
+  },
+  {
+   "_id": "am00000000000001",
+   "name": "10mm rounds",
+   "type": "ammo",
+   "system": {
+    "quantity": 18,
+    "weight": 0
+   }
+  },
+  {
+   "_id": "cs00000000000001",
+   "name": "Bandage roll",
+   "type": "consumable",
+   "system": {
+    "quantity": 3,
+    "weight": 0.5
+   }
+  },
+  {
+   "_id": "cs00000000000002",
+   "name": "Purified water",
+   "type": "consumable",
+   "system": {
+    "quantity": 2,
+    "weight": 1
+   }
+  },
+  {
+   "_id": "ms00000000000001",
+   "name": "Multitool",
+   "type": "miscellany",
+   "system": {
+    "quantity": 1,
+    "weight": 1
+   }
+  },
+  {
+   "_id": "ad00000000000001",
+   "name": "Coffee habit",
+   "type": "addiction",
+   "system": {
+    "description": "Invented for this sample."
+   }
+  }
+ ],
+ "effects": [],
+ "flags": {},
+ "_stats": {
+  "systemId": "fallout",
+  "systemVersion": "11.13.0",
+  "coreVersion": "12.331"
+ }
+}

@@ -1,0 +1,809 @@
+{
+ "schema_version": 2,
+ "name": "Dex Harlan",
+ "avatar": "",
+ "bio": "",
+ "gmnotes": "",
+ "defaulttoken": "",
+ "tags": "[]",
+ "controlledby": "",
+ "inplayerjournals": "",
+ "attribs": [
+  {
+   "name": "character_name",
+   "current": "Dex Harlan",
+   "max": ""
+  },
+  {
+   "name": "strength",
+   "current": "7",
+   "max": ""
+  },
+  {
+   "name": "strength_total",
+   "current": "7",
+   "max": "7"
+  },
+  {
+   "name": "perception",
+   "current": "6",
+   "max": ""
+  },
+  {
+   "name": "perception_total",
+   "current": "6",
+   "max": "6"
+  },
+  {
+   "name": "endurance",
+   "current": "7",
+   "max": ""
+  },
+  {
+   "name": "endurance_total",
+   "current": "7",
+   "max": "7"
+  },
+  {
+   "name": "charisma",
+   "current": "6",
+   "max": ""
+  },
+  {
+   "name": "charisma_total",
+   "current": "6",
+   "max": "6"
+  },
+  {
+   "name": "intelligence",
+   "current": "5",
+   "max": ""
+  },
+  {
+   "name": "intelligence_total",
+   "current": "5",
+   "max": "5"
+  },
+  {
+   "name": "agility",
+   "current": "6",
+   "max": ""
+  },
+  {
+   "name": "agility_total",
+   "current": "6",
+   "max": "6"
+  },
+  {
+   "name": "luck",
+   "current": "5",
+   "max": ""
+  },
+  {
+   "name": "luck_total",
+   "current": "2",
+   "max": "6"
+  },
+  {
+   "name": "origin",
+   "current": "survivor",
+   "max": ""
+  },
+  {
+   "name": "origin_name",
+   "current": "Survivor",
+   "max": ""
+  },
+  {
+   "name": "athletics",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "athletics_tag",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "athletics_tag_mod",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "athletics_total",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "athletics_cs",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "barter",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "barter_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "barter_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "barter_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "barter_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "big_guns",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "big_guns_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "big_guns_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "big_guns_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "big_guns_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "energy_weapons",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "energy_weapons_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "energy_weapons_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "energy_weapons_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "energy_weapons_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "explosives",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "explosives_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "explosives_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "explosives_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "explosives_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "lockpick",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "lockpick_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "lockpick_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "lockpick_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "lockpick_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "medicine",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "medicine_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "medicine_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "medicine_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "medicine_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "melee_weapons",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "melee_weapons_tag",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "melee_weapons_tag_mod",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "melee_weapons_total",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "melee_weapons_cs",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "pilot",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "pilot_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "pilot_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "pilot_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "pilot_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repair",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repair_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repair_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repair_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repair_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "science",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "science_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "science_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "science_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "science_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "small_guns",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "small_guns_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "small_guns_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "small_guns_total",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "small_guns_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "sneak",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "sneak_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "sneak_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "sneak_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "sneak_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "speech",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "speech_tag",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "speech_tag_mod",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "speech_total",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "speech_cs",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "survival",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "survival_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "survival_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "survival_total",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "survival_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "throwing",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "throwing_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "throwing_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "throwing_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "throwing_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "unarmed",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "unarmed_tag",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "unarmed_tag_mod",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "unarmed_total",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "unarmed_cs",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "hp",
+   "current": "11",
+   "max": "15"
+  },
+  {
+   "name": "rad_damage",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "defense",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "defense_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "initiative",
+   "current": "12",
+   "max": ""
+  },
+  {
+   "name": "initiative_total",
+   "current": "12",
+   "max": ""
+  },
+  {
+   "name": "melee_damage",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "melee_damage_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "carry_weight",
+   "current": "38",
+   "max": "220"
+  },
+  {
+   "name": "base_physical_dr",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "base_physical_dr_total",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "base_energy_dr",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "base_energy_dr_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "base_rad_dr",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "base_rad_dr_total",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "base_poison_dr",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "base_poison_dr_total",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "caps",
+   "current": "57",
+   "max": ""
+  },
+  {
+   "name": "level",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "xp",
+   "current": "150",
+   "max": ""
+  },
+  {
+   "name": "xp_next_level",
+   "current": "300",
+   "max": ""
+  },
+  {
+   "name": "hunger",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "thirst",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "sleep",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "fatigue",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "well_rested",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "personal_trinket",
+   "current": "A dented harmonica",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa1_perkname",
+   "current": "Long Haul Walker",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa1_perkrank",
+   "current": "1",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa1_perkeffect",
+   "current": "Invented for this sample.",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa2_perkname",
+   "current": "Mule Back",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa2_perkrank",
+   "current": "2",
+   "max": ""
+  },
+  {
+   "name": "repeating_perks_-Np1aaaaaaaaaaaa2_perkeffect",
+   "current": "",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponname",
+   "current": "Fire axe",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponskill",
+   "current": "Melee Weapons",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weapondamage",
+   "current": "4 CD",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponeffects",
+   "current": "Piercing 1",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weapontype",
+   "current": "Physical",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponrate",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponrange",
+   "current": "Close",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponqualities",
+   "current": "Two-handed",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa1_weaponweight",
+   "current": "4",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponname",
+   "current": "Hunting rifle",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponskill",
+   "current": "Small Guns",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weapondamage",
+   "current": "6 CD",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponeffects",
+   "current": "Piercing 1",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weapontype",
+   "current": "Physical",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponrate",
+   "current": "0",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponrange",
+   "current": "Medium",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponqualities",
+   "current": "Two-handed",
+   "max": ""
+  },
+  {
+   "name": "repeating_weapons_-Nw1aaaaaaaaaaaa2_weaponweight",
+   "current": "10",
+   "max": ""
+  },
+  {
+   "name": "repeating_items_-Ni1aaaaaaaaaaaa1_itemname",
+   "current": "Rope (30 ft)",
+   "max": ""
+  },
+  {
+   "name": "repeating_items_-Ni1aaaaaaaaaaaa1_itemweight",
+   "current": "3",
+   "max": ""
+  },
+  {
+   "name": "repeating_items_-Ni1aaaaaaaaaaaa2_itemname",
+   "current": "Tin cup",
+   "max": ""
+  },
+  {
+   "name": "repeating_items_-Ni1aaaaaaaaaaaa2_itemweight",
+   "current": "0.5",
+   "max": ""
+  },
+  {
+   "name": "repeating_ammo_-Na1aaaaaaaaaaaa1_ammoname",
+   "current": ".308 rounds",
+   "max": ""
+  },
+  {
+   "name": "repeating_ammo_-Na1aaaaaaaaaaaa1_ammoqty",
+   "current": "12",
+   "max": ""
+  }
+ ],
+ "abilities": []
+}

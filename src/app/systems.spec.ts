@@ -1,5 +1,6 @@
-// Pathfinder 1e, Pathfinder 2e and Call of Cthulhu 7e: roll rules, derived values, slot tables
-// across Foundry, Roll20 and AOTM sheets, guided creation data. Pure logic (scripts/test-logic.sh).
+// Pathfinder 1e, Pathfinder 2e, Call of Cthulhu 7e, Fallout 2d20 and ArmaKitten: roll rules, derived
+// values, slot tables across Foundry, Roll20 and AOTM sheets, guided creation data. Pure logic
+// (scripts/test-logic.sh).
 import pf1Rules from '../assets/templates/pf1e/rules.json';
 import pf2Rules from '../assets/templates/pf2e/rules.json';
 import cocRules from '../assets/templates/coc7/rules.json';
@@ -17,9 +18,13 @@ import pf2Template from '../assets/templates/pf2e/character/template.json';
 import pf2Ancestries from '../assets/templates/pf2e/character/data/ancestries.json';
 import pf2Backgrounds from '../assets/templates/pf2e/character/data/backgrounds.json';
 import pf2Classes from '../assets/templates/pf2e/character/data/classes.json';
-import { degreeOf, describe as say, evaluate, percentileLevel, percentileWith } from './roll-eval';
+import foRules from '../assets/templates/fallout/rules.json';
+import foFoundry from '../assets/templates/fallout/samples/foundry.json';
+import foRoll20 from '../assets/templates/fallout/samples/roll20.json';
+import akRules from '../assets/templates/armakitten/rules.json';
+import { degreeOf, describe as say, evaluate, judge2d20, percentileLevel, percentileWith } from './roll-eval';
 import { rollSlot, SlotBook } from './live/slots';
-import { COC_SKILLS, derivedValues, materialize, PF2E_SKILLS } from './derive';
+import { COC_SKILLS, derivedValues, FALLOUT_SKILLS, falloutMelee, falloutNextXp, materialize, PF2E_SKILLS } from './derive';
 import { pathTable, readField } from './sheet-paths';
 import { boostMods, boostPicksOk, describeRoll, evalFormula, parseDice, pointBuy, rollFormula } from './char-creation/creation-rules';
 
@@ -328,5 +333,120 @@ describe('guided creation data', () => {
     // A fifth boost to a +4 is a partial one: two make +1.
     expect(boostMods([{ id: 'a', fixed: ['str', 'str', 'str', 'str', 'str'] }], {}, ['str']).str).toBe(4);
     expect(boostMods([{ id: 'a', fixed: ['str', 'str', 'str', 'str', 'str', 'str'] }], {}, ['str']).str).toBe(5);
+  });
+});
+
+describe('Fallout 2d20', () => {
+  const fo = SlotBook.fromRules('fallout', foRules);
+  const sheet20 = r20(foRoll20, 'fallout');
+  const table = pathTable(foRules);
+
+  it('judges 2d20: a success at or under the target, two at or under the critical range, complications from 20', () => {
+    expect(judge2d20([3, 15], 12, 1, 20, 1)).toEqual(jasmine.objectContaining({ successes: 1, criticals: 0, complications: 0, outcome: 'success', extra: 0 }));
+    expect(judge2d20([3, 9], 12, 3, 20, 2)).toEqual(jasmine.objectContaining({ successes: 3, criticals: 1, outcome: 'success', extra: 1 }));
+    expect(judge2d20([13, 20], 12, 1, 20, 1)).toEqual(jasmine.objectContaining({ successes: 0, complications: 1, outcome: 'failure' }));
+    expect(judge2d20([19, 4], 12, 1, 19, 2).complications).toBe(1); // complication range 19–20
+    expect(judge2d20([1, 1, 7], 12, 1, 20, 0)).toEqual(jasmine.objectContaining({ successes: 5, criticals: 2, extra: 5 }));
+    // Without a tag the critical range is a 1 (critAt 0 reads 1).
+    expect(judge2d20([2, 2], 12, 0).criticals).toBe(0);
+  });
+
+  it('the sheet\'s 2d20 mode reads critical range, difficulty and complications from the roll', () => {
+    const rule = foRules.rules.roll.default as any;
+    const r: any = { ...roll(2, 11), critAt: 2, complicationAt: 20, difficulty: 2 };
+    r.results = evaluate(rule, r, 11);
+    expect([r.results.successes, r.results.outcome, r.results.extra]).toEqual([3, 'success', 1]);
+    expect(r.rolls[0].notable).toBe('critical');
+    expect(say(rule, r)).toBe('Rolled 2✦, 11✓ vs 11: 3 successes (1 critical) · difficulty 2: success, +1 AP');
+    const c: any = { ...roll(20, 14), difficulty: 1 };
+    c.results = evaluate(rule, c, 9);
+    expect(say(rule, c)).toBe('Rolled 20⚠, 14 vs 9: 0 successes · difficulty 1: failure · 1 complication');
+  });
+
+  it('derives what Foundry computes: health, defence, initiative, melee bonus, carry weight, next XP, skills, resistances', () => {
+    const d = derivedValues('fallout', foFoundry);
+    // END 6 + LCK 5 + level 3 − 1 − 1 radiation
+    expect(d['system.health.max']).toBe(12);
+    expect([d['system.defense.value'], d['system.initiative.value'], d['system.meleeDamage.value']]).toEqual([2, 16, 0]);
+    expect([d['system.carryWeight.value'], d['system.level.nextLevelXP']]).toEqual([200, 600]);
+    expect([d['system.skills.small-guns.value'], d['system.skills.small-guns.tag'], d['system.skills.small-guns.crit'], d['system.skills.small-guns.target']]).toEqual([3, true, 3, 12]);
+    expect([d['system.skills.sneak.crit'], d['system.skills.sneak.target'], d['system.skills.sneak.attr']]).toEqual([1, 11, 'AGI']);
+    expect(d['system.arsenal'].map((w: any) => [w.name, w.skill, w.tn, w.crit, w.damage])).toEqual([['10mm pistol', 'Small Guns', 12, 3, '4 CD'], ['Machete', 'Melee Weapons', 6, 1, '3 CD']]);
+    expect(d['system.arsenal'][0].type).toBe('physical');
+    expect(d['system.arsenal'][0].qualities).toBe('close quarters, reliable');
+    expect([d['system.body_parts.torso.resistance.physical'], d['system.body_parts.head.resistance.physical'], d['system.body_parts.legL.resistance.physical']]).toEqual([1, 2, 0]);
+    expect(d['system.gear'].map((g: any) => g.name)).toEqual(['10mm rounds', 'Bandage roll', 'Purified water', 'Multitool']);
+    expect(d['system.carryWeight.total']).toBe(17.5);
+    expect([falloutMelee(6), falloutMelee(8), falloutMelee(10), falloutMelee(12)]).toEqual([0, 1, 2, 3]);
+    expect([falloutNextXp(1), falloutNextXp(2), falloutNextXp(5)]).toEqual([100, 300, 1500]);
+  });
+
+  it('reads a Roll20 character through its names: attributes, ranks, tags, critical range, lists', () => {
+    const read = (p: string) => readField(table, sheet20, p);
+    expect([read('system.attributes.str.value'), read('system.attributes.luc.value'), read('system.luckPoints')]).toEqual(['7', '6', '2']);
+    expect([read('system.skills.melee-weapons.value'), read('system.skills.melee-weapons.tag'), read('system.skills.melee-weapons.crit')]).toEqual(['3', true, '3']);
+    expect(read('system.skills.sneak.tag')).toBeFalse();
+    expect([read('system.health.value'), read('system.health.max'), read('system.radiation')]).toEqual(['11', '15', '2']);
+    expect(read('items.perk').map((x: any) => [x.name, x.system.rank.value])).toEqual([['Long Haul Walker', '1'], ['Mule Back', '2']]);
+    const d = derivedValues('fallout', sheet20, read);
+    expect(d['system.skills.melee-weapons.target']).toBe(10);
+    expect(d['system.arsenal'].map((w: any) => [w.name, w.skill, w.tn, w.crit])).toEqual([['Fire axe', 'Melee Weapons', 10, 3], ['Hunting rifle', 'Small Guns', 8, 1]]);
+    expect(d['system.gear'].map((g: any) => [g.name, g.qty])).toEqual([['Rope (30 ft)', 1], ['Tin cup', 1], ['.308 rounds', 12]]);
+  });
+
+  it('a blank AOTM sheet: stored ranks and tags win; skills roll with their attribute', () => {
+    const blank = { name: 'b', game: 'fallout', system: { attributes: { agi: { value: 8 } }, skills: { sneak: { value: 2, tag: true } } } };
+    const d = derivedValues('fallout', blank);
+    expect([d['system.skills.sneak.target'], d['system.skills.sneak.crit'], d['system.defense.value']]).toEqual([10, 2, 1]);
+    expect(d['system.skills.athletics.target']).toBeUndefined(); // no STR yet
+  });
+
+  it('slots: health, luck, caps on both formats; a skill rolls rank + attribute with its critical range', () => {
+    expect(fo.display(foFoundry, fo.slot('tracks.hp')!)).toBe('12/12');
+    expect(fo.display(sheet20, fo.slot('tracks.hp')!)).toBe('11/15');
+    expect(fo.display(foFoundry, fo.slot('tracks.luck')!)).toBe('3/5');
+    expect(fo.display(sheet20, fo.slot('currencies.caps')!)).toBe('57');
+    expect(fo.rollNumber(foFoundry, fo.slot('roll.small-guns')!)).toBe(12);
+    expect(fo.rollNumber(sheet20, fo.slot('roll.melee-weapons')!)).toBe(10);
+    expect(fo.rollOptionsFor(foFoundry, fo.slot('roll.small-guns')).critAt).toBe(3);
+    expect(fo.rollOptionsFor(foFoundry, fo.slot('roll.sneak')).critAt).toBe(1);
+    expect(fo.rollOptionsFor(sheet20, fo.slot('roll.melee-weapons')).critAt).toBe(3);
+    expect(fo.rollOptionsFor(foFoundry, fo.slot('roll.sneak')).complicationAt).toBe(20);
+    // The live table rolls it the same way: 3 is a critical for a rank-3 tag skill.
+    const r = rollSlot(12, '2d20<=', 2, dice(3, 13), { critAt: 3 });
+    expect([r.value, r.outcome, r.critical]).toEqual([2, 'success', true]);
+    expect(rollSlot(12, '2d20<=', 1, dice(14, 20)).complications).toBe(1);
+    for (const s of FALLOUT_SKILLS) expect(fo.slot(`roll.${s.key}`)?.at['roll20']).toBe(`@${s.r20}_total`);
+  });
+
+  it('the master\'s changes land on both formats', () => {
+    const hit = fo.apply(clone(foFoundry), [fo.effect(fo.slot('tracks.hp')!, { op: 'adjust', delta: -4 }, 'c1'), fo.effect(fo.slot('currencies.caps')!, { op: 'adjust', delta: 10 }, 'c1')]);
+    expect([hit.sheet.system.health.value, hit.sheet.system.currency.caps]).toEqual([8, 153]);
+    const rads = fo.apply(r20(foRoll20, 'fallout'), [fo.effect(fo.slot('tracks.radiation')!, { op: 'adjust', delta: 3 }, 'c1')]);
+    expect(rads.sheet.attribs.find((a: any) => a.name === 'rad_damage').current).toBe('5');
+    const given = fo.apply(clone(foFoundry), [fo.effect(fo.inventory!, { op: 'give', item: { name: 'Gas mask', qty: 1 } }, 'c1')]);
+    expect(given.sheet.items.some((i: any) => i.name === 'Gas mask' && i.type === 'miscellany')).toBeTrue();
+  });
+});
+
+describe('ArmaKitten', () => {
+  const ak = SlotBook.fromRules('armakitten', akRules);
+  it('rolls the attribute and the discipline picked on the sheet, 2d20 with a 1 counting two', () => {
+    const sheet = { name: 'Micia', game: 'armakitten', system: { attributes: { control: { value: '9', selected: false }, daring: { value: '10', selected: true } }, disciplines: { conn: { value: '3', selected: true }, command: { value: '2' } } } };
+    const d = derivedValues('armakitten', sheet);
+    expect([d['system.roll.target'], d['system.roll.label']]).toEqual([13, 'Audacia 10 + Guida 3 = 13']);
+    expect(derivedValues('armakitten', { system: {} })['system.roll.target']).toBe(0);
+    const rule = akRules.rules.roll.default as any;
+    expect(rule.mode).toBe('2d20');
+    const r: any = { ...roll(1, 20), difficulty: 1 };
+    r.results = evaluate(rule, r, 13);
+    expect([r.results.successes, r.results.complications, r.results.outcome]).toEqual([2, 1, 'success']);
+    expect(say(rule, r)).toContain('Momentum');
+  });
+  it('slots: stress, determination, rolls per attribute and discipline', () => {
+    const sheet = { name: 'Micia', game: 'armakitten', system: { stress: { value: 4, max: 10 }, determination: { value: 1, max: 3 }, attributes: { daring: { value: '10' } } } };
+    expect(ak.display(sheet, ak.slot('tracks.stress')!)).toBe('4/10');
+    expect(ak.rollNumber(sheet, ak.slot('roll.daring')!)).toBe(10);
+    expect(ak.rollables.length).toBe(12);
   });
 });
