@@ -22,6 +22,7 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemsService } from '../systems.service';
+import { SHEET_THEMES, SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeService } from '../theme.service';
 
 const PING_MS = 5000;
 
@@ -52,6 +53,9 @@ export class CharViewComponent implements OnInit, OnDestroy {
   missing = false;
   readable: { group: string; rows: { label: string; value: string }[] }[] = [];
   editable = false;
+  /** The system's dark sheet: hand-tuned in its sheet.css, the generic pass, or paper only. */
+  darkMode: SheetDarkMode = 'off';
+  readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
   @ViewChild(LivePlayerComponent) livePlayer?: LivePlayerComponent;
@@ -79,6 +83,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
     private router: Router,
     private i18n: I18nService,
     private cd: ChangeDetectorRef,
+    public theme: ThemeService,
     injector: Injector,
     @Inject(DOCUMENT) private document: Document,
   ) {
@@ -114,6 +119,9 @@ export class CharViewComponent implements OnInit, OnDestroy {
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || data.game_label || data.game));
         this.gr.loaded.pipe(take(1)).subscribe((rules) => {
           this.char.useRules(rules);
+          this.darkMode = sheetDarkMode(rules);
+          // A tuned palette lives in the sheet's @scope'd CSS: without @scope, the generic pass.
+          if (this.darkMode === 'tuned' && !('CSSScopeRule' in window)) this.darkMode = 'auto';
           // A page that binds no character data (sheetBound: false) is no sheet: show the data instead.
           if (rules?.sheetBound === false) this.noSheet();
           else this.loadTemplate(data.game, data.type || 'character');
@@ -261,6 +269,21 @@ export class CharViewComponent implements OnInit, OnDestroy {
       groups.set(this.i18n.t('sheet.details'), rows.filter((r) => r.value));
     }
     this.readable = [...groups.entries()].map(([group, rows]) => ({ group, rows }));
+  }
+
+  /** The sheet's dark class now ('' on paper). */
+  get sheetClass(): string {
+    return sheetDarkClass(this.theme.sheetDark(), this.darkMode);
+  }
+
+  /** The folder frame goes dark with the sheet (and with the readable list of a sheetless system). */
+  get folderDark(): boolean {
+    return this.theme.sheetDark() && (this.missing || this.darkMode !== 'off');
+  }
+
+  /** Sheets are dark now, but this one has paper only. */
+  get paperOnly(): boolean {
+    return this.theme.sheetDark() && !this.missing && this.darkMode === 'off';
   }
 
   get backLink(): any[] {

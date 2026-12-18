@@ -1,4 +1,5 @@
-/* At least 3ch to tap, but never wider than its box: sheets put numbers in tight boxes (STA's 26px pills). */
-.cs-edit { display: inline-block; min-width: min(3ch, 100%); max-width: 100%; min-height: 1.2em; border-bottom: 1px dashed rgba(30, 26, 21, .35); cursor: text; outline: none; }
+/* At least 3ch to tap, but never wider than its box: sheets put numbers in tight boxes (STA's 26px pills).
+   The colours come from the sheet (a dark sheet sets the --cs-edit-* variables, styles/_sheet-dark.scss). */
+.cs-edit { display: inline-block; min-width: min(3ch, 100%); max-width: 100%; min-height: 1.2em; border-bottom: 1px dashed var(--cs-edit-line, rgba(30, 26, 21, .35)); cursor: text; outline: none; }
 .cs-edit:empty::before { content: '…'; opacity: .45; }
-.cs-edit:focus { background: rgba(243, 231, 196, .7); border-bottom-color: #8c6a12; }
+.cs-edit:focus { background: var(--cs-edit-focus-bg, rgba(243, 231, 196, .7)); border-bottom-color: var(--cs-edit-focus-line, #8c6a12); }

@@ -56,6 +56,11 @@ export const EN: Record<string, string> = {
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.system': 'Same as the system',
+  'sheetTheme.title': 'Character sheets',
+  'sheetTheme.app': 'Same as the app',
+  'sheetTheme.paper': 'Paper (light)',
+  'sheetTheme.dark': 'Dark',
+  'sheetTheme.paperOnly': 'This sheet has paper only',
 
   // ------------------------------------------------------------ common actions and states
   'action.signIn': 'Sign in',

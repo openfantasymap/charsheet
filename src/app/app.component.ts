@@ -10,7 +10,7 @@ import { SessionService } from './session.service';
 import { I18nService } from './i18n/i18n.service';
 import { TranslatePipe } from './i18n/t.pipe';
 import { LANGS } from './i18n/i18n';
-import { ThemeService } from './theme.service';
+import { SHEET_THEMES, ThemeService } from './theme.service';
 
 /**
  * The shell: a top bar with the seal, Archive · Characters, Missions · Parties, "New", the
@@ -31,6 +31,7 @@ export class AppComponent implements OnInit {
     { id: 'dark', icon: 'dark_mode', label: 'theme.dark' },
     { id: 'system', icon: 'brightness_auto', label: 'theme.system' },
   ] as const;
+  readonly sheetThemes = SHEET_THEMES;
 
   constructor(
     private dt: DiceTowerService,

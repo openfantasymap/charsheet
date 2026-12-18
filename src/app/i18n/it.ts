@@ -53,6 +53,11 @@ export const IT: Record<string, string> = {
   'theme.light': 'Chiaro',
   'theme.dark': 'Scuro',
   'theme.system': 'Come il sistema',
+  'sheetTheme.title': 'Schede dei personaggi',
+  'sheetTheme.app': 'Come l’app',
+  'sheetTheme.paper': 'Carta (chiara)',
+  'sheetTheme.dark': 'Scuro',
+  'sheetTheme.paperOnly': 'Questa scheda è solo su carta',
 
   'action.signIn': 'Accedi',
   'action.newCharacter': 'Nuovo personaggio',

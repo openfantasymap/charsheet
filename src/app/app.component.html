@@ -57,6 +57,10 @@
       <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
         <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}
       </button>
+      <div class="menu-section" role="presentation">{{ 'sheetTheme.title' | t }}</div>
+      <button mat-menu-item *ngFor="let st of sheetThemes" (click)="theme.useSheet(st.id)" role="menuitemradio" [attr.aria-checked]="theme.sheetChoice() === st.id">
+        <mat-icon>{{ theme.sheetChoice() === st.id ? 'radio_button_checked' : st.icon }}</mat-icon>{{ st.label | t }}
+      </button>
 
       <button mat-menu-item *ngIf="auth.disabled" (click)="auth.switchDevUser()"><mat-icon>switch_account</mat-icon>{{ 'shell.switchUser' | t }}</button>
       <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>

@@ -287,3 +287,5 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
 .menu-section { padding: 10px 16px 2px; font-family: var(--font-type); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-top: 1px solid var(--line); }
 details summary { color: var(--gold-ink); gap: 4px; }
 details[open] summary .mat-icon { transform: rotate(180deg); }
+.menu-note { display: flex; align-items: center; gap: 8px; padding: 4px 16px 10px; max-width: 260px; font-size: 13px; color: var(--ink-2); }
+.menu-note .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; color: var(--ink-3); }

@@ -17,6 +17,11 @@
       <button mat-menu-item *ngIf="editable" (click)="rename()"><mat-icon>edit</mat-icon>{{ 'action.rename' | t }}</button>
       <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>{{ 'action.duplicate' | t }}</button>
       <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
+      <div class="menu-section" role="presentation">{{ 'sheetTheme.title' | t }}</div>
+      <button mat-menu-item *ngFor="let st of sheetThemes" (click)="theme.useSheet(st.id)" role="menuitemradio" [attr.aria-checked]="theme.sheetChoice() === st.id">
+        <mat-icon>{{ theme.sheetChoice() === st.id ? 'radio_button_checked' : st.icon }}</mat-icon>{{ st.label | t }}
+      </button>
+      <div class="menu-note" *ngIf="paperOnly" role="note"><mat-icon aria-hidden="true">info</mat-icon>{{ 'sheetTheme.paperOnly' | t }}</div>
     </mat-menu>
   </header>
 
@@ -30,7 +35,7 @@
     <mat-icon aria-hidden="true">lock</mat-icon><p>{{ 'sheet.readOnlyText' | t }}</p>
   </div>
 
-  <section class="folder" *ngIf="missing" aria-labelledby="nosheet-h">
+  <section class="folder" *ngIf="missing" aria-labelledby="nosheet-h" [class.folder-dark]="folderDark">
     <div class="state">
       <mat-icon aria-hidden="true">description</mat-icon>
       <h2 id="nosheet-h">{{ 'sheet.noSheetTitle' | t }}</h2>
@@ -45,8 +50,8 @@
     </div>
   </section>
 
-  <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable">
-    <div class="{{ charId }}" id="rollcontainer" [innerHtml]="content"></div>
+  <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable" [class.folder-dark]="folderDark">
+    <div class="{{ charId }}" id="rollcontainer" [class.sheet-dark]="sheetClass === 'sheet-dark'" [class.sheet-auto-dark]="sheetClass === 'sheet-auto-dark'" [innerHtml]="content"></div>
   </div>
 
   <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">

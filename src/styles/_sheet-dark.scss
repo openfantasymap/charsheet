@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+@use 'theme';
+
+/* Dark character sheets. The user picks Paper (light), Dark or Same as the app (ThemeService);
+   each system says how its sheet goes dark in rules.json, `sheetDark`:
+   - "tuned": #rollcontainer.sheet-dark, and the sheet's own sheet.css redefines its palette
+     under `:scope.sheet-dark` (its variables, its textures, its accents);
+   - "auto": #rollcontainer.sheet-auto-dark, the generic pass below;
+   - "off" (or nothing): the sheet stays on paper, in its light folder.
+   Everything here is for screens: a printed sheet is the paper one. */
+@media screen {
+  /* The folder frame around a dark sheet: the app's night tokens and Material colours. */
+  .folder.folder-dark { @include dark-tokens; color: var(--ink); background: var(--paper-raised); }
+  .folder.folder-dark { @include mat.button-color(theme.$dark-theme); }
+
+  /* The widgets every sheet shares (charsheet-field's editable values). */
+  #rollcontainer.sheet-dark, #rollcontainer.sheet-auto-dark {
+    --cs-edit-line: rgba(237, 230, 214, .45);
+    --cs-edit-focus-bg: rgba(226, 191, 95, .22);
+    --cs-edit-focus-line: #e2bf5f;
+  }
+  #rollcontainer.sheet-dark { color-scheme: dark; }
+  /* The "no portrait" placeholder (a light card) turned to a dark one. */
+  #rollcontainer.sheet-dark img[src*="portrait-placeholder"] { filter: invert(1) hue-rotate(180deg) contrast(.86); }
+
+  /* The generic pass: the sheet's light paper turned over (lightness inverted, hues kept), a
+     little softer than pure black and white. Pictures, portraits and video are turned back, so
+     they look as they are. The container gets a paper of its own, so what is transparent in the
+     sheet turns dark too. (A computed-colour pass can't reach ::before/::after, hover states or
+     textures; the filter reaches everything the sheet draws.) */
+  #rollcontainer.sheet-auto-dark { background: #fff; color: #000; filter: invert(1) hue-rotate(180deg) contrast(.86); }
+  /* Line art stays turned over with the page (a black wordmark or icon on transparency would
+     vanish on the dark paper otherwise): SVGs, logos, icons, the portrait placeholder, and anything
+     a sheet marks .sheet-line-art. Photos and portraits are turned back. */
+  #rollcontainer.sheet-auto-dark :is(img:not([src*="portrait-placeholder"], [src$=".svg"], [src^="data:image/svg"], [src*="logo" i], [src*="icon" i], .sheet-line-art), picture, video, canvas, iframe, .keep-colors) {
+    /* the exact reverse, applied first: contrast back, hue back, invert back */
+    filter: contrast(1.1628) hue-rotate(180deg) invert(1);
+  }
+  /* The editable values' dashed line is the light one: the pass turns it over itself. */
+  #rollcontainer.sheet-auto-dark { --cs-edit-line: rgba(30, 26, 21, .35); --cs-edit-focus-bg: rgba(243, 231, 196, .7); --cs-edit-focus-line: #8c6a12; }
+}
