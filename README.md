@@ -19,7 +19,9 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
-- **Netlify**: `src/_redirects` proxies `/api/*` and `/archives/*` to the backends.
+- **Netlify**: `src/_redirects` proxies `/api/*` to `https://aotm-api.fantasymaps.org/api/` and
+  `/archives/*` to `https://aotm-archives.fantasymaps.org/` (the API's and the archives' own
+  hosts, on fantasymaps.org), so the app stays same-origin and needs no CORS.
 - **Docker**: `docker-entrypoint.sh` writes `/assets/env.json` from the `AOTM_*` variables
   (it is public: no secrets) and, if `AOTM_API_UPSTREAM` / `AOTM_ARCHIVES_UPSTREAM` are set,
   proxies `/api/` and `/archives/` in nginx.

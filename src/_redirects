@@ -1,7 +1,8 @@
 # Same-origin proxies to the backends: HTTPS for the browser, no CORS, no mixed content.
-# Netlify fetches the upstreams server-side. Move these to HTTPS hostnames when the servers have TLS.
-/api/*        http://51.159.6.136:59912/api/:splat  200
-/archives/*   http://51.159.6.136:43212/:splat      200
+# Netlify fetches the upstreams server-side. Both run on the fantasymaps.org host as the
+# Swarm stack `aotm` (the API repo's DEPLOY.md).
+/api/*        https://aotm-api.fantasymaps.org/api/:splat   200
+/archives/*   https://aotm-archives.fantasymaps.org/:splat  200
 
 # SPA fallback
-/*            /index.html                            200
+/*            /index.html                                    200
