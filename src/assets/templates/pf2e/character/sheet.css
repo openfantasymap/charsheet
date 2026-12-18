@@ -47,7 +47,7 @@
 
 /* The widgets: boxes, chips, lists. */
 .pf2-sheet .charsheet-boxed .title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--pf2-ink-2); display: flex; align-items: center; gap: 6px; }
-.pf2-sheet .charsheet-boxed .clear { font-size: 11px; border: 1px solid var(--pf2-chip-line); background: var(--pf2-chip); color: inherit; border-radius: 10px; padding: 2px 8px; cursor: pointer; }
+.pf2-sheet .charsheet-boxed .clear { font-size: 11px; border: 1px solid var(--pf2-chip-line); background: var(--pf2-chip); border-radius: 10px; padding: 2px 8px; cursor: pointer; }
 .pf2-sheet .indicators { display: flex; gap: 6px; margin-top: 4px; }
 .pf2-sheet .indicator { width: 26px; height: 26px; border: 2px solid var(--pf2-accent); border-radius: 50%; cursor: pointer; box-sizing: border-box; }
 .pf2-sheet .indicator.full { background: var(--pf2-accent-2); border-color: var(--pf2-accent-2); }

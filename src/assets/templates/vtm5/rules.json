@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Vampire the Masquerade 5",
   "base": "Storyteller d10 pool",
+  "sheetDark": "auto",
   "rules": {
     "roll": {
       "default": {

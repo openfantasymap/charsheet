@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Coriolis: The Third Horizon",
   "base": "Year Zero d6 pool",
+  "sheetDark": "auto",
   "rules": {
     "roll": {
       "default": {

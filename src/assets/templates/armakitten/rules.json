@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "ArmaKitten",
   "base": "armakitten",
+  "sheetDark": "auto",
   "rules": {
     "style": {
       "dice": {

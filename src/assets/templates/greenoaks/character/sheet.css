@@ -2127,3 +2127,16 @@
   
   /*# sourceMappingURL=greenoaks.css.map */
   
+/* ---------------------------------------------------------------- AOTM: the generic dark pass
+   (rules.json sheetDark "auto" turns the sheet's colours over). The light cyan reads too faintly
+   once turned, so the pass starts from a deeper cyan for the titles, a paler band for the epilogue,
+   and black for what is white on it: after the pass they read at 4.5:1 and more. */
+@media screen {
+  :scope.sheet-auto-dark .title { color: #1a8aa0; }
+  :scope.sheet-auto-dark .go_scheda_descrittori .title { color: #fff; }
+  :scope.sheet-auto-dark .go_scheda_soprannome { background-color: #8fd8e6; border-color: #8fd8e6; color: #000; }
+  :scope.sheet-auto-dark .go_scheda_epilogo_container { background-color: #8fd8e6; }
+  :scope.sheet-auto-dark .go_scheda_epilogo_container .title { color: #000; }
+  :scope.sheet-auto-dark .go_scheda_epilogo_container .indicator { border-color: #000; }
+  :scope.sheet-auto-dark .go_scheda_epilogo_container .indicator.full { background-color: #000; }
+}

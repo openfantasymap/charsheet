@@ -116,8 +116,24 @@ frame (the sheet chrome: name, system, party, save state, ⋮ menu, Back).
 **Dark mode** ("Bureau at night"): the same tokens redefined (`dark-tokens` in `_tokens.scss`)
 and a dark Material theme, on `html[data-theme="dark"]`. `ThemeService` follows
 `prefers-color-scheme` unless the user picks Light or Dark in the user menu (signed out: the
-language menu); the choice is kept in `localStorage['aotm:theme']`. Sheets keep their own light
-skins: their folder frame (`.folder`) carries the light tokens in both modes.
+language menu); the choice is kept in `localStorage['aotm:theme']`.
+
+**Dark sheets.** Sheets have their own setting (user menu, and the sheet chrome's ⋮ menu): *Paper
+(light)*, *Dark*, or *Same as the app* (the default), kept in `localStorage['aotm:sheet-theme']`.
+Each system says how its sheet goes dark in `rules.json` → `sheetDark`:
+
+- `"tuned"`: `#rollcontainer` gets `.sheet-dark`, and the sheet's own `sheet.css` redefines its
+  palette (its variables, textures, accents) under `:scope.sheet-dark` inside `@media screen`
+  (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, drukmahora);
+- `"auto"`: `.sheet-auto-dark`, the generic pass in `src/styles/_sheet-dark.scss` (the sheet turned
+  over with `filter: invert(1) hue-rotate(180deg) contrast(.86)`, photos and portraits turned back,
+  line art left turned); a sheet may add small fixes under `:scope.sheet-auto-dark` (armakitten,
+  coriolis2e, greenoaks, vtm5);
+- `"off"` or nothing: the sheet stays on paper, in its light folder (the ⋮ menu says so).
+
+The folder frame goes dark with the sheet (`.folder-dark`). Printing keeps the paper look (all dark
+rules are `@media screen`). `src/app/sheet-theme.spec.ts` checks every system's setting and that
+its dark rules stay under the class and on screens.
 
 **Systems.** `node scripts/gen-systems.mjs` writes `src/assets/templates/systems.json` (names,
 tiles, which sheet types exist, guided creation, external builders), which "New character",
