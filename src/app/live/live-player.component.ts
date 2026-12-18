@@ -12,7 +12,7 @@ import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
 import { rollSlot, Slot, SlotBook } from './slots';
 import { applyEntries, effectsOn } from './holder';
-import { describe, forSeat, Line, Names, State, stateFor, stripAsks } from './messages';
+import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -225,7 +225,7 @@ export class LivePlayerComponent implements OnDestroy {
         c.kind = 'roll';
         c.slot = this.book?.slot(e.body.check?.slot);
         c.dc = e.body.dc;
-        c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && x.from?.seat === this.seat);
+        c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === this.seat);
         c.text = t('msg.roll', { name: e.body.check?.label || c.slot?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
       } else if (e.type === 'roll.result') {
         if (e.body.request) continue; // shown on its request's card

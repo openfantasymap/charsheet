@@ -7,7 +7,7 @@ import blades from '../../assets/tabula/models/blades.json';
 import dnd from '../../assets/tabula/models/dnd-5.2.json';
 import { rollSlot, SlotBook } from './slots';
 import { applyEntries, effectsOn, stampOf } from './holder';
-import { describe as say, forSeat, stateFor } from './messages';
+import { describe as say, forSeat, receiptKey, resultSeat, stateFor } from './messages';
 
 const foundryBlades = () => ({
   name: 'Isra', game: 'bitd', _stats: { systemId: 'blades-in-the-dark' },
@@ -186,5 +186,29 @@ describe('the timeline', () => {
     expect(stateFor(p, 's1', receipts, decisions)).toBe('waiting');
     decisions.set(p.id, { type: 'reject' });
     expect(stateFor(p, 's1', receipts, decisions)).toBe('declined');
+  });
+});
+
+describe('rolls and receipts made in a VTT for a seat', () => {
+  const seats = [{ seat: 's1', user: 'ana', character: { id: 'c1' } }, { seat: 's2', user: 'bo', character: { id: 'c2' } }];
+
+  it('a roll result counts for the seat in its body: the master\'s (a Foundry player\'s roll, from the GM\'s client) or the seat\'s own player', () => {
+    expect(resultSeat({ type: 'roll.result', from: { role: 'master', user: 'mira' }, body: { seat: 's2' } })).toBe('s2');
+    expect(resultSeat({ type: 'roll.result', from: { role: 'player', seat: 's1' }, body: { seat: 's1' } })).toBe('s1');
+    expect(resultSeat({ type: 'roll.result', from: { role: 'player', seat: 's1' }, body: { seat: 's2' } })).toBe('s1', 'a player speaks only for their own seat');
+    expect(resultSeat({ type: 'roll.result', from: { role: 'player', seat: 's1' }, body: {} })).toBe('s1');
+  });
+
+  it('a master\'s receipt naming a character is the state of that character\'s seat (SPEC §6)', () => {
+    expect(receiptKey({ from: { role: 'master' }, body: { character: 'c2', state: 'applied' } }, seats)).toBe('seat:s2');
+    expect(receiptKey({ from: { role: 'master' }, body: { state: 'seen' } }, seats)).toBe('master');
+    expect(receiptKey({ from: { role: 'master' }, body: { character: 'c9' } }, seats)).toBe('master');
+    expect(receiptKey({ from: { role: 'player', seat: 's1' }, body: { character: 'c1' } }, seats)).toBe('seat:s1');
+  });
+
+  it('the timeline names the seat that rolled, not the GM who sent it', () => {
+    const names = { seat: (s: string) => ({ s1: 'Isra', s2: 'Pell' } as any)[s] || s, character: (c: string) => c, slot: (x: string) => x, master: 'you' };
+    const l = say({ id: 'r1', type: 'roll.result', from: { role: 'master', user: 'mira' }, body: { seat: 's2', check: { slot: 'roll.prowl', label: 'Prowl' }, roll: { results: [5] }, total: 5 } }, names as any);
+    expect(l?.who).toBe('Pell');
   });
 });

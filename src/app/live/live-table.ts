@@ -5,6 +5,7 @@
  */
 import { Subject } from 'rxjs';
 import { LiliensternTable } from './tabula/index.js';
+import { receiptKey } from './messages';
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'error' | 'closed';
 
@@ -22,7 +23,7 @@ export class LiveTable {
   table!: LiliensternTable;
   readonly entries: any[] = [];
   readonly byId = new Map<string, any>();
-  /** entry id → (seat:<s> | master) → seen | applied | refused | disputed */
+  /** entry id → (seat:<s> | master) → seen | applied | refused | disputed (a master's receipt naming a character counts for its seat) */
   readonly receipts = new Map<string, Map<string, string>>();
   /** proposal id → its accept or reject */
   readonly decisions = new Map<string, any>();
@@ -91,7 +92,8 @@ export class LiveTable {
     this.entries.push(e);
     this.byId.set(e.id, e);
     if (e.type === 'receipt') {
-      const by = e.from?.seat ? `seat:${e.from.seat}` : e.from?.role;
+      // A master's receipt naming a character is that seat's (a VTT holds the sheet, SPEC §6).
+      const by = receiptKey(e, this.seats);
       for (const ref of e.body.refs || []) {
         const m = this.receipts.get(ref) || new Map<string, string>();
         // "disputed" stays: a later "applied" of the same entry does not hide it.

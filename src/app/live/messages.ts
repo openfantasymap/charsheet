@@ -53,6 +53,33 @@ function quantities(items: any[]): string {
   return items.map((q) => (q.kind === 'currency' ? `${q.qty} ${q.name || q.id}` : `${q.qty > 1 ? `${q.qty} ` : ''}${q.name || q.id}`)).join(', ');
 }
 
+/**
+ * The seat a roll result answers for: its `body.seat` (the protocol's own field) when the sender
+ * may speak for that seat, that is the master (a VTT where the GM's client sends its players'
+ * rolls, Tabula's integrations/foundry.md) or the player of that very seat (the server checks it,
+ * SPEC §7); else the sender's seat.
+ */
+export function resultSeat(e: any): string | undefined {
+  const s = e?.body?.seat;
+  if (!s) return e?.from?.seat;
+  if (e.from?.role === 'master' || e.auth?.role === 'master' || e.from?.seat === s) return s;
+  return e.from?.seat;
+}
+
+/**
+ * Whose state a receipt is (SPEC §6): the sender's seat; or, for the master's receipt naming a
+ * `character` (a VTT that holds that seat's sheet), the seat that character sits in; else the role.
+ */
+export function receiptKey(e: any, seats: any[]): string {
+  if (e?.from?.seat) return `seat:${e.from.seat}`;
+  const cid = e?.body?.character;
+  if (e?.from?.role === 'master' && cid) {
+    const s = (seats || []).find((x: any) => x.character?.id === cid);
+    if (s) return `seat:${s.seat}`;
+  }
+  return e?.from?.role;
+}
+
 /** An entry as a timeline line, or null for what the timeline does not show (keys, receipts). */
 export function describe(e: any, names: Names, byId?: Map<string, any>): Line | null {
   if (!e || e.redacted) return null;
@@ -79,7 +106,8 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
     case 'roll.result': {
       const r = b.roll || {};
       const dice = (r.results || []).join(', ');
-      return { ...base, icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]` };
+      const seat = resultSeat(e);
+      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]` };
     }
     case 'handout.send':
       return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };

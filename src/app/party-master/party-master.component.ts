@@ -21,7 +21,7 @@ import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
 import { Slot, SlotBook } from '../live/slots';
 import { BarAction, groupSlots, pickSlot, pickWhat, PREFERRED, slotsFor } from '../live/action-bar';
-import { describe, forSeat, Line, Names, State, STATE_LABEL, stateFor, stripAsks } from '../live/messages';
+import { describe, forSeat, Line, Names, resultSeat, State, STATE_LABEL, stateFor, stripAsks } from '../live/messages';
 import { t } from '../i18n/i18n';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
@@ -328,7 +328,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   private rolled(e: any, s: Seat): State | null {
     if (e.type !== 'roll.request') return null;
-    return this.live?.entries.some((x) => x.type === 'roll.result' && x.body.request === e.id && x.from?.seat === s.seat) ? 'rolled' : null;
+    // The result names its seat (body.seat): a Foundry player's roll comes from the GM's client.
+    return this.live?.entries.some((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === s.seat) ? 'rolled' : null;
   }
 
   get visibleLines(): Line[] {
