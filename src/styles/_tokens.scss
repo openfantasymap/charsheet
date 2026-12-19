@@ -43,6 +43,9 @@
   --live-ok: #2d6a39;
   --live-warn: #7f4d00;
   --live-bad: #a3231a;
+  /* The scribe's speakers (live transcript): text colours, 5.5:1 or more on --paper-raised. */
+  --scribe-c0: #6e520c; --scribe-c1: #1f5f8b; --scribe-c2: #8a2e5c; --scribe-c3: #2d6a39;
+  --scribe-c4: #9a3d12; --scribe-c5: #4b4a9e; --scribe-c6: #0f6363; --scribe-c7: #6b4f2a;
 }
 
 @mixin dark-tokens {
@@ -84,6 +87,9 @@
   --live-ok: #8fd19e;
   --live-warn: #f0b860;
   --live-bad: #ff8a7a;
+  /* The scribe's speakers: 7:1 or more on --live-bg. */
+  --scribe-c0: #e2bf5f; --scribe-c1: #8cc4f0; --scribe-c2: #f0a3c8; --scribe-c3: #8fd19e;
+  --scribe-c4: #f5a97a; --scribe-c5: #b9b7ff; --scribe-c6: #7fd6d1; --scribe-c7: #d8bf96;
 }
 
 :root {

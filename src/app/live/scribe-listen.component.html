@@ -1,0 +1,78 @@
+<section class="scribe-listen" *ngIf="!hidden || on" [attr.aria-label]="'scribe.listen.title' | t">
+  <div class="scribe-listen-head">
+    <mat-icon aria-hidden="true">{{ on ? 'mic' : 'mic_none' }}</mat-icon>
+    <div class="scribe-listen-titles">
+      <b>{{ (master ? 'scribe.listen.titleMaster' : 'scribe.listen.title') | t }}</b>
+      <span class="scribe-listen-sub" *ngIf="!on && phase === 'off'">{{ (master ? 'scribe.listen.offerMaster' : 'scribe.listen.offer') | t }}</span>
+    </div>
+  </div>
+
+  <p class="scribe-privacy"><mat-icon inline aria-hidden="true">shield</mat-icon> {{ 'scribe.listen.privacy' | t }}</p>
+
+  <ng-container [ngSwitch]="phase">
+    <div *ngSwitchCase="'off'" class="scribe-listen-buttons">
+      <button mat-flat-button color="primary" type="button" (click)="start()"><mat-icon>mic</mat-icon> {{ 'scribe.listen.turnOn' | t }}</button>
+      <button mat-button type="button" *ngIf="!master" (click)="hide(true)">{{ 'scribe.listen.notNow' | t }}</button>
+    </div>
+
+    <div *ngSwitchCase="'micDenied'" class="scribe-problem" role="alert">
+      <p>{{ 'scribe.listen.micDenied' | t }}</p>
+      <div class="scribe-listen-buttons">
+        <button mat-stroked-button type="button" (click)="start()">{{ 'action.retry' | t }}</button>
+        <button mat-button type="button" (click)="phase = 'off'">{{ 'action.cancel' | t }}</button>
+      </div>
+    </div>
+
+    <div *ngSwitchCase="'noMic'" class="scribe-problem" role="alert">
+      <p>{{ 'scribe.listen.noMic' | t }}</p>
+      <div class="scribe-listen-buttons">
+        <button mat-stroked-button type="button" (click)="start()">{{ 'action.retry' | t }}</button>
+        <button mat-button type="button" (click)="phase = 'off'">{{ 'action.cancel' | t }}</button>
+      </div>
+    </div>
+
+    <div *ngSwitchCase="'refused'" class="scribe-problem" role="alert">
+      <p>{{ 'scribe.listen.refused' | t: { why: why } }}</p>
+      <div class="scribe-listen-buttons">
+        <button mat-stroked-button type="button" (click)="start()">{{ 'action.retry' | t }}</button>
+        <button mat-button type="button" (click)="phase = 'off'">{{ 'action.cancel' | t }}</button>
+      </div>
+    </div>
+
+    <div *ngSwitchCase="'ended'" class="scribe-listen-ended" role="status">
+      <p>{{ 'scribe.listen.ended' | t }}</p>
+      <button mat-button type="button" *ngIf="!master" (click)="hide(true); phase = 'off'">{{ 'action.ok' | t }}</button>
+    </div>
+
+    <div *ngSwitchDefault class="scribe-listen-on">
+      <div class="scribe-meter" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="(level * 100) | number: '1.0-0'" [attr.aria-label]="'scribe.listen.level' | t">
+        <span class="scribe-meter-fill" [class.voice]="voice" [style.width.%]="level * 100"></span>
+      </div>
+      <p class="scribe-listen-status" role="status">{{ statusText }}</p>
+      <p class="scribe-heard" [class.pulse]="heardPulse" *ngIf="heardText" aria-live="polite">
+        <mat-icon aria-hidden="true">hearing</mat-icon><span>{{ 'scribe.listen.heard' | t }} <span class="scribe-heard-text">“{{ heardText }}”</span></span>
+      </p>
+      <p class="scribe-heard-count" *ngIf="state?.heard">{{ 'scribe.listen.heardCount' | t: { n: state?.heard } }}</p>
+      <button mat-stroked-button type="button" (click)="stop()"><mat-icon>mic_off</mat-icon> {{ 'scribe.listen.turnOff' | t }}</button>
+    </div>
+  </ng-container>
+
+  <div class="scribe-discord">
+    <button mat-button type="button" *ngIf="!discordOpen" (click)="linkDiscord()"><mat-icon>link</mat-icon> {{ 'scribe.discord.link' | t }}</button>
+    <div *ngIf="discordOpen" class="scribe-discord-box">
+      <p class="scribe-listen-sub">{{ 'scribe.discord.explain' | t }}</p>
+      <p *ngIf="discordBusy" role="status">{{ 'scribe.discord.asking' | t }}</p>
+      <p *ngIf="discordError" class="scribe-problem" role="alert">{{ discordError }}</p>
+      <code *ngIf="discord" class="scribe-code">/tabula link code:{{ discord.code }}</code>
+      <div class="scribe-listen-buttons">
+        <button mat-stroked-button type="button" *ngIf="discord" (click)="copyCode()"><mat-icon>content_copy</mat-icon> {{ 'scribe.discord.copy' | t }}</button>
+        <button mat-button type="button" *ngIf="discordError" (click)="discord = null; linkDiscord()">{{ 'action.retry' | t }}</button>
+        <button mat-button type="button" (click)="discordOpen = false">{{ 'action.close' | t }}</button>
+      </div>
+      <span class="scribe-copied" role="status">{{ copied ? ('scribe.copied' | t) : '' }}</span>
+    </div>
+  </div>
+</section>
+<button mat-button type="button" class="scribe-listen-show" *ngIf="hidden && !on" (click)="hide(false)">
+  <mat-icon>mic_none</mat-icon> {{ 'scribe.listen.show' | t }}
+</button>

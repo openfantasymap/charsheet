@@ -13,6 +13,8 @@ import { LiveTable } from './live-table';
 import { rollSlot, Slot, SlotBook } from './slots';
 import { applyEntries, effectsOn } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
+import { listenOffer } from './scribe';
+import { ScribeListenComponent } from './scribe-listen.component';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -36,7 +38,7 @@ interface Card extends Line {
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent],
   templateUrl: './live-player.component.html',
 })
 export class LivePlayerComponent implements OnDestroy {
@@ -403,6 +405,11 @@ export class LivePlayerComponent implements OnDestroy {
     return b.slots.filter((s) => s.kind === 'counter' || s.kind === 'track' || (s.kind === 'flag' && b.read(sheet, s)) || s.kind === 'list')
       .map((s) => ({ label: s.label, value: s.kind === 'flag' ? t('live.on') : b.display(sheet, s) }))
       .filter((x) => x.value !== '—');
+  }
+
+  /** The party's scribe, while a session with a listening socket is live: "Listen for my voice". */
+  get scribe(): { listen: string; session: string } | null {
+    return this.live ? listenOffer(this.live.st) : null;
   }
 
   trackCard(_: number, c: Card) { return c.id; }

@@ -175,6 +175,9 @@
       </div>
     </section>
 
+    <!-- The scribe: live transcripts that know who speaks (TTT, the players' devices). -->
+    <app-scribe-panel *ngIf="tabula" [live]="live" [partyId]="partyId"></app-scribe-panel>
+
     <section class="live-grid" [attr.aria-label]="'master.gridLabel' | t">
       <h2>{{ 'master.atTable' | t }}</h2>
       <ag-grid-angular class="ag-theme-quartz live-ag" [columnDefs]="colDefs" [rowData]="rows" [domLayout]="'autoHeight'"

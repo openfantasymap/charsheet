@@ -88,3 +88,78 @@
 .live-page { padding-bottom: calc(48px + var(--bottom-h)); }
 .live-head-actions { flex-wrap: wrap; }
 .live-head-actions .mat-mdc-button-base { white-space: nowrap; }
+
+/* The scribe: the master's panel (party-master) and "Listen for my voice" (sheets). */
+.scribe-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }
+.scribe-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scribe-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.scribe-head .scribe-toggle { margin-left: auto; }
+.scribe-setup { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.scribe-langs { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.scribe-langs legend { font-size: 13px; color: var(--live-muted); margin-bottom: 6px; padding: 0; }
+.scribe-langs-note { display: block; font-size: 12px; color: var(--live-muted); font-weight: normal; }
+.scribe-langs .scribe-langs-note { flex-basis: 100%; }
+.scribe-log { align-items: flex-start; min-height: 40px; }
+.scribe-log input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.scribe-problem { display: flex; gap: 8px; align-items: flex-start; color: var(--live-bad); background: var(--stamp-wash); border: 1px solid var(--stamp-border); border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: 14px; }
+.scribe-problem p { margin: 0 0 4px; }
+.scribe-detail { font-size: 12px; color: var(--live-muted); overflow-wrap: anywhere; }
+.scribe-buttons, .scribe-listen-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.scribe-cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.scribe-running h3 { font-size: 15px; margin: 4px 0 6px; }
+.scribe-qr qrcode { display: inline-block; background: #fff; padding: 6px; border-radius: 8px; border: 1px solid var(--live-line); line-height: 0; }
+.scribe-qr qrcode img, .scribe-qr qrcode canvas { max-width: 100%; height: auto; }
+.scribe-cols:has(.scribe-qr.big) { grid-template-columns: minmax(0, 1fr); }
+.scribe-mic-state { font-size: 13px; color: var(--live-muted); }
+.scribe-copied { color: var(--live-ok); font-size: 13px; min-height: 1.4em; display: block; }
+.scribe-seats ul { list-style: none; margin: 0; padding: 0; }
+.scribe-seat { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--live-line); }
+.scribe-seat-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scribe-seat-state { display: block; font-size: 12px; color: var(--live-muted); }
+.scribe-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--line-strong); }
+.scribe-dot-listening { background: var(--live-ok); box-shadow: 0 0 0 3px var(--ok-wash); }
+.scribe-dot-connected { background: var(--live-warn); }
+.scribe-transcript { margin-top: 12px; }
+.scribe-transcript h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.scribe-lines { list-style: none; margin: 0; padding: 0; max-height: 55vh; overflow: auto; }
+.scribe-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--live-line); font-size: 15px; line-height: 1.4; }
+.scribe-who { font: inherit; font-weight: 700; font-size: 14px; background: none; border: 1px solid transparent; border-radius: 14px; padding: 4px 10px; min-height: 32px; cursor: pointer; color: var(--live-ink); border-left: 4px solid currentColor; }
+.scribe-who:hover, .scribe-who[aria-expanded="true"] { border-color: currentColor; }
+.scribe-unsure { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 8px; background: var(--warn-wash); color: var(--live-warn); font-size: 12px; }
+.scribe-line.unsure .scribe-who { border-style: dashed; border-left-style: solid; }
+.scribe-text { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.scribe-overlap { font-size: 12px; color: var(--live-muted); }
+.scribe-fix { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0 2px; }
+.scribe-fix .scribe-langs-note { flex-basis: 100%; }
+.scribe-who-0 { color: var(--scribe-c0); } .scribe-who-1 { color: var(--scribe-c1); } .scribe-who-2 { color: var(--scribe-c2); } .scribe-who-3 { color: var(--scribe-c3); }
+.scribe-who-4 { color: var(--scribe-c4); } .scribe-who-5 { color: var(--scribe-c5); } .scribe-who-6 { color: var(--scribe-c6); } .scribe-who-7 { color: var(--scribe-c7); }
+.scribe-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.scribe-panel .scribe-listen { margin-top: 12px; }
+
+.scribe-listen { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: var(--paper-raised); border: 1px solid var(--live-line); color: var(--live-ink); }
+.scribe-listen-head { display: flex; gap: 8px; align-items: flex-start; }
+.scribe-listen-head mat-icon { color: var(--live-accent); flex: none; }
+.scribe-listen-titles { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.scribe-listen-sub { font-size: 13px; color: var(--live-muted); }
+.scribe-privacy { font-size: 13px; color: var(--live-muted); margin: 6px 0 8px; display: flex; gap: 4px; align-items: flex-start; }
+.scribe-privacy mat-icon { color: var(--live-ok); flex: none; }
+.scribe-listen-buttons button { min-height: 40px; }
+.scribe-listen-on { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.scribe-meter { width: 100%; max-width: 320px; height: 10px; border-radius: 5px; background: var(--paper-sunk); overflow: hidden; border: 1px solid var(--live-line); }
+.scribe-meter-fill { display: block; height: 100%; background: var(--line-strong); transition: width .1s linear; }
+.scribe-meter-fill.voice { background: var(--live-ok); }
+.scribe-listen-status, .scribe-heard-count { font-size: 13px; color: var(--live-muted); margin: 0; }
+.scribe-heard { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; margin: 0; padding: 4px 8px; border-radius: 8px; transition: background-color .6s; overflow-wrap: anywhere; }
+.scribe-heard mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.scribe-heard.pulse { background: var(--ok-wash); color: var(--live-ok); }
+.scribe-heard-text { color: var(--live-ink); }
+.scribe-listen-ended p { margin: 0 0 4px; font-size: 14px; }
+.scribe-discord { margin-top: 6px; }
+.scribe-discord-box p { margin: 4px 0; }
+.scribe-code { display: block; font-family: var(--font-type); font-size: 13px; background: var(--paper-sunk); padding: 8px; border-radius: 6px; overflow-wrap: anywhere; user-select: all; margin: 4px 0; }
+.scribe-listen-show { margin: 4px 0; }
+@media (max-width: 640px) {
+  .scribe-cols { grid-template-columns: minmax(0, 1fr); }
+  .scribe-qr { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .scribe-meter-fill, .scribe-heard { transition: none; } }

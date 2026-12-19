@@ -25,6 +25,7 @@ import { describe, forSeat, Line, Names, resultSeat, State, STATE_LABEL, stateFo
 import { t } from '../i18n/i18n';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
+import { ScribePanelComponent } from '../live/scribe-panel.component';
 
 type Action = BarAction;
 
@@ -64,7 +65,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {

@@ -17,6 +17,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | No-login test mode (API needs `AOTM_AUTH_DISABLED=1` too; never in production) | off | `AOTM_AUTH_DISABLED=1` |
 | MQTT broker (old channel only: connects only when a party on it is open) | public `broker.hivemq.com` (**not private**) | `AOTM_MQTT_HOST`, `AOTM_MQTT_PORT`, `AOTM_MQTT_PATH`, `AOTM_MQTT_PROTOCOL`, `AOTM_MQTT_TOPIC_ROOT` |
 | Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
+| Scribe (live transcripts that know who speaks; `off` hides the master's Scribe panel) | `https://scribe.fantasymaps.org` | `AOTM_SCRIBE_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
 - **Netlify**: `src/_redirects` proxies `/api/*` to `https://aotm-api.fantasymaps.org/api/` and

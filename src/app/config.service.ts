@@ -21,6 +21,11 @@ export interface AppConfig {
    * uses it once its master switches it from the legacy MQTT channel to Tabula).
    */
   tabula: { url: string };
+  /**
+   * The scribe (openfantasymap/scribe) that transcribes a live table and knows who speaks. An
+   * empty url (or "off") turns the master's Scribe panel off (players still see a session started elsewhere).
+   */
+  scribe: { url: string };
   grapesLicenseKey: string;
 }
 
@@ -39,6 +44,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     topicRoot: 'aotm',
   },
   tabula: { url: 'https://lilienstern.fantasymaps.org' },
+  scribe: { url: 'https://scribe.fantasymaps.org' },
   grapesLicenseKey: '',
 };
 
@@ -70,8 +76,11 @@ export class ConfigService {
       auth: { ...d.auth, ...(overrides.auth || {}) },
       mqtt: { ...d.mqtt, ...(overrides.mqtt || {}) },
       tabula: { ...d.tabula, ...(overrides.tabula || {}) },
+      scribe: { ...d.scribe, ...(overrides.scribe || {}) },
     };
     this.cfg.tabula.url = this.cfg.tabula.url.replace(/\/+$/, '');
+    this.cfg.scribe.url = String(this.cfg.scribe.url || '').replace(/\/+$/, '');
+    if (this.cfg.scribe.url === 'off') this.cfg.scribe.url = '';
     this.cfg.apiUrl = withSlash(this.cfg.apiUrl);
     this.cfg.archivesUrl = withSlash(this.cfg.archivesUrl);
     this.cfg.publicUrl = this.cfg.publicUrl.replace(/\/$/, '');

@@ -1,0 +1,107 @@
+<section class="scribe-panel" *ngIf="scribeUrl || running" aria-labelledby="scribe-title">
+  <div class="scribe-head">
+    <h2 id="scribe-title"><mat-icon aria-hidden="true">record_voice_over</mat-icon> {{ 'scribe.title' | t }}</h2>
+    <span class="live-chip" role="status" [class.on]="running && !error" [class.warn]="!!error">
+      {{ running ? ('scribe.chipOn' | t) : ('scribe.chipOff' | t) }}
+    </span>
+    <button mat-button type="button" class="scribe-toggle" (click)="toggleOpen()" [attr.aria-expanded]="open" aria-controls="scribe-body">
+      <mat-icon>{{ open ? 'expand_less' : 'expand_more' }}</mat-icon> {{ open ? ('scribe.hide' | t) : ('scribe.show' | t) }}
+    </button>
+  </div>
+
+  <div id="scribe-body" *ngIf="open">
+    <div class="live-busy" *ngIf="busy" role="status">{{ busy }}</div>
+    <div class="scribe-problem" *ngIf="error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <div>
+        <p>{{ errorText }}</p>
+        <p class="scribe-detail" *ngIf="error.detail">{{ error.detail }}</p>
+        <div class="scribe-buttons">
+          <button mat-stroked-button type="button" *ngIf="!running" (click)="start()" [disabled]="!!busy">{{ 'action.retry' | t }}</button>
+          <button mat-button type="button" (click)="error = null">{{ 'action.dismiss' | t }}</button>
+        </div>
+      </div>
+    </div>
+    <p class="live-hint" *ngIf="notice" role="status">{{ notice }} <button mat-button type="button" (click)="notice = ''">{{ 'action.dismiss' | t }}</button></p>
+
+    <!-- Off: what it does, the languages, logging, Start. -->
+    <form *ngIf="!running" class="scribe-setup" (ngSubmit)="start()">
+      <p class="live-hint">{{ 'scribe.intro' | t }}</p>
+      <fieldset class="scribe-langs">
+        <legend>{{ 'scribe.langs' | t }}</legend>
+        <button type="button" class="live-target" *ngFor="let l of langs" [class.active]="picked.has(l)" [attr.aria-pressed]="picked.has(l)" (click)="toggleLang(l)">{{ 'scribe.lang.' + l | t }}</button>
+        <span class="scribe-langs-note">{{ 'scribe.langsNote' | t: { what: langText } }}</span>
+      </fieldset>
+      <label class="live-check scribe-log">
+        <input type="checkbox" [(ngModel)]="logIt" name="logIt">
+        <span>{{ 'scribe.logIt' | t }}<span class="scribe-langs-note">{{ (logIt ? 'scribe.logOn' : 'scribe.logOff') | t }}</span></span>
+      </label>
+      <button mat-flat-button color="primary" type="submit" [disabled]="!!busy || !live"><mat-icon>mic</mat-icon> {{ 'scribe.start' | t }}</button>
+    </form>
+
+    <!-- Running: the central microphone, the seats' devices, the live transcript. -->
+    <div *ngIf="session as s" class="scribe-running">
+      <div class="scribe-cols">
+        <div class="scribe-mic">
+          <h3>{{ 'scribe.micTitle' | t }}</h3>
+          <p class="live-hint">{{ 'scribe.micText' | t }}</p>
+          <div class="scribe-qr" [class.big]="bigQr"><qrcode [qrdata]="s.qrText" [width]="bigQr ? 560 : 300" [errorCorrectionLevel]="'M'" [alt]="'scribe.qrAlt' | t"></qrcode></div>
+          <p class="scribe-mic-state" role="status">
+            <mat-icon inline aria-hidden="true">{{ stats?.central ? 'graphic_eq' : 'hourglass_empty' }}</mat-icon>
+            {{ (stats?.central ? 'scribe.micOn' : 'scribe.micWaiting') | t }}
+          </p>
+          <div class="scribe-buttons">
+            <button mat-stroked-button type="button" (click)="copy('ttt', s.deepLink)"><mat-icon>content_copy</mat-icon> {{ 'scribe.copyTtt' | t }}</button>
+            <button mat-button type="button" (click)="bigQr = !bigQr" [attr.aria-pressed]="bigQr"><mat-icon>{{ bigQr ? 'zoom_out' : 'zoom_in' }}</mat-icon> {{ (bigQr ? 'scribe.qrSmaller' : 'scribe.qrBigger') | t }}</button>
+          </div>
+          <span class="scribe-copied" role="status">{{ copied === 'ttt' ? ('scribe.copied' | t) : '' }}</span>
+        </div>
+
+        <div class="scribe-seats">
+          <h3>{{ 'scribe.seatsTitle' | t }}</h3>
+          <p class="live-hint">{{ 'scribe.seatsText' | t }}</p>
+          <ul>
+            <li *ngFor="let l of s.links" class="scribe-seat">
+              <span class="scribe-dot scribe-dot-{{ deviceOf(l.seat) }}" aria-hidden="true"></span>
+              <span class="scribe-seat-name"><b>{{ l.label }}</b>
+                <span class="scribe-seat-state">{{ 'scribe.device.' + deviceOf(l.seat) | t }}</span></span>
+              <button mat-button type="button" (click)="copy(l.seat, l.url)" [attr.aria-label]="'scribe.copyListenFor' | t: { name: l.label }">
+                <mat-icon>content_copy</mat-icon> {{ copied === l.seat ? ('scribe.copiedShort' | t) : ('scribe.copyListen' | t) }}
+              </button>
+            </li>
+          </ul>
+          <p class="scribe-langs-note">{{ 'scribe.running' | t: { lang: s.lang.join(', '), n: s.number } }} · {{ (s.log ? 'scribe.logOn' : 'scribe.logOff') | t }}</p>
+        </div>
+      </div>
+
+      <app-scribe-listen [master]="true" [listen]="s.listen" [session]="s.session" [pid]="partyId"></app-scribe-listen>
+
+      <div class="scribe-transcript">
+        <h3>{{ 'scribe.transcriptTitle' | t }}
+          <span class="scribe-langs-note" *ngIf="stats">{{ 'scribe.counts' | t: { n: stats.segments } }}</span></h3>
+        <p class="live-hint" *ngIf="wsState === 'retrying'" role="status">{{ 'scribe.reconnecting' | t }}</p>
+        <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>
+        <p class="live-hint" *ngIf="!lines.length">{{ 'scribe.noLines' | t }}</p>
+        <p class="live-hint scribe-fix-hint" *ngIf="lines.length">{{ 'scribe.fixHint' | t }}</p>
+        <ol class="scribe-lines" aria-live="polite">
+          <li *ngFor="let l of lines; trackBy: trackLine" class="scribe-line" [class.unsure]="l.unsure">
+            <button type="button" class="scribe-who scribe-who-{{ colour(l) }}" (click)="fix(l)" [attr.aria-expanded]="fixing === l.id"
+              [attr.aria-label]="'scribe.whoLabel' | t: { name: l.label }">
+              {{ l.pending ? labelOf(l.pending) : l.label }}<span class="scribe-unsure" *ngIf="l.unsure && !l.pending" [attr.title]="'scribe.unsureTip' | t">?</span>
+            </button>
+            <span class="scribe-text">{{ l.text }}<span class="scribe-overlap" *ngIf="l.overlap"> · {{ 'scribe.overlap' | t }}</span></span>
+            <div class="scribe-fix" *ngIf="fixing === l.id" role="group" [attr.aria-label]="'scribe.whoWas' | t">
+              <span class="scribe-langs-note">{{ 'scribe.whoWas' | t }}</span>
+              <button type="button" class="live-target" *ngFor="let p of seatsForFix" [class.active]="p.key === l.key" (click)="correct(l, p.key)">{{ p.label }}</button>
+              <button mat-button type="button" (click)="fixing = ''">{{ 'action.cancel' | t }}</button>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="scribe-foot">
+        <button mat-stroked-button color="warn" type="button" (click)="stop()" [disabled]="!!busy"><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
+      </div>
+    </div>
+  </div>
+</section>

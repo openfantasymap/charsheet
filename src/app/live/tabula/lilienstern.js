@@ -224,6 +224,19 @@ export async function takeSeat(o) {
 export async function partyOf(o) { return ok(await http(o).raw('GET', `/parties/${o.pid}`)); }
 
 /**
+ * (Master) An app token for one app of this party, such as the scribe (integrations/ttt.md §1):
+ * `{ app: 'scribe', scope?: ['transcript:write', 'context:read'], ttl?: seconds, label? }` →
+ * `{ id, app, scope, expires, token }`. The token (`lilapp.<party>.<id>.<secret>`) is shown once.
+ */
+export async function appToken(o) {
+  const { app = 'scribe', scope, ttl, label } = o;
+  return ok(await http(o).raw('POST', `/parties/${o.pid}/apps`, { app, ...(scope ? { scope } : {}), ...(ttl ? { ttl } : {}), ...(label ? { label } : {}) }));
+}
+
+/** (Master) Revokes an app token by its id: it stops working at once. */
+export async function revokeApp(o) { return ok(await http(o).raw('DELETE', `/parties/${o.pid}/apps/${o.id}`)); }
+
+/**
  * A table on a Lilienstern server, for the master, a player, or a holding's app. Options:
  * `url` and `token` (or `http`, any sequencer with TableClient's `request`), `pid`, `model` and
  * `packages` (the system model, for the fold), `keys` (device keys: handouts, offline entries),
@@ -272,9 +285,12 @@ export class LiliensternTable {
   async joinRoom() {
     let rt = this.o.room;
     if (!rt) {
-      const { room } = ok(await this.http.request('GET', `/parties/${this.pid}/room`));
+      const { room, ticket } = ok(await this.http.request('GET', `/parties/${this.pid}/room`));
       const peerToken = this.o.peerToken || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('');
-      rt = new LiliensternRoom(roomUrl(this.http.url), { token: peerToken, name: this.o.name || this.client.user || '', WebSocket: this.o.WebSocket });
+      // A page whose origin the server does not list joins with the room's ticket (a server
+      // with LIL_TABULA_ANY_ORIGIN=on gives one; a listed page needs none). SPEC §9.2.
+      const url = ticket ? `${roomUrl(this.http.url)}?ticket=${encodeURIComponent(ticket)}` : roomUrl(this.http.url);
+      rt = new LiliensternRoom(url, { token: peerToken, name: this.o.name || this.client.user || '', WebSocket: this.o.WebSocket });
       await rt.join(room);
       rt.on('back', () => this.sync().catch((e) => this.onLog(e)));
       rt.on('gap', () => this.client.refresh().catch((e) => this.onLog(e)));
