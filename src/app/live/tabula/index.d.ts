@@ -88,3 +88,48 @@ export function invite(o: any): Promise<{ seat: string; invite: string; expires:
 export function takeSeat(o: any): Promise<any>;
 export function partyOf(o: any): Promise<any>;
 export function roomUrl(url: string): string;
+
+// Tavern evenings (tavern.js, integrations/openizakaya.md).
+export const TAVERN_ENGINE: string;
+export const TAVERN_TYPE: string;
+export const PLAYER_ORDERS: string[];
+export function orderOf(cmd: any): any;
+export function commandOf(order: any, from?: any): any;
+export function attachBody(o: any): any;
+export function proposalBody(holdingId: string, op: string, args?: any): any;
+export function tavernAttaches(entries: any[]): any[];
+export function effectsOf(entries: any[], holdingId: string): any[];
+export function pendingOf(entries: any[], holdingId: string): any[];
+export function isTavernOutput(e: any, attachId: string | null | undefined): boolean;
+export function notebookFrom(opened: { entry: any; content: any }[], holdingId?: string | null): { holding: string | null; you: any; board: any; lines: { text: string; at: string | null; evening: number | null }[] };
+export function replayTavern(entries: any[], o: any): any;
+export function checkOutputs(entries: any[], replay: any, opened?: Map<string, any>): any;
+export function leaks(entries: any[], secrets: string[]): string[];
+export class TavernHolding {
+  constructor(o: any);
+  T: any; holding: any; attachId: string; evenings: number; id: string; party: { id: string; name: string }[];
+  apply(order: any, from?: any, cause?: string | null): any;
+  trial(order: any, from?: any): any;
+  fingerprint(): string;
+  report(through: string, notes?: string[]): any;
+}
+export class TavernDriver {
+  constructor(o: { table: any; createTavern: any; content: any; gm: any; holding?: string | null; onResult?: (fx: any) => void; onError?: (e: any) => void });
+  H: TavernHolding | null;
+  attachEntry: any;
+  effects: any[];
+  waiting: any[];
+  readonly holding: any;
+  readonly T: any;
+  readonly pending: any[];
+  readonly waitingSeats: string[];
+  ingest(entries: any): this;
+  sync(): this;
+  attach(o: any): Promise<any>;
+  trial(cmd: any): any;
+  run(cmd: any): Promise<any>;
+  decide(p: any, ok: boolean, why?: string): Promise<any>;
+  flush(): Promise<void>;
+  findMissing(): number;
+  report(): Promise<any>;
+}

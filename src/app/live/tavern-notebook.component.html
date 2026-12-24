@@ -1,0 +1,104 @@
+<section class="tavern-notebook" *ngIf="holding" aria-labelledby="tavern-nb-title">
+  <div class="scribe-head">
+    <h3 id="tavern-nb-title"><mat-icon aria-hidden="true">menu_book</mat-icon> {{ 'tavern.nb.title' | t }}</h3>
+    <span class="live-chip" [class.on]="evening">{{ evening ? ('tavern.nb.evening' | t: { name: title, n: you?.evening }) : title }}</span>
+    <button mat-button type="button" class="scribe-toggle" (click)="toggleOpen()" [attr.aria-expanded]="open" aria-controls="tavern-nb-body">
+      <mat-icon>{{ open ? 'expand_less' : 'expand_more' }}</mat-icon> {{ open ? ('scribe.hide' | t) : ('scribe.show' | t) }}
+    </button>
+  </div>
+
+  <div id="tavern-nb-body" *ngIf="open && you">
+    <p class="tavern-status">
+      {{ you.seat ? ('tavern.nb.seated' | t: { where: areaName || you.seat, n: you.seat }) : ('tavern.nb.standing' | t) }}
+      <span *ngIf="you.attention !== null"> · {{ 'tavern.nb.attention' | t: { n: you.attention } }}</span>
+    </p>
+    <p class="live-hint tavern-private"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.nb.private' | t }}</p>
+
+    <!-- What this character can overhear now. -->
+    <div class="tavern-nb-block" *ngIf="fresh.length">
+      <h4>{{ 'tavern.nb.overhear' | t }}</h4>
+      <div class="tavern-nb-row" *ngFor="let o of fresh">
+        <span>{{ 'tavern.nb.between' | t: { a: o.between[0], b: o.between[1] } }} <i>{{ o.teaser }}</i></span>
+        <button mat-flat-button color="primary" type="button" (click)="listen(o)" [disabled]="busy || !you.attention"><mat-icon>hearing</mat-icon> {{ 'tavern.nb.listen' | t }}</button>
+      </div>
+    </div>
+
+    <!-- Questions this character can ask now. -->
+    <div class="tavern-nb-block" *ngIf="you.asks?.length">
+      <h4>{{ 'tavern.nb.questions' | t }}</h4>
+      <div class="tavern-nb-row" *ngFor="let q of you.asks">
+        <span>{{ q.text }} <span class="tavern-tag">({{ q.who }})</span></span>
+        <button mat-flat-button color="primary" type="button" (click)="ask(q)" [disabled]="busy"><mat-icon>record_voice_over</mat-icon> {{ 'tavern.nb.ask' | t }}</button>
+      </div>
+    </div>
+
+    <!-- Notes that fit together. -->
+    <div class="tavern-nb-block" *ngIf="you.canJoin?.length">
+      <h4>{{ 'tavern.nb.fit' | t }}</h4>
+      <div class="tavern-nb-row" *ngFor="let j of you.canJoin">
+        <span>{{ j.text }}</span>
+        <button mat-stroked-button type="button" (click)="join(j)" [disabled]="busy"><mat-icon>link</mat-icon> {{ 'tavern.nb.join' | t }}</button>
+      </div>
+    </div>
+
+    <!-- The notebook. -->
+    <div class="tavern-nb-block">
+      <h4>{{ 'tavern.nb.notes' | t: { n: you.notes.length } }}</h4>
+      <ul class="tavern-notes">
+        <li *ngFor="let n of you.notes"><span class="tavern-tag" *ngIf="n.subject">{{ n.subject }}</span> {{ n.text }}</li>
+        <li *ngFor="let j of you.joined" class="tavern-joined"><mat-icon inline aria-hidden="true">link</mat-icon> {{ j.text }}<span *ngIf="j.done"> ✓</span></li>
+        <li *ngIf="!you.notes.length && !you.joined.length" class="live-hint">{{ 'tavern.nb.noNotes' | t }}</li>
+      </ul>
+      <form class="live-row" *ngIf="you.notes.length && others.length" (ngSubmit)="tell()">
+        <label class="live-field"><span>{{ 'tavern.nb.tell' | t }}</span>
+          <select [(ngModel)]="tellNote" name="tellNote"><option value="" disabled>{{ 'tavern.nb.pickNote' | t }}</option><option *ngFor="let n of you.notes" [ngValue]="n.id">{{ n.text }}</option></select>
+        </label>
+        <label class="live-field live-small"><span>{{ 'tavern.nb.to' | t }}</span>
+          <select [(ngModel)]="tellTo" name="tellTo"><option *ngFor="let p of others" [ngValue]="p.id">{{ p.name }}</option></select>
+        </label>
+        <button mat-stroked-button type="submit" [disabled]="busy || !tellNote">{{ 'tavern.nb.tellIt' | t }}</button>
+      </form>
+    </div>
+
+    <!-- Order and pay. -->
+    <div class="tavern-nb-block" *ngIf="evening && menu.length">
+      <h4>{{ 'tavern.nb.orderTitle' | t }}</h4>
+      <form class="live-row" (ngSubmit)="order()">
+        <label class="live-field"><span>{{ 'tavern.nb.item' | t }}</span>
+          <select [(ngModel)]="item" name="item" (ngModelChange)="option = ''"><option *ngFor="let m of menu" [ngValue]="m.id">{{ m.name }} · {{ m.coins }}{{ m.alcohol ? '' : ' · ' + ('tavern.nb.noAlcohol' | t) }}</option></select>
+        </label>
+        <label class="live-field live-small" *ngIf="itemDef?.options?.length"><span>{{ 'tavern.nb.how' | t }}</span>
+          <select [(ngModel)]="option" name="option"><option value="">—</option><option *ngFor="let o of itemDef.options" [ngValue]="o.id">{{ o.name }}</option></select>
+        </label>
+        <button mat-stroked-button type="submit" [disabled]="busy || !item"><mat-icon>local_bar</mat-icon> {{ 'tavern.nb.order' | t }}</button>
+      </form>
+    </div>
+    <div class="tavern-nb-row tavern-bill">
+      <span>{{ 'tavern.nb.bill' | t: { sum: you.bill.coins } }}<span class="tavern-tag" *ngIf="you.bill.lines.length"> ({{ you.bill.lines.length }})</span></span>
+      <button mat-stroked-button type="button" *ngIf="you.bill.total" (click)="pay()" [disabled]="busy"><mat-icon>payments</mat-icon> {{ 'tavern.nb.pay' | t }}</button>
+    </div>
+
+    <!-- Sit somewhere else. -->
+    <form class="live-row" *ngIf="evening && areas.length" (ngSubmit)="sit()">
+      <label class="live-field"><span>{{ 'tavern.nb.sit' | t }}</span>
+        <select [(ngModel)]="area" name="area"><option value="" disabled>{{ 'tavern.nb.pickArea' | t }}</option><option *ngFor="let a of areas" [ngValue]="a.id">{{ a.name }} — {{ a.about }}</option></select>
+      </label>
+      <button mat-stroked-button type="submit" [disabled]="busy || !area">{{ 'tavern.nb.askSeat' | t }}</button>
+    </form>
+
+    <!-- My requests. -->
+    <ul class="tavern-mine" *ngIf="mine.length">
+      <li *ngFor="let m of mine"><span class="live-state live-state-{{ m.state }}">{{ 'tavern.nb.state.' + m.state | t }}</span> {{ m.text }}<span class="live-why" *ngIf="m.why"> — {{ whyText(m.why) }}</span></li>
+    </ul>
+
+    <!-- What this character heard. -->
+    <div class="tavern-nb-block">
+      <h4>{{ 'tavern.nb.heard' | t }}</h4>
+      <ol class="tavern-heard" aria-live="polite">
+        <li *ngFor="let l of recent; let i = index; trackBy: trackLine">{{ l.text }}</li>
+        <li *ngIf="!lines.length" class="live-hint">{{ 'tavern.nb.nothingYet' | t }}</li>
+      </ol>
+      <button mat-button type="button" *ngIf="lines.length > 8" (click)="showAll = !showAll">{{ (showAll ? 'live.hideHistory' : 'tavern.nb.allHeard') | t: { n: lines.length } }}</button>
+    </div>
+  </div>
+</section>

@@ -163,3 +163,59 @@
   .scribe-qr { text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .scribe-meter-fill, .scribe-heard { transition: none; } }
+
+/* The tavern: the master's panel (party-master) and "Your notebook at the tavern" (sheets).
+   GM-only parts carry the stamp red, with a lock: never read them out. */
+.tavern-panel h3, .tavern-notebook h3 { font-size: 15px; margin: 14px 0 6px; }
+.tavern-notebook h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.tavern-notebook h4 { font-size: 14px; margin: 10px 0 4px; }
+.tavern-status { font-weight: 600; margin: 8px 0; }
+.tavern-credits { font-size: 12px; color: var(--live-muted); margin: 12px 0 0; line-height: 1.4; }
+.tavern-tag { font-size: 12px; color: var(--live-muted); }
+.tavern-gm { position: relative; margin: 10px 0; padding: 10px 12px; border: 1px dashed var(--stamp-border); border-left: 4px solid var(--stamp); border-radius: 10px; background: var(--stamp-wash); color: var(--live-ink); }
+.tavern-gm h3 { margin-top: 2px; }
+.tavern-gm-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--stamp); }
+.tavern-gm-tag.small { font-size: 10px; }
+.tavern-beat { margin: 4px 0; overflow-wrap: anywhere; }
+.tavern-why { margin: 4px 0 8px; font-size: 14px; color: var(--live-ink); }
+.tavern-time { margin: 10px 0; }
+.tavern-party { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tavern-seatno { font-size: 12px; opacity: .8; margin-left: 2px; }
+.tavern-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tavern-area { border: 1px solid var(--live-line); border-radius: 10px; padding: 6px; background: var(--paper-raised); min-width: 0; }
+.tavern-area-name { font-size: 12px; font-weight: 600; color: var(--live-muted); margin: 0 0 4px 2px; text-transform: capitalize; }
+.tavern-seats { display: flex; flex-wrap: wrap; gap: 4px; }
+.tavern-seat { display: flex; flex-direction: column; align-items: flex-start; min-width: 44px; min-height: 44px; max-width: 100%; flex: 1 1 60px; padding: 3px 6px; border-radius: 8px;
+  border: 1px solid var(--live-line); background: var(--paper); color: var(--live-ink); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.tavern-seat-n { font-size: 10px; color: var(--live-muted); }
+.tavern-seat-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block; }
+.tavern-seat.pc { background: var(--live-accent); border-color: var(--live-accent); color: var(--on-accent); font-weight: 600; }
+.tavern-seat.pc .tavern-seat-n { color: var(--on-accent); }
+.tavern-seat.guest { background: var(--paper-sunk); cursor: default; }
+.tavern-seat.target { outline: 2px dashed var(--live-accent); outline-offset: 1px; }
+.tavern-seat:disabled { opacity: 1; }
+.tavern-bills, .tavern-truths, .tavern-notes, .tavern-mine, .tavern-heard { margin: 4px 0; padding-left: 18px; }
+.tavern-bills li, .tavern-truths li, .tavern-notes li, .tavern-mine li, .tavern-heard li { margin: 3px 0; line-height: 1.4; }
+.tavern-bill-lines { font-size: 13px; color: var(--live-muted); }
+.tavern-truth { font-weight: 700; font-size: 12px; text-transform: uppercase; color: var(--stamp); }
+.tavern-truth-true .tavern-truth { color: var(--live-ok); }
+.tavern-behind, .tavern-knownby { font-size: 13px; color: var(--live-muted); }
+.tavern-feed ol { list-style: none; padding: 0; margin: 0; }
+.tavern-feed-item { border-top: 1px solid var(--live-line); padding: 8px 0; }
+.tavern-feed-item.refused { opacity: .75; }
+.tavern-feed-item p { margin: 2px 0; font-size: 14px; }
+.tavern-feed-cmd { font-size: 13px; color: var(--live-muted); overflow-wrap: anywhere; }
+.tavern-to { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--live-accent); }
+.tavern-to-one { border-left: 3px solid var(--gold-border); padding-left: 8px; margin-top: 4px; }
+.tavern-gm-lines { border-left: 3px solid var(--stamp); padding-left: 8px; margin-top: 4px; background: var(--stamp-wash); border-radius: 0 6px 6px 0; }
+.tavern-notebook { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--gold-border); border-radius: 12px; background: var(--live-bg); }
+.tavern-private { display: flex; align-items: center; gap: 4px; }
+.tavern-nb-block { margin-top: 6px; }
+.tavern-nb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 0; }
+.tavern-nb-row > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.tavern-joined { color: var(--live-accent); }
+.tavern-heard li { font-size: 14px; }
+@media (max-width: 480px) {
+  .tavern-map { grid-template-columns: 1fr 1fr; }
+  .tavern-seat { flex-basis: 52px; }
+}

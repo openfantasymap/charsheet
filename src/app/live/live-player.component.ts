@@ -15,6 +15,8 @@ import { applyEntries, effectsOn } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 import { listenOffer } from './scribe';
 import { ScribeListenComponent } from './scribe-listen.component';
+import { TavernNotebookComponent } from './tavern-notebook.component';
+import { isCredits, isTavernEntry, tavernMarks } from './tavern';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -38,7 +40,7 @@ interface Card extends Line {
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent],
   templateUrl: './live-player.component.html',
 })
 export class LivePlayerComponent implements OnDestroy {
@@ -180,7 +182,22 @@ export class LivePlayerComponent implements OnDestroy {
     return true;
   }
 
-  private mine(e: any): boolean { return !!this.seat && forSeat(e, this.seat) && this.concerns(e); }
+  private mine(e: any): boolean { return !!this.seat && forSeat(e, this.seat) && this.concerns(e) && !this.tavern(e); }
+
+  /** A tavern's notes and table lines (and decisions on tavern requests) are the tavern notebook's, not cards. */
+  private tavern(e: any): boolean {
+    const live = this.live;
+    if (!live) return false;
+    if (this.marksAt !== live.entries.length) { this.marks = tavernMarks(live.entries); this.marksAt = live.entries.length; }
+    const own = (x: any) => !!x && (x.type === 'holding.order' ? !!x.body?.order && x.mode === 'propose' && this.isTavernHolding(x) : isTavernEntry(x, this.marks) && !isCredits(x, this.marks));
+    return own(e) || ((e.type === 'accept' || e.type === 'reject') && own(live.byId.get(e.body?.ref)));
+  }
+  private marks = new Set<string>();
+  private marksAt = -1;
+  /** A holding order to a holding this reader knows only from tavern notes (a player cannot see the attach). */
+  private isTavernHolding(e: any): boolean {
+    return (this.live?.entries || []).some((x: any) => x.type === 'handout.send' && x.body?.sealed && this.marks.has(x.causes?.[0]) && (x.to || []).includes(`seat:${this.seat}`)) && e.from?.seat === this.seat;
+  }
 
   /** One receipt per state, for every entry addressed here that has none from this seat yet. */
   private async answer(applied: string[], refused: { id: string; why: string }[]) {
@@ -205,6 +222,7 @@ export class LivePlayerComponent implements OnDestroy {
     const live = this.live!;
     const lines: Card[] = [];
     for (const e of live.entries) {
+      if (this.tavern(e)) continue;
       const mineFromMaster = this.mine(e);
       const myOwn = e.from?.seat === this.seat && (e.mode === 'propose' || e.type === 'roll.result' || e.type === 'chat.message');
       const chatToMe = e.type === 'chat.message' && e.from?.seat !== this.seat && ((e.to || []).includes('table') || (e.to || []).includes(`seat:${this.seat}`));

@@ -1,0 +1,181 @@
+<section class="scribe-panel tavern-panel" aria-labelledby="tavern-title">
+  <div class="scribe-head">
+    <h2 id="tavern-title"><mat-icon aria-hidden="true">local_bar</mat-icon> {{ 'tavern.title' | t }}</h2>
+    <span class="live-chip" role="status" [class.on]="evening">{{ chip }}</span>
+    <button mat-button type="button" class="scribe-toggle" (click)="toggleOpen()" [attr.aria-expanded]="open" aria-controls="tavern-body">
+      <mat-icon>{{ open ? 'expand_less' : 'expand_more' }}</mat-icon> {{ open ? ('scribe.hide' | t) : ('scribe.show' | t) }}
+    </button>
+  </div>
+
+  <div id="tavern-body" *ngIf="open">
+    <div class="live-busy" *ngIf="busy" role="status">{{ busy }}</div>
+    <div class="scribe-problem" *ngIf="error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <div><p>{{ error }}</p><button mat-button type="button" (click)="error = ''">{{ 'action.dismiss' | t }}</button></div>
+    </div>
+    <p class="live-hint" *ngIf="notice" role="status">{{ notice }} <button mat-button type="button" (click)="notice = ''">{{ 'action.dismiss' | t }}</button></p>
+    <p class="scribe-problem" *ngIf="driver?.waiting?.length" role="alert">
+      <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+      <span>{{ 'tavern.waiting' | t: { names: waitingNames } }}
+        <button mat-button type="button" (click)="sendWaiting()" [disabled]="!!busy">{{ 'tavern.sendWaiting' | t }}</button></span>
+    </p>
+
+    <!-- No tavern yet: the module, the language, rules hints, who listens. -->
+    <form *ngIf="!attached" class="scribe-setup" (ngSubmit)="openTavern()">
+      <p class="live-hint">{{ 'tavern.intro' | t }}</p>
+      <div class="live-row">
+        <label class="live-field"><span>{{ 'tavern.module' | t }}</span>
+          <select [(ngModel)]="modId" name="mod"><option *ngFor="let m of modules" [ngValue]="m.id">{{ modTitle(m) }}</option></select>
+        </label>
+        <label class="live-field live-small"><span>{{ 'tavern.lang' | t }}</span>
+          <select [(ngModel)]="lang" name="lang"><option *ngFor="let l of mod.languages" [ngValue]="l">{{ 'scribe.lang.' + l | t }}</option></select>
+        </label>
+        <label class="live-field live-small"><span>{{ 'tavern.seed' | t }}</span>
+          <input [(ngModel)]="seed" name="seed" maxlength="40" autocomplete="off">
+        </label>
+      </div>
+      <label class="live-check scribe-log">
+        <input type="checkbox" [(ngModel)]="rules" name="rules">
+        <span>{{ 'tavern.rules' | t }}<span class="scribe-langs-note">{{ 'tavern.rulesNote' | t }}</span></span>
+      </label>
+      <fieldset class="scribe-langs">
+        <legend>{{ 'tavern.listeners' | t }}</legend>
+        <button type="button" class="live-target" *ngFor="let s of seated" [class.active]="listeners.has(s.seat)" [attr.aria-pressed]="listeners.has(s.seat)" (click)="toggleListener(s.seat)">{{ s.name }}</button>
+        <span class="scribe-langs-note" *ngIf="!seated.length">{{ 'tavern.noSeats' | t }}</span>
+      </fieldset>
+      <button mat-flat-button color="primary" type="submit" [disabled]="!!busy || !live || !seated.length"><mat-icon>door_front</mat-icon> {{ 'tavern.open' | t }}</button>
+      <p class="tavern-credits">{{ mod.credits }}</p>
+    </form>
+
+    <!-- Between evenings. -->
+    <div *ngIf="attached && !evening" class="scribe-setup">
+      <p class="live-hint">{{ 'tavern.between' | t: { name: holdingName, n: driver?.H?.evenings } }}</p>
+      <button mat-flat-button color="primary" type="button" (click)="openEvening()" [disabled]="!!busy"><mat-icon>door_front</mat-icon> {{ 'tavern.openEvening' | t }}</button>
+    </div>
+
+    <!-- The evening. -->
+    <div *ngIf="attached && evening" class="tavern-evening">
+      <p class="tavern-status">{{ 'tavern.status' | t: { name: holdingName, n: room.evening, clock: room.clock, weather: room.weather } }}</p>
+
+      <!-- Players' requests first: they wait for you. -->
+      <div class="live-requests tavern-requests" *ngIf="proposals.length">
+        <h3>{{ 'tavern.requests' | t }}</h3>
+        <div class="live-request" *ngFor="let p of proposals">
+          <div><b>{{ pcName(p.from?.seat) }}</b> {{ 'tavern.wants' | t: { what: proposalText(p) } }}</div>
+          <div class="live-request-buttons">
+            <button mat-flat-button color="primary" (click)="decide(p, true)" [disabled]="!!busy">{{ 'action.accept' | t }}</button>
+            <button mat-stroked-button (click)="decide(p, false)" [disabled]="!!busy">{{ 'action.refuse' | t }}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- A scene waits for a choice. -->
+      <div class="tavern-gm tavern-choice" *ngIf="scene as sc">
+        <span class="tavern-gm-tag"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.gmOnly' | t }}</span>
+        <h3>{{ 'tavern.choiceTitle' | t }}</h3>
+        <p class="live-hint">{{ 'tavern.choiceHint' | t: { names: names(sc.heardBy) } }}</p>
+        <div class="scribe-buttons">
+          <button mat-stroked-button type="button" *ngFor="let o of sc.options" (click)="choose(o.id)" [disabled]="!!busy">“{{ o.text }}” <span class="tavern-tag">{{ o.tag }}</span></button>
+        </div>
+      </div>
+
+      <!-- The next beat, and why: GM only. -->
+      <div class="tavern-gm" *ngIf="beat as b">
+        <span class="tavern-gm-tag"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.gmOnly' | t }}</span>
+        <h3>{{ 'tavern.next' | t }}</h3>
+        <p class="tavern-beat"><b>{{ beatText(b) }}</b></p>
+        <p class="tavern-why">{{ b.why }}</p>
+        <div class="scribe-buttons">
+          <button mat-flat-button color="primary" type="button" class="tavern-do" (click)="doBeat(b)" [disabled]="!!busy">{{ 'tavern.doIt' | t }}</button>
+          <button mat-button type="button" *ngFor="let a of b.alternatives || []" (click)="doBeat(a)" [disabled]="!!busy" [attr.title]="a.why">{{ beatText(a) }}</button>
+        </div>
+      </div>
+
+      <!-- Time. -->
+      <div class="scribe-buttons tavern-time" role="group" [attr.aria-label]="'tavern.time' | t">
+        <span class="live-label">{{ 'tavern.time' | t }}</span>
+        <button mat-stroked-button type="button" (click)="advance('next')" [disabled]="!!busy || !!scene"><mat-icon>skip_next</mat-icon> {{ 'tavern.nextArrival' | t }}</button>
+        <button mat-stroked-button type="button" (click)="advance('ten')" [disabled]="!!busy || !!scene">{{ 'tavern.tenMinutes' | t }}</button>
+        <button mat-button type="button" (click)="advance('end')" [disabled]="!!busy || !!scene">{{ 'tavern.toClosing' | t }}</button>
+      </div>
+
+      <!-- The room: tap a character, then a seat (or drag). -->
+      <h3>{{ 'tavern.room' | t }}</h3>
+      <p class="live-hint">{{ 'tavern.roomHint' | t }}</p>
+      <div class="tavern-party" role="group" [attr.aria-label]="'tavern.party' | t">
+        <button type="button" class="live-target" *ngFor="let p of party; trackBy: trackPc" draggable="true" (dragstart)="dragStart($event, p.id)"
+          [class.active]="picked === p.id" [attr.aria-pressed]="picked === p.id" (click)="pick(p.id)">
+          <mat-icon inline aria-hidden="true">person</mat-icon> {{ p.name }}<span class="tavern-seatno">{{ seatOf(p.id) ? '· ' + seatOf(p.id) : ('tavern.standing' | t) }}</span>
+        </button>
+      </div>
+      <div class="tavern-map">
+        <div class="tavern-area" *ngFor="let a of map; trackBy: trackArea">
+          <div class="tavern-area-name">{{ a.name }}</div>
+          <div class="tavern-seats">
+            <button type="button" class="tavern-seat" *ngFor="let s of a.seats; trackBy: trackSeat"
+              [class.pc]="!!s.pc" [class.guest]="!!s.who" [class.target]="!!picked && !s.who && s.pc !== picked"
+              [attr.aria-label]="seatLabel(s)" [attr.title]="s.who || ''" [disabled]="!!s.who && !picked"
+              (click)="seatTap(s)" (dragover)="dragOver($event, s)" (drop)="drop($event, s)">
+              <span class="tavern-seat-n">{{ s.seat }}</span>
+              <span class="tavern-seat-who">{{ s.pc ? pcName(s.pc) : s.who || '·' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="live-hint" *ngIf="room.standing?.length">{{ 'tavern.standingNow' | t: { names: room.standing.join('; ') } }}</p>
+
+      <!-- Stories waiting. -->
+      <div *ngIf="stories.length">
+        <h3>{{ 'tavern.stories' | t }} <span class="tavern-gm-tag small"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.gmOnly' | t }}</span></h3>
+        <div class="scribe-buttons">
+          <button mat-stroked-button type="button" *ngFor="let s of stories" (click)="play(s.story)" [disabled]="!!busy || !!scene"><mat-icon>auto_stories</mat-icon> {{ s.story }}<span class="tavern-tag" *ngIf="s.beat"> {{ s.beat }}</span></button>
+        </div>
+      </div>
+
+      <!-- The bills. -->
+      <h3>{{ 'tavern.bills' | t }}</h3>
+      <ul class="tavern-bills">
+        <li *ngFor="let p of party"><b>{{ p.name }}</b> {{ bill(p.id)?.coins }}
+          <span class="tavern-bill-lines" *ngIf="bill(p.id)?.lines?.length">({{ billLines(p.id) }})</span>
+          <button mat-button type="button" *ngIf="bill(p.id)?.total" (click)="settle(p.id)" [disabled]="!!busy">{{ 'tavern.settle' | t }}</button>
+        </li>
+      </ul>
+
+      <!-- GM-only truths of what the party knows. -->
+      <div class="tavern-gm">
+        <span class="tavern-gm-tag"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.gmOnly' | t }}</span>
+        <button mat-button type="button" (click)="showTruths = !showTruths" [attr.aria-expanded]="showTruths">
+          <mat-icon>{{ showTruths ? 'visibility_off' : 'visibility' }}</mat-icon> {{ (showTruths ? 'tavern.hideTruths' : 'tavern.showTruths') | t: { n: truths.length } }}
+        </button>
+        <ul class="tavern-truths" *ngIf="showTruths">
+          <li *ngFor="let r of truths" [class]="truthClass(r)"><span class="tavern-truth">{{ 'tavern.truth.' + r.truth | t }}</span> {{ r.text }}
+            <span class="tavern-behind" *ngIf="r.behind">— {{ r.behind }}</span>
+            <span class="tavern-knownby">({{ names(r.knownBy) }})</span></li>
+          <li *ngIf="!truths.length" class="live-hint">{{ 'tavern.noTruths' | t }}</li>
+        </ul>
+      </div>
+
+      <div class="scribe-foot">
+        <button mat-stroked-button color="warn" type="button" (click)="close()" [disabled]="!!busy || !!scene"><mat-icon>bedtime</mat-icon> {{ 'tavern.close' | t }}</button>
+      </div>
+    </div>
+
+    <!-- What was said: to the table, to each player, to you alone. -->
+    <div *ngIf="attached && feed.length" class="tavern-feed">
+      <h3>{{ 'tavern.feed' | t }}</h3>
+      <ol>
+        <li *ngFor="let f of visibleFeed; trackBy: trackFeed" class="tavern-feed-item" [class.refused]="!f.ok">
+          <div class="tavern-feed-cmd"><b>{{ f.who }}</b> · {{ f.cmd }}<span *ngIf="!f.ok"> — {{ whyText(f.why) }}</span></div>
+          <div class="tavern-to-table" *ngIf="f.table.length"><span class="tavern-to">{{ 'tavern.toTable' | t }}</span>
+            <p *ngFor="let l of f.table">{{ l }}</p></div>
+          <div class="tavern-to-one" *ngFor="let p of f.private"><span class="tavern-to"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.toOne' | t: { name: p.name } }}</span>
+            <p *ngFor="let l of p.lines">{{ l }}</p></div>
+          <div class="tavern-gm-lines" *ngIf="f.gm.length"><span class="tavern-gm-tag small"><mat-icon inline aria-hidden="true">lock</mat-icon> {{ 'tavern.gmOnly' | t }}</span>
+            <p *ngFor="let l of f.gm">{{ l }}</p></div>
+        </li>
+      </ol>
+      <button mat-button type="button" *ngIf="feed.length > 6" (click)="showFeedAll = !showFeedAll">{{ (showFeedAll ? 'master.latestOnly' : 'tavern.allFeed') | t }}</button>
+    </div>
+    <p class="tavern-credits" *ngIf="attached">{{ mod.credits }}</p>
+  </div>
+</section>

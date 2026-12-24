@@ -17,6 +17,8 @@
 
   <app-scribe-listen *ngIf="scribe as sc" [listen]="sc.listen" [session]="sc.session" [pid]="live?.o?.pid || ''" [seat]="seat"></app-scribe-listen>
 
+  <app-tavern-notebook *ngIf="live && seat" [live]="live" [seat]="seat"></app-tavern-notebook>
+
   <div class="live-slots" *ngIf="live && summary.length">
     <span *ngFor="let s of summary">{{ s.label }}: <b>{{ s.value }}</b></span>
   </div>

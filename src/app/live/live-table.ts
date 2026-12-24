@@ -109,7 +109,7 @@ export class LiveTable {
   propose(type: string, body: any, opts: any = {}): Promise<any> { return this.table.propose(type, body, opts); }
   accept(ref: string): Promise<any> { return this.table.accept(ref); }
   reject(ref: string, why = ''): Promise<any> { return this.table.reject(ref, 'denied', why); }
-  sendSealed(title: string, content: any, seats: string[]): Promise<any> { return this.table.client.sendSealed(title, content, seats); }
+  sendSealed(title: string, content: any, seats: string[], opts: { causes?: string[] } = {}): Promise<any> { return this.table.client.sendSealed(title, content, seats, opts); }
   open(entry: any): Promise<any> { return this.table.open(entry); }
   catchUp(): Promise<any> { return this.table.sync(); }
 

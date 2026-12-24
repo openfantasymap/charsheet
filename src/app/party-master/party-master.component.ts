@@ -26,6 +26,8 @@ import { t } from '../i18n/i18n';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ScribePanelComponent } from '../live/scribe-panel.component';
+import { TavernPanelComponent } from '../live/tavern-panel.component';
+import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 
 type Action = BarAction;
 
@@ -65,7 +67,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
@@ -106,6 +108,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   lines: Line[] = [];
   requests: any[] = [];
+  /** Whether an entry is the Tavern panel's (rebuilt with the timeline). */
+  private tavern: (e: any) => boolean = () => false;
   legacyLog: Line[] = [];
   showAllTimeline = false;
 
@@ -303,8 +307,14 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const live = this.live;
     if (!live) return;
     this.syncSeats();
-    this.lines = live.entries.map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
-    this.requests = live.pending.filter((p) => p.from?.role === 'player');
+    // A tavern's own entries (its orders, the table lines and notes it sends) are the Tavern panel's.
+    const marks = tavernMarks(live.entries);
+    const holdings = new Set(live.entries.filter((e) => e.type === 'holding.attach' && marks.has(e.id)).map((e) => e.body.holding.id));
+    const own = (e: any) => isTavernEntry(e, marks, holdings) && !isCredits(e, marks);
+    this.tavern = (e: any) => own(e) || ((e?.type === 'accept' || e?.type === 'reject') && own(live.byId.get(e.body?.ref)));
+    const tavern = this.tavern;
+    this.lines = live.entries.filter((e) => !tavern(e)).map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
+    this.requests = live.pending.filter((p) => p.from?.role === 'player' && !tavern(p));
     this.refreshRows();
   }
 
@@ -388,7 +398,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (!live || !s.seat) return null;
     for (let i = live.entries.length - 1; i >= 0; i--) {
       const e = live.entries[i];
-      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message') continue;
+      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message' || this.tavern(e)) continue;
       const line = describe(e, this.names, live.byId);
       if (!line) continue;
       const state = this.rolled(e, s) || stateFor(e, s.seat, live.receipts, live.decisions);
