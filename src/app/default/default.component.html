@@ -30,21 +30,26 @@
     <section class="section share-panel" aria-labelledby="share-title">
       <h2 id="share-title">{{ 'agent.shareTitle' | t }}</h2>
       <p>{{ 'agent.shareLede' | t }}</p>
+      <p class="hint">{{ 'agent.shareScope' | t }}</p>
       <div class="share-toggles">
-        <mat-slide-toggle name="nicknames" [(ngModel)]="share.nicknames" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareNicknames' | t }}</mat-slide-toggle>
-        <mat-slide-toggle name="honours" [(ngModel)]="share.honours" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareHonours' | t }}</mat-slide-toggle>
-        <mat-slide-toggle name="known" [(ngModel)]="share.known" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareKnown' | t }}</mat-slide-toggle>
+        <mat-slide-toggle name="nicknames" [(ngModel)]="share.nicknames" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareNicknames' | t }} <span class="share-state">· {{ (share.nicknames ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
+        <mat-slide-toggle name="honours" [(ngModel)]="share.honours" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareHonours' | t }} <span class="share-state">· {{ (share.honours ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
+        <mat-slide-toggle name="known" [(ngModel)]="share.known" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareKnown' | t }} <span class="share-state">· {{ (share.known ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
       </div>
+      <p *ngIf="card() as c"><a [routerLink]="['/agent', c.code]" [queryParams]="{ agency: c.agency.slug }">{{ 'agent.seeWhatOthersSee' | t }}</a></p>
       <p class="hint">{{ 'agent.shareNever' | t }}</p>
 
       <details class="embed-box" *ngIf="card() as c">
         <summary>{{ 'agent.embedTitle' | t }}</summary>
+        <p>{{ 'agent.embedImageLede' | t }}</p>
+        <div class="card-actions">
+          <a mat-stroked-button [href]="c.links.svg + '&lang=' + i18n.lang()" target="_blank" rel="noopener"><mat-icon>image</mat-icon>{{ 'agent.image' | t }}</a>
+        </div>
         <p>{{ 'agent.embedLede' | t }}</p>
         <label class="embed-label" for="embed-code">{{ 'agent.embedCode' | t }}</label>
-        <textarea id="embed-code" readonly rows="3" [value]="snippet(c)"></textarea>
+        <textarea id="embed-code" readonly rows="5" [value]="snippet(c)"></textarea>
         <div class="card-actions">
           <button mat-stroked-button type="button" (click)="copy(snippet(c), 'agent.embedCopied')"><mat-icon>content_copy</mat-icon>{{ 'agent.embedCopy' | t }}</button>
-          <a mat-stroked-button [href]="c.links.svg + '&lang=' + i18n.lang()" target="_blank" rel="noopener"><mat-icon>image</mat-icon>{{ 'agent.image' | t }}</a>
         </div>
       </details>
     </section>
@@ -52,28 +57,38 @@
     <section class="section" aria-labelledby="badges-title">
       <h2 id="badges-title">{{ 'agent.badgesTitle' | t }}</h2>
       <p>{{ 'agent.badgesLede' | t }}</p>
-      <p class="muted" *ngIf="!d.credentials.length">{{ 'agent.noBadges' | t }}</p>
-      <ul class="rows" *ngIf="d.credentials.length">
-        <li class="row badge-row" *ngFor="let b of d.credentials">
-          <span class="row-main">
-            <mat-icon aria-hidden="true">{{ b.kind === 'rank' ? 'military_tech' : 'workspace_premium' }}</mat-icon>
-            <span>
-              <span class="row-title">{{ i18n.lang() === 'it' ? b.name_it : b.name }}</span>
-              <span class="row-sub">{{ (b.kind === 'rank' ? 'agent.badgeRank' : 'agent.badgeHonour') | t }} · {{ b.agency_name }} · {{ b.awarded | ldate }}</span>
+      <ng-container *ngIf="card() as c">
+        <p class="muted" *ngIf="!badgesOf(c).length">{{ 'agent.noBadges' | t: { name: c.agency.short_name } }}</p>
+        <h3 class="badges-of" *ngIf="badgesOf(c).length">{{ 'agent.badgesOf' | t: { name: c.agency.name } }}</h3>
+        <ul class="rows" *ngIf="badgesOf(c).length">
+          <li class="row badge-row" *ngFor="let b of badgesOf(c)">
+            <span class="row-main">
+              <mat-icon aria-hidden="true">{{ b.kind === 'rank' ? 'military_tech' : 'workspace_premium' }}</mat-icon>
+              <span>
+                <span class="row-title">{{ i18n.lang() === 'it' ? b.name_it : b.name }}</span>
+                <span class="row-sub">{{ (b.kind === 'rank' ? 'agent.badgeRank' : 'agent.badgeHonour') | t }} · {{ b.awarded | ldate }}</span>
+              </span>
             </span>
-          </span>
-          <span class="badge-actions">
-            <span class="stamp" *ngIf="b.revoked">{{ 'agent.revoked' | t }}</span>
-            <span class="hint" *ngIf="!b.revoked && !b.signable">{{ 'agent.notSignable' | t }}</span>
-            <ng-container *ngIf="!b.revoked && b.signable">
-              <button mat-stroked-button type="button" (click)="download(b, 'jwt')"><mat-icon>download</mat-icon>{{ 'agent.downloadBadge' | t }}</button>
-              <button mat-button type="button" (click)="copyBadge(b)">{{ 'agent.copyBadge' | t }}</button>
-              <button mat-button type="button" (click)="download(b, 'json')">{{ 'agent.downloadJson' | t }}</button>
-            </ng-container>
-          </span>
-        </li>
-      </ul>
-      <p class="hint">{{ 'agent.walletHint' | t }} <a routerLink="/verify">{{ 'agent.verifyLink' | t }}</a></p>
+            <span class="badge-actions">
+              <span class="stamp" *ngIf="b.revoked">{{ 'agent.revoked' | t }}</span>
+              <span class="hint" *ngIf="!b.revoked && !b.signable">{{ 'agent.notSignable' | t }}</span>
+              <ng-container *ngIf="!b.revoked && b.signable">
+                <button mat-stroked-button type="button" (click)="download(b, 'jwt')"><mat-icon>download</mat-icon>{{ 'agent.downloadBadge' | t }}</button>
+                <button mat-button type="button" (click)="copyBadge(b)"><mat-icon>content_copy</mat-icon>{{ 'agent.copyBadge' | t }}</button>
+              </ng-container>
+            </span>
+          </li>
+        </ul>
+        <p class="hint" *ngIf="otherBadges(c)">{{ 'agent.otherBadges' | t: { n: otherBadges(c) } }}</p>
+        <details class="embed-box" *ngIf="badgesOf(c).length">
+          <summary>{{ 'agent.badgeAdvanced' | t }}</summary>
+          <p>{{ 'agent.walletHint' | t }}</p>
+          <ul class="plain-list">
+            <li *ngFor="let b of badgesOf(c)"><button mat-button type="button" (click)="download(b, 'json')" [disabled]="b.revoked || !b.signable">{{ 'agent.downloadJson' | t: { name: i18n.lang() === 'it' ? b.name_it : b.name } }}</button></li>
+          </ul>
+        </details>
+      </ng-container>
+      <p class="hint"><a routerLink="/verify">{{ 'agent.verifyLink' | t }}</a></p>
     </section>
   </ng-container>
 </div>

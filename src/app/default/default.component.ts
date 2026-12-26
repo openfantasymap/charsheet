@@ -120,6 +120,15 @@ export class DefaultComponent implements OnInit {
     });
   }
 
+  /** The badges of the agency on show. */
+  badgesOf(c: any): any[] {
+    return (this.data()?.credentials || []).filter((b: any) => b.agency === c.agency.slug);
+  }
+
+  otherBadges(c: any): number {
+    return (this.data()?.credentials || []).length - this.badgesOf(c).length;
+  }
+
   themeAttr(): string {
     return this.theme.appDark() ? 'dark' : 'light';
   }

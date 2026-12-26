@@ -5,13 +5,13 @@ import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AotmService } from '../aotm.service';
-import { TranslatePipe } from '../i18n/t.pipe';
+import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 
 /** /verify: paste or open an Open Badges 3.0 credential (an AOTM agency's badge) and check it. No sign-in. */
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, LocalDatePipe],
   template: `
 <div class="page page-narrow">
   <header class="page-head">
@@ -39,19 +39,31 @@ import { TranslatePipe } from '../i18n/t.pipe';
       <mat-icon aria-hidden="true">{{ r.valid ? 'verified' : 'gpp_bad' }}</mat-icon>
       <div>
         <h2>{{ (r.valid ? 'verify.valid' : 'verify.invalid') | t }}</h2>
-        <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || r.credential.subject || '?' } }}</p>
-        <p class="hint" *ngIf="r.credential?.validFrom">{{ 'verify.since' | t: { value: r.credential.validFrom.slice(0, 10) } }}</p>
-        <p *ngIf="r.credential?.subject"><a [href]="r.credential.subject" target="_blank" rel="noopener">{{ 'verify.seeCard' | t }}</a></p>
+        <ng-container *ngIf="r.valid; else claims">
+          <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || r.credential.subject || '?' } }}</p>
+          <p class="hint" *ngIf="r.credential?.validFrom">{{ 'verify.since' | t: { value: (r.credential.validFrom | ldate) } }}</p>
+          <p *ngIf="r.credential?.subject"><a [href]="r.credential.subject" target="_blank" rel="noopener">{{ 'verify.seeCard' | t }}</a></p>
+        </ng-container>
+        <ng-template #claims>
+          <p>{{ (untrusted(r) ? 'verify.invalidWhy' : 'verify.invalidOther') | t }}</p>
+          <p class="hint" *ngIf="r.credential?.achievement">{{ 'verify.claims' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || '?' } }}</p>
+        </ng-template>
       </div>
     </div>
     <h3>{{ 'verify.checks' | t }}</h3>
+    <p class="hint" *ngIf="untrusted(r)">{{ 'verify.uncheckedNote' | t }}</p>
     <ul class="rows checks">
       <li class="row" *ngFor="let c of r.checks">
-        <span class="row-main"><mat-icon [class.ok]="c.ok" [class.bad]="!c.ok" aria-hidden="true">{{ c.ok ? 'check_circle' : 'cancel' }}</mat-icon>
-          <span><span class="row-title">{{ ('verify.check_' + c.check.replace(' ', '_')) | t }}</span><span class="row-sub" *ngIf="!c.ok">{{ c.detail }}</span></span></span>
-        <span class="visually-hidden">{{ (c.ok ? 'verify.passed' : 'verify.failed') | t }}</span>
+        <span class="row-main"><mat-icon [class.ok]="c.ok && !moot(r, c)" [class.bad]="!c.ok" [class.moot]="c.ok && moot(r, c)" aria-hidden="true">{{ !c.ok ? 'cancel' : moot(r, c) ? 'help_outline' : 'check_circle' }}</mat-icon>
+          <span><span class="row-title">{{ ('verify.check_' + c.check.replace(' ', '_')) | t }}</span>
+            <span class="row-sub" *ngIf="!c.ok">{{ ('verify.why_' + c.check.replace(' ', '_')) | t }}</span></span></span>
+        <span class="visually-hidden">{{ (!c.ok ? 'verify.failed' : moot(r, c) ? 'verify.moot' : 'verify.passed') | t }}</span>
       </li>
     </ul>
+    <details class="embed-box" *ngIf="!r.valid">
+      <summary>{{ 'verify.details' | t }}</summary>
+      <ul class="tech-details"><li *ngFor="let c of r.checks"><code>{{ c.check }}</code>: {{ c.ok ? 'ok' : 'failed' }}{{ c.detail ? ' (' + c.detail + ')' : '' }}</li></ul>
+    </details>
   </section>
 </div>`,
 })
@@ -62,6 +74,16 @@ export class VerifyComponent {
   readonly error = signal(false);
 
   constructor(private aotm: AotmService) {}
+
+  /** The signature (or its key) failed: nothing else the badge says can be trusted. */
+  untrusted(r: any): boolean {
+    return (r.checks || []).some((c: any) => !c.ok && ['format', 'header', 'key', 'signature', 'proof', 'issuer key'].includes(c.check));
+  }
+
+  /** A check that passed on data nobody vouches for. */
+  moot(r: any, c: any): boolean {
+    return this.untrusted(r) && !['format', 'header', 'key', 'signature', 'proof'].includes(c.check);
+  }
 
   check() {
     this.busy.set(true);

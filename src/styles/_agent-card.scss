@@ -65,3 +65,18 @@ agent-card qrcode svg, agent-card qrcode canvas, agent-card qrcode img { display
   body.ac-printing .cr80-page:last-child, body.ac-printing .a4-page:last-child { break-after: auto; }
   body.ac-printing .cr80-page { overflow: hidden; }
 }
+
+/* review pass: states, scopes, plain words */
+.share-state { color: var(--ink-3); }
+.badges-of { margin: 14px 0 4px; font-size: 17px; }
+.plain-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.genuine { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 4px; }
+.genuine .mat-icon { color: var(--ok); flex: none; }
+.lookup-form { margin-top: 14px; display: grid; gap: 6px; }
+.lookup-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.lookup-row input { flex: 1 1 200px; min-height: 44px; padding: 6px 10px; font: 16px/1.3 var(--font-type); border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); }
+.radio input { accent-color: var(--gold-ink); width: 20px; height: 20px; }
+.print-form fieldset:disabled .radio { opacity: .55; }
+.checks .mat-icon.moot { color: var(--ink-3); }
+.tech-details { margin: 6px 0 0; padding-left: 18px; font-size: 13px; overflow-wrap: anywhere; color: var(--ink-2); }

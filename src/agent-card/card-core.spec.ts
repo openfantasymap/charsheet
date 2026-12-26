@@ -30,7 +30,7 @@ describe('agent card core', () => {
     expect(html).toContain('Agente felino');
     expect(html).toContain('Riservatissimo');
     expect(html).toContain('ac-profile');
-    expect((html.match(/<path d="M2/g) || []).length).toBe(2);
+    expect((html.match(/<path d="M3/g) || []).length).toBe(2);
     expect(html).toContain('1F2E 9A7C');
   });
 
@@ -61,6 +61,8 @@ describe('agent card core', () => {
   it('honours and known agents under the face, unless face-only', () => {
     const c = card({ honours: [{ name: 'Night Owl', icon: '/i.svg', acquired: '2026-12-01' }], known: [{ name: 'Bob', rank: 'Senior Agent' }] });
     expect(renderCard(c)).toContain('Night Owl');
+    expect(renderCard(c)).toContain('1 Dec 2026');
+    expect(renderCard(c, { lang: 'it' })).toContain('1 dic 2026');
     expect(renderCard(c)).toContain('Bob');
     expect(renderCard(c, { faceOnly: true })).not.toContain('Night Owl');
   });

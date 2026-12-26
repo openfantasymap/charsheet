@@ -145,11 +145,24 @@ export function themeVars(a: AgencyProfile): string {
   return out.join(';');
 }
 
+/** The rank's insignia: chevrons pointing up, one per step (1 to 5), in a small tinted plate. */
 function chevrons(n: number | undefined): string {
   const k = Math.max(0, Math.min(5, Number(n) || 0));
   if (!k) return '';
-  const paths = Array.from({ length: k }, (_, i) => `<path d="M2 ${3 + i * 5}l8 5 8-5"/>`).join('');
-  return `<svg class="ac-chev" viewBox="0 0 20 ${8 + k * 5}" aria-hidden="true">${paths}</svg>`;
+  const paths = Array.from({ length: k }, (_, i) => `<path d="M3 ${9 + (k - 1 - i) * 5}l7-5 7 5"/>`).join('');
+  return `<svg class="ac-chev" viewBox="0 0 20 ${11 + (k - 1) * 5}" aria-hidden="true">${paths}</svg>`;
+}
+
+/** A date (YYYY-MM-DD) in the card's language: 26 Dec 2026, 26 dic 2026. */
+export function fmtDate(iso: string | undefined, lang: Lang): string {
+  if (!iso) return '';
+  const d = new Date(String(iso).slice(0, 10) + 'T12:00:00Z');
+  if (isNaN(+d)) return String(iso);
+  try {
+    return new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
+  } catch {
+    return String(iso).slice(0, 10);
+  }
 }
 
 export interface RenderOptions {
@@ -257,7 +270,7 @@ function annex(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
   if (d.honours?.length) {
     parts.push(`<section class="ac-annex-part"><h3>${esc(L.honours)}</h3><ul class="ac-list">${d.honours.map((h) => {
       const icon = safeUrl(h.icon);
-      return `<li>${icon ? `<img src="${esc(icon)}" alt="" width="32" height="32" loading="lazy">` : ''}<span class="ac-li-main">${esc((lang === 'it' && h.name_it) || h.name)}</span>${h.acquired ? `<span class="ac-li-sub">${esc(L.since)} ${esc(h.acquired)}</span>` : ''}</li>`;
+      return `<li>${icon ? `<img src="${esc(icon)}" alt="" width="32" height="32" loading="lazy">` : ''}<span class="ac-li-main">${esc((lang === 'it' && h.name_it) || h.name)}</span>${h.acquired ? `<span class="ac-li-sub">${esc(L.since)} ${esc(fmtDate(h.acquired, lang))}</span>` : ''}</li>`;
     }).join('')}</ul></section>`);
   }
   if (d.known?.length) {
@@ -316,7 +329,8 @@ p{margin:0}dl,dd{margin:0}
 .ac-name-field dd{font-weight:800;font-size:5.6cqw;line-height:1.1;color:var(--accent)}
 .ac-code{font-family:var(--ac-code-font,ui-monospace),ui-monospace,"Courier New",monospace;letter-spacing:.04em;white-space:nowrap}
 .ac-field .ac-code{font-size:calc(3.3cqw * var(--ac-code-scale,1));font-weight:500;white-space:normal;word-spacing:.15em}
-.ac-chev{width:2.4cqw;height:auto;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ac-chev{width:2.6cqw;height:auto;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  padding:.5cqw .6cqw;box-sizing:content-box;border-radius:.6cqw;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ac-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ac-copy{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;
   border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink);font:600 14px/1 system-ui,sans-serif}
@@ -356,26 +370,26 @@ p{margin:0}dl,dd{margin:0}
 .ac-motto{font-style:italic;font-size:3.2cqw;color:var(--accent);font-weight:600}
 .ac-back-note{font-size:2.5cqw}
 .ac-back-url{font:600 2.3cqw/1.2 ui-monospace,monospace;opacity:.85}
-/* narrow screens (a 390 px phone): bigger type, a smaller seal. Not in print. */
+/* narrow screens (a 390 px phone): bigger type, a smaller seal. Not in print, nor in the print preview. */
 @media screen{@container (max-width:440px){
-  .ac-field dt{font-size:2.9cqw}
-  .ac-field dd{font-size:4.4cqw}
-  .ac-name-field dd{font-size:6.6cqw}
-  .ac-field .ac-code{font-size:calc(3.7cqw * var(--ac-code-scale,1))}
-  .ac-classic .ac-seal{width:19cqw;height:19cqw}
-  .ac-body{gap:3.4cqw;padding:2cqw 3.6cqw}
-  .ac-fields{gap:1cqw}
-  .ac-band-name{font-size:3.4cqw}
-  .ac-stamp{font-size:2.8cqw}
-  .ac-org{font-size:3.9cqw}
-  .ac-unit{font-size:3.1cqw}
-  .ac-doc{font-size:2.7cqw}
-  .ac-grid{gap:1cqw 3.4cqw;padding:2cqw 3.6cqw}
-  .ac-office{padding:2.6cqw 3.6cqw 2cqw}
-  .ac-back-code{font-size:calc(4.2cqw * var(--ac-code-scale,1))}
-  .ac-motto{font-size:3.8cqw}
-  .ac-back-note,.ac-back-url{font-size:3cqw}
-  .ac-scan{font-size:2.6cqw}
+  :host(:not([print])) .ac-field dt{font-size:2.9cqw}
+  :host(:not([print])) .ac-field dd{font-size:4.4cqw}
+  :host(:not([print])) .ac-name-field dd{font-size:6.6cqw}
+  :host(:not([print])) .ac-field .ac-code{font-size:calc(3.7cqw * var(--ac-code-scale,1))}
+  :host(:not([print])) .ac-classic .ac-seal{width:19cqw;height:19cqw}
+  :host(:not([print])) .ac-body{gap:3.4cqw;padding:2cqw 3.6cqw}
+  :host(:not([print])) .ac-fields{gap:1cqw}
+  :host(:not([print])) .ac-band-name{font-size:3.4cqw}
+  :host(:not([print])) .ac-stamp{font-size:2.8cqw}
+  :host(:not([print])) .ac-org{font-size:3.9cqw}
+  :host(:not([print])) .ac-unit{font-size:3.1cqw}
+  :host(:not([print])) .ac-doc{font-size:2.7cqw}
+  :host(:not([print])) .ac-grid{gap:1cqw 3.4cqw;padding:2cqw 3.6cqw}
+  :host(:not([print])) .ac-office{padding:2.6cqw 3.6cqw 2cqw}
+  :host(:not([print])) .ac-back-code{font-size:calc(4.2cqw * var(--ac-code-scale,1))}
+  :host(:not([print])) .ac-motto{font-size:3.8cqw}
+  :host(:not([print])) .ac-back-note, :host(:not([print])) .ac-back-url{font-size:3cqw}
+  :host(:not([print])) .ac-scan{font-size:2.6cqw}
 }}
 /* honours and known agents, below the face */
 .ac-annex{display:grid;gap:12px;margin-top:14px}
@@ -393,7 +407,7 @@ p{margin:0}dl,dd{margin:0}
 .ac-compact-name{font-weight:800;font-size:16px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-compact-rank{font-size:13px}
 .ac-compact-code{font-size:12px;opacity:.75;white-space:normal}
-.ac-compact .ac-chev{width:16px}
+.ac-compact .ac-chev{width:16px;padding:4px 5px;border-radius:5px}
 .ac-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;background:var(--paper);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;font-size:14px;white-space:nowrap}
 .ac-chip .ac-seal{width:22px;height:22px}
 .ac-chip-name{font-weight:700}

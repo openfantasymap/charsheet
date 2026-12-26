@@ -42,7 +42,7 @@ export class AgentPrintComponent implements OnInit, OnChanges, OnDestroy {
   parties: any[] = [];
   agencyChoice = '';
   partyChoice = '';
-  layoutChoice: 'card' | 'sheet' = 'card';
+  layoutChoice: 'card' | 'sheet' = 'sheet';
   readonly cr80 = CR80;
   private style?: HTMLStyleElement;
   private inited = false;
@@ -64,7 +64,7 @@ export class AgentPrintComponent implements OnInit, OnChanges, OnDestroy {
 
   private sync() {
     this.partyChoice = this.party || '';
-    this.layoutChoice = this.layout === 'sheet' || this.party ? 'sheet' : 'card';
+    this.layoutChoice = this.layout === 'card' && !this.party ? 'card' : 'sheet';
     this.agencyChoice = this.agency || '';
     this.load();
   }
@@ -89,8 +89,8 @@ export class AgentPrintComponent implements OnInit, OnChanges, OnDestroy {
           next: (p) => {
             const codes = [p.master, ...(p.seats || []).map((s: any) => s.agent)].filter(Boolean);
             const unique = codes.filter((c: string, i: number) => codes.indexOf(c) === i);
-            const fetchOne = (code: string) => code === own?.code ? of(own)
-              : this.aotm.getPublicCard(code, this.agencyChoice).pipe(
+            // Everyone at the table as the others see them: public cards, mine too.
+            const fetchOne = (code: string) => this.aotm.getPublicCard(code, this.agencyChoice).pipe(
                 catchError(() => this.aotm.getPublicCard(code)), catchError(() => of(null)));
             forkJoin(unique.map(fetchOne)).pipe(map((cs) => cs.filter(Boolean))).subscribe((cs) => this.done(cs as any[]));
           },

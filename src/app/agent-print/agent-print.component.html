@@ -23,14 +23,15 @@
     </label>
     <fieldset class="field-block" [disabled]="!!partyChoice">
       <legend class="field-label">{{ 'print.layout' | t }}</legend>
-      <label class="radio"><input type="radio" name="layout" value="card" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutCard' | t }}</label>
       <label class="radio"><input type="radio" name="layout" value="sheet" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutSheet' | t }}</label>
+      <label class="radio"><input type="radio" name="layout" value="card" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutCard' | t }}</label>
     </fieldset>
     <div class="card-actions">
       <button mat-flat-button color="primary" type="button" (click)="print()" [disabled]="loading() || !cards().length"><mat-icon>print</mat-icon>{{ 'print.print' | t }}</button>
       <a mat-button routerLink="/agent">{{ 'print.back' | t }}</a>
     </div>
     <p class="hint">{{ (layoutChoice === 'sheet' ? 'print.hintSheet' : 'print.hintCard') | t }}</p>
+    <p class="hint">{{ (partyChoice ? 'print.hintParty' : 'print.hintMine') | t }}</p>
   </form>
   <p class="loading" *ngIf="loading()" role="status">{{ 'state.loading' | t }}</p>
   <p class="muted" *ngIf="failed()">{{ 'error.offline' | t }}</p>
