@@ -14,15 +14,17 @@ import { has } from '../i18n/i18n';
 import { ThemeService } from '../theme.service';
 import { AotmService } from '../aotm.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { AdventureRecord, AiSettings, Issue, Proposal } from './gm-central';
+import { AdventureRecord, AiSettings, Book, Issue, Proposal } from './gm-central';
 import { GmCentralService } from './gm-central.service';
-import { asPlayersDoc, countIssues, SaveState, ViewerBridge, viewerSrc } from './bridge';
+import { asPlayersDoc, countIssues, Lookup, SaveState, ViewerBridge, viewerSrc } from './bridge';
+import { addableBooks, bookSources, tierBadge, viewerBooks } from './books';
+import './books-strings';
 import { AttachDialog } from './attach.dialog';
 import { AiSettingsComponent } from './ai-settings.component';
 import { exportFile, ExportKind, save } from './export';
 import { problem } from './strings';
 
-type Panel = '' | 'export' | 'ai';
+type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup';
 
 /**
  * The GM's workshop: the adventure-graph viewer in edit mode (same origin, an iframe), with AOTM
@@ -65,6 +67,14 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   needParty = false;
   /** The GM closed the last refusal's notice (a new one shows again). */
   refusalSeen = false;
+  /** The GM's books (gm-central GET /me/books), for the Sources panel and the viewer's Source field. */
+  books: Book[] = [];
+  booksError = '';
+  bookQuery = '';
+  sourceBusy = '';
+  sourceNote: { tone: 'ok' | 'error'; text: string } | null = null;
+  /** The last passage lookup (a node's source, from the viewer). */
+  lookup: Lookup | null = null;
   private bridge?: ViewerBridge;
   private doc: any = null;
   private ready = false;
@@ -110,9 +120,12 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       onProposal: (p, err) => this.zone.run(() => { this.proposal = p; this.aiError = err || ''; if (p || err) this.panel = 'ai'; }),
       onAsking: (a) => this.zone.run(() => { this.asking = a; if (a) { this.aiError = ''; this.needParty = false; } }),
       onNeedParty: () => this.zone.run(() => { this.needParty = true; this.panel = 'ai'; }),
+      onRecord: (rec) => this.zone.run(() => { this.record = rec; }),
+      onLookup: (l) => this.zone.run(() => { this.lookup = l; this.panel = 'lookup'; if (l.state !== 'asking') this.scrollToPanel(); }),
       t: (k, p) => this.i18n.t(k, p),
     });
     this.findParties();
+    this.loadBooks();
     try {
       this.record = await this.gmc.adventure(this.id);
       this.i18n.setTitle(this.playersView ? 'title.playersView' : 'title.workshop', undefined, this.record.title);
@@ -163,7 +176,10 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       if (!this.loaded && this.doc) {
         this.loaded = true;
         this.post({ advgraph: 'load', doc: this.doc });
-      } else if (this.loaded) this.zone.run(() => (this.frameReady = true));
+      } else if (this.loaded) {
+        this.zone.run(() => (this.frameReady = true));
+        this.postBooks();
+      }
       return;
     }
     if (this.readOnly) return;
@@ -225,6 +241,75 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       this.exporting = '';
     }
   }
+
+  // --------------------------------------------------------------- sources (the GM's books)
+  get tier() { return tierBadge(this.record?.tier); }
+  get sources() { return bookSources(this.record); }
+  get canEditSources() { return !!this.record?.mine && !this.readOnly; }
+  get addable() { return addableBooks(this.books, this.record, this.bookQuery); }
+  indexed(productId: string) { return this.books.find((b) => b.productId === productId)?.dataset?.state === 'active'; }
+
+  async loadBooks() {
+    try {
+      this.books = (await this.gmc.books()).books || [];
+      this.booksError = '';
+    } catch (e) {
+      this.booksError = problem(e);
+    }
+    this.postBooks();
+  }
+
+  /** The viewer's Source field offers the books the GM holds (labels in the app's language). */
+  private postBooks() {
+    if (this.ready && !this.readOnly) this.post({ advgraph: 'books', books: viewerBooks(this.books), lang: this.i18n.lang() });
+  }
+
+  /** After the record's sources change, the viewer gets gm-central's document (its sources too). */
+  private async refreshDoc() {
+    try {
+      await this.bridge?.fetchDoc();
+      this.post({ advgraph: 'applied', clientId: null, doc: this.doc, issues: this.issues });
+    } catch { /* the next edit brings it */ }
+  }
+
+  async addSource(b: Book) {
+    if (!this.record) return;
+    this.sourceBusy = b.productId;
+    this.sourceNote = null;
+    try {
+      this.record = await this.gmc.putSource(this.id, b.productId);
+      this.bookQuery = '';
+      this.sourceNote = { tone: 'ok', text: this.i18n.t('src.added', { title: b.title || b.productId }) };
+      await this.refreshDoc();
+    } catch (e) {
+      this.sourceNote = { tone: 'error', text: problem(e) };
+    } finally {
+      this.sourceBusy = '';
+    }
+  }
+
+  async removeSource(s: { productId: string; title: string }) {
+    if (!this.record) return;
+    this.sourceBusy = s.productId;
+    this.sourceNote = null;
+    try {
+      this.record = await this.gmc.removeSource(this.id, s.productId);
+      this.sourceNote = { tone: 'ok', text: this.i18n.t('src.removed', { title: s.title }) };
+      await this.refreshDoc();
+    } catch (e) {
+      this.sourceNote = { tone: 'error', text: problem(e) };
+    } finally {
+      this.sourceBusy = '';
+    }
+  }
+
+  closeLookup() { this.lookup = null; if (this.panel === 'lookup') this.panel = ''; }
+
+  private scrollToPanel() {
+    setTimeout(() => document.getElementById('wk-lookup')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
+  }
+
+  headingText(p: { heading?: string[] }) { return (p.heading || []).join(' › '); }
 
   langName(l: string) { return has(`lang.${l}`) ? this.i18n.t(`lang.${l}`) : l.toUpperCase(); }
 

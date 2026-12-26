@@ -29,6 +29,9 @@
         <span class="wk-chip" [class.ok]="save.kind === 'saved' || save.kind === 'idle'" [class.warn]="save.kind === 'saving'" [class.bad]="save.kind === 'refused' || save.kind === 'offline'" data-save>
           <mat-icon aria-hidden="true">{{ save.kind === 'saving' ? 'sync' : save.kind === 'refused' ? 'block' : save.kind === 'offline' ? 'cloud_off' : readOnly ? 'visibility' : 'cloud_done' }}</mat-icon>{{ saveText() }}
         </span>
+        <span class="wk-chip wk-tier" *ngIf="!playersView && record" [class.warn]="tier === 'onPurchase'" [class.ok]="tier === 'public'" [attr.data-tier]="tier" [title]="'src.tierHelp.' + tier | t">
+          <mat-icon aria-hidden="true">{{ tier === 'onPurchase' ? 'menu_book' : tier === 'public' ? 'public' : 'lock' }}</mat-icon>{{ 'src.tier.' + tier | t }}
+        </span>
         <span class="wk-chip" *ngIf="!playersView && record && !proposal" [class.ok]="!counts.errors && !counts.warnings" [class.warn]="counts.warnings && !counts.errors" [class.bad]="counts.errors" data-issues>
           <mat-icon aria-hidden="true">fact_check</mat-icon>{{ 'ws.issues' | t: { e: counts.errors, w: counts.warnings, n: counts.notes } }}
         </span>
@@ -56,6 +59,10 @@
       <div class="wk-tool">
         <button mat-stroked-button type="button" (click)="toggle('export')" [class.on]="panel === 'export'" [attr.aria-expanded]="panel === 'export'" aria-controls="wk-export" [disabled]="!record" data-tool="export"><mat-icon>download</mat-icon> {{ 'ws.export' | t }}</button>
         <small>{{ 'ws.exportHelp' | t }}</small>
+      </div>
+      <div class="wk-tool">
+        <button mat-stroked-button type="button" (click)="toggle('sources')" [class.on]="panel === 'sources'" [attr.aria-expanded]="panel === 'sources'" aria-controls="wk-sources" [disabled]="!record" data-tool="sources"><mat-icon>menu_book</mat-icon> {{ 'src.tool' | t }}<ng-container *ngIf="sources.length"> ({{ sources.length }})</ng-container></button>
+        <small>{{ 'src.toolHelp' | t }}</small>
       </div>
       <div class="wk-tool" *ngIf="!readOnly">
         <button mat-stroked-button type="button" (click)="toggle('ai')" [class.on]="panel === 'ai'" [attr.aria-expanded]="panel === 'ai'" aria-controls="wk-aipanel" data-tool="ai"><mat-icon>auto_awesome</mat-icon> {{ 'ws.ai' | t }}</button>
@@ -92,6 +99,50 @@
         </ol>
         <p class="hint">{{ 'ex.howMore' | t }}</p>
       </details>
+    </section>
+
+    <section class="wk-panel" id="wk-sources" *ngIf="panel === 'sources' && record" [attr.aria-label]="'src.title' | t" data-sources>
+      <h2>{{ 'src.title' | t }} <span class="wk-chip wk-tier" [class.warn]="tier === 'onPurchase'" [class.ok]="tier === 'public'" [attr.data-tier]="tier">{{ 'src.tier.' + tier | t }}</span></h2>
+      <p class="hint">{{ 'src.lede' | t }}</p>
+      <p class="wk-tier-help" data-tier-help><mat-icon aria-hidden="true">info</mat-icon><span>{{ 'src.tierHelp.' + tier | t }}</span></p>
+      <p class="notice" *ngIf="sourceNote as n" [class.error]="n.tone === 'error'" [attr.role]="n.tone === 'error' ? 'alert' : 'status'" data-source-note>
+        <mat-icon aria-hidden="true">{{ n.tone === 'ok' ? 'check_circle' : 'report' }}</mat-icon><span>{{ n.text }}</span></p>
+      <p class="wk-empty" *ngIf="!sources.length">{{ 'src.none' | t }}</p>
+      <ul class="wk-sources" *ngIf="sources.length">
+        <li *ngFor="let s of sources" [attr.data-source]="s.productId">
+          <span><b>{{ s.title }}</b> <small>· {{ (indexed(s.productId) ? 'src.indexed' : 'src.notIndexed') | t }}</small></span>
+          <button mat-button type="button" class="wk-danger" *ngIf="canEditSources" (click)="removeSource(s)" [disabled]="!!sourceBusy" data-source-remove>{{ sourceBusy === s.productId ? ('src.removing' | t) : ('src.remove' | t) }}</button>
+        </li>
+      </ul>
+      <p class="hint" *ngIf="!canEditSources">{{ 'src.readOnly' | t }}</p>
+      <div class="wk-add-src" *ngIf="canEditSources">
+        <label class="wk-field"><span>{{ 'src.add' | t }}</span>
+          <input type="search" name="bookq" [(ngModel)]="bookQuery" [placeholder]="'src.find' | t" autocomplete="off" data-source-find></label>
+        <p class="notice error" *ngIf="booksError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ booksError }}</span></p>
+        <ul *ngIf="addable.length" data-source-choices>
+          <li *ngFor="let b of addable.slice(0, 30)">
+            <button type="button" class="wk-pickbook" (click)="addSource(b)" [disabled]="!!sourceBusy" [attr.data-add-book]="b.productId">
+              <mat-icon aria-hidden="true">add_circle</mat-icon><span>{{ b.title || b.productId }}<ng-container *ngIf="sourceBusy === b.productId"> · {{ 'src.adding' | t }}</ng-container></span></button>
+          </li>
+        </ul>
+        <p class="hint" *ngIf="!addable.length && !booksError">{{ 'src.noBooks' | t }} <a routerLink="/account/library">{{ 'src.toLibrary' | t }}</a></p>
+      </div>
+    </section>
+
+    <section class="wk-panel" id="wk-lookup" *ngIf="panel === 'lookup' && lookup as l" [attr.aria-label]="'lk.title' | t" data-lookup>
+      <h2>{{ 'lk.title' | t }}</h2>
+      <p class="hint">{{ 'lk.lede' | t }}</p>
+      <p class="hint" *ngIf="l.query && l.book"><b>{{ 'lk.for' | t: { query: l.query, book: l.book } }}</b></p>
+      <p class="wk-asking" *ngIf="l.state === 'asking'" role="status"><mat-icon aria-hidden="true">hourglass_top</mat-icon> {{ 'lk.asking' | t }}</p>
+      <p class="notice error" *ngIf="l.state === 'error'" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ l.error }}</span></p>
+      <p class="wk-empty" *ngIf="l.state === 'done' && !l.passages?.length">{{ 'lk.none' | t: { query: l.query } }}</p>
+      <ul class="wk-passages" *ngIf="l.state === 'done' && l.passages?.length" data-passages>
+        <li *ngFor="let p of l.passages" [attr.data-passage]="p.id">
+          <blockquote>{{ p.text }}</blockquote>
+          <cite>{{ headingText(p) || p.pack }}<ng-container *ngIf="p.pack && headingText(p)"> · {{ p.pack }}</ng-container></cite>
+        </li>
+      </ul>
+      <div class="wk-row"><button mat-button type="button" (click)="closeLookup()">{{ 'lk.close' | t }}</button></div>
     </section>
 
     <section class="wk-panel" id="wk-aipanel" *ngIf="panel === 'ai'" [attr.aria-label]="'ws.ai' | t">

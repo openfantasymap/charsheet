@@ -10,10 +10,22 @@
  *                                          → proposal {proposalId, ops, summary, provenance, licence}
  *   proposal-accept {proposalId, clientId} → …/ai-proposals/{id}/accept, answered like an edit
  *   proposal-dismiss {proposalId}       → …/ai-proposals/{id}/dismiss
+ *   source-add {requestId, productId, nodeId, pageLabel?, section?}
+ *                                        → PUT /adventures/{id}/sources/{productId} (the GM's book
+ *                                          becomes a source), then the node's provenance as an edit,
+ *                                          then applied {clientId: null, doc} and source-added
+ *                                          {requestId, sourceId}; or source-refused {requestId, reason}
+ *   source-lookup {nodeId, sourceId, productId?, query, section?, pageLabel?}
+ *                                        → POST /lore/search {query, productId}: the passages of the
+ *                                          GM's own copy, shown by the host (no model reads them)
+ *
+ * and, the other way, books {books: [{productId, title}], lang} (the GM's books, for the viewer's
+ * Source field) whenever the viewer is ready or the library changes.
  *
  * Plain TypeScript (no Angular): the logic tests drive it with a fake gm-central.
  */
-import { GmCentral, GmcError, Issue, Proposal } from './gm-central';
+import { AdventureRecord, GmCentral, GmcError, Issue, Passage, Proposal } from './gm-central';
+import { lookupQuery } from './books';
 
 /** Proposals made from the workshop are filed under this session id (gm-central keeps it as a label). */
 export const PREP_SESSION = 'prep';
@@ -36,11 +48,25 @@ export interface BridgeHost {
   onProposal(p: Proposal | null, error?: string): void;
   onAsking(asking: boolean): void;
   onNeedParty(): void;
+  /** The adventure's record after a change of its sources. */
+  onRecord?(rec: AdventureRecord): void;
+  /** A passage lookup: asking, its passages, or why it failed. */
+  onLookup?(l: Lookup): void;
   /** Words for the refusals this side makes (no answer, or a refusal without words). */
   t(key: string, params?: any): string;
 }
 
-type Gmc = Pick<GmCentral, 'edit' | 'render' | 'propose' | 'accept' | 'dismiss'>;
+export interface Lookup {
+  state: 'asking' | 'done' | 'error';
+  query: string;
+  productId?: string;
+  book?: string;
+  nodeId?: string;
+  passages?: Passage[];
+  error?: string;
+}
+
+type Gmc = Pick<GmCentral, 'edit' | 'render' | 'propose' | 'accept' | 'dismiss'> & Partial<Pick<GmCentral, 'putSource' | 'lore'>>;
 
 /** The `suggest` kinds of the viewer as gm-central's proposal kinds. */
 export const SUGGEST_KIND: Record<string, 'clues' | 'scene' | 'npc'> = { clues: 'clues', 'next-scene': 'scene', npc: 'npc' };
@@ -69,6 +95,62 @@ export class ViewerBridge {
       case 'suggest': return this.suggest(m.kind, m.nodeId);
       case 'proposal-accept': return this.accept(m.proposalId, m.clientId);
       case 'proposal-dismiss': return this.dismiss(m.proposalId, !!m.replaced);
+      case 'source-add': return this.sourceAdd(m);
+      case 'source-lookup': return this.lookup(m);
+    }
+  }
+
+  /** The viewer picked one of the GM's books that is not a source yet: add it, then cite it. */
+  sourceAdd(m: { requestId?: string; productId?: string; nodeId?: string; pageLabel?: string; section?: string }): Promise<void> {
+    const requestId = m.requestId;
+    if (!m.productId || !m.nodeId || !this.gmc.putSource) return Promise.resolve();
+    this.begin();
+    return this.serial(async () => {
+      try {
+        const rec = await this.gmc.putSource!(this.adventureId, m.productId!);
+        this.host.onRecord?.(rec);
+        const src = (rec.sources || []).find((x: any) => x.productId === m.productId);
+        if (!src) throw new GmcError(0, null, this.host.t('ws.refusedNoWords'));
+        // a key is cleared (null) only if the node has it: a null on a node with no provenance
+        // would be stored as a value, and refused
+        const had = ((this.doc?.nodes || []).find((n: any) => n.id === m.nodeId)?.provenance) || {};
+        const prov: Record<string, string | null> = { source: src.id };
+        for (const [k, v] of [['pageLabel', m.pageLabel], ['section', m.section]] as const) {
+          const t = (v || '').trim();
+          if (t) prov[k] = t;
+          else if (had[k] != null) prov[k] = null;
+        }
+        await this.gmc.edit(this.adventureId, { ops: [{ op: 'update_node', id: m.nodeId, set: { provenance: prov } }], note: `source: ${src.title || src.id}`, acceptWarnings: true });
+        await this.applied(null);
+        this.host.post({ advgraph: 'source-added', requestId, sourceId: src.id, productId: m.productId });
+      } catch (e) {
+        const err = e instanceof GmcError ? e : new GmcError(0, null, String((e as any)?.message || e));
+        const reason = err.status === 0 ? this.host.t('ws.refusedOffline') : err.status === 403 ? this.host.t('ws.refusedForbidden', { detail: err.message }) : plainRefusal(err.refused || err.message, this.host.t) || this.host.t('ws.refusedNoWords');
+        this.host.post({ advgraph: 'source-refused', requestId, reason });
+        this.end({ kind: err.status === 0 ? 'offline' : 'refused', reason, at: Date.now() });
+        return;
+      }
+    });
+  }
+
+  /** A node's source, looked up in the GM's own copy: the passages go to the host, never to a model. */
+  async lookup(m: { nodeId?: string; sourceId?: string; productId?: string; query?: string; section?: string; name?: string }): Promise<void> {
+    if (!this.gmc.lore) return;
+    const srcs: any[] = this.doc?.adventure?.sources || [];
+    const src = srcs.find((x) => x.id === m.sourceId) || srcs.find((x) => m.productId && x.productId === m.productId);
+    const productId = m.productId || src?.productId;
+    const node = (this.doc?.nodes || []).find((n: any) => n.id === m.nodeId);
+    const name = node ? (Object.values(node.name || {})[0] as string) : '';
+    const query = lookupQuery({ query: m.query, section: m.section, name });
+    const base: Lookup = { state: 'asking', query, productId, book: src?.title || productId, nodeId: m.nodeId };
+    if (!query || !productId) { this.host.onLookup?.({ ...base, state: 'error', error: this.host.t('lk.noIndex') }); return; }
+    this.host.onLookup?.(base);
+    try {
+      const passages = await this.gmc.lore(query, { productId, k: 5 });
+      this.host.onLookup?.({ ...base, state: 'done', passages: passages || [] });
+    } catch (e: any) {
+      const err = e instanceof GmcError ? e : null;
+      this.host.onLookup?.({ ...base, state: 'error', error: err && err.status === 403 ? this.host.t('lk.noIndex') : err ? (err.status === 0 ? this.host.t('ws.refusedOffline') : err.message) : String(e) });
     }
   }
 

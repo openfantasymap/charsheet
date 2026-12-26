@@ -96,28 +96,125 @@
 
       <section class="section" aria-labelledby="lib-products">
         <div class="section-head">
-          <h2 id="lib-products">{{ 'lib.owned' | t: { n: ents?.products?.length || 0 } }}</h2>
-          <input type="search" class="lib-filter" *ngIf="(ents?.products?.length || 0) > 6" [(ngModel)]="filter" [placeholder]="'lib.filter' | t" [attr.aria-label]="'lib.filter' | t">
+          <h2 id="lib-products">{{ 'lib.owned' | t: { n: owned.length } }}</h2>
+          <input type="search" class="lib-filter" *ngIf="owned.length > 6" [(ngModel)]="filter" [placeholder]="'lib.filter' | t" [attr.aria-label]="'lib.filter' | t">
         </div>
-        <p class="hint">{{ 'lib.ownedHelp' | t }}</p>
-        <div class="state" *ngIf="!ents?.products?.length">
+        <p class="hint">{{ 'bk.ownedHelp' | t }}</p>
+        <p class="hint" *ngIf="!appConfigured && shelf">{{ 'bk.noApp' | t }}</p>
+        <div class="state" *ngIf="!owned.length">
           <mat-icon aria-hidden="true">local_library</mat-icon>
           <h2>{{ 'lib.emptyTitle' | t }}</h2>
           <p>{{ (accounts.length ? 'lib.emptySynced' : 'lib.emptyText') | t }}</p>
         </div>
-        <ul class="rows lib-products" *ngIf="ents?.products?.length">
-          <li class="row" *ngFor="let p of products">
+        <ul class="rows lib-products" *ngIf="owned.length">
+          <li class="row lib-book" *ngFor="let p of products" [attr.data-book]="p.productId">
             <div class="row-main">
               <mat-icon aria-hidden="true">{{ p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
               <div>
                 <a class="row-title" *ngIf="p.url" [href]="p.url" target="_blank" rel="noopener">{{ p.title || p.productId }}</a>
                 <span class="row-title" *ngIf="!p.url">{{ p.title || p.productId }}</span>
                 <div class="row-sub">{{ platformName(p.platform) }} · {{ 'lib.from' | t: { names: accountsText(p) } }}<ng-container *ngIf="p.purchased === false"> · {{ 'lib.claimed' | t }}</ng-container></div>
+                <ng-container *ngTemplateOutlet="indexState; context: { $implicit: p }"></ng-container>
               </div>
             </div>
+            <div class="row-actions">
+              <button mat-stroked-button type="button" (click)="toggleIndex(p)" [disabled]="!!busy && busy !== 'packs'" [attr.aria-expanded]="form?.productId === p.productId" data-index-book>
+                <mat-icon>{{ form?.productId === p.productId ? 'expand_less' : 'manage_search' }}</mat-icon>
+                {{ (form?.productId === p.productId ? 'bk.closeIndex' : state(p) === 'none' ? 'bk.index' : 'bk.changeIndex') | t }}</button>
+              <button mat-flat-button color="primary" type="button" (click)="createFrom(p)" [disabled]="!!busy" data-create-from-book>
+                <mat-icon>auto_stories</mat-icon> {{ busy === 'create:' + p.productId ? ('bk.creating' | t) : ('bk.create' | t) }}</button>
+            </div>
+            <p class="lib-book-advs" *ngIf="p.adventures.length">
+              <span>{{ 'bk.adventures' | t }}</span>
+              <a *ngFor="let a of p.adventures" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}</a>
+            </p>
+            <ng-container *ngIf="form?.productId === p.productId">
+              <ng-container *ngTemplateOutlet="indexForm; context: { $implicit: p }"></ng-container>
+            </ng-container>
           </li>
         </ul>
+
+        <ng-container *ngIf="formerly.length">
+          <h3 class="wk-sub">{{ 'bk.notOwnedTitle' | t }}</h3>
+          <p class="hint">{{ 'bk.notOwnedHelp' | t }}</p>
+          <ul class="rows lib-products">
+            <li class="row lib-book lib-book-gone" *ngFor="let p of formerly" [attr.data-book]="p.productId">
+              <div class="row-main">
+                <mat-icon aria-hidden="true">menu_book</mat-icon>
+                <div>
+                  <span class="row-title">{{ p.title || p.productId }}</span>
+                  <ng-container *ngTemplateOutlet="indexState; context: { $implicit: p }"></ng-container>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button mat-button type="button" class="wk-danger" (click)="unlinkBook(p)" [disabled]="!!busy">{{ 'bk.unlink' | t }}</button>
+              </div>
+            </li>
+          </ul>
+        </ng-container>
       </section>
+
+      <ng-template #indexState let-p>
+        <div class="lib-index-state" [attr.data-index-state]="state(p)">
+          <span class="wk-chip" [class.ok]="state(p) === 'active'" [class.bad]="state(p) === 'refused'" [class.warn]="state(p) === 'inactive'">
+            <mat-icon aria-hidden="true">{{ state(p) === 'active' ? 'check_circle' : state(p) === 'refused' ? 'block' : state(p) === 'inactive' ? 'pause_circle' : 'radio_button_unchecked' }}</mat-icon>
+            {{ 'bk.state.' + state(p) | t }}</span>
+          <span class="lib-index-where" *ngIf="p.dataset as d">{{ 'bk.indexedIn' | t: { repo: d.repo, packs: packsText(p) } }}<ng-container *ngIf="d.checkedAt"> · {{ 'bk.checked' | t: { when: (d.checkedAt | ldate: 'datetime') } }}</ng-container></span>
+          <span class="lib-index-why" *ngIf="state(p) === 'refused'" role="note">{{ refusalText(p.dataset?.reason, p.dataset?.detail || '') }}
+            <button type="button" class="wk-link" (click)="recheck()" [disabled]="!!busy">{{ 'bk.recheck' | t }}</button></span>
+        </div>
+      </ng-template>
+
+      <ng-template #indexForm let-p>
+        <section class="lib-index" [attr.aria-label]="'bk.indexTitle' | t: { title: p.title || p.productId }" data-index-form>
+          <h3>{{ 'bk.indexTitle' | t: { title: p.title || p.productId } }}</h3>
+          <p class="hint">{{ 'bk.whatIs' | t }}</p>
+          <p class="notice warn lib-rule" role="note"><mat-icon aria-hidden="true">lock</mat-icon><span><b>{{ 'bk.rule' | t }}</b></span></p>
+          <ng-container *ngIf="form as f">
+            <form class="lib-index-step" (ngSubmit)="f.packs ? linkBook(p) : findPacks()" autocomplete="off">
+              <h4>{{ 'bk.linkTitle' | t }}</h4>
+              <p class="hint" *ngIf="!appConfigured">{{ 'bk.noApp' | t }}</p>
+              <div class="lib-add-row">
+                <label class="wk-field"><span>{{ 'bk.repoLabel' | t }}</span>
+                  <input name="repo" [(ngModel)]="f.repo" (ngModelChange)="f.packs = null; f.error = ''" [placeholder]="'bk.repoPlaceholder' | t" spellcheck="false" autocapitalize="off" data-index-repo></label>
+                <label class="wk-field"><span>{{ 'bk.refLabel' | t }}</span>
+                  <input name="ref" [(ngModel)]="f.ref" (ngModelChange)="f.packs = null" [placeholder]="'bk.refPlaceholder' | t" spellcheck="false" autocapitalize="off" data-index-ref></label>
+              </div>
+              <button mat-stroked-button type="button" (click)="findPacks()" [disabled]="!f.repo.trim() || !!busy || !appConfigured" data-index-find>
+                <mat-icon>travel_explore</mat-icon> {{ busy === 'packs' ? ('bk.finding' | t) : ('bk.findPacks' | t) }}</button>
+              <p class="notice error" *ngIf="f.error" role="alert" data-index-error><mat-icon aria-hidden="true">report</mat-icon><span>{{ f.error }}
+                <a *ngIf="appUrl" [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></span></p>
+              <fieldset class="wk-pick" *ngIf="f.packs" data-index-packs>
+                <legend><b>{{ 'bk.packsLabel' | t }}</b> <span class="lib-ok"><mat-icon aria-hidden="true">lock</mat-icon>{{ 'bk.privateOk' | t }}</span></legend>
+                <small class="hint">{{ 'bk.packsHelp' | t }}</small>
+                <label *ngFor="let pk of f.packs" [class.on]="f.chosen.has(pk.id)">
+                  <input type="checkbox" [checked]="f.chosen.has(pk.id)" (change)="togglePack(pk.id, $any($event.target).checked)" [attr.data-pack]="pk.id">
+                  <span>{{ pk.title || pk.id }}<small>{{ pk.id }}</small></span>
+                </label>
+              </fieldset>
+              <div class="wk-row" *ngIf="f.packs">
+                <button mat-flat-button color="primary" type="submit" [disabled]="!f.chosen.size || !!busy" data-index-link>
+                  <mat-icon>link</mat-icon> {{ busy === 'link' ? ('bk.linking' | t) : ('bk.link' | t) }}</button>
+                <button mat-button type="button" class="wk-danger" *ngIf="p.dataset" (click)="unlinkBook(p)" [disabled]="!!busy">{{ 'bk.unlink' | t }}</button>
+              </div>
+              <div class="wk-row" *ngIf="!f.packs && p.dataset">
+                <button mat-button type="button" class="wk-danger" (click)="unlinkBook(p)" [disabled]="!!busy">{{ 'bk.unlink' | t }}</button>
+              </div>
+            </form>
+            <div class="lib-index-step">
+              <h4>{{ 'bk.makeTitle' | t }}</h4>
+              <ol class="lib-make">
+                <li>{{ 'bk.make1' | t }}</li>
+                <li>{{ 'bk.make2' | t }}</li>
+                <li>{{ 'bk.make3' | t }}</li>
+                <li>{{ 'bk.make4' | t }}<ng-container *ngIf="appUrl"> <a [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></ng-container></li>
+                <li>{{ 'bk.make5' | t }}</li>
+              </ol>
+              <a mat-stroked-button [href]="desktopUrl" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> {{ 'bk.desktopLink' | t }}</a>
+            </div>
+          </ng-container>
+        </section>
+      </ng-template>
 
       <section class="section" aria-labelledby="lib-ai">
         <div class="section-head"><h2 id="lib-ai">{{ 'lib.aiTitle' | t }}</h2></div>

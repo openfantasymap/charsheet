@@ -50,6 +50,19 @@ export interface MarketplaceAccount {
 export interface AccountRef { platform: string; id: string; label?: string; verifiedAt?: string; products?: number }
 export interface Product { productId: string; platform: string; title?: string; url?: string; purchased?: boolean; accounts?: AccountRef[]; account?: string }
 export interface Entitlements { user?: string; products: Product[]; platforms: { platform: string; verifiedAt?: string; products?: number; accounts?: AccountRef[] }[] }
+/** A book's link to the OnToRag dataset made from it (gm-central's companion/books.py). */
+export interface BookDataset {
+  productId: string; repo: string; ref?: string | null; packIds: string[]; packs?: { id: string; title?: string | null }[];
+  dataset?: { id?: string; name?: string; license?: string }; state: 'active' | 'inactive' | 'refused';
+  reason?: string | null; detail?: string | null; linkedAt?: string | null; checkedAt?: string | null;
+}
+export interface BookAdventure { id: string; title: string; tier: string; mine?: boolean; locked?: boolean }
+export interface Book extends Product { owned: boolean; dataset: BookDataset | null; adventures: BookAdventure[] }
+export interface BookShelf { books: Book[]; github: { configured: boolean; appUrl?: string | null }; rule?: string }
+export interface DatasetPack { id: string; title?: string | null; requires?: string[] }
+export interface DatasetPacks { repo: string; ref?: string | null; private: boolean; dataset?: any; packs: DatasetPack[] }
+export interface Passage { id: string; pack?: string; score?: number; heading?: string[]; text: string; licence?: 'open' | 'entitled'; repo?: string | null }
+
 export interface SyncResult { added?: number; updated?: number; removed?: number; products?: number; errors?: string[]; verifiedAt?: string; transport?: string; accounts?: { platform: string; accountId: string; label?: string; products?: number; error?: string }[] }
 
 /** A refused or failed call, with gm-central's own words. */
@@ -180,4 +193,28 @@ export class GmCentral {
   syncAccount(platform: 'drivethrurpg' | 'itchio', accountId: string) { return this.call<SyncResult>('POST', `/sync/${platform}`, { accountId }); }
   itchStart(label?: string) { return this.call<{ authorizeUrl: string; state?: string; expiresAt?: string }>('GET', '/sync/itchio/oauth/start', undefined, { label }); }
   entitlements() { return this.call<Entitlements>('GET', '/me/entitlements'); }
+
+  // ------------------------------------------------------------ books and their datasets
+  books(recheck = false) { return this.call<BookShelf>('GET', '/me/books', undefined, recheck ? { recheck: 'true' } : undefined); }
+  /** The packs a dataset repository offers (only for a book you hold, and a private repo the OnToRag App sees). */
+  datasetPacks(productId: string, repo: string, ref?: string) {
+    return this.call<DatasetPacks>('GET', `/me/books/${this.id(productId)}/dataset/packs`, undefined, { repo, ref });
+  }
+  linkBook(productId: string, body: { repo: string; ref?: string; packIds: string[] }) {
+    return this.call<BookDataset>('PUT', `/me/books/${this.id(productId)}/dataset`, { ...body, ref: body.ref || undefined });
+  }
+  unlinkBook(productId: string) { return this.call<void>('DELETE', `/me/books/${this.id(productId)}/dataset`); }
+  createFromBook(productId: string, title?: string, lang?: string) {
+    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/adventures', { from: 'book', productId, title: title || undefined, lang });
+  }
+  putSource(adventureId: string, productId: string) {
+    return this.call<AdventureRecord>('PUT', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`);
+  }
+  removeSource(adventureId: string, productId: string) {
+    return this.call<AdventureRecord>('DELETE', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`);
+  }
+  /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
+  lore(query: string, o: { productId?: string; packs?: string[]; k?: number } = {}) {
+    return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, packs: o.packs });
+  }
 }

@@ -159,3 +159,54 @@
   .wk-status { position: static; min-height: 0; padding: 4px 0; background: transparent; }
   .wk-page { --wk-sticky: 0px; }
 }
+
+/* ------------------------------------------------------------ the library: books and their index */
+.lib-book { align-items: flex-start; }
+.lib-book .row-main { align-items: flex-start; }
+.lib-book .row-main > .mat-icon { margin-top: 2px; }
+.lib-index-state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+.lib-index-state .wk-chip { font-size: 13px; padding: 2px 8px; }
+.lib-index-where { overflow-wrap: anywhere; }
+.lib-index-why { flex-basis: 100%; color: var(--stamp); }
+.lib-book-advs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 0 36px; font-size: 14px; color: var(--ink-2); }
+.lib-book-advs a { color: var(--gold-ink); font-weight: 600; }
+.lib-book-gone .row-title { color: var(--ink-2); }
+.lib-index { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; padding: 14px 16px;
+  border: 1px solid var(--gold-border); border-radius: var(--radius-lg); background: var(--paper-raised); box-sizing: border-box; min-width: 0; }
+.lib-index h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.lib-index h4 { margin: 0; font-size: 16px; }
+.lib-index .hint { margin: 0; }
+.lib-index-step { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.lib-index-step .notice { align-self: stretch; }
+.lib-index-step .wk-pick { align-self: stretch; }
+.lib-index-step .wk-pick small { display: block; }
+.lib-rule .mat-icon, .lib-ok .mat-icon { flex: none; }
+.lib-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 14px; font-weight: 600; margin-left: 6px; }
+.lib-ok .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.lib-make { margin: 0; padding-left: 22px; }
+.lib-make li { margin: 4px 0; }
+@media (max-width: 520px) {
+  .lib-book .row-actions { width: 100%; }
+  .lib-book .row-actions .mat-mdc-button-base { flex: 1 1 100%; justify-content: flex-start; height: auto; min-height: 40px; white-space: normal; text-align: left; }
+  .lib-book-advs { margin-left: 0; }
+  .lib-index { padding: 12px; }
+}
+
+/* ------------------------------------------------------------ the workshop: sources and passages */
+.wk-tier { margin-left: 2px; }
+.wk-sources { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+.wk-sources li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.wk-sources li > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.wk-sources small { color: var(--ink-3); }
+.wk-add-src { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.wk-add-src ul { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.wk-add-src li + li { border-top: 1px solid var(--line); }
+.wk-add-src button.wk-pickbook { display: flex; width: 100%; gap: 8px; align-items: center; padding: 10px 12px; min-height: 44px; border: 0; background: none;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.wk-add-src button.wk-pickbook:hover, .wk-add-src button.wk-pickbook:focus-visible { background: var(--gold-wash); }
+.wk-add-src button.wk-pickbook .mat-icon { color: var(--gold-deep); flex: none; }
+.wk-tier-help { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; }
+.wk-passages { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.wk-passages li { padding: 10px 12px; border-left: 3px solid var(--gold-deep); background: var(--paper-sunk); border-radius: 0 var(--radius) var(--radius) 0; }
+.wk-passages blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wk-passages cite { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--ink-2); }

@@ -11,10 +11,18 @@ import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfigService } from '../config.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { Entitlements, MarketplaceAccount, Product, SyncResult } from './gm-central';
+import { Book, BookShelf, DatasetPack, MarketplaceAccount, SyncResult } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
+import './books-strings';
+import { bookState, parseRepo, refusalOf } from './books';
+
+/** OnToRag Desktop: builds a dataset from a PDF on the GM's own machine, with their own key. */
+export const ONTORAG_DESKTOP_URL = 'https://ontorag.org/tools/#desktop';
+
+/** The "Index this book" form of one book: the repository typed, the packs found, the choice. */
+interface IndexForm { productId: string; repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; error: string; ok: string; found: string }
 
 const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 
@@ -25,6 +33,10 @@ const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
  * gm-central and is dropped from the page; itch.io connects with OAuth (never a key). gm-central
  * sends the browser back here with ?itchio=connected|error (see the routes' itch.io guard).
  * After a sync, AOTM's own copy of the library (POST /api/me/library/sync) follows.
+ *
+ * Each book can be indexed (linked to the OnToRag dataset made from it, in the GM's own private
+ * GitHub repository: gm-central checks the repository is private and lists its packs) and can
+ * start an adventure (`POST /adventures {from: book}`, then the workshop).
  */
 @Component({
   selector: 'app-library',
@@ -35,7 +47,10 @@ const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 export class LibraryComponent implements OnInit {
   readonly platforms = PLATFORMS;
   accounts: MarketplaceAccount[] | null = null;
-  ents: Entitlements | null = null;
+  shelf: BookShelf | null = null;
+  /** The book whose "Index this book" form is open, and its form. */
+  form: IndexForm | null = null;
+  readonly desktopUrl = ONTORAG_DESKTOP_URL;
   error = '';
   busy = '';
   notice: { tone: 'ok' | 'error'; text: string } | null = null;
@@ -65,13 +80,29 @@ export class LibraryComponent implements OnInit {
 
   get enabled() { return this.gmc.enabled; }
   of(platform: string) { return (this.accounts || []).filter((a) => a.platform === platform); }
-  get products(): Product[] {
+  get owned(): Book[] { return (this.shelf?.books || []).filter((b) => b.owned); }
+  get products(): Book[] {
     const f = this.filter.trim().toLowerCase();
-    const all = this.ents?.products || [];
+    const all = this.owned;
     return f ? all.filter((p) => `${p.title || ''} ${p.productId}`.toLowerCase().includes(f)) : all;
   }
+  /** Books no longer owned whose index link is kept (inactive). */
+  get formerly(): Book[] { return (this.shelf?.books || []).filter((b) => !b.owned); }
+  get appConfigured() { return !!this.shelf?.github?.configured; }
+  get appUrl() { return this.shelf?.github?.appUrl || ''; }
   platformName(p: string) { return this.i18n.t(`lib.platform.${p}`); }
-  accountsText(p: Product) { return (p.accounts || []).map((a) => a.label || a.id).join(', '); }
+  accountsText(p: Book) { return (p.accounts || []).map((a) => a.label || a.id).join(', '); }
+  state(b: Book) { return bookState(b); }
+  packsText(b: Book) { return (b.dataset?.packs || []).map((p) => p.title || p.id).join(', ') || (b.dataset?.packIds || []).join(', '); }
+  /** A refusal in the GM's language when gm-central gave its code, else its words. */
+  refusalText(code: string | null | undefined, fallback = ''): string {
+    const c = refusalOf(code || '');
+    return c ? this.i18n.t(`bk.err.${c}`) : fallback;
+  }
+  errorText(e: unknown): string {
+    const c = refusalOf(e);
+    return c ? this.i18n.t(`bk.err.${c}`) : problem(e);
+  }
 
   ngOnInit() {
     if (this.enabled) this.load();
@@ -80,9 +111,9 @@ export class LibraryComponent implements OnInit {
   async load() {
     this.error = '';
     try {
-      const [t, e] = await Promise.all([this.gmc.tokens(), this.gmc.entitlements()]);
+      const [t, b] = await Promise.all([this.gmc.tokens(), this.gmc.books()]);
       this.accounts = t.accounts || [];
-      this.ents = e;
+      this.shelf = b;
     } catch (e) {
       this.error = problem(e);
       this.accounts = this.accounts || [];
@@ -98,7 +129,7 @@ export class LibraryComponent implements OnInit {
 
   private syncWords(r: SyncResult): string {
     const failed = (r.accounts || []).filter((a) => a.error);
-    const base = this.i18n.t('lib.synced', { n: r.products ?? (this.ents?.products.length || 0) });
+    const base = this.i18n.t('lib.synced', { n: r.products ?? this.owned.length });
     return failed.length ? `${base} ${this.i18n.t('lib.syncFailed', { names: failed.map((a) => a.label || a.accountId).join(', ') })}` : base;
   }
 
@@ -185,6 +216,96 @@ export class LibraryComponent implements OnInit {
     } catch (e) {
       this.say('error', problem(e));
     } finally {
+      this.busy = '';
+    }
+  }
+
+  // ------------------------------------------------------------ indexing a book
+  toggleIndex(b: Book) {
+    if (this.form?.productId === b.productId) { this.form = null; return; }
+    this.form = {
+      productId: b.productId, repo: b.dataset?.repo || '', ref: b.dataset?.ref || '', packs: null,
+      chosen: new Set(b.dataset?.packIds || []), error: '', ok: '', found: '',
+    };
+  }
+
+  async findPacks() {
+    const f = this.form;
+    if (!f) return;
+    f.error = ''; f.ok = ''; f.packs = null;
+    const repo = parseRepo(f.repo);
+    if (!repo) { f.error = this.i18n.t('bk.err.bad_repo'); return; }
+    f.repo = repo;
+    this.busy = 'packs';
+    try {
+      const r = await this.gmc.datasetPacks(f.productId, repo, f.ref.trim() || undefined);
+      if (this.form !== f) return;
+      f.packs = r.packs || [];
+      f.found = r.repo;
+      // one pack: it is this book's; otherwise keep what was linked, if it is still there
+      const ids = new Set(f.packs.map((p) => p.id));
+      f.chosen = new Set([...f.chosen].filter((x) => ids.has(x)));
+      if (!f.chosen.size && f.packs.length === 1) f.chosen.add(f.packs[0].id);
+    } catch (e) {
+      if (this.form === f) f.error = this.errorText(e);
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  togglePack(id: string, on: boolean) {
+    if (!this.form) return;
+    if (on) this.form.chosen.add(id); else this.form.chosen.delete(id);
+  }
+
+  async linkBook(b: Book) {
+    const f = this.form;
+    if (!f || !f.packs || !f.chosen.size) return;
+    this.busy = 'link';
+    f.error = '';
+    try {
+      const d = await this.gmc.linkBook(b.productId, { repo: f.found || f.repo, ref: f.ref.trim() || undefined, packIds: [...f.chosen] });
+      this.form = null;
+      await this.load();
+      this.say('ok', this.i18n.t('bk.linked', { title: b.title || b.productId, repo: d.repo }));
+    } catch (e) {
+      f.error = this.errorText(e);
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async unlinkBook(b: Book) {
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialog, {
+      data: { title: this.i18n.t('bk.unlinkTitle', { title: b.title || b.productId }), text: this.i18n.t('bk.unlinkText'), confirm: this.i18n.t('bk.unlink'), danger: true },
+    }).afterClosed());
+    if (!ok) return;
+    this.busy = 'unlink';
+    try {
+      await this.gmc.unlinkBook(b.productId);
+      if (this.form?.productId === b.productId) this.form = null;
+      await this.load();
+      this.say('ok', this.i18n.t('bk.unlinked', { title: b.title || b.productId }));
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async recheck() {
+    this.busy = 'recheck';
+    try { this.shelf = await this.gmc.books(true); } catch (e) { this.say('error', problem(e)); } finally { this.busy = ''; }
+  }
+
+  /** "Create an adventure from this book": a private adventure with the book as its source, then the workshop. */
+  async createFrom(b: Book) {
+    this.busy = 'create:' + b.productId;
+    try {
+      const r = await this.gmc.createFromBook(b.productId, b.title || undefined, this.i18n.lang());
+      this.router.navigate(['/adventures', r.adventure.id]);
+    } catch (e) {
+      this.say('error', this.errorText(e));
       this.busy = '';
     }
   }
