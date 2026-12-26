@@ -15,6 +15,8 @@ rm -rf "$dst"
 mkdir -p "$dst/data" "$dst/vendor"
 for f in "$AG"/web/*.js "$AG"/web/index.html "$AG"/web/style.css; do cp "$f" "$dst/"; done
 cp -r "$AG/web/vendor/relate-wasm" "$dst/vendor/"
+# The honour icons (adventure-graph 1.1, CC0), which the viewer draws for honour nodes.
+if [ -d "$AG/web/icons" ]; then cp -r "$AG/web/icons" "$dst/"; fi
 cp "$AG/web/data/checks.json" "$dst/data/"
 # An empty start for the players' view (opened without ?edit): the workshop then sends the document.
 printf '{"datasets": ["empty"]}\n' > "$dst/data/datasets.json"

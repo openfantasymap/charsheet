@@ -4,8 +4,12 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const KIND_LABEL = {
   act: "Act", scene: "Scene", location: "Place", npc: "NPC", faction: "Faction", clue: "Clue", secret: "Secret",
   item: "Item", handout: "Handout", map: "Map", pregen: "Pregen", hook: "Hook", lever: "Lever", clock: "Clock",
-  tracker: "Tracker", asset: "File", ruleset: "Rules", check: "Rules check", statblock: "Statblock",
+  tracker: "Tracker", asset: "File", honour: "Honour", ruleset: "Rules", check: "Rules check", statblock: "Statblock",
 };
+/** The honour icons (MODEL.md §2.3; drawn by adventure_graph/honour_icons.py, CC0, in icons/honours/). */
+export const HONOUR_ICONS = [["laurel", "Laurel"], ["star", "Star"], ["shield", "Shield"], ["key", "Key"], ["lantern", "Lantern"],
+  ["quill", "Quill"], ["boot", "Boot"], ["candle", "Candle"], ["compass", "Compass"], ["crown", "Crown"], ["heart", "Heart"], ["eye", "Eye"]];
+export const honourIcon = (k) => (HONOUR_ICONS.some(([x]) => x === k) ? k : "laurel");
 export const kindLabel = (k) => KIND_LABEL[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : "");
 export const KNOWN_KINDS = Object.keys(KIND_LABEL);
 export const kindClass = (k) => `k-${KNOWN_KINDS.includes(k) ? k : "other"}`;

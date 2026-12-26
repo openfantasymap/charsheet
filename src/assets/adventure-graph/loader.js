@@ -5,7 +5,7 @@
 export const KINDS = {
   act: "Act", scene: "Scene", location: "Location", npc: "NPC", faction: "Faction", clue: "Clue",
   secret: "Secret", item: "Item", handout: "Handout", map: "Map", pregen: "Pregen", hook: "Hook",
-  lever: "Lever", clock: "Clock", tracker: "Tracker", asset: "Asset", ruleset: "Ruleset", check: "Check",
+  lever: "Lever", clock: "Clock", tracker: "Tracker", asset: "Asset", honour: "Honour", ruleset: "Ruleset", check: "Check",
   statblock: "Statblock",
 };
 const ident = (s) => {

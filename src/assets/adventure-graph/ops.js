@@ -214,12 +214,19 @@ export function applyOps(doc, ops) {
   const d = { ...doc, nodes: doc.nodes.map(clone), edges: doc.edges.map(clone) };
   const ids = new Set(d.nodes.map((n) => n.id));
   const touched = new Set();
+  const sourceIds = new Set(((doc.adventure || {}).sources || []).map((x) => x.id));
+  // edits.py: a node's provenance.source is one of the adventure's sources
+  const checkSource = (n, problems) => {
+    const src = (n.provenance || {}).source;
+    if (src && !sourceIds.has(src)) problems.push(`provenance.source '${src}' is not one of the adventure's sources`);
+  };
   ops.forEach((op, i) => {
     const kind = op && op.op;
     const problems = [];
     if (kind === "add_node") {
       const node = op.node || {};
       validateNode(node, problems);
+      checkSource(node, problems);
       if (ids.has(node.id)) problems.push(`node '${node.id}' already exists (use update_node)`);
       if (problems.length) throw new Rejected(`Operation ${i} (${kind}) is not valid: ${problems.join("; ")}`, { problems });
       d.nodes.push(normaliseNode(clone(node)));
@@ -232,6 +239,7 @@ export function applyOps(doc, ops) {
       const next = merge(cur, op.set || {});
       if (next.kind !== cur.kind || next.id !== cur.id) throw new Rejected(`Operation ${i}: a node's id and kind cannot change (remove it and add another).`);
       validateNode(next, problems);
+      if ((next.provenance || {}).source !== (cur.provenance || {}).source) checkSource(next, problems);
       if (problems.length) throw new Rejected(`Operation ${i} (update_node ${cur.id}) is not valid: ${problems.join("; ")}`, { problems });
       d.nodes[k] = normaliseNode(next);
       touched.add(cur.id);

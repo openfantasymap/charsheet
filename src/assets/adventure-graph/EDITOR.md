@@ -17,6 +17,22 @@ document, `?edit&new` on a blank one. It is opt-in and for the GM only: the play
   here"; a rules check's SRD 5.2.1 check and DC. Remove, with confirmation. In Story, dragging a
   scene onto another act or row moves it there; in an adventure laid out by hand (gm-central's x/y),
   dragging a card sets its `layout`.
+- **Honours** (revision 1.1, MODEL.md §2.3): under the Cast lens, the honours the GM may give
+  players at the end, each with its icon and what earns it; **+ honour** adds one (name, what earns
+  it, an icon of the fixed set), and its Details have **What earns it** (`data.criteria`, in the
+  language being written) and **Icon** (`data.icon`, twelve pictures). Players see an honour only once
+  the log says it was given.
+- **Source** (GM only): the book a card comes from, and where in it: a **Book** select (None; the
+  adventure's own `sources`; then, with a host, the GM's other books from the host's `books`
+  message, under "Your other books (adds it to this adventure's sources)"), **Page** and
+  **Section**. They are the node's `provenance.source`, `provenance.pageLabel` (the printed page, a
+  string) and `provenance.section` (a heading path, `Part 1 > The Lamp Room`): an `update_node` of
+  `provenance`, undone like any other edit; None removes all three. A book that is not a source yet
+  is added by the host (`source-add`, below), never by an operation: the adventure's sources are the
+  host's to change. With a host and a source that has a `productId` or a `packId`, **Look it up in
+  your book** asks the host for the passages (`source-lookup`); the host shows them in its own page.
+  The players' view and Try as a player never show the field. Its labels follow the host's
+  language (`books.lang`: `en`, `it`); the rest of the editor stays in English.
 - **Checks, live:** after every edit the issues are recomputed, the Mystery lens's n/3 counts move,
   and "What's missing" lists the top issues, each a button to the node.
 - **Undo / redo** (also Ctrl+Z, Ctrl+Shift+Z): the GM's own edits, sent as their inverse operations.
@@ -48,6 +64,9 @@ Every change is a list of operations in the vocabulary of the library's `propose
 - `update_node` merges `set` into the node. A `null` removes: a field, a language of `name` or
   `text`, a key of `data`, `gm`, `layout`. A localised value inside `data` or `gm` is sent whole
   (`{"en": ..., "it": ...}`). This is how an undo puts a node back exactly.
+- A node's source is `update_node` with `set.provenance` (`{"source": "lantern", "pageLabel": "13",
+  "section": "Part 1 > The Lamp Room"}`); its `source` must be one of `adventure.sources`, or the
+  operation is refused (the library and `web/ops.js` alike).
 - A layout position is `update_node` with `set.layout`; a change of visibility to GM-only also turns
   the node's players' edges GM-only (`remove_edge` then `add_edge`), so the edit leaks nothing.
 - New ids are the name as a slug (`the-cellar`, then `the-cellar-2`), never one used in the session.
@@ -77,6 +96,8 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "suggest", kind: "clues"\|"next-scene"\|"npc", nodeId, requestId}` | "Suggest clues" on a secret, "Suggest the next scene" on a scene, "Suggest an NPC" on a faction (shown only with a host) |
 | `{advgraph: "proposal-accept", proposalId, clientId, ops}` | the GM accepts a suggestion: answer it as an edit (`applied` or `refused` with that `clientId`) |
 | `{advgraph: "proposal-dismiss", proposalId}` | the GM dismisses it (also sent, with `replaced: true`, when a new proposal replaces one not yet answered) |
+| `{advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}` | the GM picked one of the host's books that is not a source of the adventure yet, for that node: add it to `adventure.sources`, set the node's `provenance` (`source`, and the page and section if given), then answer `applied` (`clientId: null`) and `source-added`, or `source-refused` |
+| `{advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}` | "Look it up in your book": show the passages of that source's dataset near `query` (the section, else the node's name); nothing is answered to the viewer |
 
 **Host → viewer**
 
@@ -86,6 +107,9 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "applied", clientId, doc, issues}` | the edit was applied: `doc` is the new document, `issues` its check results (default `doc.issues`). Without a known `clientId` (another device's edit) it is taken as the new document |
 | `{advgraph: "refused", clientId, reason, newIssues}` | not applied: the viewer rolls its optimistic change back, undoes its undo/redo bookkeeping, and shows `reason` with each of `newIssues` in words, each a button to its node |
 | `{advgraph: "proposal", proposalId, ops, summary?, provenance, licence, issues?}` | a suggestion, shown as a dashed ghost preview with Accept / Dismiss. `provenance: {model, sources: [{title, id?, page?, licence?, url?, purchased?}], usesPurchased, external}`; the viewer shows the model, the sources (a purchased one marked "your purchased book"), "Uses your purchased book: yes/no", "Sent to an external model: yes/no" and the licence. `issues`: the document's issues after the proposal (default: the viewer's own checks) |
+| `{advgraph: "books", books: [{productId, title}], lang?}` | the GM's books (send it after `load`): offered in the Source field beside the adventure's own sources; `lang` (`en`, `it`) is the language of that field's labels |
+| `{advgraph: "source-added", requestId, sourceId}` | the book is now a source (send it after the `applied` that carries the new document) |
+| `{advgraph: "source-refused", requestId, reason}` | not added: `reason` is shown in the Source field and the select goes back. With no answer in 20 seconds the viewer says so |
 | `select`, `lens`, `audience`, `theme` | as when viewing |
 
 The viewer applies each edit at once (optimistically) and keeps the edits not yet answered in order;
@@ -105,7 +129,10 @@ that creates adventures sends its own document instead.
   every operation's inverse gives the document back; invalid operations are refused with the
   library's reasons; the relationship types offered follow MODEL.md; the edit layout's `+ scene`
   buttons sit on no card.
-- `tests/viewer.e2e.mjs` → `tests/editor.e2e.part.mjs` (Playwright): a mystery built from a blank page
+- `tests/viewer.e2e.mjs` → `tests/editor.e2e.part.mjs` (Playwright): at 390 px, light and dark, a host
+  page sends `books`; a page on an existing source is one `update_node`; a new book posts
+  `source-add`, refused then added; the lookup posts `source-lookup`; None clears all three; the
+  players' view has no Source field; the labels in Italian. Then a mystery built from a blank page
   (two secrets with three clues each, four scenes, two NPCs) until both counts read 3/3, links by
   drag and by *Link to…*, undo and redo, text in two languages, a refused GM leak, a rules check,
   removal and its undo, download, try as a player (and the GM-only scan on the Crooked Milestone), a

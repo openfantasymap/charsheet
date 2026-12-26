@@ -178,7 +178,8 @@ export function evaluate(doc) {
 
   // commercial content
   const commercial = (adv.sources || []).filter((s) => s.licence === "commercial").sort((a, b) => byId(a.id, b.id));
-  for (const s of commercial) if (s.datasetVisibility !== "private") {
+  // a source that names no dataset (no repo, no pack, no visibility) has nothing public
+  for (const s of commercial) if ((s.dataset || s.packId || s.datasetVisibility) && s.datasetVisibility !== "private") {
     found.push(issue("commercial_dataset_public", [], `Commercial source ${s.title || s.id} (${s.productId}): its dataset repository ${s.dataset || "(none given)"} is ${s.datasetVisibility || "unknown"}; commercial datasets live only in private repositories.`, s.id));
   }
   const tier = adv.tier || (commercial.length ? "entitled" : "public");

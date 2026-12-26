@@ -8,7 +8,7 @@
   --edge-next: #5d5144; --edge-gated: #9a5b00; --edge-opens: #1f6aa5; --edge-hot: #8a3f0f;
   --c-act: #7a3d14; --c-scene: #b35400; --c-location: #2d7446; --c-npc: #255fa6; --c-faction: #6a4cae; --c-clue: #876a00;
   --c-secret: #a52a36; --c-check: #59616d; --c-item: #7a5634; --c-map: #33697a; --c-handout: #776628; --c-hook: #1c7474;
-  --c-lever: #4a7520; --c-other: #6a6a6a;
+  --c-lever: #4a7520; --c-honour: #8a6a00; --c-other: #6a6a6a;
   --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   color-scheme: light;
@@ -22,7 +22,7 @@
     --edge-next: #c9bba8; --edge-gated: #f2b04e; --edge-opens: #86c2f5; --edge-hot: #f0a15e;
     --c-act: #e3a273; --c-scene: #f4a04d; --c-location: #73cc92; --c-npc: #82b3f2; --c-faction: #b7a0f2; --c-clue: #e4c552;
     --c-secret: #f38a8f; --c-check: #aab3bf; --c-item: #d0a67c; --c-map: #80c3cf; --c-handout: #d6c473; --c-hook: #70d3d3;
-    --c-lever: #a8d86d; --c-other: #b0b0b0;
+    --c-lever: #a8d86d; --c-honour: #e9c46a; --c-other: #b0b0b0;
     color-scheme: dark;
   }
 }
@@ -41,7 +41,7 @@
 .k-npc { --kc: var(--c-npc); } .k-faction { --kc: var(--c-faction); } .k-clue { --kc: var(--c-clue); }
 .k-secret { --kc: var(--c-secret); } .k-check, .k-ruleset, .k-statblock { --kc: var(--c-check); } .k-item { --kc: var(--c-item); }
 .k-map, .k-asset { --kc: var(--c-map); } .k-handout { --kc: var(--c-handout); } .k-hook { --kc: var(--c-hook); }
-.k-lever { --kc: var(--c-lever); } .k-other, .k-pregen, .k-clock, .k-tracker { --kc: var(--c-other); }
+.k-lever { --kc: var(--c-lever); } .k-honour { --kc: var(--c-honour); } .k-other, .k-pregen, .k-clock, .k-tracker { --kc: var(--c-other); }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -420,6 +420,13 @@ svg.story .node.ghost .card { stroke: var(--info); stroke-width: 2.5; stroke-das
 .ed-pcs { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
 .ed-pcs label { display: block; }
 .ed-pair { display: grid; grid-template-columns: 1fr 140px; gap: 8px; }
+.ed-source { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 8px; margin: 12px 0; min-width: 0; }
+.ed-source > legend { padding: 0 4px; }
+.ed-source .hint { margin: 2px 0 4px; }
+.ed-source .ed-source-where { grid-template-columns: 110px 1fr; }
+.ed-source .ed-field { margin: 6px 0; }
+.ed-source .tone-wait { color: var(--info); }
+.ed-source .refusal { margin: 6px 0; }
 .ed-here { margin: 12px 0 4px; }
 .ed-here .ed-row { margin: 4px 0; }
 .unlink { border: 0; background: none; color: var(--muted); padding: 0 6px; margin-left: 4px; min-width: 26px; min-height: 26px; border-radius: 6px; }
@@ -457,3 +464,19 @@ svg.story .node.ghost .card { stroke: var(--info); stroke-width: 2.5; stroke-das
   .ed-pair { grid-template-columns: 1fr 110px; }
   .stage-tools { width: 100%; }
 }
+
+/* Honours (MODEL.md §2.3): below the Cast lens */
+.honours { margin: 18px 0 8px; padding: 12px 14px; border: 1px solid var(--line, #d8cfbf); border-radius: 10px; }
+.honours h3 { margin: 0 0 8px; font-size: 15px; }
+.honours h3 small { font-weight: 400; opacity: .8; margin-left: 6px; }
+.honour-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.honour-list li { display: flex; gap: 10px; align-items: flex-start; padding: 6px; border-radius: 8px; }
+.honour-list li.sel { outline: 2px solid var(--c-honour); }
+.honour-list img { width: 40px; height: 40px; flex: none; }
+.h-crit { font-size: 13px; opacity: .85; margin-top: 2px; }
+.ed-icons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-icons label { display: inline-flex; flex-direction: column; align-items: center; font-size: 11px; gap: 2px; padding: 4px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; }
+.ed-icons label:has(input:checked) { border-color: var(--c-honour); }
+.ed-icons input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ed-icons input:focus-visible + img { outline: 2px solid var(--c-honour); border-radius: 50%; }
+.ed-icons img { width: 36px; height: 36px; }

@@ -16,7 +16,7 @@ import { blankDocument } from "./ops.js";
 
 const $ = (id) => document.getElementById(id);
 const LENSES = ["story", "mystery", "cast", "places"];
-const HOME = { scene: "story", act: "story", secret: "mystery", clue: "mystery", check: "mystery", npc: "cast", faction: "cast", location: "places", map: "places", item: "places" };
+const HOME = { scene: "story", act: "story", secret: "mystery", clue: "mystery", check: "mystery", npc: "cast", faction: "cast", honour: "cast", location: "places", map: "places", item: "places" };
 const params = new URLSearchParams(location.search);
 const phone = window.matchMedia("(max-width: 760px)");
 const HINT_GM = "Pick anything in the view, or find it by name, to see it here with everything it links to.";
@@ -249,7 +249,7 @@ function renderTools() {
 
 function renderLegend() {
   const gm = state.audience === "gm";
-  const kinds = { story: ["act", "scene"], mystery: ["secret", "clue", "check"], cast: ["faction", "npc", "scene"], places: ["location", "npc", "faction", "item", "map"] }[state.lens];
+  const kinds = { story: ["act", "scene"], mystery: ["secret", "clue", "check"], cast: ["faction", "npc", "scene", "honour"], places: ["location", "npc", "faction", "item", "map"] }[state.lens];
   const present = kinds.filter((k) => state.G.ofKind(k).length);
   const out = present.map((k) => `<span class="key ${kindClass(k)}"><span class="dot"></span>${esc(kindLabel(k))}</span>`);
   if (state.lens === "story" && storyViewMode() === "diagram" && state.model.place.size) {

@@ -1,7 +1,7 @@
 // The Mystery, Cast and Places lenses: HTML, built from the audience's graph (graph.js).
 // ui: {sel, near:Set, issues:Map id->[issue], fold:Map id->state, gm:boolean, columns:[{id,label,n}], actCol:Map}
 import { clueCount, discoverable } from "./graph.js";
-import { esc, chip, issueBadge, kindLabel, kindClass, handle, newBtn } from "./ui.js";
+import { esc, chip, issueBadge, kindLabel, kindClass, handle, newBtn, honourIcon } from "./ui.js";
 
 const focusCls = (ui, id) => (ui.sel === id ? " sel" : ui.sel && ui.near.has(id) ? " near" : "");
 const nameBtn = (G, id, ui, tag = "span") =>
@@ -128,10 +128,25 @@ function secretCard(G, s, ui) {
 
 // ------------------------------------------------------------------ cast --
 
+/** The honours the adventure suggests (MODEL.md §2.3): the GM may give them at the end. */
+export function honoursHTML(G, ui) {
+  const hs = G.ofKind("honour").sort((a, b) => (G.name(a) < G.name(b) ? -1 : 1));
+  if (!hs.length && !ui.edit) return "";
+  const items = hs.map((h) => {
+    const crit = G.d(h, "criteria");
+    return `<li class="${focusCls(ui, h).trim()}" data-id="${esc(h)}" data-card="1"><img src="icons/honours/${honourIcon(G.d(h, "icon"))}.svg" alt="" width="40" height="40">` +
+      `<div>${nameBtn(G, h, ui)}${typeof crit === "string" && crit ? `<div class="h-crit">${esc(crit)}</div>` : ""}</div></li>`;
+  });
+  const lede = ui.gm ? "the GM may give them to players at the end of the adventure" : "given at this table";
+  return `<section class="honours" aria-label="Honours"><h3>Honours<small>${esc(lede)}</small></h3>` +
+    (items.length ? `<ul class="honour-list">${items.join("")}</ul>` : `<p class="none">No honours yet: suggest one or two the players can earn.</p>`) +
+    (ui.edit ? `<div class="card-tools">${newBtn("honour", "honour", {}, "soft")}</div>` : "") + `</section>`;
+}
+
 export function castHTML(G, ui) {
   const npcs = G.ofKind("npc");
   const factions = G.ofKind("faction");
-  if (!npcs.length && !(ui.edit && factions.length)) return empty(ui.gm ? "This adventure has no NPCs yet." : "The players have not met anyone yet.", "");
+  if (!npcs.length && !(ui.edit && factions.length)) return empty(ui.gm ? "This adventure has no NPCs yet." : "The players have not met anyone yet.", "") + honoursHTML(G, ui);
   const cols = ui.columns.length ? ui.columns : [{ id: null, label: "Scenes", n: null }];
   const colOf = (id) => {
     if (ui.sceneCol?.has(id)) return ui.sceneCol.get(id);
@@ -175,6 +190,7 @@ export function castHTML(G, ui) {
     }
   }
   out.push(`</div>`);
+  out.push(honoursHTML(G, ui));
   return out.join("");
 }
 
