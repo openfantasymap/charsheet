@@ -114,6 +114,7 @@
                 <span>
                   <span class="row-title">{{ i18n.lang() === 'it' ? b.name_it : b.name }}</span>
                   <span class="row-sub">{{ 'agent.badgeTable' | t: { gm: b.gm, table: b.table } }} · {{ b.awarded | ldate }}</span>
+                  <span class="row-sub" *ngIf="b.note">“{{ b.note }}”</span>
                 </span>
               </span>
               <span class="badge-actions">

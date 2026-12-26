@@ -42,7 +42,8 @@ import '../honours/strings';
       <div>
         <h2>{{ (r.valid ? 'verify.valid' : 'verify.invalid') | t }}</h2>
         <ng-container *ngIf="r.valid; else claims">
-          <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
+          <p *ngIf="r.credential?.achievement && r.credential?.table_honour">{{ 'verify.tableLine' | t: { what: r.credential.achievement, name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
+          <p *ngIf="r.credential?.achievement && !r.credential?.table_honour">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
           <div class="table-honour" *ngIf="r.credential?.table_honour as th" data-table-honour>
             <p><b>{{ 'verify.tableWhat' | t: { gm: th.gm, table: th.table } }}</b></p>
             <p *ngIf="th.adventure">{{ 'verify.tableFor' | t: { adventure: th.adventure } }}</p>

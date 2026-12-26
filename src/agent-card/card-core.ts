@@ -93,7 +93,7 @@ export const DEFAULT_LABELS: Record<Lang, Labels> = {
     since: 'dal', back: 'Se lo trovi, restituiscilo all’agenzia.', scan: 'Inquadra per verificare il tesserino',
     seal: 'Il sigillo di {agency}', copy: 'Copia il codice agente', copied: 'Copiato', public: 'Tesserino pubblico',
     back_side: 'Retro del tesserino', codeHidden: 'Codice agente nascosto',
-    tableHonours: 'Onorificenze al tavolo', tableBy: 'data da {gm} al tavolo «{table}»',
+    tableHonours: 'Onorificenze al tavolo', tableBy: 'assegnata da {gm} al tavolo «{table}»',
   },
 };
 

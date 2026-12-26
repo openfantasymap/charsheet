@@ -133,7 +133,7 @@ type Step = 'loading' | 'pick' | 'preview' | 'giving' | 'done' | 'closed' | 'err
         <ul class="hn-preview">
           <li *ngFor="let h of given" class="hn-preview-item">
             <img [src]="h.icon_url" alt="" width="40" height="40">
-            <div><b>{{ h.name }}</b> <span class="hint">{{ 'honours.toCharacter' | t: { character: h.character_name || h.character } }}</span></div>
+            <div><b>{{ h.name }}</b><span class="hint hn-to">{{ 'honours.toCharacter' | t: { character: h.character_name || h.character } }}</span></div>
           </li>
         </ul>
       </ng-container>
@@ -185,6 +185,7 @@ type Step = 'loading' | 'pick' | 'preview' | 'giving' | 'done' | 'closed' | 'err
     .hn-preview-item img { flex: none; }
     .hn-preview-name { display: block; font-size: 17px; margin: 2px 0; }
     .hn-quote { margin: 2px 0 6px; font-style: italic; }
+    .hn-to { margin-left: 6px; }
     .hn-actions { flex-wrap: wrap; gap: 8px; }
     .hn-summary { margin-right: auto; color: var(--ink-2); font-size: 14px; }
   `],

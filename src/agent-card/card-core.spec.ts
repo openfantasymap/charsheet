@@ -167,7 +167,7 @@ describe('agent card: table honours', () => {
     const html = renderCard(card({ table_honours: [{ ...th, icon: 'javascript:alert(1)' }] }), { lang: 'it' });
     expect(html).toContain('Onorificenze al tavolo');
     expect(html).toContain('Ha percorso la Strada Bassa');
-    expect(html).toContain('data da Marta &lt;Rossi&gt; al tavolo «The Thursday crew»');
+    expect(html).toContain('assegnata da Marta &lt;Rossi&gt; al tavolo «The Thursday crew»');
     expect(html).not.toContain('javascript:');
   });
 
