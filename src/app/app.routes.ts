@@ -1,9 +1,24 @@
-import { Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, Routes } from '@angular/router';
+import { inject } from '@angular/core';
 import { AuthGuard } from './auth.guard';
+
+/**
+ * gm-central sends the browser back from itch.io's OAuth to GMC_OAUTH_DONE_URL with
+ * ?itchio=connected|error (&reason=). Wherever that lands (the home page, if GMC_OAUTH_DONE_URL is
+ * the site's root), the user goes on to their library, which says how it went.
+ */
+export const itchReturn = (route: ActivatedRouteSnapshot) => {
+  const q = route.queryParamMap;
+  if (!q.has('itchio')) return true;
+  const queryParams: Record<string, string> = { itchio: q.get('itchio') || '' };
+  const reason = q.get('reason');
+  if (reason) queryParams['reason'] = reason;
+  return inject(Router).createUrlTree(['/account/library'], { queryParams });
+};
 
 /** Every page loads on demand; `title` is a translation key (see i18n/title.strategy.ts). */
 export const routes: Routes = [
-  { path: '', title: 'title.home', loadComponent: () => import('./index/index.component').then((m) => m.IndexComponent) },
+  { path: '', title: 'title.home', canActivate: [itchReturn], loadComponent: () => import('./index/index.component').then((m) => m.IndexComponent) },
 
   // The archive: characters ("dossiers").
   { path: 'sheets', title: 'title.archive', canActivate: [AuthGuard], loadComponent: () => import('./char-list/char-list.component').then((m) => m.CharListComponent) },
@@ -22,6 +37,12 @@ export const routes: Routes = [
   { path: 'parties/:party/master', title: 'title.master', canActivate: [AuthGuard], loadComponent: () => import('./party-master/party-master.component').then((m) => m.PartyMasterComponent) },
   { path: 'parties/:party/join', title: 'title.join', canActivate: [AuthGuard], loadComponent: () => import('./party-join/party-join.component').then((m) => m.PartyJoinComponent) },
   { path: 'parties/:party/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
+
+  // The GM's workshop (gm-central): adventures, writing one, and the marketplace library.
+  { path: 'adventures', title: 'title.adventures', canActivate: [AuthGuard], loadComponent: () => import('./workshop/adventures.component').then((m) => m.AdventuresComponent) },
+  { path: 'adventures/:id', title: 'title.workshop', canActivate: [AuthGuard], loadComponent: () => import('./workshop/workshop.component').then((m) => m.WorkshopComponent) },
+  { path: 'account/library', title: 'title.library', canActivate: [AuthGuard], loadComponent: () => import('./workshop/library.component').then((m) => m.LibraryComponent) },
+  { path: 'library', redirectTo: 'account/library' },
 
   { path: 'agent', title: 'title.agent', canActivate: [AuthGuard], loadComponent: () => import('./default/default.component').then((m) => m.DefaultComponent) },
   { path: 'editor/:game/:ttype', title: 'title.editor', canActivate: [AuthGuard], loadComponent: () => import('./sheet-editor/sheet-editor.component').then((m) => m.SheetEditorComponent) },

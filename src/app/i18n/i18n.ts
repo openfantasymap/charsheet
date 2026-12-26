@@ -87,6 +87,18 @@ export function formatDate(value: string | number | Date | null | undefined, sty
   return new Intl.DateTimeFormat(current === 'it' ? 'it-IT' : 'en-GB', opts).format(d);
 }
 
+/**
+ * Strings that ship with a lazily loaded part of the app (the GM's workshop and the library):
+ * they join the dictionaries when that chunk loads, so the first bundle stays small. A key the
+ * main dictionaries already have is kept as it is.
+ */
+export function addStrings(dicts: Record<Lang, Record<string, string>>): void {
+  for (const l of Object.keys(DICTS) as Lang[]) {
+    const into = DICTS[l];
+    for (const [k, v] of Object.entries(dicts[l] || {})) if (!(k in into)) into[k] = v;
+  }
+}
+
 /** Every key of both dictionaries, for the completeness test. */
 export function dictionaries(): Record<Lang, Record<string, string>> {
   return DICTS;

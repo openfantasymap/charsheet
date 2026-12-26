@@ -1,0 +1,139 @@
+<div class="wk-page">
+  <div class="state" *ngIf="!enabled">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <h2>{{ 'gmc.offTitle' | t }}</h2>
+    <p>{{ 'gmc.offText' | t }}</p>
+  </div>
+
+  <div class="state error" *ngIf="error" role="alert">
+    <mat-icon aria-hidden="true">report</mat-icon>
+    <h2>{{ 'ws.loadFailed' | t }}</h2>
+    <p>{{ error }}</p>
+    <div class="state-actions"><a mat-flat-button color="primary" routerLink="/adventures">{{ 'ws.allAdventures' | t }}</a></div>
+  </div>
+
+  <ng-container *ngIf="enabled && !error">
+    <header class="wk-top">
+      <nav class="wk-crumbs">
+        <a class="back-link" routerLink="/adventures" [queryParams]="fromParty ? { party: fromParty } : {}"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'ws.allAdventures' | t }}</a>
+        <a class="back-link" *ngIf="fromParty" [routerLink]="['/parties', fromParty, 'master']"><mat-icon aria-hidden="true">table_restaurant</mat-icon> {{ 'ws.backToTable' | t }}</a>
+      </nav>
+      <div class="wk-title">
+        <span class="eyebrow">{{ (playersView ? 'ws.eyebrowPlayers' : 'ws.eyebrow') | t }}</span>
+        <h1>{{ record?.title || ('state.loading' | t) }}
+          <button mat-icon-button type="button" *ngIf="record && !readOnly" (click)="rename()" [attr.aria-label]="'adv.renameTitle' | t" class="wk-rename"><mat-icon>edit</mat-icon></button>
+        </h1>
+      </div>
+    </header>
+    <div class="wk-status" role="status" aria-live="polite">
+        <span class="wk-chip" [class.ok]="save.kind === 'saved' || save.kind === 'idle'" [class.warn]="save.kind === 'saving'" [class.bad]="save.kind === 'refused' || save.kind === 'offline'" data-save>
+          <mat-icon aria-hidden="true">{{ save.kind === 'saving' ? 'sync' : save.kind === 'refused' ? 'block' : save.kind === 'offline' ? 'cloud_off' : readOnly ? 'visibility' : 'cloud_done' }}</mat-icon>{{ saveText() }}
+        </span>
+        <span class="wk-chip" *ngIf="!playersView && record && !proposal" [class.ok]="!counts.errors && !counts.warnings" [class.warn]="counts.warnings && !counts.errors" [class.bad]="counts.errors" data-issues>
+          <mat-icon aria-hidden="true">fact_check</mat-icon>{{ 'ws.issues' | t: { e: counts.errors, w: counts.warnings, n: counts.notes } }}
+        </span>
+      </div>
+    <div class="wk-top">
+      <p class="wk-attached" *ngIf="attachedTo.length && !playersView"><mat-icon aria-hidden="true">link</mat-icon>{{ 'ws.attachedTo' | t: { names: attachedNames } }}</p>
+      <p class="hint wk-explain">{{ (playersView ? 'ws.playersLede' : readOnly ? 'ws.readOnlyLede' : 'ws.lede') | t: { party: fromPartyName || ('ws.theParty' | t) } }}</p>
+      <p class="hint wk-explain" *ngIf="!playersView && record">{{ 'ws.issuesHelp' | t }}</p>
+      <div class="notice warn wk-refused" *ngIf="(save.kind === 'refused' || save.kind === 'offline') && !refusalSeen" role="alert">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <p><b>{{ 'ws.notSavedTitle' | t }}</b> {{ $any(save).reason }}<ng-container *ngIf="save.kind === 'refused'"> {{ 'ws.reloaded' | t }}</ng-container></p>
+        <button mat-button type="button" (click)="refusalSeen = true">{{ 'action.dismiss' | t }}</button>
+      </div>
+    </div>
+
+    <nav class="wk-tools" *ngIf="!playersView" [attr.aria-label]="'ws.toolsLabel' | t">
+      <div class="wk-tool">
+        <button mat-stroked-button type="button" (click)="tryAsPlayer()" [disabled]="!frameReady" data-tool="try"><mat-icon>visibility</mat-icon> {{ 'ws.try' | t }}</button>
+        <small>{{ 'ws.tryHelp' | t }}</small>
+      </div>
+      <div class="wk-tool">
+        <button mat-stroked-button type="button" (click)="attach()" [disabled]="!record" data-tool="attach"><mat-icon>link</mat-icon> {{ 'ws.attach' | t }}</button>
+        <small>{{ 'ws.attachHelp' | t }}</small>
+      </div>
+      <div class="wk-tool">
+        <button mat-stroked-button type="button" (click)="toggle('export')" [class.on]="panel === 'export'" [attr.aria-expanded]="panel === 'export'" aria-controls="wk-export" [disabled]="!record" data-tool="export"><mat-icon>download</mat-icon> {{ 'ws.export' | t }}</button>
+        <small>{{ 'ws.exportHelp' | t }}</small>
+      </div>
+      <div class="wk-tool" *ngIf="!readOnly">
+        <button mat-stroked-button type="button" (click)="toggle('ai')" [class.on]="panel === 'ai'" [attr.aria-expanded]="panel === 'ai'" aria-controls="wk-aipanel" data-tool="ai"><mat-icon>auto_awesome</mat-icon> {{ 'ws.ai' | t }}</button>
+        <small>{{ 'ws.aiHelp' | t }}</small>
+      </div>
+    </nav>
+    <nav class="wk-tools" *ngIf="playersView" [attr.aria-label]="'ws.toolsLabel' | t">
+      <div class="wk-tool">
+        <a mat-stroked-button [routerLink]="['/adventures', id]" [queryParams]="{ party: fromParty }"><mat-icon>edit_note</mat-icon> {{ 'ws.toWorkshop' | t }}</a>
+        <small>{{ 'ws.toWorkshopHelp' | t }}</small>
+      </div>
+    </nav>
+
+    <section class="wk-panel" id="wk-export" *ngIf="panel === 'export'" [attr.aria-label]="'ws.export' | t">
+      <h2>{{ 'ex.title' | t }}</h2>
+      <p class="hint">{{ 'ex.lede' | t }}</p>
+      <label class="wk-field wk-inline" *ngIf="languages.length > 1"><span>{{ 'ex.lang' | t }}</span>
+        <select [(ngModel)]="exportLang" name="exlang"><option *ngFor="let l of languages" [value]="l">{{ langName(l) }}</option></select></label>
+      <ul class="wk-exports">
+        <li *ngFor="let k of ['foundry', 'vault', 'json']">
+          <button mat-stroked-button type="button" (click)="export($any(k))" [disabled]="!!exporting" [attr.data-export]="k">
+            <mat-icon>{{ k === 'foundry' ? 'casino' : k === 'vault' ? 'folder_zip' : 'data_object' }}</mat-icon>
+            {{ exporting === k ? ('ex.making' | t) : ('ex.' + k | t) }}</button>
+          <span class="hint">{{ 'ex.' + k + 'Help' | t }}<b *ngIf="exported === k" class="wk-ok"> {{ 'ex.done' | t }}</b></span>
+        </li>
+      </ul>
+      <p class="notice error" *ngIf="exportError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ exportError }}</span></p>
+      <details class="wk-howto" [open]="exported === 'foundry'">
+        <summary>{{ 'ex.howTitle' | t }}</summary>
+        <ol>
+          <li>{{ 'ex.how1' | t }}</li>
+          <li>{{ 'ex.how2' | t }}</li>
+          <li>{{ 'ex.how3' | t }}</li>
+        </ol>
+        <p class="hint">{{ 'ex.howMore' | t }}</p>
+      </details>
+    </section>
+
+    <section class="wk-panel" id="wk-aipanel" *ngIf="panel === 'ai'" [attr.aria-label]="'ws.ai' | t">
+      <h2>{{ 'ai.title' | t }}</h2>
+      <p class="hint">{{ 'ai.lede' | t }}</p>
+      <p class="wk-how"><mat-icon aria-hidden="true">touch_app</mat-icon><span>{{ 'ai.how' | t }}</span></p>
+      <p class="hint" *ngIf="checkingParties">{{ 'ai.checkingParties' | t }}</p>
+      <div class="notice warn" *ngIf="!checkingParties && !attachedTo.length" role="status" [class.error]="needParty">
+        <mat-icon aria-hidden="true">link_off</mat-icon>
+        <p>{{ 'ai.needParty' | t }} <button mat-stroked-button type="button" (click)="attach()">{{ 'ws.attach' | t }}</button></p>
+      </div>
+      <label class="wk-field wk-inline" *ngIf="attachedTo.length > 1"><span>{{ 'ai.partyLabel' | t }}</span>
+        <select [(ngModel)]="aiParty" name="aiparty"><option *ngFor="let p of attachedTo" [value]="p.id">{{ p.name }}</option></select></label>
+      <p class="hint" *ngIf="attachedTo.length === 1">{{ 'ai.partyOne' | t: { name: attachedTo[0].name } }}</p>
+      <p class="wk-asking" *ngIf="asking" role="status"><mat-icon aria-hidden="true">hourglass_top</mat-icon> {{ 'ai.asking' | t }}</p>
+      <p class="notice error" *ngIf="aiError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ aiError }}</span></p>
+
+      <article class="wk-proposal" *ngIf="proposal as p" [class.bought]="p.licence === 'entitled'" data-proposal>
+        <h3>{{ 'ai.shown' | t }}<ng-container *ngIf="p.description">: {{ p.description }}</ng-container></h3>
+        <p class="hint">{{ 'ai.decide' | t }}</p>
+        <dl>
+          <dt>{{ 'ai.madeBy' | t }}</dt>
+          <dd>{{ p.provenance?.model || ('ai.notSaid' | t) }} · {{ (p.provenance?.modelHost === 'local' ? 'ai.hostLocal' : 'ai.hostExternal') | t }}</dd>
+          <dt>{{ 'ai.licence' | t }}</dt>
+          <dd><span class="badge" [class.badge-pending]="p.licence === 'entitled'" [class.badge-player]="p.licence !== 'entitled'" data-licence>{{ p.licence || 'open' }}</span> {{ licenceText(p) }}</dd>
+          <dt>{{ 'ai.sources' | t }}</dt>
+          <dd>
+            <span *ngIf="!sourcesOf(p).length">{{ 'ai.noSources' | t }}</span>
+            <span class="wk-source" *ngFor="let s of sourcesOf(p)">{{ s.name }}<span class="tag" *ngIf="s.bought">{{ 'ai.yourBook' | t }}</span></span>
+          </dd>
+          <dt>{{ 'ai.passagesSent' | t }}</dt>
+          <dd>{{ (p.provenance?.commercialPassagesSent ? 'ai.yes' : 'ai.no') | t }}<ng-container *ngIf="p.provenance?.commercialTextToExternalModel"> · {{ 'ai.toExternal' | t }}</ng-container></dd>
+        </dl>
+        <p class="notice warn" *ngIf="p.status === 'refused'"><mat-icon aria-hidden="true">rule</mat-icon><span>{{ 'ai.failsChecks' | t }} {{ p.checks?.refused }}</span></p>
+      </article>
+
+      <app-ai-settings (changed)="ai = $event"></app-ai-settings>
+    </section>
+
+    <div class="wk-frame-wrap" [class.players]="playersView">
+      <iframe #frame class="wk-frame" *ngIf="src" [src]="src" [title]="'ws.frameTitle' | t" allow="clipboard-write"></iframe>
+      <p class="wk-frame-wait" *ngIf="!frameReady" role="status">{{ 'ws.opening' | t }}</p>
+    </div>
+  </ng-container>
+</div>

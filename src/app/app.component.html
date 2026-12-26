@@ -53,6 +53,8 @@
       <div class="menu-who" *ngIf="session.me() as me">{{ me.name }}<small *ngIf="auth.disabled">{{ 'shell.testUser' | t: { name: auth.devUser } }}</small></div>
       <a mat-menu-item routerLink="/agent"><mat-icon>badge</mat-icon>{{ 'shell.idCard' | t }}</a>
       <a mat-menu-item routerLink="/"><mat-icon>dashboard</mat-icon>{{ 'shell.dashboard' | t }}</a>
+      <a mat-menu-item routerLink="/adventures"><mat-icon>auto_stories</mat-icon>{{ 'shell.adventures' | t }}</a>
+      <a mat-menu-item routerLink="/account/library"><mat-icon>local_library</mat-icon>{{ 'shell.library' | t }}</a>
       <div class="menu-section" role="presentation">{{ 'theme.title' | t }}</div>
       <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
         <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}

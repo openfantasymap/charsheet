@@ -27,6 +27,9 @@
       </div>
     </header>
 
+    <!-- The party's adventure (gm-central): the workshop and the players' view. -->
+    <app-adventure-link #advLink [partyId]="partyId"></app-adventure-link>
+
     <p class="live-hint" *ngIf="link && link.transport !== 'tabula'">{{ 'master.oldHint' | t }}</p>
     <p class="live-hint" *ngIf="tabula && !seats.length">{{ 'master.nobodyHint' | t }}</p>
     <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">{{ 'master.loadingSheets' | t }}</p>

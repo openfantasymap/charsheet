@@ -26,6 +26,13 @@ export interface AppConfig {
    * empty url (or "off") turns the master's Scribe panel off (players still see a session started elsewhere).
    */
   scribe: { url: string };
+  /**
+   * gm-central (openfantasymap/gmcommander-companion): the GM's adventures, their checked edits,
+   * the AI proposals and the marketplace library. Called from the browser with the same bearer
+   * token as our API (it answers CORS for AOTM's origins); an empty url (or "off") hides the
+   * workshop and the library.
+   */
+  gmCentral: { url: string };
   grapesLicenseKey: string;
 }
 
@@ -45,6 +52,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   tabula: { url: 'https://lilienstern.fantasymaps.org' },
   scribe: { url: 'https://scribe.fantasymaps.org' },
+  gmCentral: { url: 'https://gm.fantasymaps.org/api/v1' },
   grapesLicenseKey: '',
 };
 
@@ -77,10 +85,13 @@ export class ConfigService {
       mqtt: { ...d.mqtt, ...(overrides.mqtt || {}) },
       tabula: { ...d.tabula, ...(overrides.tabula || {}) },
       scribe: { ...d.scribe, ...(overrides.scribe || {}) },
+      gmCentral: { ...d.gmCentral, ...(overrides.gmCentral || {}) },
     };
     this.cfg.tabula.url = this.cfg.tabula.url.replace(/\/+$/, '');
     this.cfg.scribe.url = String(this.cfg.scribe.url || '').replace(/\/+$/, '');
     if (this.cfg.scribe.url === 'off') this.cfg.scribe.url = '';
+    this.cfg.gmCentral.url = String(this.cfg.gmCentral.url || '').replace(/\/+$/, '');
+    if (this.cfg.gmCentral.url === 'off') this.cfg.gmCentral.url = '';
     this.cfg.apiUrl = withSlash(this.cfg.apiUrl);
     this.cfg.archivesUrl = withSlash(this.cfg.archivesUrl);
     this.cfg.publicUrl = this.cfg.publicUrl.replace(/\/$/, '');

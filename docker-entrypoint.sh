@@ -30,6 +30,12 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
     emit url "$AOTM_SCRIBE_URL"
     printf '}'; sep=','
   fi
+  # gm-central (the GM's workshop and library); "off" hides them.
+  if [ -n "$AOTM_GMC_URL" ]; then
+    printf '%s"gmCentral": {' "$sep"; sep=''
+    emit url "$AOTM_GMC_URL"
+    printf '}'; sep=','
+  fi
   if [ -n "$AOTM_MQTT_HOST" ]; then
     printf '%s"mqtt": {' "$sep"; sep=''
     emit hostname "$AOTM_MQTT_HOST"; emit path "${AOTM_MQTT_PATH:-/mqtt}"

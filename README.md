@@ -18,6 +18,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | MQTT broker (old channel only: connects only when a party on it is open) | public `broker.hivemq.com` (**not private**) | `AOTM_MQTT_HOST`, `AOTM_MQTT_PORT`, `AOTM_MQTT_PATH`, `AOTM_MQTT_PROTOCOL`, `AOTM_MQTT_TOPIC_ROOT` |
 | Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
 | Scribe (live transcripts that know who speaks; `off` hides the master's Scribe panel) | `https://scribe.fantasymaps.org` | `AOTM_SCRIBE_URL` |
+| gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
 - **Netlify**: `src/_redirects` proxies `/api/*` to `https://aotm-api.fantasymaps.org/api/` and
@@ -73,6 +74,33 @@ the others derive a model from their slots. `node scripts/gen-slots.mjs` generat
 (from the models, the old master columns and the sheets' widgets); tables checked by hand carry
 `slotsChecked` and are kept. `sh scripts/vendor-tabula.sh` refreshes the vendored Tabula library
 (`src/app/live/tabula/`) and models (`src/assets/tabula/models/`).
+
+## The GM's workshop and the library (gm-central)
+
+`src/app/workshop/`. The browser calls gm-central (`gmCentral.url`) directly, with the same Zitadel
+ID token as our API (gm-central answers CORS for AOTM's origins; no cookies). Nothing of it is
+kept in the browser; a marketplace key typed into the library goes in one request to gm-central.
+
+- **Adventures** (`/adventures`, from the user menu and from the master view): the GM's own, the
+  purchased and the open adventures (`GET /adventures`); New adventure: blank, a template, a copy
+  of a catalogue adventure, an import (`POST /adventures`; ofm-adventure/1 JSON, gm-central graph
+  JSON, an OpenIzakaya module folder or zip, read in `importer.ts`); rename, first language,
+  delete (`PATCH`/`DELETE /adventures/{id}`), attach to a party (`PUT /parties/{id}/adventure`).
+- **The workshop** (`/adventures/:id`): the adventure-graph viewer in edit mode, vendored by
+  `sh scripts/vendor-adventure-graph.sh` into `src/assets/adventure-graph/` (Apache-2.0, its
+  LICENSE and NOTICE) and hosted same-origin in an iframe. `bridge.ts` speaks its postMessage
+  contract (`src/assets/adventure-graph/EDITOR.md`): `edit` → `POST /adventures/{id}/edits`, then
+  `render/json` → `applied`, or `refused` with gm-central's reason and issues; `suggest` → the
+  party's AI proposals → `proposal` (licence as gm-central gives it); accept and dismiss. Export
+  (Foundry, Obsidian vault zip, JSON) is `render/{kind}`. `?party=` names the party; with
+  `&view=players` the page shows that party's players' view (`render/json?audience=players`).
+- **AI help**: the per-GM switch `GET/PUT /settings/ai` (off by default; local model option).
+- **Library** (`/account/library`): accounts per platform with labels (`/settings/tokens`), sync,
+  itch.io through OAuth (`/sync/itchio/oauth/start`), products with their accounts
+  (`/me/entitlements`); after a sync AOTM's own copy follows (`POST /api/me/library/sync`).
+  gm-central sends the browser back to `GMC_OAUTH_DONE_URL?itchio=connected|error`; set it to
+  `https://agents.ofthemultiverse.org/account/library` (the site's root works too: it forwards).
+- Strings are in `workshop/strings.ts` (EN, IT), added to the dictionaries when the chunk loads.
 
 ## Words (glossary, EN · IT)
 
@@ -161,7 +189,9 @@ it, so the signed-out landing page can be seen too.
 `ng test` needs Chrome. Without it, the pure-logic specs run in Node:
 `sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted): the specs of
 `field-path`, `sheet-paths`, `roll-eval`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
-the i18n formatter and dictionaries, and the slot generator's tests (`scripts/gen-slots.test.mjs`).
+the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
+gm-central client, the viewer bridge, zip, imports, strings), and the slot generator's tests
+(`scripts/gen-slots.test.mjs`).
 
 ---
 

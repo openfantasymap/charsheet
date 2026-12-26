@@ -1,4 +1,4 @@
-import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,6 +27,7 @@ import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ScribePanelComponent } from '../live/scribe-panel.component';
 import { TavernPanelComponent } from '../live/tavern-panel.component';
+import { AdventureLinkComponent } from '../workshop/adventure-link.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 
 type Action = BarAction;
@@ -67,7 +68,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
@@ -75,6 +76,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   readonly label = STATE_LABEL;
   partyId = '';
   party: any;
+  /** The party's adventure on gm-central (the workshop's link). */
+  @ViewChild('advLink') advLink?: AdventureLinkComponent;
   book?: SlotBook;
   link?: TableLinkInfo;
   live?: LiveTable;
@@ -270,6 +273,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const seat = this.live?.seats.find((s: any) => s.seat === e.from?.seat);
     if (seat?.character?.id && (e.type === 'receipt' || e.type === 'event.raise')) this.reload(seat.character.id);
     if (e.type === 'party.sync') this.syncSeats();
+    if (e.type === 'adventure.attach') this.advLink?.refresh();
     this.rebuildTimeline();
   }
 

@@ -1,0 +1,129 @@
+<div class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'lib.eyebrow' | t }}</span>
+      <h1>{{ 'lib.title' | t }}</h1>
+      <p class="lede">{{ 'lib.lede' | t }}</p>
+    </div>
+    <div class="page-actions" *ngIf="enabled && accounts?.length">
+      <button mat-flat-button color="primary" type="button" (click)="syncAll()" [disabled]="!!busy" data-sync-all>
+        <mat-icon>sync</mat-icon> {{ busy === 'sync' ? ('lib.syncing' | t) : ('lib.syncAll' | t) }}
+      </button>
+    </div>
+  </header>
+
+  <div class="state" *ngIf="!enabled">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <h2>{{ 'gmc.offTitle' | t }}</h2>
+    <p>{{ 'gmc.offText' | t }}</p>
+  </div>
+
+  <ng-container *ngIf="enabled">
+    <p class="notice" [class.error]="notice.tone === 'error'" *ngIf="notice as notice" [attr.role]="notice.tone === 'error' ? 'alert' : 'status'" data-notice>
+      <mat-icon aria-hidden="true">{{ notice.tone === 'ok' ? 'check_circle' : 'report' }}</mat-icon><span>{{ notice.text }}</span>
+    </p>
+    <p class="hint" *ngIf="accounts?.length">{{ 'lib.syncAllHelp' | t }}</p>
+
+    <div class="state error" *ngIf="error" role="alert">
+      <mat-icon aria-hidden="true">report</mat-icon>
+      <h2>{{ 'state.errorTitle' | t }}</h2>
+      <p>{{ error }}</p>
+      <div class="state-actions"><button mat-flat-button color="primary" type="button" (click)="load()"><mat-icon>refresh</mat-icon> {{ 'action.retry' | t }}</button></div>
+    </div>
+    <p class="loading" *ngIf="!error && accounts === null" role="status">{{ 'state.loading' | t }}</p>
+
+    <ng-container *ngIf="accounts">
+      <section class="section" aria-labelledby="lib-accounts">
+        <div class="section-head"><h2 id="lib-accounts">{{ 'lib.accounts' | t }}</h2></div>
+        <p class="hint">{{ 'lib.accountsHelp' | t }}</p>
+
+        <div class="lib-platform card" *ngFor="let pl of platforms" [attr.data-platform]="pl">
+          <h3>{{ platformName(pl) }}</h3>
+          <p class="hint">{{ 'lib.about.' + pl | t }}</p>
+          <p class="wk-empty" *ngIf="!of(pl).length">{{ 'lib.none.' + pl | t }}</p>
+          <ul class="rows" *ngIf="of(pl).length">
+            <li class="row" *ngFor="let a of of(pl)" [attr.data-account]="a.label">
+              <div class="row-main">
+                <mat-icon aria-hidden="true">{{ pl === 'itchio' ? 'sports_esports' : 'storefront' }}</mat-icon>
+                <div>
+                  <span class="row-title">{{ a.label }}</span>
+                  <div class="row-sub">
+                    {{ 'lib.products' | t: { n: a.products || 0 } }}
+                    <ng-container *ngIf="a.verifiedAt"> · {{ 'lib.checked' | t: { when: (a.verifiedAt | ldate: 'datetime') } }}</ng-container>
+                    <ng-container *ngIf="!a.verifiedAt"> · {{ 'lib.notChecked' | t }}</ng-container>
+                    <ng-container *ngIf="pl === 'itchio'"> · {{ 'lib.oauth' | t }}</ng-container>
+                    <ng-container *ngIf="a.masked && pl !== 'itchio'"> · <span class="lib-masked" [attr.aria-label]="'lib.maskedLabel' | t: { end: a.masked.slice(-4) }">{{ a.masked }}</span></ng-container>
+                    <ng-container *ngIf="a.provider"> · {{ a.provider }}</ng-container>
+                  </div>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button mat-button type="button" (click)="syncOne(a)" [disabled]="!!busy">{{ busy === a.id ? ('lib.syncing' | t) : ('lib.sync' | t) }}</button>
+                <button mat-button type="button" (click)="rename(a)" [disabled]="!!busy">{{ 'adv.rename' | t }}</button>
+                <button mat-button type="button" (click)="forget(a)" [disabled]="!!busy" class="wk-danger">{{ 'lib.remove' | t }}</button>
+              </div>
+            </li>
+          </ul>
+
+          <form class="lib-add" *ngIf="pl === 'drivethrurpg'" (ngSubmit)="addKey()" autocomplete="off">
+            <h4>{{ 'lib.addKeyTitle' | t }}</h4>
+            <p class="hint">{{ 'lib.addKeyHelp' | t }}</p>
+            <div class="lib-add-row">
+              <label class="wk-field"><span>{{ 'lib.labelLabel' | t }}</span>
+                <input name="label" [(ngModel)]="keyLabel" maxlength="80" [placeholder]="'lib.labelPlaceholder' | t" autocomplete="off"></label>
+              <label class="wk-field"><span>{{ 'lib.keyLabel' | t }}</span>
+                <span class="lib-key">
+                  <input name="key" [(ngModel)]="key" [type]="showKey ? 'text' : 'password'" autocomplete="new-password" spellcheck="false" autocapitalize="off" [placeholder]="'lib.keyPlaceholder' | t">
+                  <button mat-icon-button type="button" (click)="showKey = !showKey" [attr.aria-label]="(showKey ? 'lib.hideKey' : 'lib.showKey') | t" [attr.aria-pressed]="showKey"><mat-icon>{{ showKey ? 'visibility_off' : 'visibility' }}</mat-icon></button>
+                </span></label>
+            </div>
+            <button mat-flat-button color="primary" type="submit" [disabled]="!key.trim() || !!busy">{{ busy === 'add' ? ('lib.adding' | t) : ('lib.addKey' | t) }}</button>
+            <small class="hint">{{ 'lib.keyWhere' | t }}</small>
+          </form>
+
+          <div class="lib-add" *ngIf="pl === 'itchio'">
+            <h4>{{ 'lib.connectItchTitle' | t }}</h4>
+            <p class="hint">{{ 'lib.connectItchHelp' | t }}</p>
+            <div class="lib-add-row">
+              <label class="wk-field"><span>{{ 'lib.labelLabel' | t }}</span>
+                <input name="itchlabel" [(ngModel)]="itchLabel" maxlength="80" [placeholder]="'lib.itchPlaceholder' | t"></label>
+            </div>
+            <button mat-flat-button color="primary" type="button" (click)="connectItch()" [disabled]="!!busy" data-connect-itch>
+              <mat-icon>open_in_new</mat-icon> {{ busy === 'itch' ? ('lib.connecting' | t) : ('lib.connectItch' | t) }}</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="lib-products">
+        <div class="section-head">
+          <h2 id="lib-products">{{ 'lib.owned' | t: { n: ents?.products?.length || 0 } }}</h2>
+          <input type="search" class="lib-filter" *ngIf="(ents?.products?.length || 0) > 6" [(ngModel)]="filter" [placeholder]="'lib.filter' | t" [attr.aria-label]="'lib.filter' | t">
+        </div>
+        <p class="hint">{{ 'lib.ownedHelp' | t }}</p>
+        <div class="state" *ngIf="!ents?.products?.length">
+          <mat-icon aria-hidden="true">local_library</mat-icon>
+          <h2>{{ 'lib.emptyTitle' | t }}</h2>
+          <p>{{ (accounts.length ? 'lib.emptySynced' : 'lib.emptyText') | t }}</p>
+        </div>
+        <ul class="rows lib-products" *ngIf="ents?.products?.length">
+          <li class="row" *ngFor="let p of products">
+            <div class="row-main">
+              <mat-icon aria-hidden="true">{{ p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
+              <div>
+                <a class="row-title" *ngIf="p.url" [href]="p.url" target="_blank" rel="noopener">{{ p.title || p.productId }}</a>
+                <span class="row-title" *ngIf="!p.url">{{ p.title || p.productId }}</span>
+                <div class="row-sub">{{ platformName(p.platform) }} · {{ 'lib.from' | t: { names: accountsText(p) } }}<ng-container *ngIf="p.purchased === false"> · {{ 'lib.claimed' | t }}</ng-container></div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="lib-ai">
+        <div class="section-head"><h2 id="lib-ai">{{ 'lib.aiTitle' | t }}</h2></div>
+        <p class="hint">{{ 'lib.aiHelp' | t }}</p>
+        <app-ai-settings></app-ai-settings>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

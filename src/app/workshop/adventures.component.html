@@ -1,0 +1,150 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'adv.eyebrow' | t }}</span>
+      <h1>{{ 'adv.title' | t }}</h1>
+      <p class="lede">{{ 'adv.lede' | t }}</p>
+    </div>
+    <div class="page-actions" *ngIf="enabled">
+      <button mat-flat-button color="primary" type="button" (click)="showNew = !showNew" [attr.aria-expanded]="showNew" aria-controls="wk-new">
+        <mat-icon>add</mat-icon> {{ 'adv.new' | t }}
+      </button>
+      <a mat-stroked-button routerLink="/account/library"><mat-icon>local_library</mat-icon> {{ 'lib.short' | t }}</a>
+    </div>
+  </header>
+
+  <div class="state" *ngIf="!enabled">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <h2>{{ 'gmc.offTitle' | t }}</h2>
+    <p>{{ 'gmc.offText' | t }}</p>
+  </div>
+
+  <ng-container *ngIf="enabled">
+    <!-- New adventure: blank, a template, an import, a catalogue adventure. -->
+    <section class="section wk-new" id="wk-new" *ngIf="showNew" [attr.aria-label]="'adv.newTitle' | t">
+      <div class="section-head">
+        <h2>{{ 'adv.newTitle' | t }}</h2>
+        <p class="hint">{{ 'adv.newLede' | t }}</p>
+      </div>
+
+      <label class="wk-attach-to" *ngIf="parties.length">
+        <span><b>{{ 'adv.attachTo' | t }}</b><small>{{ 'adv.attachToHelp' | t }}</small></span>
+        <select [(ngModel)]="partyId" name="attachTo">
+          <option value="">{{ 'adv.attachNone' | t }}</option>
+          <option *ngFor="let p of parties" [value]="p.id">{{ p.name }}</option>
+        </select>
+      </label>
+
+      <p class="notice error" *ngIf="formError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ formError }}</span></p>
+
+      <div class="wk-cards">
+        <form class="card wk-card" (ngSubmit)="createBlank()">
+          <mat-icon class="wk-card-icon" aria-hidden="true">note_add</mat-icon>
+          <h3>{{ 'adv.blankTitle' | t }}</h3>
+          <p>{{ 'adv.blankText' | t }}</p>
+          <label class="wk-field"><span>{{ 'adv.nameLabel' | t }}</span>
+            <input name="title" [(ngModel)]="blankTitle" maxlength="200" [placeholder]="'adv.untitled' | t"></label>
+          <label class="wk-field"><span>{{ 'adv.langLabel' | t }}</span>
+            <select name="lang" [(ngModel)]="blankLang"><option *ngFor="let l of langs" [value]="l">{{ langName(l) }}</option></select></label>
+          <button mat-flat-button color="primary" type="submit" [disabled]="!!busy">{{ busy === 'blank' ? ('adv.making' | t) : ('adv.createBlank' | t) }}</button>
+        </form>
+
+        <article class="card wk-card" *ngFor="let p of templates">
+          <mat-icon class="wk-card-icon" aria-hidden="true">{{ tplIcon(p) }}</mat-icon>
+          <span class="dossier-label">{{ 'adv.template' | t }}</span>
+          <h3>{{ tplTitle(p) }}</h3>
+          <p>{{ tplText(p) }}</p>
+          <small class="hint">{{ langNames(p.languages || []) }} · {{ 'adv.tplFree' | t }}</small>
+          <button mat-stroked-button type="button" (click)="fromPreset(p)" [disabled]="!!busy">{{ busy === p.id ? ('adv.making' | t) : ('adv.useTemplate' | t) }}</button>
+        </article>
+
+        <article class="card wk-card">
+          <mat-icon class="wk-card-icon" aria-hidden="true">upload_file</mat-icon>
+          <h3>{{ 'adv.importTitle' | t }}</h3>
+          <p>{{ 'adv.importText' | t }}</p>
+          <div class="wk-row">
+            <label class="wk-file" [class.disabled]="!!busy">
+              <input type="file" accept=".json,.zip,application/json,application/zip" (change)="importFiles(file)" #file [disabled]="!!busy">
+              {{ 'adv.importFile' | t }}
+            </label>
+            <label class="wk-file" [class.disabled]="!!busy">
+              <input type="file" webkitdirectory (change)="importFiles(folder)" #folder [disabled]="!!busy">
+              {{ 'adv.importFolder' | t }}
+            </label>
+          </div>
+          <small class="hint">{{ busy === 'import' ? ('adv.making' | t) : ('adv.importHelp' | t) }}</small>
+          <p class="notice error" *ngIf="importError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ importError }}</span></p>
+        </article>
+      </div>
+
+      <ng-container *ngIf="catalogue.length">
+        <h3 class="wk-sub">{{ 'adv.catalogueTitle' | t }}</h3>
+        <p class="hint">{{ 'adv.catalogueText' | t }}</p>
+        <div class="wk-cards">
+          <article class="card wk-card" *ngFor="let p of catalogue">
+            <span class="badge" [class.badge-player]="!bought(p)" [class.badge-pending]="bought(p)">{{ (bought(p) ? 'adv.boughtBadge' : 'adv.openBadge') | t }}</span>
+            <h3>{{ p.title }}</h3>
+            <p>{{ p.description || ('adv.noDescription' | t) }}</p>
+            <small class="hint">{{ langNames(p.languages || []) }}<ng-container *ngIf="p.licence"> · {{ p.licence }}</ng-container></small>
+            <button mat-stroked-button type="button" *ngIf="!bought(p)" (click)="fromPreset(p)" [disabled]="!!busy">{{ busy === p.id ? ('adv.making' | t) : ('adv.copy' | t) }}</button>
+            <button mat-stroked-button type="button" (click)="attach(p)">{{ 'adv.attach' | t }}</button>
+            <small class="hint">{{ (bought(p) ? 'adv.boughtHelp' : 'adv.copyHelp') | t }}</small>
+          </article>
+        </div>
+      </ng-container>
+    </section>
+
+    <div class="state error" *ngIf="error" role="alert">
+      <mat-icon aria-hidden="true">report</mat-icon>
+      <h2>{{ 'state.errorTitle' | t }}</h2>
+      <p>{{ error }}</p>
+      <div class="state-actions"><button mat-flat-button color="primary" type="button" (click)="load()"><mat-icon>refresh</mat-icon> {{ 'action.retry' | t }}</button></div>
+    </div>
+    <p class="loading" *ngIf="!error && list === null" role="status">{{ 'state.loading' | t }}</p>
+
+    <ng-container *ngIf="list">
+
+      <section class="section" *ngFor="let g of ['own', 'entitled', 'public']" [attr.aria-labelledby]="'wk-g-' + g">
+        <div class="section-head">
+          <h2 [id]="'wk-g-' + g">{{ 'adv.group.' + g | t }}</h2>
+          <p class="hint">{{ 'adv.groupHelp.' + g | t }}</p>
+        </div>
+        <p class="hint wk-legend" *ngIf="g === 'own' && group(g).length">{{ 'adv.actionsLegend' | t }}</p>
+        <p class="wk-empty" *ngIf="!group(g).length">
+          {{ 'adv.groupEmpty.' + g | t }}
+          <a *ngIf="g === 'entitled'" routerLink="/account/library">{{ 'lib.open' | t }}</a>
+          <button *ngIf="g === 'own' && !showNew" type="button" class="wk-link" (click)="showNew = true">{{ 'adv.new' | t }}</button>
+        </p>
+        <ul class="rows" *ngIf="group(g).length">
+          <li class="row wk-entry" *ngFor="let a of group(g)" [attr.data-adventure]="a.id">
+            <div class="row-main">
+              <mat-icon aria-hidden="true">{{ g === 'own' ? 'edit_note' : g === 'entitled' ? 'menu_book' : 'public' }}</mat-icon>
+              <div>
+                <a class="row-title" [routerLink]="['/adventures', a.id]" [queryParams]="partyId ? { party: partyId } : {}">{{ a.title }}</a>
+                <div class="row-sub">
+                  {{ langNames(a.languages) }}<ng-container *ngIf="originText(a)"> · {{ originText(a) }}</ng-container><ng-container *ngIf="a.updatedAt"> · {{ 'adv.updated' | t: { when: (a.updatedAt | ldate) } }}</ng-container>
+                  <ng-container *ngIf="a.readOnly"> · {{ 'adv.readOnly' | t }}</ng-container>
+                </div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <a mat-stroked-button [routerLink]="['/adventures', a.id]" [queryParams]="partyId ? { party: partyId } : {}">{{ (a.readOnly ? 'adv.view' : 'adv.open') | t }}</a>
+              <button mat-button type="button" (click)="attach(a)">{{ 'adv.attach' | t }}</button>
+              <button mat-button type="button" *ngIf="g === 'public'" (click)="fromPreset({ id: a.id, kind: 'adventure', title: a.title })" [disabled]="!!busy">{{ 'adv.copy' | t }}</button>
+              <ng-container *ngIf="g === 'own'">
+                <button mat-icon-button type="button" [matMenuTriggerFor]="more" [attr.aria-label]="'adv.more' | t: { name: a.title }" [disabled]="busy === a.id"><mat-icon>more_vert</mat-icon></button>
+                <mat-menu #more="matMenu">
+                  <button mat-menu-item (click)="rename(a)"><mat-icon>edit</mat-icon>{{ 'adv.rename' | t }}</button>
+                  <div class="menu-section" role="presentation">{{ 'adv.firstLang' | t }}</div>
+                  <button mat-menu-item *ngFor="let l of langs" (click)="setLang(a, l)" role="menuitemradio" [attr.aria-checked]="a.languages[0] === l">
+                    <mat-icon>{{ a.languages[0] === l ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>{{ langName(l) }}</button>
+                  <button mat-menu-item (click)="remove(a)" class="wk-danger"><mat-icon>delete</mat-icon>{{ 'adv.delete' | t }}</button>
+                </mat-menu>
+              </ng-container>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

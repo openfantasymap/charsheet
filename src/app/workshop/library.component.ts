@@ -1,0 +1,203 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { ConfigService } from '../config.service';
+import { ConfirmDialog } from '../ui/confirm.dialog';
+import { Entitlements, MarketplaceAccount, Product, SyncResult } from './gm-central';
+import { GmCentralService } from './gm-central.service';
+import { AiSettingsComponent } from './ai-settings.component';
+import { problem } from './strings';
+
+const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
+
+/**
+ * The user's library (gm-central, the entitlement broker): the marketplace accounts they linked,
+ * per platform and with their own labels (several OneBookShelf accounts, one per group, are fine),
+ * and the products those accounts hold. A DriveThruRPG key typed here goes in one request to
+ * gm-central and is dropped from the page; itch.io connects with OAuth (never a key). gm-central
+ * sends the browser back here with ?itchio=connected|error (see the routes' itch.io guard).
+ * After a sync, AOTM's own copy of the library (POST /api/me/library/sync) follows.
+ */
+@Component({
+  selector: 'app-library',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, AiSettingsComponent],
+  templateUrl: './library.component.html',
+})
+export class LibraryComponent implements OnInit {
+  readonly platforms = PLATFORMS;
+  accounts: MarketplaceAccount[] | null = null;
+  ents: Entitlements | null = null;
+  error = '';
+  busy = '';
+  notice: { tone: 'ok' | 'error'; text: string } | null = null;
+  /** The add-a-key form. The key lives only in this field until it is sent. */
+  keyLabel = '';
+  key = '';
+  showKey = false;
+  itchLabel = '';
+  filter = '';
+
+  constructor(
+    private gmc: GmCentralService,
+    private http: HttpClient,
+    private config: ConfigService,
+    private i18n: I18nService,
+    private dialog: MatDialog,
+    private router: Router,
+    route: ActivatedRoute,
+  ) {
+    const q = route.snapshot.queryParamMap;
+    const itch = q.get('itchio');
+    if (itch === 'connected') this.notice = { tone: 'ok', text: this.i18n.t('lib.itchConnected') };
+    else if (itch) this.notice = { tone: 'error', text: this.i18n.t('lib.itchError', { reason: q.get('reason') || '' }) };
+    // the confirmation is shown once: a reload does not repeat it
+    if (itch) this.router.navigate([], { queryParams: {}, replaceUrl: true });
+  }
+
+  get enabled() { return this.gmc.enabled; }
+  of(platform: string) { return (this.accounts || []).filter((a) => a.platform === platform); }
+  get products(): Product[] {
+    const f = this.filter.trim().toLowerCase();
+    const all = this.ents?.products || [];
+    return f ? all.filter((p) => `${p.title || ''} ${p.productId}`.toLowerCase().includes(f)) : all;
+  }
+  platformName(p: string) { return this.i18n.t(`lib.platform.${p}`); }
+  accountsText(p: Product) { return (p.accounts || []).map((a) => a.label || a.id).join(', '); }
+
+  ngOnInit() {
+    if (this.enabled) this.load();
+  }
+
+  async load() {
+    this.error = '';
+    try {
+      const [t, e] = await Promise.all([this.gmc.tokens(), this.gmc.entitlements()]);
+      this.accounts = t.accounts || [];
+      this.ents = e;
+    } catch (e) {
+      this.error = problem(e);
+      this.accounts = this.accounts || [];
+    }
+  }
+
+  private say(tone: 'ok' | 'error', text: string) { this.notice = { tone, text }; }
+
+  /** AOTM keeps its own copy of the library (its rulesets follow it); best effort. */
+  private async aotmFollows() {
+    try { await firstValueFrom(this.http.post(this.config.api('me/library/sync'), {})); } catch { /* AOTM's copy catches up next time */ }
+  }
+
+  private syncWords(r: SyncResult): string {
+    const failed = (r.accounts || []).filter((a) => a.error);
+    const base = this.i18n.t('lib.synced', { n: r.products ?? (this.ents?.products.length || 0) });
+    return failed.length ? `${base} ${this.i18n.t('lib.syncFailed', { names: failed.map((a) => a.label || a.accountId).join(', ') })}` : base;
+  }
+
+  async syncAll() {
+    this.busy = 'sync';
+    try {
+      const r = await this.gmc.syncAll();
+      await this.aotmFollows();
+      await this.load();
+      this.say((r.accounts || []).some((a) => a.error) ? 'error' : 'ok', this.syncWords(r));
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async syncOne(a: MarketplaceAccount) {
+    this.busy = a.id;
+    try {
+      const r = await this.gmc.syncAccount(a.platform, a.id);
+      await this.aotmFollows();
+      await this.load();
+      this.say('ok', this.syncWords(r));
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async addKey() {
+    const token = this.key.trim();
+    const label = this.keyLabel.trim();
+    if (!token) return;
+    this.busy = 'add';
+    this.key = '';   // the key is in the request now, not in the page
+    this.showKey = false;
+    try {
+      const before = new Set((this.accounts || []).map((a) => a.id));
+      const out = await this.gmc.addKey(token, label);
+      const added = (out.accounts || []).find((a) => a.platform === 'drivethrurpg' && !before.has(a.id));
+      this.accounts = out.accounts || [];
+      this.keyLabel = '';
+      if (added) await this.gmc.syncAccount('drivethrurpg', added.id).catch(() => null);
+      await this.aotmFollows();
+      await this.load();
+      this.say('ok', this.i18n.t(added ? 'lib.keyAdded' : 'lib.keyKnown', { label: added?.label || label }));
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async rename(a: MarketplaceAccount) {
+    const value = await firstValueFrom(this.dialog.open(ConfirmDialog, {
+      data: { title: this.i18n.t('lib.renameTitle'), confirm: this.i18n.t('adv.rename'), input: { label: this.i18n.t('lib.labelLabel'), value: a.label, maxlength: 80 } },
+    }).afterClosed());
+    if (!value || value === a.label) return;
+    this.busy = a.id;
+    try {
+      const out = await this.gmc.rename(a.platform, a.id, value);
+      this.accounts = out.accounts || this.accounts;
+      await this.load();
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  async forget(a: MarketplaceAccount) {
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialog, {
+      data: { title: this.i18n.t('lib.removeTitle', { label: a.label }), text: this.i18n.t(a.platform === 'itchio' ? 'lib.removeItchText' : 'lib.removeText'), confirm: this.i18n.t('lib.remove'), danger: true },
+    }).afterClosed());
+    if (!ok) return;
+    this.busy = a.id;
+    try {
+      await this.gmc.forget(a.platform, a.id);
+      await this.aotmFollows();
+      await this.load();
+      this.say('ok', this.i18n.t('lib.removed', { label: a.label }));
+    } catch (e) {
+      this.say('error', problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
+  /** itch.io: gm-central's OAuth start, then the browser goes to itch.io and comes back here. */
+  async connectItch() {
+    this.busy = 'itch';
+    try {
+      const r = await this.gmc.itchStart(this.itchLabel.trim() || undefined);
+      window.location.assign(r.authorizeUrl);
+    } catch (e) {
+      this.say('error', problem(e));
+      this.busy = '';
+    }
+  }
+}
