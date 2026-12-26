@@ -17,7 +17,7 @@
 // books, offered beside the adventure's sources); picking one that is not a source yet posts
 // {advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}, answered by
 // applied {clientId: null, doc} then {advgraph: "source-added", requestId, sourceId} or
-// {advgraph: "source-refused", requestId, reason}; "Look it up in your book" posts
+// {advgraph: "source-refused", requestId, reason}; "Look it up in the book" posts
 // {advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}.
 import * as O from "./ops.js";
 import { evaluate, diffIssues } from "./checks.js";
@@ -42,8 +42,8 @@ const SRC_T = {
   en: {
     legend: "Source", help: "The book this card comes from, and where in it (GM only: players never see it).",
     book: "Book", none: "None", ours: "This adventure's sources", theirs: "Your other books (adds it to this adventure's sources)",
-    page: "Page", section: "Section", sectionPh: "Part 1 > The Lamp Room", lookup: "Look it up in your book",
-    lookupHelp: "Shows the passages of your book's index around the page or section.",
+    page: "Page", section: "Section", sectionPh: "Part 1 > The Lamp Room", lookup: "Look it up in the book",
+    lookupHelp: "Shows the book's passages around the page or section if you own the book; otherwise, the reference and where to find it.",
     adding: (t) => `Adding “${t}” to this adventure's sources…`, added: (t) => `“${t}” is now one of this adventure's sources.`,
     notAdded: "Not added", noAnswer: "The page around this one did not answer within 20 seconds. Try again.",
     pickFirst: "Pick the book first.", asked: "Looking it up: the passages show above the adventure.",
@@ -52,7 +52,7 @@ const SRC_T = {
     legend: "Fonte", help: "Il libro da cui viene questa scheda, e dove (solo per il GM: i giocatori non la vedono mai).",
     book: "Libro", none: "Nessuna", ours: "Le fonti di questa avventura", theirs: "I tuoi altri libri (lo aggiunge alle fonti dell'avventura)",
     page: "Pagina", section: "Sezione", sectionPh: "Parte 1 > La sala delle lanterne", lookup: "Cerca nel libro",
-    lookupHelp: "Mostra i passi dell'indice del tuo libro intorno alla pagina o alla sezione.",
+    lookupHelp: "Mostra i passi del libro intorno alla pagina o alla sezione se lo possiedi; altrimenti, il riferimento e dove trovarlo.",
     adding: (t) => `Aggiungo “${t}” alle fonti di questa avventura…`, added: (t) => `“${t}” è ora una delle fonti di questa avventura.`,
     notAdded: "Non aggiunto", noAnswer: "La pagina intorno a questa non ha risposto entro 20 secondi. Riprova.",
     pickFirst: "Scegli prima il libro.", asked: "Cerco: i brani compaiono sopra l'avventura.",

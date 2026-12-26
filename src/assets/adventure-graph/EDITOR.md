@@ -29,8 +29,11 @@ document, `?edit&new` on a blank one. It is opt-in and for the GM only: the play
   string) and `provenance.section` (a heading path, `Part 1 > The Lamp Room`): an `update_node` of
   `provenance`, undone like any other edit; None removes all three. A book that is not a source yet
   is added by the host (`source-add`, below), never by an operation: the adventure's sources are the
-  host's to change. With a host and a source that has a `productId` or a `packId`, **Look it up in
-  your book** asks the host for the passages (`source-lookup`); the host shows them in its own page.
+  host's to change. A host adds a book the GM writes from as a citation (`use: reference`: no text of
+  it in the adventure, so nothing about the adventure's tier changes) unless it knows the text is
+  derived from it (gm-central's platform adventures). With a host and a source that has a `productId` or a `packId`, **Look it up in
+  the book** asks the host for the passages (`source-lookup`); the host shows them in its own page
+  (gm-central: only to a GM who owns the book; anyone else gets the reference and the store page).
   The players' view and Try as a player never show the field. Its labels follow the host's
   language (`books.lang`: `en`, `it`); the rest of the editor stays in English.
 - **Checks, live:** after every edit the issues are recomputed, the Mystery lens's n/3 counts move,
@@ -97,7 +100,7 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "proposal-accept", proposalId, clientId, ops}` | the GM accepts a suggestion: answer it as an edit (`applied` or `refused` with that `clientId`) |
 | `{advgraph: "proposal-dismiss", proposalId}` | the GM dismisses it (also sent, with `replaced: true`, when a new proposal replaces one not yet answered) |
 | `{advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}` | the GM picked one of the host's books that is not a source of the adventure yet, for that node: add it to `adventure.sources`, set the node's `provenance` (`source`, and the page and section if given), then answer `applied` (`clientId: null`) and `source-added`, or `source-refused` |
-| `{advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}` | "Look it up in your book": show the passages of that source's dataset near `query` (the section, else the node's name); nothing is answered to the viewer |
+| `{advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}` | "Look it up in the book": show the passages of that source's dataset near `query` (the section, else the node's name) to a GM who owns the book, and the reference to anyone else; nothing is answered to the viewer |
 
 **Host → viewer**
 

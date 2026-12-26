@@ -1,57 +1,103 @@
 import { Book, GmCentral, GmcError } from './gm-central';
-import { addableBooks, bookSources, bookState, lookupQuery, parseRepo, refusalOf, tierBadge, viewerBooks } from './books';
+import { addableBooks, bookSources, bookState, filterProducts, isNotEditor, listedBooks, lookupQuery, parseProductId, parseRepo, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
 import { ViewerBridge } from './bridge';
 import { BOOKS_EN, BOOKS_IT } from './books-strings';
 import { formatMessage } from '../i18n/format';
 
 const json = (status: number, body: any) => new Response(body === undefined ? '' : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const book = (productId: string, title: string, extra: Partial<Book> = {}): Book =>
-  ({ productId, title, platform: 'drivethrurpg', owned: true, dataset: null, adventures: [], accounts: [], ...extra } as Book);
+  ({ productId, title, platform: 'drivethrurpg', owned: true, index: { state: 'not_indexed' }, adventures: [], accounts: [], ...extra } as Book);
 
-describe('books: states, refusals, repositories', () => {
-  it('reads a book’s index state', () => {
-    expect(bookState({ dataset: null })).toBe('none');
-    expect(bookState({ dataset: { state: 'active' } as any })).toBe('active');
-    expect(bookState({ dataset: { state: 'inactive' } as any })).toBe('inactive');
-    expect(bookState({ dataset: { state: 'refused' } as any })).toBe('refused');
+describe('books: states, refusals, ids, badges', () => {
+  it('reads a book’s index as a GM sees it', () => {
+    expect(bookState({ index: { state: 'indexed' } })).toBe('indexed');
+    expect(bookState({ index: { state: 'unavailable' } })).toBe('unavailable');
+    expect(bookState({ index: { state: 'not_indexed' } })).toBe('not_indexed');
+    expect(bookState({ index: null })).toBe('not_indexed');
+    expect(bookState({})).toBe('not_indexed');
   });
 
-  it('knows gm-central’s refusal codes, and a missing product', () => {
+  it('knows gm-central’s refusal codes, a book not owned and a caller who is no editor', () => {
     expect(refusalOf(new GmcError(409, { detail: { error: 'not_private', detail: 'x is public' } }, 'x is public'))).toBe('not_private');
-    expect(refusalOf(new GmcError(422, { detail: { error: 'not_installed' } }, ''))).toBe('not_installed');
+    expect(refusalOf(new GmcError(422, { detail: { error: 'bad_product' } }, ''))).toBe('bad_product');
+    expect(refusalOf(new GmcError(403, { detail: { error: 'not_owned', missing: ['drivethrurpg:1'], storeUrl: 'https://x' } }, ''))).toBe('not_owned');
     expect(refusalOf(new GmcError(403, { detail: { error: 'access_denied', missing: ['drivethrurpg:1'] } }, ''))).toBe('not_owned');
+    const ed = new GmcError(403, { detail: { error: 'forbidden', detail: "Only the platform's editors index books" } }, '');
+    expect(refusalOf(ed)).toBe('not_editor');
+    expect(isNotEditor(ed)).toBeTrue();
+    expect(isNotEditor(new GmcError(403, { detail: { error: 'forbidden', detail: 'only the owner' } }, ''))).toBeFalse();
     expect(refusalOf(new GmcError(503, { detail: { error: 'no_github_app' } }, ''))).toBe('no_github_app');
     expect(refusalOf(new GmcError(500, { detail: { error: 'boom' } }, ''))).toBe('');
-    expect(refusalOf('not_private')).toBe('not_private');
     expect(refusalOf('whatever')).toBe('');
   });
 
   it('reads a repository however it is pasted', () => {
-    expect(parseRepo('mira/lantern-index')).toBe('mira/lantern-index');
-    expect(parseRepo(' https://github.com/mira/lantern-index.git ')).toBe('mira/lantern-index');
-    expect(parseRepo('https://github.com/mira/lantern-index/tree/main')).toBe('mira/lantern-index');
-    expect(parseRepo('github:mira/lantern-index')).toBe('mira/lantern-index');
-    expect(parseRepo('git@github.com:mira/lantern-index.git')).toBe('mira/lantern-index');
-    for (const bad of ['', 'lantern-index', 'mira/../x', 'a b/c', 'https://gitlab.com/x/y/z/w']) expect(parseRepo(bad)).toBe('');
+    expect(parseRepo('ofm-books/lantern-index')).toBe('ofm-books/lantern-index');
+    expect(parseRepo(' https://github.com/ofm-books/lantern-index.git ')).toBe('ofm-books/lantern-index');
+    expect(parseRepo('https://github.com/ofm-books/lantern-index/tree/main')).toBe('ofm-books/lantern-index');
+    expect(parseRepo('github:ofm-books/lantern-index')).toBe('ofm-books/lantern-index');
+    for (const bad of ['', 'lantern-index', 'mira/../x', 'a b/c']) expect(parseRepo(bad)).toBe('');
   });
 
-  it('names the tier as the badge does', () => {
+  it('reads a product id however it is pasted', () => {
+    expect(parseProductId('drivethrurpg:100201')).toBe('drivethrurpg:100201');
+    expect(parseProductId(' DriveThruRPG:100201 ')).toBe('drivethrurpg:100201');
+    expect(parseProductId('itchio:5')).toBe('itchio:5');
+    expect(parseProductId('https://www.drivethrurpg.com/product/100201/Tome-of-Lost-Lanterns')).toBe('drivethrurpg:100201');
+    expect(parseProductId('https://www.drivethrurpg.com/en/product/100201-tome-of-lost-lanterns')).toBe('drivethrurpg:100201');
+    for (const bad of ['', '100201', 'amazon:1', 'https://example.com/product/1']) expect(parseProductId(bad)).toBe('');
+    expect(storeUrl('drivethrurpg:100201')).toBe('https://www.drivethrurpg.com/product/100201');
+    expect(storeUrl('itchio:5')).toBe('');
+    expect(storeUrl('itchio:5', 'https://maker.itch.io/zine')).toBe('https://maker.itch.io/zine');
+    expect(storeName('dmsguild')).toBe('DMs Guild');
+    expect(storeName(null, 'https://www.drivethrurpg.com/product/1')).toBe('DriveThruRPG');
+    expect(storeName(null, 'https://maker.itch.io/zine')).toBe('itch.io');
+    expect(storeName(null, 'https://example.com/x')).toBe('');
+    expect(storeName(null, 'not a url')).toBe('');
+    expect(formatMessage(BOOKS_EN['bk.on'], { store: 'DriveThruRPG' }, 'en')).toBe('On DriveThruRPG');
+    expect(formatMessage(BOOKS_IT['bk.on'], { store: 'itch.io' }, 'it')).toBe('Su itch.io');
+  });
+
+  it('names the adventure as the badge does', () => {
+    expect(tierBadge({ rights: 'platform', tier: 'entitled' })).toBe('platform');
+    expect(tierBadge({ rights: 'copy', tier: 'entitled' })).toBe('copy');
+    expect(tierBadge({ rights: 'entitled', tier: 'entitled' })).toBe('onPurchase');
+    expect(tierBadge({ rights: 'own', tier: 'private' })).toBe('private');
+    expect(tierBadge({ rights: 'public', tier: 'public' })).toBe('public');
     expect(tierBadge('entitled')).toBe('onPurchase');
-    expect(tierBadge('private')).toBe('private');
-    expect(tierBadge('public')).toBe('public');
     expect(tierBadge(undefined)).toBe('private');
   });
 
-  it('offers the owned books that are not sources yet, and only those to the viewer', () => {
+  it('offers owned books and the catalogue to cite, owned first; the viewer gets the owned ones', () => {
     const books = [book('drivethrurpg:2', 'Tome of Lost Lanterns'), book('drivethrurpg:1', 'Fen Deeps'), book('drivethrurpg:3', 'Gone', { owned: false })];
-    const rec = { sources: [{ id: 'book-fen', productId: 'drivethrurpg:1', licence: 'commercial', title: 'Fen Deeps' }, { id: 'own', platform: 'own', licence: 'open' }] };
-    expect(bookSources(rec as any).map((s) => s.productId)).toEqual(['drivethrurpg:1']);
-    expect(addableBooks(books, rec as any).map((b) => b.productId)).toEqual(['drivethrurpg:2']);
-    expect(addableBooks(books, rec as any, 'fen')).toEqual([]);
-    expect(addableBooks(books, undefined, 'lantern').map((b) => b.title)).toEqual(['Tome of Lost Lanterns']);
+    const rec = { sources: [{ id: 'book-fen', productId: 'drivethrurpg:1', licence: 'commercial', title: 'Fen Deeps', use: 'reference' }, { id: 'own', platform: 'own', licence: 'open' }] };
+    expect(bookSources(rec as any)).toEqual([{ id: 'book-fen', productId: 'drivethrurpg:1', title: 'Fen Deeps', url: undefined, use: 'reference' }]);
+    expect(bookSources({ sources: [{ id: 'x', productId: 'p', licence: 'commercial' }] } as any)[0].use).toBe('derived');
+    const cat = [{ productId: 'drivethrurpg:9', title: 'An Almanac', platform: 'drivethrurpg', owned: false, indexed: true }, { productId: 'drivethrurpg:2', title: 'Tome of Lost Lanterns', platform: 'drivethrurpg', owned: true, indexed: true }];
+    expect(addableBooks(books, rec as any, '', cat).map((b) => [b.productId, b.owned])).toEqual([['drivethrurpg:2', true], ['drivethrurpg:9', false]]);
+    expect(addableBooks(books, rec as any, 'fen', cat)).toEqual([]);
+    expect(addableBooks(books, undefined, 'almanac', cat).map((b) => b.title)).toEqual(['An Almanac']);
     expect(viewerBooks(books)).toEqual([{ productId: 'drivethrurpg:2', title: 'Tome of Lost Lanterns' }, { productId: 'drivethrurpg:1', title: 'Fen Deeps' }]);
     expect(lookupQuery({ section: 'The Vault', name: 'Wax drips' })).toBe('The Vault');
     expect(lookupQuery({ name: 'Wax drips' })).toBe('Wax drips');
+  });
+
+  it('lists hidden products only on demand, never to cite; filters the editors’ catalogue', () => {
+    const books = [book('drivethrurpg:1', 'Tome'), book('drivethrurpg:2', 'Tower STL', { active: false, hiddenReason: '3D model' })];
+    expect(listedBooks(books, false).map((b) => b.productId)).toEqual(['drivethrurpg:1']);
+    expect(listedBooks(books, true).length).toBe(2);
+    expect(addableBooks(books, undefined).map((b) => b.productId)).toEqual(['drivethrurpg:1']);
+    expect(viewerBooks(books).map((b) => b.productId)).toEqual(['drivethrurpg:1']);
+    const rows = [
+      { productId: 'drivethrurpg:1', platform: 'drivethrurpg', active: true },
+      { productId: 'drivethrurpg:2', platform: 'drivethrurpg', active: false },
+      { productId: 'itchio:5', platform: 'itchio', active: true, classification: 'assets' },
+    ];
+    expect(filterProducts(rows, { state: 'inactive' }).map((r) => r.productId)).toEqual(['drivethrurpg:2']);
+    expect(filterProducts(rows, { state: 'active', store: 'itchio' }).map((r) => r.productId)).toEqual(['itchio:5']);
+    expect(filterProducts(rows, { classification: 'assets' }).map((r) => r.productId)).toEqual(['itchio:5']);
+    expect(filterProducts(rows, {}).length).toBe(3);
+    expect(refusalOf(new GmcError(422, { detail: { error: 'inactive' } }, ''))).toBe('inactive');
   });
 
   it('has every word in English and Italian, with the same placeholders', () => {
@@ -59,41 +105,74 @@ describe('books: states, refusals, repositories', () => {
     const ph = (s: string) => (s.match(/\{(\w+)/g) || []).sort().join();
     for (const k of Object.keys(BOOKS_EN)) {
       expect(ph(BOOKS_IT[k])).withContext(k).toBe(ph(BOOKS_EN[k]));
-      expect(() => formatMessage(BOOKS_EN[k], { repo: 'r', packs: 'p', title: 't', when: 'w', query: 'q', book: 'b', page: '1' }, 'en')).not.toThrow();
+      expect(() => formatMessage(BOOKS_EN[k], { repo: 'r', packs: 'p', title: 't', when: 'w', query: 'q', book: 'b', page: '1', by: 'e', n: 2, what: 'x', store: 's', reason: 'r' }, 'en')).not.toThrow();
     }
-    expect(BOOKS_EN['bk.rule']).toContain('private repository');
-    expect(BOOKS_IT['bk.rule']).toContain('repository privato');
+    expect(BOOKS_EN['ed.rule']).toContain('private repository');
+    expect(BOOKS_IT['ed.rule']).toContain('repository privato');
+    expect(BOOKS_EN['src.tierHelp.copy']).toBe('Your version of a platform adventure: for your tables only. You can change it as you like; you can’t sell or publish it.');
+    expect(BOOKS_EN['lk.notOwned']).toBe('You don’t own this book: its passages aren’t shown.');
   });
 });
 
-describe('gm-central client: books', () => {
-  it('links, unlinks, lists packs, makes an adventure from a book and changes sources', async () => {
+describe('gm-central client: books and the editors', () => {
+  it('reads books, the catalogue, cites, clones, and calls the editorial API', async () => {
     const seen: { url: string; method: string; body: any }[] = [];
     const g = new GmCentral(() => 'x', () => ({}), async (url, init) => {
       seen.push({ url, method: String(init?.method), body: init?.body ? JSON.parse(String(init.body)) : undefined });
       return json(200, {});
     });
-    await g.books(true);
-    await g.datasetPacks('drivethrurpg:1', 'mira/idx', 'main');
-    await g.linkBook('drivethrurpg:1', { repo: 'mira/idx', ref: '', packIds: ['p1'] });
-    await g.unlinkBook('drivethrurpg:1');
-    await g.createFromBook('drivethrurpg:1', 'A night', 'it');
+    await g.books();
+    await g.catalogue('lantern');
     await g.putSource('adv 1', 'drivethrurpg:1');
+    await g.putSource('adv 1', 'drivethrurpg:77', 'A zine');
     await g.removeSource('adv 1', 'drivethrurpg:1');
+    await g.clone('the-lamp-room', 'Our lamp room', 'it');
+    await g.patch('adv 1', { sharing: 'verified-owners' });
     await g.lore('the vault', { productId: 'drivethrurpg:1' });
+    await g.edProducts('tome');
+    await g.edProduct('drivethrurpg:1', true);
+    await g.edRegister('drivethrurpg:1', { title: 'Tome' });
+    await g.edPacks('drivethrurpg:1', 'ofm-books/idx', 'main');
+    await g.edLink('drivethrurpg:1', { repo: 'ofm-books/idx', ref: '', packIds: ['p1'] });
+    await g.edUnlink('drivethrurpg:1');
+    await g.edAdventures('drivethrurpg:1');
+    await g.edCreate('drivethrurpg:1', 'The lamp room', 'en');
+    await g.edSetActive('drivethrurpg:2', false, '3D model');
+    await g.edRules();
+    await g.edPutRule({ platform: 'itchio', classification: 'assets', reason: 'asset pack' });
+    await g.edPutRule({ platform: 'itchio', classification: 'assets', enabled: false }, 'itchio-assets');
+    await g.edDeleteRule('itchio-assets');
     expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
-      'GET x/me/books?recheck=true',
-      'GET x/me/books/drivethrurpg%3A1/dataset/packs?repo=mira%2Fidx&ref=main',
-      'PUT x/me/books/drivethrurpg%3A1/dataset',
-      'DELETE x/me/books/drivethrurpg%3A1/dataset',
-      'POST x/adventures',
+      'GET x/me/books',
+      'GET x/catalogue/products?q=lantern',
       'PUT x/adventures/adv%201/sources/drivethrurpg%3A1',
+      'PUT x/adventures/adv%201/sources/drivethrurpg%3A77',
       'DELETE x/adventures/adv%201/sources/drivethrurpg%3A1',
+      'POST x/adventures',
+      'PATCH x/adventures/adv%201',
       'POST x/lore/search',
+      'GET x/editorial/products?q=tome',
+      'GET x/editorial/products/drivethrurpg%3A1?recheck=true',
+      'PUT x/editorial/products/drivethrurpg%3A1',
+      'GET x/editorial/products/drivethrurpg%3A1/dataset/packs?repo=ofm-books%2Fidx&ref=main',
+      'PUT x/editorial/products/drivethrurpg%3A1/dataset',
+      'DELETE x/editorial/products/drivethrurpg%3A1/dataset',
+      'GET x/editorial/adventures?productId=drivethrurpg%3A1',
+      'POST x/editorial/adventures',
+      'PATCH x/editorial/products/drivethrurpg%3A2',
+      'GET x/editorial/rules',
+      'POST x/editorial/rules',
+      'PUT x/editorial/rules/itchio-assets',
+      'DELETE x/editorial/rules/itchio-assets',
     ]);
-    expect(seen[2].body).toEqual({ repo: 'mira/idx', packIds: ['p1'] });
-    expect(seen[4].body).toEqual({ from: 'book', productId: 'drivethrurpg:1', title: 'A night', lang: 'it' });
+    expect(seen[16].body).toEqual({ active: false, reason: '3D model' });
+    expect(seen[2].body).toBeUndefined();
+    expect(seen[3].body).toEqual({ title: 'A zine' });
+    expect(seen[5].body).toEqual({ from: 'preset', presetId: 'the-lamp-room', title: 'Our lamp room', lang: 'it' });
+    expect(seen[6].body).toEqual({ sharing: 'verified-owners' });
     expect(seen[7].body).toEqual({ query: 'the vault', k: 5, productId: 'drivethrurpg:1' });
+    expect(seen[12].body).toEqual({ repo: 'ofm-books/idx', packIds: ['p1'] });
+    expect(seen[15].body).toEqual({ productId: 'drivethrurpg:1', title: 'The lamp room', lang: 'en' });
   });
 });
 
@@ -133,7 +212,7 @@ describe('the viewer bridge: sources and lookups', () => {
     await r2.b.fetchDoc();
     await r2.b.handle({ advgraph: 'source-add', requestId: 'q3', productId: 'drivethrurpg:2', nodeId: 'n1' });
     expect(r2.calls[1]).toBe('edit [{"op":"update_node","id":"n1","set":{"provenance":{"source":"book-tome"}}}]');
-    expect(r.record.tier).toBe('entitled');
+    expect(r.record.sources[0].productId).toBe('drivethrurpg:2');
     expect(r.posted.map((m) => m.advgraph)).toEqual(['applied', 'source-added']);
     expect(r.posted[0].clientId).toBeNull();
     expect(r.posted[1]).toEqual({ advgraph: 'source-added', requestId: 'q1', sourceId: 'book-tome', productId: 'drivethrurpg:2' });
@@ -161,5 +240,15 @@ describe('the viewer bridge: sources and lookups', () => {
     await none.b.handle({ advgraph: 'source-lookup', nodeId: 'n1', sourceId: 's' });
     expect(none.lookup.state).toBe('error');
     expect(none.lookup.error).toBe('lk.noIndex');
+  });
+
+  it('shows the reference and the store page, not the passages, to a GM who does not own the book', async () => {
+    const r = rig({ lore: async () => { throw new GmcError(403, { detail: { error: 'not_owned', reason: 'You don’t own this book', missing: ['drivethrurpg:2'], storeUrl: 'https://www.drivethrurpg.com/product/2' } }, ''); } });
+    await r.b.fetchDoc();
+    r.b.doc.adventure.sources = [{ id: 'book-tome', productId: 'drivethrurpg:2', title: 'Tome', licence: 'commercial', use: 'reference' }];
+    r.b.doc.nodes[0].provenance = { source: 'book-tome', pageLabel: '42', section: 'The Vault' };
+    await r.b.handle({ advgraph: 'source-lookup', nodeId: 'n1', sourceId: 'book-tome' });
+    expect(r.lookup).toEqual(jasmine.objectContaining({ state: 'error', notOwned: true, error: 'lk.notOwned', book: 'Tome', pageLabel: '42', section: 'The Vault', storeUrl: 'https://www.drivethrurpg.com/product/2' }));
+    expect(r.lookup.passages).toBeUndefined();
   });
 });

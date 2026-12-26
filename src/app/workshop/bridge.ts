@@ -11,13 +11,15 @@
  *   proposal-accept {proposalId, clientId} → …/ai-proposals/{id}/accept, answered like an edit
  *   proposal-dismiss {proposalId}       → …/ai-proposals/{id}/dismiss
  *   source-add {requestId, productId, nodeId, pageLabel?, section?}
- *                                        → PUT /adventures/{id}/sources/{productId} (the GM's book
- *                                          becomes a source), then the node's provenance as an edit,
+ *                                        → PUT /adventures/{id}/sources/{productId} (the book is
+ *                                          cited: a reference), then the node's provenance as an edit,
  *                                          then applied {clientId: null, doc} and source-added
  *                                          {requestId, sourceId}; or source-refused {requestId, reason}
  *   source-lookup {nodeId, sourceId, productId?, query, section?, pageLabel?}
  *                                        → POST /lore/search {query, productId}: the passages of the
- *                                          GM's own copy, shown by the host (no model reads them)
+ *                                          book, shown by the host (no model reads them), only to a
+ *                                          GM who owns it; anyone else sees the reference and the
+ *                                          store page
  *
  * and, the other way, books {books: [{productId, title}], lang} (the GM's books, for the viewer's
  * Source field) whenever the viewer is ready or the library changes.
@@ -25,7 +27,7 @@
  * Plain TypeScript (no Angular): the logic tests drive it with a fake gm-central.
  */
 import { AdventureRecord, GmCentral, GmcError, Issue, Passage, Proposal } from './gm-central';
-import { lookupQuery } from './books';
+import { lookupQuery, storeUrl } from './books';
 
 /** Proposals made from the workshop are filed under this session id (gm-central keeps it as a label). */
 export const PREP_SESSION = 'prep';
@@ -62,8 +64,14 @@ export interface Lookup {
   productId?: string;
   book?: string;
   nodeId?: string;
+  /** Where in the book the card says it is. */
+  pageLabel?: string;
+  section?: string;
   passages?: Passage[];
   error?: string;
+  /** The GM does not own the book: the reference only, and where to buy it. */
+  notOwned?: boolean;
+  storeUrl?: string;
 }
 
 type Gmc = Pick<GmCentral, 'edit' | 'render' | 'propose' | 'accept' | 'dismiss'> & Partial<Pick<GmCentral, 'putSource' | 'lore'>>;
@@ -134,7 +142,7 @@ export class ViewerBridge {
   }
 
   /** A node's source, looked up in the GM's own copy: the passages go to the host, never to a model. */
-  async lookup(m: { nodeId?: string; sourceId?: string; productId?: string; query?: string; section?: string; name?: string }): Promise<void> {
+  async lookup(m: { nodeId?: string; sourceId?: string; productId?: string; query?: string; section?: string; pageLabel?: string; name?: string }): Promise<void> {
     if (!this.gmc.lore) return;
     const srcs: any[] = this.doc?.adventure?.sources || [];
     const src = srcs.find((x) => x.id === m.sourceId) || srcs.find((x) => m.productId && x.productId === m.productId);
@@ -142,7 +150,11 @@ export class ViewerBridge {
     const node = (this.doc?.nodes || []).find((n: any) => n.id === m.nodeId);
     const name = node ? (Object.values(node.name || {})[0] as string) : '';
     const query = lookupQuery({ query: m.query, section: m.section, name });
-    const base: Lookup = { state: 'asking', query, productId, book: src?.title || productId, nodeId: m.nodeId };
+    const prov = node?.provenance || {};
+    const base: Lookup = {
+      state: 'asking', query, productId, book: src?.title || productId, nodeId: m.nodeId,
+      pageLabel: m.pageLabel || prov.pageLabel || undefined, section: m.section || prov.section || undefined,
+    };
     if (!query || !productId) { this.host.onLookup?.({ ...base, state: 'error', error: this.host.t('lk.noIndex') }); return; }
     this.host.onLookup?.(base);
     try {
@@ -150,6 +162,11 @@ export class ViewerBridge {
       this.host.onLookup?.({ ...base, state: 'done', passages: passages || [] });
     } catch (e: any) {
       const err = e instanceof GmcError ? e : null;
+      if (err && err.status === 403 && err.detail?.error === 'not_owned') {
+        const url = storeUrl(productId, err.detail?.storeUrl || src?.url);
+        this.host.onLookup?.({ ...base, state: 'error', notOwned: true, storeUrl: url || undefined, error: this.host.t('lk.notOwned') });
+        return;
+      }
       this.host.onLookup?.({ ...base, state: 'error', error: err && err.status === 403 ? this.host.t('lk.noIndex') : err ? (err.status === 0 ? this.host.t('ws.refusedOffline') : err.message) : String(e) });
     }
   }

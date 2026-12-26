@@ -1,0 +1,217 @@
+<div class="page page-narrow ed-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'ed.eyebrow' | t }}</span>
+      <h1>{{ 'ed.title' | t }}</h1>
+      <p class="lede" *ngIf="!forbidden">{{ 'ed.lede' | t }}</p>
+    </div>
+  </header>
+
+  <div class="state" *ngIf="!enabled">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <h2>{{ 'gmc.offTitle' | t }}</h2>
+    <p>{{ 'gmc.offText' | t }}</p>
+  </div>
+
+  <div class="state" *ngIf="forbidden" role="alert" data-forbidden>
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <h2>{{ 'ed.forbiddenTitle' | t }}</h2>
+    <p>{{ 'ed.forbiddenText' | t }}</p>
+    <div class="state-actions"><a mat-flat-button color="primary" routerLink="/adventures"><mat-icon>edit_note</mat-icon> {{ 'ed.toAdventures' | t }}</a></div>
+  </div>
+
+  <ng-container *ngIf="enabled && !forbidden">
+    <p class="notice" [class.error]="notice.tone === 'error'" *ngIf="notice as notice" [attr.role]="notice.tone === 'error' ? 'alert' : 'status'" data-notice>
+      <mat-icon aria-hidden="true">{{ notice.tone === 'ok' ? 'check_circle' : 'report' }}</mat-icon><span>{{ notice.text }}</span>
+    </p>
+    <div class="state error" *ngIf="error" role="alert">
+      <mat-icon aria-hidden="true">report</mat-icon>
+      <h2>{{ 'state.errorTitle' | t }}</h2>
+      <p>{{ error }}</p>
+    </div>
+
+    <!-- the catalogue -->
+    <ng-container *ngIf="!productId">
+      <section class="section" aria-labelledby="ed-find">
+        <div class="section-head"><h2 id="ed-find">{{ 'ed.search' | t }}</h2></div>
+        <p class="hint">{{ 'ed.listHelp' | t }}</p>
+        <div class="lib-add-row">
+          <label class="wk-field"><span>{{ 'ed.search' | t }}</span>
+            <input type="search" name="q" [(ngModel)]="q" (ngModelChange)="searchSoon()" [placeholder]="'ed.searchPlaceholder' | t" autocomplete="off" data-ed-search></label>
+        </div>
+        <form class="lib-add-row ed-byid" (ngSubmit)="goById()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'ed.byId' | t }}</span>
+            <input name="byid" [(ngModel)]="byId" [placeholder]="'ed.byIdPlaceholder' | t" spellcheck="false" autocapitalize="off" data-ed-byid></label>
+          <button mat-stroked-button type="submit" [disabled]="!byId.trim()" data-ed-open><mat-icon>open_in_browser</mat-icon> {{ 'ed.open' | t }}</button>
+        </form>
+        <p class="notice error" *ngIf="byIdError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ byIdError }}</span></p>
+        <div class="ed-filters" *ngIf="products?.length" data-ed-filters>
+          <label class="wk-field"><span>{{ 'ed.fState' | t }}</span>
+            <select name="fstate" [(ngModel)]="filter.state"><option value="">{{ 'ed.fAll' | t }}</option><option value="active">{{ 'ed.fActive' | t }}</option><option value="inactive">{{ 'ed.fInactive' | t }}</option></select></label>
+          <label class="wk-field"><span>{{ 'ed.fStore' | t }}</span>
+            <select name="fstore" [(ngModel)]="filter.store"><option value="">{{ 'ed.fAll' | t }}</option><option value="drivethrurpg">DriveThruRPG</option><option value="itchio">itch.io</option></select></label>
+          <label class="wk-field" *ngIf="classifications.length"><span>{{ 'ed.fClass' | t }}</span>
+            <select name="fclass" [(ngModel)]="filter.classification"><option value="">{{ 'ed.fAll' | t }}</option><option *ngFor="let c of classifications" [value]="c">{{ c }}</option></select></label>
+        </div>
+        <p class="loading" *ngIf="products === null" role="status">{{ 'state.loading' | t }}</p>
+        <p class="wk-empty" *ngIf="products && !shown.length">{{ 'ed.none' | t }}</p>
+        <form class="ed-bulk" *ngIf="shown.length" (ngSubmit)="bulk(false)" autocomplete="off" data-ed-bulk>
+          <label class="wk-field"><span>{{ 'ed.bulkLabel' | t: { n: shown.length } }}</span>
+            <input name="bulkreason" [(ngModel)]="bulkReason" maxlength="120" [placeholder]="'ed.reasonPlaceholder' | t"></label>
+          <button mat-stroked-button type="submit" [disabled]="!bulkReason.trim() || !!busy"><mat-icon>visibility_off</mat-icon> {{ 'ed.bulkHide' | t: { n: shown.length } }}</button>
+          <button mat-button type="button" (click)="bulk(true)" [disabled]="!!busy">{{ 'ed.bulkShow' | t }}</button>
+        </form>
+        <ul class="rows lib-products" *ngIf="shown.length">
+          <li class="row lib-book" *ngFor="let p of shown" [attr.data-ed-product]="p.productId" [class.lib-book-hidden]="p.active === false">
+            <div class="row-main">
+              <mat-icon aria-hidden="true">{{ p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
+              <div>
+                <a class="row-title" [routerLink]="['/editorial', p.productId]">{{ title(p) }}</a>
+                <div class="row-sub"><code>{{ p.productId }}</code>
+                  · {{ (p.registered ? 'ed.inCatalogue' : 'ed.notInCatalogue') | t }}<ng-container *ngIf="p.owned"> · {{ 'ed.inLibrary' | t }}</ng-container>
+                  <ng-container *ngIf="p.adventureCount"> · {{ 'ed.advCount' | t: { n: p.adventureCount } }}</ng-container></div>
+                <p class="lib-hidden-why" *ngIf="p.active === false"><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: p.hiddenReason || '' } }}</p>
+                <span class="wk-chip" [class.ok]="p.index?.state === 'active'" [class.bad]="p.index?.state === 'refused'">
+                  <mat-icon aria-hidden="true">{{ p.index ? (p.index.state === 'active' ? 'check_circle' : 'block') : 'radio_button_unchecked' }}</mat-icon>
+                  {{ p.index ? ('ed.index.' + p.index.state | t) : ('ed.indexNone' | t) }}</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-rules" *ngIf="rules" data-ed-rules>
+        <h3 id="ed-rules">{{ 'ed.rulesTitle' | t }}</h3>
+        <p class="hint">{{ 'ed.rulesHelp' | t }}</p>
+        <ul class="rows" *ngIf="rules.rules.length; else noRules">
+          <li class="row" *ngFor="let r of rules.rules" [attr.data-ed-rule]="r.id">
+            <label class="ed-check"><input type="checkbox" [checked]="r.enabled" (change)="toggleRule(r, $any($event.target).checked)" [disabled]="!!busy">
+              <span>{{ 'ed.ruleText' | t: { store: r.platform === 'itchio' ? 'itch.io' : 'DriveThruRPG', what: r.classification } }} <small class="hint">· {{ r.reason }}</small></span></label>
+            <button mat-button type="button" class="wk-danger" (click)="removeRule(r.id)" [disabled]="!!busy">{{ 'src.remove' | t }}</button>
+          </li>
+        </ul>
+        <ng-template #noRules><p class="wk-empty">{{ 'ed.rulesNone' | t }}</p></ng-template>
+        <form class="lib-add-row ed-byid" (ngSubmit)="addRule()" autocomplete="off" data-ed-rule-form>
+          <label class="wk-field"><span>{{ 'ed.fStore' | t }}</span>
+            <select name="rplat" [(ngModel)]="ruleNew.platform"><option value="itchio">itch.io</option><option value="drivethrurpg">DriveThruRPG</option></select></label>
+          <label class="wk-field"><span>{{ 'ed.fClass' | t }}</span>
+            <input name="rclass" [(ngModel)]="ruleNew.classification" [attr.list]="'ed-classes-' + ruleNew.platform" spellcheck="false" autocapitalize="off"></label>
+          <datalist id="ed-classes-itchio"><option *ngFor="let c of ruleChoices('itchio')" [value]="c"></option></datalist>
+          <datalist id="ed-classes-drivethrurpg"><option *ngFor="let c of ruleChoices('drivethrurpg')" [value]="c"></option></datalist>
+          <label class="wk-field"><span>{{ 'ed.reasonLabel' | t }}</span>
+            <input name="rreason" [(ngModel)]="ruleNew.reason" maxlength="120" [placeholder]="'ed.reasonPlaceholder' | t"></label>
+          <button mat-stroked-button type="submit" [disabled]="!ruleNew.classification.trim() || !!busy"><mat-icon>rule</mat-icon> {{ 'ed.ruleAdd' | t }}</button>
+        </form>
+        <p class="hint">{{ 'ed.rulesDrpg' | t }}</p>
+      </section>
+    </ng-container>
+
+    <!-- one product -->
+    <ng-container *ngIf="productId && detail as d">
+      <p><a routerLink="/editorial" class="wk-back"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ 'ed.back' | t }}</a></p>
+      <h2 class="ed-product-title" data-ed-title>{{ title(d) }}</h2>
+      <p class="row-sub"><code>{{ d.productId }}</code><ng-container *ngIf="d.owned"> · {{ 'ed.inLibrary' | t }}</ng-container>
+        <ng-container *ngIf="store(d)"> · <a [href]="store(d)" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(d) }}</a></ng-container></p>
+
+      <section class="section card ed-block" aria-labelledby="ed-cat">
+        <h3 id="ed-cat">{{ 'ed.catalogueTitle' | t }}</h3>
+        <p class="hint">{{ 'ed.catalogueHelp' | t }}</p>
+        <form class="lib-add-row" (ngSubmit)="register()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'ed.titleLabel' | t }}</span>
+            <input name="title" [(ngModel)]="regTitle" maxlength="200" data-ed-regtitle></label>
+          <label class="wk-field" *ngIf="d.platform === 'itchio'"><span>{{ 'ed.urlLabel' | t }}</span>
+            <input name="url" [(ngModel)]="regUrl" placeholder="https://…" spellcheck="false" autocapitalize="off"></label>
+          <button mat-stroked-button type="submit" [disabled]="!regTitle.trim() || !!busy" data-ed-register><mat-icon>save</mat-icon> {{ 'ed.register' | t }}</button>
+        </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-vis" data-ed-visibility>
+        <h3 id="ed-vis">{{ 'ed.visTitle' | t }}</h3>
+        <p class="hint">{{ 'ed.visHelp' | t }}</p>
+        <ng-container *ngIf="d.active !== false; else isHidden">
+          <form class="lib-add-row ed-byid" (ngSubmit)="setActive(false)" autocomplete="off">
+            <label class="wk-field"><span>{{ 'ed.reasonLabel' | t }}</span>
+              <input name="hidereason" [(ngModel)]="hideReason" maxlength="120" [placeholder]="'ed.reasonPlaceholder' | t" data-ed-hide-reason></label>
+            <button mat-stroked-button type="submit" [disabled]="!hideReason.trim() || !!busy" data-ed-hide><mat-icon>visibility_off</mat-icon> {{ 'ed.hide' | t }}</button>
+          </form>
+        </ng-container>
+        <ng-template #isHidden>
+          <p class="lib-hidden-why" data-ed-hidden><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: d.hiddenReason || '' } }}</p>
+          <button mat-stroked-button type="button" (click)="setActive(true)" [disabled]="!!busy" data-ed-show><mat-icon>visibility</mat-icon> {{ 'ed.show' | t }}</button>
+        </ng-template>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-ix" data-ed-index>
+        <h3 id="ed-ix">{{ 'ed.indexTitle' | t }}</h3>
+        <p class="hint">{{ 'ed.indexHelp' | t }}</p>
+        <p class="notice warn lib-rule" role="note"><mat-icon aria-hidden="true">lock</mat-icon><span><b>{{ 'ed.rule' | t }}</b></span></p>
+        <p class="hint" *ngIf="d.github && !d.github.configured">{{ 'bk.err.no_github_app' | t }}</p>
+        <div class="lib-index-state" *ngIf="d.index as ix; else notIndexed" [attr.data-index-state]="ix.state">
+          <span class="wk-chip" [class.ok]="ix.state === 'active'" [class.bad]="ix.state === 'refused'">
+            <mat-icon aria-hidden="true">{{ ix.state === 'active' ? 'check_circle' : 'block' }}</mat-icon>{{ 'ed.index.' + ix.state | t }}</span>
+          <span class="lib-index-where">{{ 'ed.indexedIn' | t: { repo: ix.repo + (ix.ref ? '@' + ix.ref : ''), packs: packsText(ix) } }}</span>
+          <span class="lib-index-where" *ngIf="ix.indexedBy">{{ 'ed.indexedBy' | t: { by: ix.indexedBy, when: (ix.indexedAt | ldate: 'datetime') } }}<ng-container *ngIf="ix.checkedAt"> · {{ 'ed.checked' | t: { when: (ix.checkedAt | ldate: 'datetime') } }}</ng-container></span>
+          <span class="lib-index-why" *ngIf="ix.state === 'refused'" role="note">{{ ix.reason ? ('bk.err.' + ix.reason | t) : ix.detail }}</span>
+          <button type="button" class="wk-link" (click)="open(d.productId, true)" [disabled]="!!busy">{{ 'ed.recheck' | t }}</button>
+        </div>
+        <ng-template #notIndexed><p class="wk-empty">{{ 'ed.indexNone' | t }}</p></ng-template>
+        <div class="wk-row" *ngIf="!form">
+          <button mat-flat-button color="primary" type="button" (click)="openForm()" [disabled]="!!busy || (d.github && !d.github.configured)" data-ed-link-open>
+            <mat-icon>link</mat-icon> {{ (d.index ? 'ed.replace' : 'ed.link') | t }}</button>
+          <button mat-button type="button" class="wk-danger" *ngIf="d.index" (click)="unlink()" [disabled]="!!busy" data-ed-unlink>{{ 'ed.remove' | t }}</button>
+        </div>
+        <form class="lib-index-step" *ngIf="form as f" (ngSubmit)="f.packs ? link() : findPacks()" autocomplete="off" data-ed-form>
+          <p class="hint">{{ 'ed.appHelp' | t }}</p>
+          <div class="lib-add-row">
+            <label class="wk-field"><span>{{ 'ed.repoLabel' | t }}</span>
+              <input name="repo" [(ngModel)]="f.repo" (ngModelChange)="f.packs = null; f.error = ''" [placeholder]="'ed.repoPlaceholder' | t" spellcheck="false" autocapitalize="off" data-ed-repo></label>
+            <label class="wk-field"><span>{{ 'ed.refLabel' | t }}</span>
+              <input name="ref" [(ngModel)]="f.ref" (ngModelChange)="f.packs = null" [placeholder]="'ed.refPlaceholder' | t" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <button mat-stroked-button type="button" (click)="findPacks()" [disabled]="!f.repo.trim() || !!busy" data-ed-find>
+            <mat-icon>travel_explore</mat-icon> {{ busy === 'packs' ? ('ed.finding' | t) : ('ed.findPacks' | t) }}</button>
+          <p class="notice error" *ngIf="f.error" role="alert" data-ed-error><mat-icon aria-hidden="true">report</mat-icon><span>{{ f.error }}</span></p>
+          <fieldset class="wk-pick" *ngIf="f.packs" data-ed-packs>
+            <p class="lib-ok"><mat-icon aria-hidden="true">lock</mat-icon>{{ 'ed.privateOk' | t }}</p>
+            <legend><b>{{ 'ed.packsLabel' | t }}</b></legend>
+            <small class="hint">{{ 'ed.packsHelp' | t }}</small>
+            <label *ngFor="let pk of f.packs" [class.on]="f.chosen.has(pk.id)">
+              <input type="checkbox" [checked]="f.chosen.has(pk.id)" (change)="togglePack(pk.id, $any($event.target).checked)" [attr.data-pack]="pk.id">
+              <span>{{ pk.title || pk.id }}</span>
+            </label>
+          </fieldset>
+          <div class="wk-row">
+            <button mat-flat-button color="primary" type="submit" *ngIf="f.packs" [disabled]="!f.chosen.size || !!busy" data-ed-save>
+              <mat-icon>link</mat-icon> {{ busy === 'link' ? ('ed.linking' | t) : ('ed.linkIt' | t) }}</button>
+            <button mat-button type="button" (click)="form = null">{{ 'action.cancel' | t }}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-adv" data-ed-adventures>
+        <h3 id="ed-adv">{{ 'ed.adventures' | t }}</h3>
+        <p class="hint">{{ 'ed.createHelp' | t }}</p>
+        <ul class="rows" *ngIf="d.adventures.length; else noAdv">
+          <li class="row" *ngFor="let a of d.adventures"><div class="row-main"><mat-icon aria-hidden="true">auto_stories</mat-icon>
+            <a class="row-title" [routerLink]="['/adventures', a.id]" [attr.data-ed-adventure]="a.id">{{ a.title }}</a></div></li>
+        </ul>
+        <ng-template #noAdv><p class="wk-empty">{{ 'ed.adventuresNone' | t }}</p></ng-template>
+        <p class="hint" *ngIf="!d.registered">{{ 'ed.createNeedsCatalogue' | t }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="createAdventure()" [disabled]="!!busy || !d.registered" data-ed-create>
+          <mat-icon>auto_stories</mat-icon> {{ busy === 'create' ? ('ed.creating' | t) : ('ed.create' | t) }}</button>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-audit" data-ed-audit>
+        <h3 id="ed-audit">{{ 'ed.audit' | t }}</h3>
+        <p class="wk-empty" *ngIf="!d.audit.length">{{ 'ed.auditNone' | t }}</p>
+        <ol class="ed-audit" *ngIf="d.audit.length">
+          <li *ngFor="let e of d.audit">
+            <b>{{ e.at | ldate: 'datetime' }}</b> · {{ e.by }} {{ actionText(e) }}
+            <small *ngIf="brief(e.value)">{{ 'ed.now' | t: { what: brief(e.value) } }}</small>
+            <small *ngIf="brief(e.previous)">{{ 'ed.was' | t: { what: brief(e.previous) } }}</small>
+          </li>
+        </ol>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

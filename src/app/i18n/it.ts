@@ -23,6 +23,7 @@ export const IT: Record<string, string> = {
   'title.adventures': 'Avventure',
   'title.workshop': 'Laboratorio',
   'title.playersView': 'Vista dei giocatori',
+  'title.editorial': 'Redazione',
   'title.library': 'Libreria',
   'title.editor': 'Editor della scheda',
   'title.notFound': 'Pagina non trovata',

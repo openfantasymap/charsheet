@@ -14,10 +14,10 @@ import { has } from '../i18n/i18n';
 import { ThemeService } from '../theme.service';
 import { AotmService } from '../aotm.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { AdventureRecord, AiSettings, Book, Issue, Proposal } from './gm-central';
+import { AdventureRecord, AiSettings, Book, CatalogueProduct, Issue, Proposal } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { asPlayersDoc, countIssues, Lookup, SaveState, ViewerBridge, viewerSrc } from './bridge';
-import { addableBooks, bookSources, tierBadge, viewerBooks } from './books';
+import { addableBooks, bookSources, Citable, parseProductId, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
 import './books-strings';
 import { AttachDialog } from './attach.dialog';
 import { AiSettingsComponent } from './ai-settings.component';
@@ -71,6 +71,14 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   books: Book[] = [];
   booksError = '';
   bookQuery = '';
+  /** The platform's catalogue matching `bookQuery` (titles only), to cite a book one does not own. */
+  catalogue: CatalogueProduct[] = [];
+  /** A product cited by its id (typed or pasted), and its title when nobody knows it. */
+  citeId = '';
+  citeTitle = '';
+  citeError = '';
+  cloning = false;
+  private catalogueTimer: any;
   sourceBusy = '';
   sourceNote: { tone: 'ok' | 'error'; text: string } | null = null;
   /** The last passage lookup (a node's source, from the viewer). */
@@ -242,12 +250,22 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     }
   }
 
-  // --------------------------------------------------------------- sources (the GM's books)
-  get tier() { return tierBadge(this.record?.tier); }
+  // --------------------------------------------------------------- sources (books cited, or drawn from)
+  get tier() { return tierBadge(this.record); }
   get sources() { return bookSources(this.record); }
-  get canEditSources() { return !!this.record?.mine && !this.readOnly; }
-  get addable() { return addableBooks(this.books, this.record, this.bookQuery); }
-  indexed(productId: string) { return this.books.find((b) => b.productId === productId)?.dataset?.state === 'active'; }
+  /** The owner changes the sources (an editor on a platform adventure too: readOnly says so). */
+  get canEditSources() { return !this.readOnly && (!!this.record?.mine || !!this.record?.platform); }
+  get addable(): Citable[] { return addableBooks(this.books, this.record, this.bookQuery, this.catalogue); }
+  owns(productId: string) { return this.books.some((b) => b.owned && b.productId === productId); }
+  indexed(productId: string) { return this.books.find((b) => b.productId === productId)?.index?.state === 'indexed'; }
+  store(s: { productId: string; url?: string | null; storeUrl?: string | null }) { return storeUrl(s.productId, s.storeUrl || s.url); }
+  /** “On DriveThruRPG”, “Su itch.io”, else “Store page”. */
+  storeLabel(url?: string | null) { const n = storeName(null, url); return n ? this.i18n.t('bk.on', { store: n }) : this.i18n.t('bk.store'); }
+  /** A copy of a platform adventure (or other content drawn from a book) the owner may share with the book's owners. */
+  get canShare() { return !!this.record?.mine && this.record?.tier === 'entitled' && !this.record?.platform; }
+  get shared() { return this.record?.sharing === 'verified-owners'; }
+  /** A platform adventure the GM can open: they may make their own version of it. */
+  get canClone() { return !!this.record?.platform && !!this.record?.readOnly && !this.playersView; }
 
   async loadBooks() {
     try {
@@ -257,6 +275,16 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       this.booksError = problem(e);
     }
     this.postBooks();
+  }
+
+  /** The platform's catalogue for the words typed (a short wait between keys). */
+  findBooks() {
+    clearTimeout(this.catalogueTimer);
+    const q = this.bookQuery.trim();
+    if (q.length < 2) { this.catalogue = []; return; }
+    this.catalogueTimer = setTimeout(async () => {
+      try { this.catalogue = (await this.gmc.catalogue(q)).products || []; } catch { this.catalogue = []; }
+    }, 250);
   }
 
   /** The viewer's Source field offers the books the GM holds (labels in the app's language). */
@@ -272,20 +300,31 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     } catch { /* the next edit brings it */ }
   }
 
-  async addSource(b: Book) {
+  async addSource(b: { productId: string; title?: string }, title?: string) {
     if (!this.record) return;
     this.sourceBusy = b.productId;
     this.sourceNote = null;
     try {
-      this.record = await this.gmc.putSource(this.id, b.productId);
+      this.record = await this.gmc.putSource(this.id, b.productId, title);
       this.bookQuery = '';
-      this.sourceNote = { tone: 'ok', text: this.i18n.t('src.added', { title: b.title || b.productId }) };
+      this.catalogue = [];
+      const s = (this.record.sources || []).find((x) => x.productId === b.productId);
+      this.sourceNote = { tone: 'ok', text: this.i18n.t('src.added', { title: s?.title || b.title || b.productId }) };
       await this.refreshDoc();
     } catch (e) {
-      this.sourceNote = { tone: 'error', text: problem(e) };
+      const c = refusalOf(e);
+      this.sourceNote = { tone: 'error', text: c ? this.i18n.t(`bk.err.${c}`) : problem(e) };
     } finally {
       this.sourceBusy = '';
     }
+  }
+
+  async citeById() {
+    const pid = parseProductId(this.citeId);
+    this.citeError = pid ? '' : this.i18n.t('bk.err.bad_product');
+    if (!pid) return;
+    await this.addSource({ productId: pid }, this.citeTitle.trim() || undefined);
+    if (this.sourceNote?.tone === 'ok') { this.citeId = ''; this.citeTitle = ''; }
   }
 
   async removeSource(s: { productId: string; title: string }) {
@@ -300,6 +339,31 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       this.sourceNote = { tone: 'error', text: problem(e) };
     } finally {
       this.sourceBusy = '';
+    }
+  }
+
+  async setShared(on: boolean) {
+    if (!this.record) return;
+    this.sourceNote = null;
+    try {
+      this.record = await this.gmc.patch(this.id, { sharing: on ? 'verified-owners' : 'personal' });
+      this.sourceNote = { tone: 'ok', text: this.i18n.t(on ? 'src.shared' : 'src.unshared') };
+    } catch (e) {
+      this.sourceNote = { tone: 'error', text: problem(e) };
+    }
+  }
+
+  /** "Make your own version": a copy of the platform adventure, the GM's, still tied to the book. */
+  async clone() {
+    if (!this.record) return;
+    this.cloning = true;
+    try {
+      const r = await this.gmc.clone(this.id, `${this.record.title} (${this.i18n.t('bk.copy')})`, this.i18n.lang());
+      // a new adventure: the workshop loads it afresh (same route, a new id)
+      location.assign(`/adventures/${encodeURIComponent(r.adventure.id)}` + (this.fromParty ? `?party=${encodeURIComponent(this.fromParty)}` : ''));
+    } catch (e) {
+      this.snack.open(problem(e), this.i18n.t('action.dismiss'), { duration: 8000 });
+      this.cloning = false;
     }
   }
 

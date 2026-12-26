@@ -17,13 +17,23 @@ export interface AdventurePreset {
 export interface AdventureItem {
   id: string; title: string; description?: string | null; tier: 'public' | 'private' | 'entitled';
   access: 'own' | 'entitled' | 'public'; mine?: boolean; languages: string[]; origin?: any;
-  readOnly?: boolean; updatedAt?: string;
+  readOnly?: boolean; updatedAt?: string; platform?: boolean; rights?: Rights;
 }
 
+/** What the caller may do with an adventure (gm-central's `rights`), for the words around it. */
+export type Rights = 'own' | 'public' | 'platform' | 'copy' | 'entitled';
+
 export interface AdventureRecord extends Omit<AdventureItem, 'access' | 'updatedAt'> {
-  owner?: string; sharing?: string; version?: string; sources?: any[]; withheld?: string[];
+  owner?: string; sharing?: string; version?: string; sources?: SourceRef[]; withheld?: string[];
   checks?: { issues: number; by_severity?: Record<string, number> };
+  /** Made by the platform's editors from a book. */
+  platform?: boolean; rights?: Rights;
+  /** A copy of a platform adventure: the original, and whether the platform changed it since. */
+  derivedFrom?: { id: string; version?: string | null; at?: string; updated?: boolean } | null;
+  licenceNote?: string | null;
 }
+/** One of an adventure's sources; a book is `derived` (its text is in the adventure) or a `reference` (only cited). */
+export interface SourceRef { id: string; platform?: string; productId?: string; packId?: string; licence?: string; title?: string; url?: string; dataset?: string; use?: 'derived' | 'reference' }
 
 export interface EditResult { accepted: boolean; edit?: string | null; touched?: string[]; new_issues?: Issue[]; resolved_issues?: Issue[]; checks?: any; dryRun?: boolean }
 
@@ -48,17 +58,38 @@ export interface MarketplaceAccount {
 }
 
 export interface AccountRef { platform: string; id: string; label?: string; verifiedAt?: string; products?: number }
-export interface Product { productId: string; platform: string; title?: string; url?: string; purchased?: boolean; accounts?: AccountRef[]; account?: string }
-export interface Entitlements { user?: string; products: Product[]; platforms: { platform: string; verifiedAt?: string; products?: number; accounts?: AccountRef[] }[] }
-/** A book's link to the OnToRag dataset made from it (gm-central's companion/books.py). */
-export interface BookDataset {
-  productId: string; repo: string; ref?: string | null; packIds: string[]; packs?: { id: string; title?: string | null }[];
-  dataset?: { id?: string; name?: string; license?: string }; state: 'active' | 'inactive' | 'refused';
-  reason?: string | null; detail?: string | null; linkedAt?: string | null; checkedAt?: string | null;
+/** `url`: the product's page on the store it came from, plain; `store`: which store (drivethrurpg, dmsguild, itchio…). */
+export interface Product {
+  productId: string; platform: string; title?: string; url?: string | null; store?: string | null; purchased?: boolean; accounts?: AccountRef[]; account?: string;
+  /** What the store says it is (itch.io: game.classification). */
+  classification?: string | null;
+  /** False when the platform's editors hid it (not a book or an adventure); still held. */
+  active?: boolean; hiddenReason?: string | null;
 }
-export interface BookAdventure { id: string; title: string; tier: string; mine?: boolean; locked?: boolean }
-export interface Book extends Product { owned: boolean; dataset: BookDataset | null; adventures: BookAdventure[] }
-export interface BookShelf { books: Book[]; github: { configured: boolean; appUrl?: string | null }; rule?: string }
+export interface Entitlements { user?: string; products: Product[]; platforms: { platform: string; verifiedAt?: string; products?: number; accounts?: AccountRef[] }[] }
+/** A book's index as a GM sees it: the platform indexed it, or not yet, or it is not available now. */
+export interface BookIndex { state: 'indexed' | 'not_indexed' | 'unavailable'; checkedAt?: string | null }
+export interface BookAdventure { id: string; title: string; tier: string; mine?: boolean; locked?: boolean; platform?: boolean; derivedFrom?: string | null }
+export interface Book extends Product { owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[] }
+export interface BookShelf { books: Book[]; editor?: boolean; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
+/** A product the platform knows, to cite (titles only). */
+export interface CatalogueProduct { productId: string; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean }
+/** A product's index as editors see it (gm-central's ProductIndex). */
+export interface ProductIndex {
+  productId: string; repo: string; ref?: string | null; packIds: string[]; packs?: { id: string; title?: string | null }[];
+  dataset?: { id?: string; name?: string; license?: string }; state: 'active' | 'refused';
+  reason?: string | null; detail?: string | null; indexedBy?: string | null; indexedAt?: string | null; checkedAt?: string | null;
+}
+export interface AuditEvent { at: string; by: string; action: 'registered' | 'indexed' | 'replaced' | 'removed' | 'adventure' | 'deactivated' | 'reactivated' | 'rule'; previous?: any; value?: any }
+export interface EditorialProduct {
+  productId: string; title?: string | null; platform: string; url?: string | null; storeUrl?: string | null; store?: string | null;
+  owned: boolean; registered: boolean; index: ProductIndex | null; adventureCount?: number;
+  classification?: string | null; active?: boolean; hiddenReason?: string | null;
+}
+export interface HideRule { id: string; platform: 'itchio' | 'drivethrurpg'; classification: string; reason: string; enabled: boolean; createdBy?: string | null; createdAt?: string | null }
+export interface HideRules { rules: HideRule[]; classifications: Record<string, string[]>; audit: AuditEvent[] }
+export interface EditorialProducts { products: EditorialProduct[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
+export interface EditorialProductDetail extends EditorialProduct { adventures: BookAdventure[]; audit: AuditEvent[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 export interface DatasetPack { id: string; title?: string | null; requires?: string[] }
 export interface DatasetPacks { repo: string; ref?: string | null; private: boolean; dataset?: any; packs: DatasetPack[] }
 export interface Passage { id: string; pack?: string; score?: number; heading?: string[]; text: string; licence?: 'open' | 'entitled'; repo?: string | null }
@@ -127,7 +158,7 @@ export class GmCentral {
   create(body: { from: 'blank' | 'preset' | 'import'; presetId?: string; import?: any; title?: string; description?: string; lang?: string; partyId?: string }) {
     return this.call<{ adventure: AdventureRecord; checks?: any; attached?: any }>('POST', '/adventures', body);
   }
-  patch(id: string, body: { title?: string; description?: string; lang?: string; visibility?: 'private' | 'public' }) {
+  patch(id: string, body: { title?: string; description?: string; lang?: string; visibility?: 'private' | 'public'; sharing?: 'personal' | 'verified-owners' }) {
     return this.call<AdventureRecord>('PATCH', `/adventures/${this.id(id)}`, body);
   }
   remove(id: string) { return this.call<void>('DELETE', `/adventures/${this.id(id)}`); }
@@ -194,24 +225,52 @@ export class GmCentral {
   itchStart(label?: string) { return this.call<{ authorizeUrl: string; state?: string; expiresAt?: string }>('GET', '/sync/itchio/oauth/start', undefined, { label }); }
   entitlements() { return this.call<Entitlements>('GET', '/me/entitlements'); }
 
-  // ------------------------------------------------------------ books and their datasets
-  books(recheck = false) { return this.call<BookShelf>('GET', '/me/books', undefined, recheck ? { recheck: 'true' } : undefined); }
-  /** The packs a dataset repository offers (only for a book you hold, and a private repo the OnToRag App sees). */
-  datasetPacks(productId: string, repo: string, ref?: string) {
-    return this.call<DatasetPacks>('GET', `/me/books/${this.id(productId)}/dataset/packs`, undefined, { repo, ref });
-  }
-  linkBook(productId: string, body: { repo: string; ref?: string; packIds: string[] }) {
-    return this.call<BookDataset>('PUT', `/me/books/${this.id(productId)}/dataset`, { ...body, ref: body.ref || undefined });
-  }
-  unlinkBook(productId: string) { return this.call<void>('DELETE', `/me/books/${this.id(productId)}/dataset`); }
-  createFromBook(productId: string, title?: string, lang?: string) {
-    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/adventures', { from: 'book', productId, title: title || undefined, lang });
-  }
-  putSource(adventureId: string, productId: string) {
-    return this.call<AdventureRecord>('PUT', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`);
+  // ------------------------------------------------------------ books
+  /** The caller's books: the platform's index and adventures for each (read-only). */
+  books() { return this.call<BookShelf>('GET', '/me/books'); }
+  /** Products to cite: the platform's catalogue and the caller's own, by title or id. */
+  catalogue(q: string) { return this.call<{ products: CatalogueProduct[] }>('GET', '/catalogue/products', undefined, { q }); }
+  /** Cites a book (any product) in the adventure's sources; `title` for a product nobody knows yet. */
+  putSource(adventureId: string, productId: string, title?: string) {
+    return this.call<AdventureRecord>('PUT', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`, title ? { title } : undefined);
   }
   removeSource(adventureId: string, productId: string) {
     return this.call<AdventureRecord>('DELETE', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`);
+  }
+  /** Your own version of a platform adventure (or a copy of an open one). */
+  clone(presetId: string, title?: string, lang?: string) {
+    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/adventures', { from: 'preset', presetId, title: title || undefined, lang });
+  }
+
+  // ------------------------------------------------------------ the editors' area (403 for anyone else)
+  edProducts(q = '') { return this.call<EditorialProducts>('GET', '/editorial/products', undefined, { q }); }
+  edProduct(productId: string, recheck = false) {
+    return this.call<EditorialProductDetail>('GET', `/editorial/products/${this.id(productId)}`, undefined, recheck ? { recheck: 'true' } : undefined);
+  }
+  edRegister(productId: string, body: { title: string; url?: string }) {
+    return this.call<EditorialProductDetail>('PUT', `/editorial/products/${this.id(productId)}`, { title: body.title, url: body.url || undefined });
+  }
+  /** The packs a dataset repository offers (a private repository of the platform's the OnToRag App sees). */
+  edPacks(productId: string, repo: string, ref?: string) {
+    return this.call<DatasetPacks>('GET', `/editorial/products/${this.id(productId)}/dataset/packs`, undefined, { repo, ref });
+  }
+  edLink(productId: string, body: { repo: string; ref?: string; packIds: string[]; title?: string }) {
+    return this.call<ProductIndex>('PUT', `/editorial/products/${this.id(productId)}/dataset`, { ...body, ref: body.ref || undefined, title: body.title || undefined });
+  }
+  /** Hides a product that is not a book or an adventure (with a reason), or shows it again. */
+  edSetActive(productId: string, active: boolean, reason?: string) {
+    return this.call<EditorialProductDetail>('PATCH', `/editorial/products/${this.id(productId)}`, { active, reason: reason || undefined });
+  }
+  edRules() { return this.call<HideRules>('GET', '/editorial/rules'); }
+  edPutRule(body: { platform: string; classification: string; reason?: string; enabled?: boolean }, ruleId?: string) {
+    return ruleId ? this.call<HideRule>('PUT', `/editorial/rules/${this.id(ruleId)}`, body) : this.call<HideRule>('POST', '/editorial/rules', body);
+  }
+  edDeleteRule(ruleId: string) { return this.call<void>('DELETE', `/editorial/rules/${this.id(ruleId)}`); }
+  edUnlink(productId: string) { return this.call<void>('DELETE', `/editorial/products/${this.id(productId)}/dataset`); }
+  edAdventures(productId?: string) { return this.call<AdventureItem[]>('GET', '/editorial/adventures', undefined, { productId }); }
+  /** A platform adventure from a book: the platform's, entitled, for the book's owners. */
+  edCreate(productId: string, title?: string, lang?: string) {
+    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/editorial/adventures', { productId, title: title || undefined, lang });
   }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
   lore(query: string, o: { productId?: string; packs?: string[]; k?: number } = {}) {

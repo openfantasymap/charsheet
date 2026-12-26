@@ -188,7 +188,7 @@
 @media (max-width: 520px) {
   .lib-book .row-actions { width: 100%; }
   .lib-book .row-actions .mat-mdc-button-base { flex: 1 1 100%; justify-content: flex-start; height: auto; min-height: 40px; white-space: normal; text-align: left; }
-  .lib-book-advs { margin-left: 0; }
+  .lib-book-advs { margin-left: 36px; }
   .lib-index { padding: 12px; }
 }
 
@@ -215,3 +215,42 @@
 @media (min-width: 521px) {
   .lib-book .row-actions { flex-basis: 100%; padding-left: 36px; }
 }
+
+/* ------------------------------------------------------------ citations, your version, the editors' area */
+.lib-book-advs .hint { flex-basis: 100%; margin: 0; }
+.lib-editor { align-items: flex-start; }
+.wk-licence, .wk-origin { margin: 6px 0 0; }
+.wk-licence .mat-icon, .wk-origin .mat-icon { flex: none; }
+.wk-share { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+.wk-share input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.wk-cite-id { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+.wk-cite-id .wk-field { flex: 1 1 200px; min-width: 0; }
+.wk-cite-id .notice { flex-basis: 100%; }
+.wk-reference { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.wk-reference .lword { font-size: 13px; color: var(--ink-3); }
+.ed-page code { font-size: 13px; overflow-wrap: anywhere; }
+.ed-product-title { margin: 4px 0; overflow-wrap: anywhere; }
+.ed-block { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 14px 16px; margin-top: 14px; box-sizing: border-box; min-width: 0; }
+.ed-block > * { max-width: 100%; }
+.ed-block h3 { margin: 0; font-size: 18px; }
+.ed-block .hint, .ed-block .notice, .ed-block .lib-add-row, .ed-block .lib-index-step, .ed-block .rows { align-self: stretch; }
+.ed-audit { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; overflow-wrap: anywhere; }
+.ed-audit small { display: block; color: var(--ink-3); }
+.wk-back { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 520px) {
+  .ed-block { padding: 12px; }
+  .wk-cite-id .mat-mdc-button-base { flex: 1 1 100%; }
+}
+.wk-panel { scroll-margin-top: calc(var(--bar-h, 64px) + var(--wk-sticky, 0px) + 56px); }
+.ed-byid { align-items: end; }
+.ed-block .mat-mdc-button-base { height: auto; min-height: 40px; white-space: normal; text-align: left; }
+.lib-book-hidden .row-title, .lib-book-hidden .row-sub { color: var(--ink-3); }
+.lib-book-hidden .row-main > .mat-icon { opacity: .5; }
+.lib-hidden-why { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.lib-hidden-why .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
+.lib-hidden-toggle { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 10px; cursor: pointer; }
+.lib-hidden-toggle input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.ed-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; margin: 8px 0; }
+.ed-bulk { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 4px 0 10px; }
+.ed-bulk .wk-field { flex: 1 1 220px; min-width: 0; }
+.ed-block .rows .row { flex-wrap: wrap; }
