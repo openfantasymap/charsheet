@@ -90,6 +90,18 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
+    <!-- The agents at this table: their ID cards; other agents' codes only in glyphs. -->
+    <section class="section" *ngIf="cards.length" aria-labelledby="agents-h">
+      <div class="section-head">
+        <h2 id="agents-h">{{ 'hub.agents' | t }}</h2>
+        <a routerLink="/agent/print" [queryParams]="{ party: partyId }"><mat-icon aria-hidden="true">print</mat-icon> {{ 'hub.printCards' | t }}</a>
+      </div>
+      <p class="hint">{{ 'hub.agentsHint' | t }}</p>
+      <div class="party-cards">
+        <agent-card *ngFor="let c of cards" size="compact" [data]="c" [attr.lang]="i18n.lang()" [attr.theme]="theme.appDark() ? 'dark' : 'light'"></agent-card>
+      </div>
+    </section>
+
     <!-- Invites (the master). -->
     <section class="section card" *ngIf="role === 'master'" aria-labelledby="inv-h">
       <h2 id="inv-h">{{ 'hub.invites' | t }}</h2>

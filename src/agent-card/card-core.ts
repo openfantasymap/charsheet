@@ -10,6 +10,12 @@
  *
  * Class names all start with "ac-" and never contain ad-like words (ad-, -ad, ads, banner,
  * sponsor): ad blockers hide those.
+ *
+ * Codes: an agency whose code font is decorative (AOTM's The Orb Report: alien glyphs) shows the
+ * code readable in its readable font (VT323) and, along the bottom, as a cipher line in glyphs.
+ * Another party member's card (GET /api/parties/{pid}/cards) carries no code at all: only its
+ * outlines in glyphs (code_glyphs) and the QR code of the public card (qr), as SVG path data,
+ * which this file draws; screen readers hear "Agent code hidden".
  */
 
 export type Lang = 'en' | 'it';
@@ -30,7 +36,10 @@ export interface AgencyProfile {
   seal?: string;
   seal_on_disc?: boolean;
   colors: { light: Colours; dark: Colours };
-  font?: { family: string; url: string } | null;
+  /** The code's font; `decorative`: glyphs nobody reads (the cipher line), the code itself then
+   *  being set in readable_font. */
+  font?: { family: string; url: string; decorative?: boolean } | null;
+  readable_font?: { family: string; url: string } | null;
   stamp?: Partial<Record<Lang, string>>;
   layout?: 'classic' | 'profile';
   labels?: Partial<Record<Lang, Partial<Labels>>>;
@@ -40,8 +49,15 @@ export interface Rank { name: string; name_it?: string; order?: number; icon?: s
 export interface Honour { name: string; name_it?: string; icon?: string; acquired?: string }
 export interface Known { name: string; rank?: string; rank_it?: string }
 
+/** SVG path data drawn by the API (aotm core/glyphs.py): a code in glyphs, or a QR code. */
+export interface PathArt { viewBox: string; d: string; lines?: number }
+
 export interface CardData {
+  /** The agent code; empty when hidden (another party member's card). */
   code: string;
+  code_hidden?: boolean;
+  code_glyphs?: PathArt;
+  qr?: PathArt;
   name: string;
   rank?: Rank | null;
   nicknames?: string[];
@@ -55,7 +71,7 @@ export interface CardData {
 export interface Labels {
   title: string; name: string; rank: string; noRank: string; nicknames: string; code: string;
   honours: string; known: string; since: string; back: string; scan: string; seal: string;
-  copy: string; copied: string; public: string; back_side: string;
+  copy: string; copied: string; public: string; back_side: string; codeHidden: string;
 }
 
 /** The API sends both languages complete; these are for inline JSON that carries none. */
@@ -65,13 +81,14 @@ export const DEFAULT_LABELS: Record<Lang, Labels> = {
     code: 'Agent code', honours: 'Honours', known: 'Known agents', since: 'since',
     back: 'If found, return to the agency.', scan: 'Scan to check this card', seal: 'The seal of {agency}',
     copy: 'Copy the agent code', copied: 'Copied', public: 'Public card', back_side: 'Back of the card',
+    codeHidden: 'Agent code hidden',
   },
   it: {
     title: 'Tesserino dell’agente', name: 'Nome dell’agente', rank: 'Grado', noRank: 'Recluta',
     nicknames: 'Noto anche come', code: 'Codice agente', honours: 'Onorificenze', known: 'Agenti conosciuti',
     since: 'dal', back: 'Se lo trovi, restituiscilo all’agenzia.', scan: 'Inquadra per verificare il tesserino',
     seal: 'Il sigillo di {agency}', copy: 'Copia il codice agente', copied: 'Copiato', public: 'Tesserino pubblico',
-    back_side: 'Retro del tesserino',
+    back_side: 'Retro del tesserino', codeHidden: 'Codice agente nascosto',
   },
 };
 
@@ -119,16 +136,41 @@ export function rankName(r: Rank | null | undefined, lang: Lang, L: Labels): str
   return (lang === 'it' && r.name_it) || r.name;
 }
 
-/** The font-family the code is set in (the agency's own, registered by fontFaceCss). */
-export function codeFontFamily(a: AgencyProfile): string {
-  return a.font?.family && safeUrl(a.font.url) ? `"AgentCode-${a.slug.replace(/[^a-z0-9-]/gi, '')}"` : '';
+function slugOf(a: AgencyProfile): string {
+  return String(a.slug || '').replace(/[^a-z0-9-]/gi, '');
 }
 
-/** @font-face for the agency's code font. Shadow DOM ignores @font-face: it goes in the document. */
+/** The font the readable code is set in: the agency's code font, or its readable font when the
+ *  code font is decorative. */
+function readableFace(a: AgencyProfile): { family: string; url: string } | null {
+  const f = a.font?.decorative ? a.readable_font : a.font;
+  return f?.family && safeUrl(f.url) ? f : null;
+}
+
+/** The fonts a card needs, with the names they are registered under (FontFace or @font-face):
+ *  the readable code's, and the cipher line's glyphs. */
+export function fontFaces(a: AgencyProfile): { name: string; url: string; display: 'swap' | 'block' }[] {
+  const out: { name: string; url: string; display: 'swap' | 'block' }[] = [];
+  const r = readableFace(a);
+  if (r) out.push({ name: `AgentCode-${slugOf(a)}`, url: safeUrl(r.url), display: 'swap' });
+  // block, not swap: no fallback text flashes in place of the glyphs.
+  if (a.font?.decorative && safeUrl(a.font.url)) out.push({ name: `AgentGlyphs-${slugOf(a)}`, url: safeUrl(a.font.url), display: 'block' });
+  return out;
+}
+
+/** The font-family the readable code is set in (registered by fontFaceCss or the FontFace API). */
+export function codeFontFamily(a: AgencyProfile): string {
+  return readableFace(a) ? `"AgentCode-${slugOf(a)}"` : '';
+}
+
+/** The cipher line's glyph font, when the agency's code font is decorative. */
+export function glyphFontFamily(a: AgencyProfile): string {
+  return a.font?.decorative && safeUrl(a.font.url) ? `"AgentGlyphs-${slugOf(a)}"` : '';
+}
+
+/** @font-face for the agency's fonts. Shadow DOM ignores @font-face: it goes in the document. */
 export function fontFaceCss(a: AgencyProfile): string {
-  const fam = codeFontFamily(a);
-  if (!fam) return '';
-  return `@font-face{font-family:${fam};src:url("${esc(safeUrl(a.font!.url))}") format("woff2");font-display:swap}`;
+  return fontFaces(a).map((f) => `@font-face{font-family:"${f.name}";src:url("${esc(f.url)}") format("woff2");font-display:${f.display}}`).join('');
 }
 
 /** The theme as CSS custom properties on the card's root: both palettes, the CSS picks one. */
@@ -142,6 +184,8 @@ export function themeVars(a: AgencyProfile): string {
   const fam = codeFontFamily(a);
   // An agency's own code font (VT323 for AOTM: a terminal face, small for its size) is drawn larger.
   if (fam) out.push(`--ac-code-font:${fam}`, '--ac-code-scale:1.3');
+  const glyphs = glyphFontFamily(a);
+  if (glyphs) out.push(`--ac-glyph-font:${glyphs}`);
   return out.join(';');
 }
 
@@ -189,6 +233,29 @@ export function codeFontName(a: AgencyProfile): string {
   return codeFontFamily(a).replace(/"/g, '');
 }
 
+/** Path art from the API, only if it is nothing but numbers and path commands. */
+export function safePath(p: PathArt | undefined | null): PathArt | null {
+  if (!p || typeof p.d !== 'string' || typeof p.viewBox !== 'string') return null;
+  if (p.d.length > 200_000 || !/^[MLHVCSQTAZmlhvcsqtaz0-9 .,\-]*$/.test(p.d)) return null;
+  if (!/^0 0 \d{1,6}(\.\d+)? \d{1,6}(\.\d+)?$/.test(p.viewBox)) return null;
+  return p;
+}
+
+/** A hidden code: its glyphs as an image with no text in it. */
+function hiddenCode(d: CardData, L: Labels, cls = ''): string {
+  const g = safePath(d.code_glyphs);
+  if (!g) return `<span class="ac-code-hidden ${cls}">${esc(L.codeHidden)}</span>`;
+  return `<svg class="ac-glyphs ${cls}" viewBox="${g.viewBox}" role="img" aria-label="${esc(L.codeHidden)}" focusable="false">`
+    + `<path d="${g.d}" fill="currentColor"/></svg>`;
+}
+
+/** The cipher line along the bottom of an agency with a decorative code font (aria-hidden: the
+ *  readable code is on the card). Not on a hidden code's card: its code field is glyphs already. */
+function cipherLine(d: CardData): string {
+  if (!glyphFontFamily(d.agency) || d.code_hidden || !d.code) return '';
+  return `<div class="ac-mrz" aria-hidden="true">${esc(codeGroups(d.code))}</div>`;
+}
+
 function seal(a: AgencyProfile, L: Labels, lang: Lang, cls: string): string {
   const src = safeUrl(a.seal);
   if (!src) return `<span class="${cls} ac-seal-none" aria-hidden="true"></span>`;
@@ -200,7 +267,8 @@ function field(label: string, value: string, cls = ''): string {
   return `<div class="ac-field ${cls}"><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
 }
 
-function codeValue(d: CardData): string {
+function codeValue(d: CardData, L: Labels): string {
+  if (d.code_hidden) return hiddenCode(d, L);
   return `<span class="ac-code">${esc(codeGroups(d.code))}</span>`;
 }
 
@@ -216,9 +284,11 @@ function front(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
   const rankHtml = `<span class="ac-rank">${esc(rank)}</span>${chevrons(d.rank?.order)}`;
   const nick = d.nicknames?.length ? field(L.nicknames, esc(d.nicknames.join(', ')), 'ac-nick') : '';
   const name = agencyName(a, lang);
+  const mrz = cipherLine(d);
+  const faceCls = mrz ? ' ac-has-mrz' : '';
   if (a.layout === 'profile') {
     const unit = tr(a.description, lang);
-    return `<div class="ac-face ac-profile" part="face">
+    return `<div class="ac-face ac-profile${faceCls}" part="face">
   <header class="ac-office">${seal(a, L, lang, 'ac-seal')}
     <div class="ac-office-text"><p class="ac-org">${esc(name)}</p>${unit ? `<p class="ac-unit">${esc(unit)}</p>` : ''}
       <p class="ac-doc-row"><span class="ac-doc">${esc(L.title)}</span><span class="ac-stamp">${esc(tr(a.stamp, lang))}</span></p></div>
@@ -227,22 +297,31 @@ function front(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
     ${field(L.name, esc(d.name), 'ac-wide ac-name-field')}
     ${field(L.rank, rankHtml, nick ? '' : 'ac-wide')}
     ${nick}
-    ${field(L.code, codeValue(d), 'ac-wide')}
-  </dl>
+    ${field(L.code, codeValue(d, L), 'ac-wide')}
+  </dl>${mrz}
 </div>`;
   }
   const bandName = name.length > 34 && a.short_name ? a.short_name : name;
-  return `<div class="ac-face ac-classic" part="face">
+  return `<div class="ac-face ac-classic${faceCls}" part="face">
   <div class="ac-band"><span class="ac-band-name">${esc(bandName)}</span><span class="ac-stamp">${esc(tr(a.stamp, lang))}</span></div>
   <div class="ac-body">${seal(a, L, lang, 'ac-seal')}
     <dl class="ac-fields">
       ${field(L.name, esc(d.name), 'ac-name-field')}
       ${field(L.rank, rankHtml)}
       ${nick}
-      ${field(L.code, codeValue(d))}
+      ${field(L.code, codeValue(d, L))}
     </dl>
-  </div>
+  </div>${mrz}
 </div>`;
+}
+
+/** The back's QR code: the API's (another member's card: no link to build it from), or a slot. */
+function qr(d: CardData, L: Labels): string {
+  const q = safePath(d.qr);
+  if (!q) return '<slot name="qr"></slot>';
+  const [, , w] = q.viewBox.split(' ');
+  return `<svg class="ac-qr-art" viewBox="-2 -2 ${+w + 4} ${+w + 4}" role="img" aria-label="${esc(L.scan)}" shape-rendering="crispEdges">`
+    + `<rect x="-2" y="-2" width="${+w + 4}" height="${+w + 4}" fill="#fff"/><path d="${q.d}" fill="#000"/></svg>`;
 }
 
 function back(d: CardData, L: Labels, lang: Lang): string {
@@ -252,10 +331,10 @@ function back(d: CardData, L: Labels, lang: Lang): string {
   return `<div class="ac-face ac-back" part="face back">
   <div class="ac-band"><span class="ac-band-name">${esc(a.short_name || agencyName(a, lang))}</span><span class="ac-back-title">${esc(L.title)}</span></div>
   <div class="ac-back-body">
-    <div class="ac-qr"><slot name="qr"></slot><span class="ac-scan">${esc(L.scan)}</span></div>
+    <div class="ac-qr">${qr(d, L)}<span class="ac-scan">${esc(L.scan)}</span></div>
     <div class="ac-back-text">
       <p class="ac-back-label">${esc(L.code)}</p>
-      <p class="ac-code ac-back-code">${esc(codeGroups(d.code))}</p>
+      ${d.code_hidden ? `<p class="ac-back-code">${hiddenCode(d, L)}</p>` : `<p class="ac-code ac-back-code">${esc(codeGroups(d.code))}</p>`}
       ${motto ? `<p class="ac-motto">“${esc(motto)}”</p>` : ''}
       <p class="ac-back-note">${esc(L.back)}</p>
       ${url ? `<p class="ac-back-url">${esc(url.replace(/^https?:\/\//, ''))}</p>` : ''}
@@ -266,7 +345,7 @@ function back(d: CardData, L: Labels, lang: Lang): string {
 
 function annex(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
   const parts: string[] = [];
-  if (o.copy) parts.push(copyButton(L, o.copied));
+  if (o.copy && d.code && !d.code_hidden) parts.push(copyButton(L, o.copied));
   if (d.honours?.length) {
     parts.push(`<section class="ac-annex-part"><h3>${esc(L.honours)}</h3><ul class="ac-list">${d.honours.map((h) => {
       const icon = safeUrl(h.icon);
@@ -296,7 +375,8 @@ export function renderCard(d: CardData, o: RenderOptions = {}): string {
   if (size === 'compact') {
     return `${open}${seal(a, L, lang, 'ac-seal')}<span class="ac-compact-text"><span class="ac-compact-name">${esc(d.name)}</span>`
       + `<span class="ac-compact-rank">${esc(rank)} · ${esc(a.short_name || agencyName(a, lang))}</span>`
-      + `<span class="ac-code ac-compact-code">${esc(codeGroups(d.code))}</span></span>${chevrons(d.rank?.order)}</div>`;
+      + (d.code_hidden ? hiddenCode(d, L, 'ac-compact-code') : `<span class="ac-code ac-compact-code">${esc(codeGroups(d.code))}</span>`)
+      + `</span>${chevrons(d.rank?.order)}</div>`;
   }
   const face = o.side === 'back' ? back(d, L, lang) : front(d, L, lang, o);
   return `${open}${face}${o.faceOnly || o.side === 'back' ? '' : annex(d, L, lang, o)}</div>`;
@@ -329,6 +409,15 @@ p{margin:0}dl,dd{margin:0}
 .ac-name-field dd{font-weight:800;font-size:5.6cqw;line-height:1.1;color:var(--accent)}
 .ac-code{font-family:var(--ac-code-font,ui-monospace),ui-monospace,"Courier New",monospace;letter-spacing:.04em;white-space:nowrap}
 .ac-field .ac-code{font-size:calc(3.3cqw * var(--ac-code-scale,1));font-weight:500;white-space:normal;word-spacing:.15em}
+.ac-glyphs{display:block;height:calc(2 * 3.3cqw * 1.25);width:auto;max-width:100%;color:var(--ink)}
+.ac-code-hidden{font-style:italic;font-size:.85em;opacity:.8}
+.ac-mrz{position:absolute;left:0;right:0;bottom:0;height:6.2cqw;display:flex;align-items:center;justify-content:center;
+  border-top:max(1px,.15cqw) solid color-mix(in srgb,var(--ink) 18%,transparent);font-family:var(--ac-glyph-font),monospace;
+  font-size:2.3cqw;line-height:1;white-space:pre;overflow:hidden;color:color-mix(in srgb,var(--ink) 80%,transparent);
+  -webkit-user-select:none;user-select:none}
+.ac-has-mrz .ac-body{height:calc(100% - 11.2cqw - 6.2cqw)}
+/* With a cipher line the readable code keeps to one line, so the face still holds four fields. */
+.ac-has-mrz .ac-field .ac-code{font-size:calc(2.6cqw * var(--ac-code-scale,1));white-space:nowrap;word-spacing:0}
 .ac-chev{width:2.6cqw;height:auto;flex:none;fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
   padding:.5cqw .6cqw;box-sizing:content-box;border-radius:.6cqw;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .ac-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -363,6 +452,8 @@ p{margin:0}dl,dd{margin:0}
 .ac-back-body{display:flex;gap:4cqw;padding:3.6cqw 4.2cqw;height:calc(100% - 9cqw);align-items:center}
 .ac-qr{flex:none;width:31cqw;display:grid;justify-items:center;gap:1cqw}
 .ac-qr ::slotted(*){display:block;width:31cqw !important;height:31cqw !important;background:#fff;padding:1.4cqw;border-radius:1.4cqw}
+.ac-qr-art{display:block;width:31cqw;height:31cqw;border-radius:1.4cqw}
+.ac-back-code .ac-glyphs{height:calc(2 * 3.6cqw * 1.25)}
 .ac-scan{font-size:2cqw;text-align:center;opacity:.8}
 .ac-back-text{min-width:0;display:grid;gap:1.4cqw}
 .ac-back-label{font-weight:700;font-size:2.25cqw;letter-spacing:.09em;text-transform:uppercase;opacity:.78}
@@ -387,6 +478,8 @@ p{margin:0}dl,dd{margin:0}
   :host(:not([print])) .ac-grid{gap:1cqw 3.4cqw;padding:2cqw 3.6cqw}
   :host(:not([print])) .ac-office{padding:2.6cqw 3.6cqw 2cqw}
   :host(:not([print])) .ac-back-code{font-size:calc(4.2cqw * var(--ac-code-scale,1))}
+  :host(:not([print])) .ac-has-mrz .ac-field .ac-code{font-size:calc(2.8cqw * var(--ac-code-scale,1))}
+  :host(:not([print])) .ac-has-mrz .ac-fields{gap:.6cqw}
   :host(:not([print])) .ac-motto{font-size:3.8cqw}
   :host(:not([print])) .ac-back-note, :host(:not([print])) .ac-back-url{font-size:3cqw}
   :host(:not([print])) .ac-scan{font-size:2.6cqw}
@@ -407,6 +500,7 @@ p{margin:0}dl,dd{margin:0}
 .ac-compact-name{font-weight:800;font-size:16px;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-compact-rank{font-size:13px}
 .ac-compact-code{font-size:12px;opacity:.75;white-space:normal}
+svg.ac-compact-code{height:22px;opacity:.85;margin-top:2px}
 .ac-compact .ac-chev{width:16px;padding:4px 5px;border-radius:5px}
 .ac-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;background:var(--paper);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;font-size:14px;white-space:nowrap}
 .ac-chip .ac-seal{width:22px;height:22px}

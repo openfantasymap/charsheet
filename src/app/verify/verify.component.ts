@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AotmService } from '../aotm.service';
 import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
 
 /** /verify: paste or open an Open Badges 3.0 credential (an AOTM agency's badge) and check it. No sign-in. */
 @Component({
@@ -40,13 +41,13 @@ import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
       <div>
         <h2>{{ (r.valid ? 'verify.valid' : 'verify.invalid') | t }}</h2>
         <ng-container *ngIf="r.valid; else claims">
-          <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || r.credential.subject || '?' } }}</p>
+          <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
           <p class="hint" *ngIf="r.credential?.validFrom">{{ 'verify.since' | t: { value: (r.credential.validFrom | ldate) } }}</p>
           <p *ngIf="r.credential?.subject"><a [href]="r.credential.subject" target="_blank" rel="noopener">{{ 'verify.seeCard' | t }}</a></p>
         </ng-container>
         <ng-template #claims>
           <p>{{ (untrusted(r) ? 'verify.invalidWhy' : 'verify.invalidOther') | t }}</p>
-          <p class="hint" *ngIf="r.credential?.achievement">{{ 'verify.claims' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || '?' } }}</p>
+          <p class="hint" *ngIf="r.credential?.achievement">{{ 'verify.claims' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
         </ng-template>
       </div>
     </div>
@@ -73,7 +74,7 @@ export class VerifyComponent {
   readonly busy = signal(false);
   readonly error = signal(false);
 
-  constructor(private aotm: AotmService) {}
+  constructor(private aotm: AotmService, public i18n: I18nService) {}
 
   /** The signature (or its key) failed: nothing else the badge says can be trusted. */
   untrusted(r: any): boolean {

@@ -34,7 +34,8 @@ export class DefaultComponent implements OnInit {
   readonly failed = signal(false);
   readonly index = signal(0);
   readonly card = computed(() => this.data()?.cards?.[this.index()] || null);
-  share = { nicknames: false, honours: false, known: false };
+  share = { nicknames: false, honours: false, known: false, badge_name: true };
+  readonly notices = signal<any[]>([]);
   saving = false;
 
   constructor(
@@ -55,6 +56,7 @@ export class DefaultComponent implements OnInit {
       next: (d) => {
         this.data.set(d);
         this.share = { ...d.share };
+        this.notices.set(d.notices || []);
         const want = new URLSearchParams(location.search).get('agency');
         const i = (d.cards || []).findIndex((c: any) => c.agency.slug === want);
         this.index.set(i >= 0 ? i : 0);
@@ -80,6 +82,19 @@ export class DefaultComponent implements OnInit {
         this.sb.open(this.i18n.t('error.offline'), this.i18n.t('action.ok'), { duration: 4000 });
       },
     });
+  }
+
+  /** A notice in words: "F.U.S.A. gave you the rank Senior Agent", "… revoked your honour …". */
+  noticeText(n: any): string {
+    const name = this.i18n.lang() === 'it' ? n.name_it || n.name : n.name;
+    const key = `agent.notice_${n.kind === 'revoke' ? 'revoke' : 'award'}_${n.award_kind === 'rank' ? 'rank' : 'honour'}`;
+    return this.i18n.t(key, { agency: n.agency_short || n.agency_name, name });
+  }
+
+  dismissNotices() {
+    const ids = this.notices().map((n) => n.id);
+    this.notices.set([]);
+    this.aotm.readNotices(ids).subscribe({ error: () => {} });
   }
 
   publicUrl(c: any): string {

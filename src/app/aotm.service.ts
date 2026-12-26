@@ -88,8 +88,40 @@ export class AotmService {
     return this.h.get(this.url('me/cards'));
   }
 
-  putMyCard(share: { nicknames?: boolean; honours?: boolean; known?: boolean }): Observable<any> {
+  putMyCard(share: { nicknames?: boolean; honours?: boolean; known?: boolean; badge_name?: boolean }): Observable<any> {
     return this.h.put(this.url('me/card'), share);
+  }
+
+  /** Marks my notices read (all of them, without ids). */
+  readNotices(ids?: string[]): Observable<any> {
+    return this.h.post(this.url('me/notices/read'), ids ? { ids } : {});
+  }
+
+  /** Everyone at a party's table: my card readable, the others' codes only as glyphs. */
+  getPartyCards(partyId: string, agency?: string): Observable<any[]> {
+    const params: Record<string, string> = agency ? { agency } : {};
+    return this.h.get<any[]>(this.url('parties/' + encodeURIComponent(partyId) + '/cards'), { params });
+  }
+
+  // The agency office (officers only): members, awards, revocations.
+  getOffice(slug: string): Observable<any> {
+    return this.h.get(this.url('agencies/' + encodeURIComponent(slug) + '/office'));
+  }
+
+  getMembers(slug: string, q = ''): Observable<any> {
+    return this.h.get(this.url('agencies/' + encodeURIComponent(slug) + '/members'), { params: q ? { q } : {} });
+  }
+
+  getAwards(slug: string): Observable<any[]> {
+    return this.h.get<any[]>(this.url('agencies/' + encodeURIComponent(slug) + '/awards'));
+  }
+
+  award(slug: string, body: { agent: string; rank?: number; honour?: string; note?: string }): Observable<any> {
+    return this.h.post(this.url('agencies/' + encodeURIComponent(slug) + '/awards'), body);
+  }
+
+  revokeAward(slug: string, id: string, reason: string): Observable<any> {
+    return this.h.post(this.url('agencies/' + encodeURIComponent(slug) + '/awards/' + encodeURIComponent(id) + '/revoke'), { reason });
   }
 
   /** A badge (an award) as a signed Open Badges 3.0 credential (`jwt`) or its JSON (`json`). */

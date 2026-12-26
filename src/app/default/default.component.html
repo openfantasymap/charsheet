@@ -11,6 +11,27 @@
   <p class="loading" *ngIf="!data() && !failed()" role="status">{{ 'state.loading' | t }}</p>
 
   <ng-container *ngIf="data() as d">
+    <section class="notice award-notices" *ngIf="notices().length" role="status" aria-labelledby="notices-title">
+      <mat-icon aria-hidden="true">campaign</mat-icon>
+      <div>
+        <h2 id="notices-title" class="notices-title">{{ 'agent.noticesTitle' | t }}</h2>
+        <ul class="plain-list notice-list">
+          <li *ngFor="let n of notices()">
+            <span>{{ noticeText(n) }} <span class="notice-why">· {{ n.created | ldate }}</span></span>
+            <span class="notice-why" *ngIf="n.kind === 'revoke' && n.reason">{{ 'agent.noticeReason' | t: { reason: n.reason } }}</span>
+            <span class="notice-why" *ngIf="n.kind === 'award' && n.note">{{ 'agent.noticeNote' | t: { note: n.note } }}</span>
+          </li>
+        </ul>
+        <button mat-stroked-button type="button" (click)="dismissNotices()">{{ 'agent.noticesDismiss' | t }}</button>
+      </div>
+    </section>
+
+    <p class="office-links" *ngIf="d.offices?.length">
+      <mat-icon aria-hidden="true">badge</mat-icon>
+      <span>{{ 'agent.officerOf' | t }}</span>
+      <a mat-stroked-button *ngFor="let o of d.offices" [routerLink]="['/agency', o.slug, 'office']">{{ 'agent.openOffice' | t: { name: o.short_name } }}</a>
+    </p>
+
     <div class="agency-switch" role="tablist" [attr.aria-label]="'agent.agencies' | t" *ngIf="d.cards.length > 1">
       <button type="button" role="tab" *ngFor="let c of d.cards; let i = index" [attr.aria-selected]="i === index()"
               [class.on]="i === index()" (click)="pick(i)">{{ c.agency.short_name }}</button>
@@ -20,6 +41,7 @@
     <ng-container *ngIf="card() as c">
       <agent-card class="card-main" [data]="c" size="full" copy [attr.lang]="i18n.lang()" [attr.theme]="themeAttr()"></agent-card>
 
+      <p class="hint owner-note" *ngIf="c.agency.font?.decorative">{{ 'agent.cipherHint' | t }}</p>
       <p class="hint owner-note" *ngIf="!share.nicknames || !share.honours || !share.known">{{ 'agent.ownerView' | t }}</p>
       <div class="card-actions">
         <a mat-stroked-button [routerLink]="['/agent', c.code]" [queryParams]="{ agency: c.agency.slug }"><mat-icon>visibility</mat-icon>{{ 'agent.seePublic' | t }}</a>
@@ -36,6 +58,8 @@
         <mat-slide-toggle name="nicknames" [(ngModel)]="share.nicknames" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareNicknames' | t }} <span class="share-state">· {{ (share.nicknames ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
         <mat-slide-toggle name="honours" [(ngModel)]="share.honours" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareHonours' | t }} <span class="share-state">· {{ (share.honours ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
         <mat-slide-toggle name="known" [(ngModel)]="share.known" (change)="saveShare()" [disabled]="saving">{{ 'agent.shareKnown' | t }} <span class="share-state">· {{ (share.known ? 'agent.shown' : 'agent.hidden') | t }}</span></mat-slide-toggle>
+        <mat-slide-toggle name="badge_name" [(ngModel)]="share.badge_name" (change)="saveShare()" [disabled]="saving" aria-describedby="badge-name-hint">{{ 'agent.shareBadgeName' | t }} <span class="share-state">· {{ (share.badge_name ? 'agent.inBadges' : 'agent.notInBadges') | t }}</span></mat-slide-toggle>
+        <p class="hint badge-name-hint" id="badge-name-hint">{{ (share.badge_name ? 'agent.badgeNameOn' : 'agent.badgeNameOff') | t }} {{ 'agent.badgeNameRecall' | t }}</p>
       </div>
       <p *ngIf="card() as c"><a [routerLink]="['/agent', c.code]" [queryParams]="{ agency: c.agency.slug }">{{ 'agent.seeWhatOthersSee' | t }}</a></p>
       <p class="hint">{{ 'agent.shareNever' | t }}</p>

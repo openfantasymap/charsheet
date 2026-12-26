@@ -47,7 +47,7 @@
       </section>
       <section class="cr80-page" [attr.aria-label]="'print.backSide' | t">
         <agent-card print side="back" theme="light" [data]="c" [attr.lang]="i18n.lang()">
-          <qrcode slot="qr" [qrdata]="c.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
+          <qrcode slot="qr" *ngIf="c.links?.page" [qrdata]="c.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
         </agent-card>
       </section>
     </ng-container>
@@ -66,7 +66,7 @@
         <div class="a4-slot" *ngFor="let x of s.backs" [style.left.mm]="x.left" [style.top.mm]="x.top">
           <svg class="crop" viewBox="0 0 101.6 70" aria-hidden="true"><path d="M0 8h5M8 0v5M96.6 8h5M93.6 0v5M0 62h5M8 65v5M96.6 62h5M93.6 65v5"/></svg>
           <agent-card print side="back" theme="light" [data]="x.card" [attr.lang]="i18n.lang()">
-            <qrcode slot="qr" [qrdata]="x.card.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
+            <qrcode slot="qr" *ngIf="x.card.links?.page" [qrdata]="x.card.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
           </agent-card>
         </div>
         <p class="a4-note">{{ 'print.sheetBacks' | t }}</p>

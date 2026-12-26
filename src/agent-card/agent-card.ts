@@ -13,14 +13,14 @@
  *   theme    light | dark | auto (default: the system's)
  *   api      the AOTM API base (default: /api/ next to this script, e.g. https://agents.ofthemultiverse.org/api/)
  *   face-only  no honours or known agents under the card
- *   copy     a button that copies the agent code
+ *   copy     a button that copies the agent code (not on a card whose code is hidden)
  *   print    flat, without the drop shadow (print sheets)
  * Data instead of a fetch: the `data` property (an object), or a child
  *   <script type="application/json"> with the card JSON (GET /api/agents/{code}/card).
  * Events: `agent-card-load` (detail: the card JSON), `agent-card-error` (detail: { status }).
  * Style from outside: `agent-card { max-width: 360px }`, and ::part(face), ::part(annex), ::part(copy).
  */
-import { CARD_CSS, CardData, codeFontName, pickLang, renderCard, safeUrl, Side, Size, themeCss } from './card-core';
+import { CARD_CSS, CardData, fontFaces, pickLang, renderCard, Side, Size, themeCss } from './card-core';
 
 const SIZES: Size[] = ['full', 'compact', 'chip'];
 const scriptSrc = typeof document !== 'undefined' ? (document.currentScript as HTMLScriptElement | null)?.src || '' : '';
@@ -35,18 +35,20 @@ function defaultApi(): string {
 
 const fontsLoaded = new Set<string>();
 
-/** The agency's code font, through the FontFace API (@font-face in a shadow root is ignored,
- *  and an injected <style> would need style-src 'unsafe-inline'). */
+/** The agency's fonts (the readable code's, the cipher line's glyphs), through the FontFace API
+ *  (@font-face in a shadow root is ignored, and an injected <style> would need style-src
+ *  'unsafe-inline'). */
 function ensureFont(card: CardData) {
-  const name = codeFontName(card.agency);
-  const url = safeUrl(card.agency.font?.url);
-  if (!name || !url || fontsLoaded.has(name) || typeof FontFace === 'undefined') return;
-  fontsLoaded.add(name);
-  try {
-    const face = new FontFace(name, `url("${url.replace(/"/g, '%22')}") format("woff2")`, { display: 'swap' });
-    (document.fonts as unknown as { add(f: FontFace): void }).add(face);
-    face.load().catch(() => {});
-  } catch { /* no font: the card falls back to monospace */ }
+  if (typeof FontFace === 'undefined') return;
+  for (const f of fontFaces(card.agency)) {
+    if (fontsLoaded.has(f.name)) continue;
+    fontsLoaded.add(f.name);
+    try {
+      const face = new FontFace(f.name, `url("${f.url.replace(/"/g, '%22')}") format("woff2")`, { display: f.display });
+      (document.fonts as unknown as { add(f: FontFace): void }).add(face);
+      face.load().catch(() => {});
+    } catch { /* no font: the card falls back to monospace */ }
+  }
 }
 
 /** Constructed stylesheets: no inline <style> or style attributes, so pages with a strict
@@ -177,7 +179,7 @@ export class AgentCardElement extends HTMLElement {
   }
 
   private copyCode() {
-    if (!this.card) return;
+    if (!this.card?.code || this.card.code_hidden) return;
     navigator.clipboard?.writeText(this.card.code).then(() => {
       this.copied = true;
       this.paint();

@@ -5,8 +5,8 @@ import { Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { QRCodeModule } from 'angularx-qrcode';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
@@ -85,15 +85,10 @@ export class AgentPrintComponent implements OnInit, OnChanges, OnDestroy {
         }
         const own = this.mine.find((c) => c.agency.slug === this.agencyChoice);
         if (!this.partyChoice) return this.done(own ? [own] : []);
-        this.aotm.getParty(this.partyChoice).subscribe({
-          next: (p) => {
-            const codes = [p.master, ...(p.seats || []).map((s: any) => s.agent)].filter(Boolean);
-            const unique = codes.filter((c: string, i: number) => codes.indexOf(c) === i);
-            // Everyone at the table as the others see them: public cards, mine too.
-            const fetchOne = (code: string) => this.aotm.getPublicCard(code, this.agencyChoice).pipe(
-                catchError(() => this.aotm.getPublicCard(code)), catchError(() => of(null)));
-            forkJoin(unique.map(fetchOne)).pipe(map((cs) => cs.filter(Boolean))).subscribe((cs) => this.done(cs as any[]));
-          },
+        // Everyone at the table as the others see them (public cards). The API sends the other
+        // agents' codes only as glyphs and their QR codes as drawings, never as text.
+        this.aotm.getPartyCards(this.partyChoice, this.agencyChoice).subscribe({
+          next: (cs) => this.done(cs),
           error: () => { this.failed.set(true); this.loading.set(false); },
         });
       },

@@ -38,15 +38,30 @@ Inline data instead of a fetch: set the `data` property to the card JSON, or put
 `agent-card-error` (detail: `{status}`). Style from outside: `agent-card { max-width: 360px }`,
 `::part(face)`, `::part(annex)`, `::part(copy)`.
 
+Codes and fonts: an agency's code font may be **decorative** (AOTM's is The Orb Report, alien
+glyphs; licence unclear, used provisionally, see the API's `core/agency_assets/NOTICE.md`). The
+card then shows the code readable in the agency's readable font (VT323) and, along the bottom, as
+a cipher line in glyphs. A card from `GET /api/parties/{pid}/cards` for another member carries no
+code at all (`code: ""`, `code_hidden: true`): only `code_glyphs` and `qr`, SVG path data the
+component draws (validated: numbers and path commands only), labelled "Agent code hidden" for
+screen readers, with no copy button. The glyph font is a simple substitution, so this keeps the
+code out of the page's text and stops copy-paste; it is not secrecy.
+
 It works under a strict Content-Security-Policy: no inline scripts, no `<style>` elements or
 style attributes (constructed stylesheets), the code font through the FontFace API. The page
 needs `connect-src`, `img-src` and `font-src` for the API (`https://aotm-api.fantasymaps.org`,
 or the AOTM site when the API base is `https://agents.ofthemultiverse.org/api/`), and
 `script-src` for wherever the script comes from (vendor it to keep `script-src 'self'`).
 
-Where scripts can't run (chat, a Foundry journal, an OG preview): the same card as an image,
+Where scripts can't run (chat, a Foundry journal): the same card as an image,
 `GET https://aotm-api.fantasymaps.org/api/agents/{code}/card.svg?agency=&lang=&theme=`
-(self-contained SVG, 85.6 × 54 proportions).
+(self-contained SVG, 85.6 × 54 proportions), or as a PNG, `…/card.png?agency=&lang=&theme=`
+(`&size=og` for 1200 × 630, the link-preview size).
+
+Link previews of `/agent/{code}`: the page is client-rendered, so the Netlify edge function
+`netlify/edge-functions/agent-og.ts` answers link-preview crawlers (by User-Agent: Netlify's
+`_redirects` can't match one) with the API's `/api/agents/{code}/page`, which carries the Open
+Graph and Twitter tags (title "Name, rank, agency", the PNG as image). People get the SPA.
 
 ## Worked example: a party roster on another site
 
@@ -101,8 +116,8 @@ roster that knows its players' agent codes:
   `chip` on its title or credits screen and a `full` card in the profile. Games that award
   achievements could later ask an agency admin to award an AOTM honour, which becomes an
   Open Badge.
-- **Chat and previews.** The SVG link. (The public card page `/agent/{code}` is a client-side
-  page, so link previews show the app's defaults: see the open questions.)
+- **Chat and previews.** The public card link `/agent/{code}` now unfurls with the card (the edge
+  function above); the SVG or PNG link where an image is wanted.
 
 ## Printing
 

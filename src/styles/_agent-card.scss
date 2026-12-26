@@ -87,3 +87,43 @@ agent-card qrcode svg, agent-card qrcode canvas, agent-card qrcode img { display
 @media screen and (max-width: 860px) { .a4-page { zoom: .8; } }
 @media screen and (max-width: 680px) { .a4-page { zoom: .6; } }
 @media screen and (max-width: 480px) { .a4-page { zoom: .42; } }
+
+/* Second round: notices, the badge-name switch, party cards, the agency office. */
+.award-notices { margin: 0 0 16px; }
+.award-notices > div { display: grid; gap: 8px; justify-items: start; }
+.notices-title { margin: 0; font-size: 17px; }
+.notice-list { display: grid; gap: 6px; margin: 0; }
+.notice-list li { display: grid; gap: 2px; }
+.notice-why { color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+.office-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.office-links .mat-icon { color: var(--gold-deep); }
+.badge-name-hint { margin: -4px 0 0 52px; }
+@media (max-width: 480px) { .badge-name-hint { margin-left: 0; } }
+.party-cards { display: grid; gap: 10px; }
+.party-cards agent-card { max-width: none; }
+.code-text { font-family: var(--font-type); letter-spacing: .03em; overflow-wrap: anywhere; }
+.office-form { gap: 14px; }
+.office-form select, .office-page .text-input, .office-page textarea {
+  font: inherit; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line-strong);
+  background: var(--paper-raised); color: var(--ink); max-width: 100%; box-sizing: border-box; width: 100%; }
+.office-page textarea { resize: vertical; min-height: 64px; }
+.office-page .text-input:focus-visible, .office-page textarea:focus-visible, .office-form select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.recipient { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
+  border: 1px solid var(--gold-border); background: var(--gold-wash); border-radius: 10px; }
+.recipient-main { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.recipient-main > span { min-width: 0; }
+.pick-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.pick-list button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper-raised); color: var(--ink); }
+.pick-list button:hover { border-color: var(--gold-border); }
+.pick-list button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pick-sub { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.form-error { color: var(--stamp); font-weight: 600; margin: 0; }
+.member-rows .row-main > span, .award-rows .row-main > span { display: grid; min-width: 0; }
+.award-rows .row-main { align-items: flex-start; gap: 10px; }
+.award-row { flex-wrap: wrap; }
+.award-row.is-revoked .row-title { text-decoration: line-through; text-decoration-thickness: 1px; }
+.revoked-why { color: var(--stamp); overflow-wrap: anywhere; }
+.revoke-form { flex-basis: 100%; display: grid; gap: 6px; padding: 8px 0 4px; }
+.award-rows .row-main .mat-icon { flex: none; }
+.section-head a .mat-icon { margin-right: 4px; }

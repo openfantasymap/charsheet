@@ -1,0 +1,142 @@
+<div class="page page-narrow office-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'office.eyebrow' | t }}</span>
+      <h1>{{ agency() ? name(agency()) : ('office.title' | t) }}</h1>
+      <p class="lede">{{ 'office.lede' | t }}</p>
+    </div>
+  </header>
+
+  <p class="loading" *ngIf="status() === 0" role="status">{{ 'state.loading' | t }}</p>
+  <app-state *ngIf="status() === 403" icon="lock" [title]="'office.notOfficerTitle' | t" [text]="'office.notOfficer' | t">
+    <a mat-stroked-button routerLink="/agent">{{ 'office.backToCard' | t }}</a>
+  </app-state>
+  <app-state *ngIf="status() === 404" icon="domain_disabled" [title]="'office.noAgencyTitle' | t" [text]="'office.noAgency' | t"></app-state>
+  <app-state *ngIf="status() > 0 && status() !== 200 && status() !== 403 && status() !== 404" kind="error" [text]="errorText()" (retry)="load()"></app-state>
+
+  <ng-container *ngIf="office() as o">
+    <!-- Award -->
+    <section class="section card office-award" aria-labelledby="award-h" #awardForm>
+      <h2 id="award-h">{{ 'office.awardTitle' | t }}</h2>
+      <p class="hint">{{ 'office.awardLede' | t }}</p>
+      <form class="form office-form" (ngSubmit)="give()" novalidate>
+        <div class="field-block">
+          <span class="field-label" id="recipient-label">{{ 'office.agent' | t }}</span>
+          <div class="recipient" *ngIf="recipient; else pick">
+            <span class="recipient-main">
+              <mat-icon aria-hidden="true">person</mat-icon>
+              <span><b>{{ recipient.name }}</b><br><span class="code-text">{{ groups(recipient.code) }}</span></span>
+            </span>
+            <button mat-button type="button" (click)="clearRecipient()">{{ 'office.change' | t }}</button>
+          </div>
+          <ng-template #pick>
+            <input #recipientInput class="text-input" name="recipientQuery" [(ngModel)]="recipientQuery" (ngModelChange)="onRecipientQuery($event)"
+                   autocomplete="off" spellcheck="false" aria-labelledby="recipient-label" aria-describedby="recipient-hint"
+                   [placeholder]="'office.agentPlaceholder' | t">
+            <span class="hint" id="recipient-hint">{{ (o.everyone_is_member ? 'office.agentHintAll' : 'office.agentHint') | t }}</span>
+            <ul class="pick-list" *ngIf="found().length" [attr.aria-label]="'office.matches' | t">
+              <li *ngFor="let m of found()">
+                <button type="button" (click)="choose(m)">
+                  <b>{{ m.name }}</b>
+                  <span class="pick-sub">{{ m.rank ? name(m.rank) : ('office.noRankYet' | t) }} · <span class="code-text">{{ groups(m.code) }}</span></span>
+                </button>
+              </li>
+            </ul>
+            <button mat-stroked-button type="button" *ngIf="typedCode()" (click)="chooseCode()"><mat-icon>badge</mat-icon>{{ 'office.useCode' | t }}</button>
+            <p class="hint" *ngIf="recipientQuery.trim().length >= 2 && !found().length && !typedCode()">{{ 'office.noMatch' | t }}</p>
+          </ng-template>
+        </div>
+
+        <fieldset class="field-block">
+          <legend class="field-label">{{ 'office.what' | t }}</legend>
+          <label class="radio"><input type="radio" name="kind" value="rank" [(ngModel)]="kind"> {{ 'office.aRank' | t }}</label>
+          <label class="radio" *ngIf="o.honours.length"><input type="radio" name="kind" value="honour" [(ngModel)]="kind"> {{ 'office.anHonour' | t }}</label>
+        </fieldset>
+        <label class="field-block" *ngIf="kind === 'rank'">
+          <span class="field-label">{{ 'office.rank' | t }}</span>
+          <select name="rank" [(ngModel)]="rankId">
+            <option *ngFor="let r of o.agency.ranks" [ngValue]="r.id">{{ name(r) }}</option>
+          </select>
+          <span class="hint" *ngIf="recipient?.rank">{{ 'office.currentRank' | t: { name: name(recipient.rank) } }}</span>
+        </label>
+        <label class="field-block" *ngIf="kind === 'honour'">
+          <span class="field-label">{{ 'office.honour' | t }}</span>
+          <select name="honour" [(ngModel)]="honourId">
+            <option *ngFor="let h of o.honours" [ngValue]="h.id">{{ name(h) }}</option>
+          </select>
+        </label>
+        <label class="field-block">
+          <span class="field-label">{{ 'office.note' | t }}</span>
+          <textarea name="note" rows="2" [(ngModel)]="note" maxlength="2000" [placeholder]="'office.notePlaceholder' | t"></textarea>
+          <span class="hint">{{ 'office.noteHint' | t }}</span>
+        </label>
+        <p class="form-error" *ngIf="formError" role="alert">{{ formError }}</p>
+        <div class="card-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy"><mat-icon>military_tech</mat-icon>{{ 'office.award' | t }}</button>
+        </div>
+        <p class="hint">{{ 'office.awardBadge' | t }}</p>
+      </form>
+    </section>
+
+    <!-- Members -->
+    <section class="section" aria-labelledby="members-h">
+      <div class="section-head"><h2 id="members-h">{{ 'office.members' | t }}</h2></div>
+      <label class="field-block">
+        <span class="field-label">{{ 'office.searchMembers' | t }}</span>
+        <input class="text-input" type="search" name="memberQuery" [(ngModel)]="memberQuery" (ngModelChange)="onMemberQuery($event)"
+               autocomplete="off" spellcheck="false" [placeholder]="'office.agentPlaceholder' | t">
+      </label>
+      <p class="hint">{{ 'office.membersCount' | t: { n: total() } }}<ng-container *ngIf="total() > members().length"> {{ 'office.membersShown' | t: { shown: members().length } }}</ng-container></p>
+      <ul class="rows member-rows" *ngIf="members().length; else noMembers">
+        <li class="row" *ngFor="let m of members()">
+          <span class="row-main">
+            <span>
+              <span class="row-title">{{ m.name }}</span>
+              <span class="row-sub">{{ m.rank ? name(m.rank) : ('office.noRankYet' | t) }}<ng-container *ngIf="m.honours.length"> · {{ 'office.honoursN' | t: { n: m.honours.length } }}</ng-container></span>
+              <span class="row-sub code-text">{{ groups(m.code) }}</span>
+            </span>
+          </span>
+          <span class="row-actions">
+            <button mat-stroked-button type="button" (click)="awardTo(m)" [attr.aria-label]="'office.awardToLabel' | t: { name: m.name }">{{ 'office.awardTo' | t }}</button>
+          </span>
+        </li>
+      </ul>
+      <ng-template #noMembers><p class="muted">{{ (memberQuery.trim() ? 'office.noMatch' : 'office.noMembers') | t }}</p></ng-template>
+    </section>
+
+    <!-- History -->
+    <section class="section" aria-labelledby="history-h">
+      <div class="section-head"><h2 id="history-h">{{ 'office.history' | t }}</h2></div>
+      <p class="muted" *ngIf="!awards().length">{{ 'office.noAwards' | t }}</p>
+      <ul class="rows award-rows" *ngIf="awards().length">
+        <li class="row award-row" *ngFor="let a of awards()" [class.is-revoked]="a.revoked">
+          <span class="row-main">
+            <mat-icon aria-hidden="true">{{ a.kind === 'rank' ? 'military_tech' : 'workspace_premium' }}</mat-icon>
+            <span>
+              <span class="row-title">{{ name(a) }} · {{ a.agent.name }}</span>
+              <span class="row-sub">{{ (a.kind === 'rank' ? 'agent.badgeRank' : 'agent.badgeHonour') | t }} · {{ a.awarded | ldate }}<ng-container *ngIf="a.awarded_by"> · {{ 'office.by' | t: { name: a.awarded_by } }}</ng-container></span>
+              <span class="row-sub" *ngIf="a.note">“{{ a.note }}”</span>
+              <span class="row-sub revoked-why" *ngIf="a.revoked">{{ 'office.revokedOn' | t: { date: (a.revoked_at | ldate), name: a.revoked_by || '—' } }}: {{ a.revoked_reason }}</span>
+            </span>
+          </span>
+          <span class="row-actions">
+            <span class="stamp" *ngIf="a.revoked">{{ 'agent.revoked' | t }}</span>
+            <button mat-button type="button" class="danger-btn" *ngIf="!a.revoked && revoking !== a.id" (click)="startRevoke(a)"
+                    [attr.aria-label]="'office.revokeLabel' | t: { what: name(a), name: a.agent.name }">{{ 'office.revoke' | t }}</button>
+          </span>
+          <form class="revoke-form" *ngIf="revoking === a.id" (ngSubmit)="confirmRevoke(a)">
+            <label class="field-block">
+              <span class="field-label">{{ 'office.reason' | t }}</span>
+              <textarea [id]="'reason-' + a.id" name="reason" rows="2" [(ngModel)]="reason" maxlength="2000" required></textarea>
+              <span class="hint">{{ 'office.revokeHint' | t }}</span>
+            </label>
+            <div class="card-actions">
+              <button mat-flat-button color="warn" type="submit" [disabled]="busy || !reason.trim()">{{ 'office.revokeConfirm' | t }}</button>
+              <button mat-button type="button" (click)="revoking = null">{{ 'action.cancel' | t }}</button>
+            </div>
+          </form>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</div>

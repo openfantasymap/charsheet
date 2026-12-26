@@ -1,4 +1,4 @@
-import { CardData, codeGroups, fontFaceCss, labelsFor, renderCard, safeUrl, themeVars } from './card-core';
+import { CardData, codeGroups, fontFaceCss, fontFaces, labelsFor, renderCard, safePath, safeUrl, themeVars } from './card-core';
 
 const agency = (over: any = {}): any => ({
   slug: 'fusa', name: 'Felini Uniti', short_name: 'F.U.S.A.', layout: 'profile', seal: 'https://api.test/api/agencies/fusa/seal',
@@ -84,6 +84,51 @@ describe('agent card core', () => {
     const css = fontFaceCss(agency({ slug: 'aotm', font: { family: 'VT323', url: 'https://api.test/api/agencies/aotm/font.woff2' } }));
     expect(css).toContain('font-family:"AgentCode-aotm"');
     expect(css).toContain('format("woff2")');
+  });
+
+  it('a decorative code font: the code readable in the readable font, a cipher line in glyphs', () => {
+    const aotm = agency({ slug: 'aotm', layout: 'classic',
+      font: { family: 'The Orb Report', url: 'https://api.test/api/agencies/aotm/font.woff2', decorative: true },
+      readable_font: { family: 'VT323', url: 'https://api.test/api/agencies/aotm/readable-font.woff2' } });
+    expect(fontFaces(aotm).map((f) => [f.name, f.display])).toEqual([['AgentCode-aotm', 'swap'], ['AgentGlyphs-aotm', 'block']]);
+    expect(fontFaceCss(aotm)).toContain('readable-font.woff2');
+    const vars = themeVars(aotm);
+    expect(vars).toContain('--ac-code-font:"AgentCode-aotm"');
+    expect(vars).toContain('--ac-glyph-font:"AgentGlyphs-aotm"');
+    const html = renderCard(card({ agency: aotm }));
+    expect(html).toContain('ac-has-mrz');
+    expect(html).toContain('<div class="ac-mrz" aria-hidden="true">1F2E 9A7C');
+    // Without a readable font, the code falls back to monospace, never to the glyphs.
+    expect(themeVars(agency({ font: { family: 'Orb', url: 'https://x.test/f.woff2', decorative: true } }))).not.toContain('--ac-code-font');
+  });
+
+  const hidden = (over: any = {}): CardData => card({
+    code: '', code_hidden: true, links: undefined,
+    code_glyphs: { viewBox: '0 0 1900 204', d: 'M10 20Q30 40 50 60L70 80Z', lines: 2 },
+    qr: { viewBox: '0 0 25 25', d: 'M0 0h7v1h-7z' }, ...over,
+  });
+
+  it('another member\'s card: the code only as glyphs, no text, no copy button', () => {
+    const html = renderCard(hidden(), { copy: true });
+    expect(html).toContain('<svg class="ac-glyphs " viewBox="0 0 1900 204" role="img" aria-label="Agent code hidden"');
+    expect(html).toContain('<path d="M10 20Q30 40 50 60L70 80Z"');
+    expect(html).not.toContain('ac-mrz');
+    expect(html).not.toContain('data-action="copy"');
+    expect(renderCard(hidden(), { lang: 'it' })).toContain('aria-label="Codice agente nascosto"');
+    expect(renderCard(hidden(), { size: 'compact' })).toContain('class="ac-glyphs ac-compact-code"');
+    const backHtml = renderCard(hidden(), { side: 'back' });
+    expect(backHtml).toContain('class="ac-qr-art"');
+    expect(backHtml).not.toContain('<slot name="qr">');
+    expect(backHtml).toContain('class="ac-glyphs ');
+  });
+
+  it('draws only path data that is numbers and commands', () => {
+    expect(safePath({ viewBox: '0 0 10 10', d: 'M0 0L1 1Z' })).not.toBeNull();
+    expect(safePath({ viewBox: '0 0 10 10', d: 'M0 0"/><script>' })).toBeNull();
+    expect(safePath({ viewBox: '0 0 10 10" onload="x', d: 'M0 0' })).toBeNull();
+    const html = renderCard(hidden({ code_glyphs: { viewBox: '0 0 1 1', d: '"><img src=x onerror=alert(1)>' } }));
+    expect(html).not.toContain('<img src=x');
+    expect(html).toContain('ac-code-hidden');
   });
 
   it('never uses ad-like class names', () => {

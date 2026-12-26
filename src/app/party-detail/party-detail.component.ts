@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,6 +13,10 @@ import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { ConfirmData, ConfirmDialog } from '../ui/confirm.dialog';
 import { SystemNamePipe, SystemsService } from '../systems.service';
+import { ThemeService } from '../theme.service';
+import { defineAgentCard } from '../../agent-card/agent-card';
+
+defineAgentCard();
 
 /**
  * The party hub (a mission file): who runs it, how players get in, who sits with which
@@ -23,6 +27,7 @@ import { SystemNamePipe, SystemsService } from '../systems.service';
   selector: 'app-party-detail',
   standalone: true,
   imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })
 export class PartyDetailComponent implements OnInit {
@@ -32,6 +37,8 @@ export class PartyDetailComponent implements OnInit {
   transport = '';
   error = '';
   busy = '';
+  /** Everyone's ID card at this table: mine with my code, the others' codes only as glyphs. */
+  cards: any[] = [];
 
   constructor(
     ar: ActivatedRoute,
@@ -40,7 +47,8 @@ export class PartyDetailComponent implements OnInit {
     private dialog: MatDialog,
     private sb: MatSnackBar,
     private router: Router,
-    private i18n: I18nService,
+    public i18n: I18nService,
+    public theme: ThemeService,
   ) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
@@ -57,6 +65,7 @@ export class PartyDetailComponent implements OnInit {
         this.i18n.setTitle('title.party', undefined, p.name);
         if (p.is_master || p.my_seats?.length) {
           this.aotm.getTable(this.partyId).subscribe({ next: (t: any) => (this.transport = t.transport), error: () => (this.transport = '') });
+          this.aotm.getPartyCards(this.partyId).subscribe({ next: (c) => (this.cards = c), error: () => (this.cards = []) });
         }
       },
       error: (e) => (this.error = errorText(e, (k, p) => this.i18n.t(k, p))),
