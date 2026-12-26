@@ -1,5 +1,5 @@
 import { Book, GmCentral, GmcError } from './gm-central';
-import { addableBooks, bookSources, bookState, filterProducts, isNotEditor, listedBooks, lookupQuery, parseProductId, parseRepo, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
+import { addableBooks, bookSources, bookState, buyLinks, filterProducts, isNotEditor, joinWords, libraryTree, listedBooks, lookupQuery, ownedOn, parseProductId, parseRepo, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
 import { ViewerBridge } from './bridge';
 import { BOOKS_EN, BOOKS_IT } from './books-strings';
 import { formatMessage } from '../i18n/format';
@@ -100,12 +100,30 @@ describe('books: states, refusals, ids, badges', () => {
     expect(refusalOf(new GmcError(422, { detail: { error: 'inactive' } }, ''))).toBe('inactive');
   });
 
+  it('groups the library by work: expansions under an owned core, alone when the core is missing', () => {
+    const core = book('drivethrurpg:10', 'Codex', { workId: 'work:codex', listings: [{ productId: 'drivethrurpg:10', store: 'drivethrurpg', owned: true }] } as any);
+    const exp = book('itchio:502', 'Deep Vaults', { workId: 'work:deep', requires: [{ workId: 'work:codex', owned: true, ownedOn: ['drivethrurpg'], listings: [] }] } as any);
+    const lone = book('itchio:600', 'Sky Ruins', { workId: 'work:sky', requires: [{ workId: 'work:other', owned: false, ownedOn: [], listings: [] }] } as any);
+    const loose = book('drivethrurpg:7', 'Ungrouped');
+    const t = libraryTree([core, exp, lone, loose]);
+    expect(t.map((n) => [n.book.productId, n.children.map((c) => c.productId)])).toEqual([['drivethrurpg:10', ['itchio:502']], ['itchio:600', []], ['drivethrurpg:7', []]]);
+    expect(joinWords(['DriveThruRPG', 'itch.io'], 'and')).toBe('DriveThruRPG and itch.io');
+    expect(joinWords(['DriveThruRPG', 'DriveThruRPG'], 'and')).toBe('DriveThruRPG');
+    expect(ownedOn([{ productId: 'a', store: 'drivethrurpg', owned: true }, { productId: 'b', store: 'itchio', owned: true }, { productId: 'c', store: 'dmsguild', owned: true, active: false }])).toEqual(['DriveThruRPG', 'itch.io']);
+    expect(buyLinks([{ workId: 'work:codex', title: 'Codex', listings: [{ productId: 'drivethrurpg:10', store: 'drivethrurpg', url: 'https://www.drivethrurpg.com/product/10' }, { productId: 'itchio:9', store: 'itchio', url: 'https://maker.itch.io/codex' }] }]))
+      .toEqual([{ store: 'DriveThruRPG', url: 'https://www.drivethrurpg.com/product/10' }, { store: 'itch.io', url: 'https://maker.itch.io/codex' }]);
+    // a work already cited is not offered again, by any of its listings
+    const cat = [{ productId: 'itchio:501', workId: 'work:heist', title: 'Heist', platform: 'itchio', owned: false, indexed: false }];
+    expect(addableBooks([], { sources: [{ id: 's', productId: 'drivethrurpg:1', workId: 'work:heist', licence: 'commercial' }] } as any, '', cat)).toEqual([]);
+    expect(addableBooks([], undefined, '', cat)[0].workId).toBe('work:heist');
+  });
+
   it('has every word in English and Italian, with the same placeholders', () => {
     expect(Object.keys(BOOKS_IT).sort()).toEqual(Object.keys(BOOKS_EN).sort());
     const ph = (s: string) => (s.match(/\{(\w+)/g) || []).sort().join();
     for (const k of Object.keys(BOOKS_EN)) {
       expect(ph(BOOKS_IT[k])).withContext(k).toBe(ph(BOOKS_EN[k]));
-      expect(() => formatMessage(BOOKS_EN[k], { repo: 'r', packs: 'p', title: 't', when: 'w', query: 'q', book: 'b', page: '1', by: 'e', n: 2, what: 'x', store: 's', reason: 'r' }, 'en')).not.toThrow();
+      expect(() => formatMessage(BOOKS_EN[k], { repo: 'r', packs: 'p', title: 't', when: 'w', query: 'q', book: 'b', page: '1', by: 'e', n: 2, what: 'x', store: 's', reason: 'r', stores: 's' }, 'en')).not.toThrow();
     }
     expect(BOOKS_EN['ed.rule']).toContain('private repository');
     expect(BOOKS_IT['ed.rule']).toContain('repository privato');
@@ -142,6 +160,13 @@ describe('gm-central client: books and the editors', () => {
     await g.edPutRule({ platform: 'itchio', classification: 'assets', reason: 'asset pack' });
     await g.edPutRule({ platform: 'itchio', classification: 'assets', enabled: false }, 'itchio-assets');
     await g.edDeleteRule('itchio-assets');
+    await g.edWorks('codex');
+    await g.edCreateWork({ title: { en: 'Codex' }, listings: ['drivethrurpg:10', 'itchio:9'] });
+    await g.edAttach('work:codex', 'itchio:9');
+    await g.edDetach('work:codex', 'itchio:9');
+    await g.edWorkLink('work:codex', { repo: 'ofm-books/idx', packIds: ['p'] });
+    await g.edSuggestions();
+    await g.edCreate('work:codex', 'T', 'en');
     expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
       'GET x/me/books',
       'GET x/catalogue/products?q=lantern',
@@ -164,7 +189,15 @@ describe('gm-central client: books and the editors', () => {
       'POST x/editorial/rules',
       'PUT x/editorial/rules/itchio-assets',
       'DELETE x/editorial/rules/itchio-assets',
+      'GET x/editorial/works?q=codex',
+      'POST x/editorial/works',
+      'PUT x/editorial/works/work%3Acodex/listings/itchio%3A9',
+      'DELETE x/editorial/works/work%3Acodex/listings/itchio%3A9',
+      'PUT x/editorial/works/work%3Acodex/dataset',
+      'GET x/editorial/suggestions',
+      'POST x/editorial/adventures',
     ]);
+    expect(seen[seen.length - 1].body).toEqual({ workId: 'work:codex', title: 'T', lang: 'en' });
     expect(seen[16].body).toEqual({ active: false, reason: '3D model' });
     expect(seen[2].body).toBeUndefined();
     expect(seen[3].body).toEqual({ title: 'A zine' });
@@ -250,5 +283,11 @@ describe('the viewer bridge: sources and lookups', () => {
     await r.b.handle({ advgraph: 'source-lookup', nodeId: 'n1', sourceId: 'book-tome' });
     expect(r.lookup).toEqual(jasmine.objectContaining({ state: 'error', notOwned: true, error: 'lk.notOwned', book: 'Tome', pageLabel: '42', section: 'The Vault', storeUrl: 'https://www.drivethrurpg.com/product/2' }));
     expect(r.lookup.passages).toBeUndefined();
+    // the work sold on two stores: "Own it on DriveThruRPG or itch.io"
+    const two = rig({ lore: async () => { throw new GmcError(403, { detail: { error: 'not_owned', missing: ['work:tome'], missingWorks: [{ workId: 'work:tome', listings: [{ productId: 'drivethrurpg:2', store: 'drivethrurpg', url: 'https://www.drivethrurpg.com/product/2' }, { productId: 'itchio:5', store: 'itchio', url: 'https://maker.itch.io/tome' }] }] } }, ''); } });
+    await two.b.fetchDoc();
+    two.b.doc.adventure.sources = [{ id: 'book-tome', productId: 'drivethrurpg:2', workId: 'work:tome', title: 'Tome', licence: 'commercial', use: 'reference' }];
+    await two.b.handle({ advgraph: 'source-lookup', nodeId: 'n1', sourceId: 'book-tome' });
+    expect(two.lookup.buy.map((b: any) => b.store)).toEqual(['DriveThruRPG', 'itch.io']);
   });
 });

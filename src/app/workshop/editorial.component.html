@@ -67,7 +67,7 @@
               <mat-icon aria-hidden="true">{{ p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
               <div>
                 <a class="row-title" [routerLink]="['/editorial', p.productId]">{{ title(p) }}</a>
-                <div class="row-sub"><code>{{ p.productId }}</code>
+                <div class="row-sub"><code>{{ p.productId }}</code><ng-container *ngIf="p.workTitle"> · {{ 'wrk.ofWork' | t: { title: p.workTitle } }}</ng-container>
                   · {{ (p.registered ? 'ed.inCatalogue' : 'ed.notInCatalogue') | t }}<ng-container *ngIf="p.owned"> · {{ 'ed.inLibrary' | t }}</ng-container>
                   <ng-container *ngIf="p.adventureCount"> · {{ 'ed.advCount' | t: { n: p.adventureCount } }}</ng-container></div>
                 <p class="lib-hidden-why" *ngIf="p.active === false"><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: p.hiddenReason || '' } }}</p>
@@ -76,6 +76,44 @@
                   {{ p.index ? ('ed.index.' + p.index.state | t) : ('ed.indexNone' | t) }}</span>
               </div>
             </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-works" data-ed-works>
+        <h3 id="ed-works">{{ 'wrk.listTitle' | t }}</h3>
+        <p class="hint">{{ 'wrk.listHelp' | t }}</p>
+        <ul class="rows" *ngIf="works.length; else noWorks">
+          <li class="row" *ngFor="let w of works" [attr.data-ed-work]="w.workId" [class.lib-book-hidden]="w.active === false">
+            <div class="row-main"><mat-icon aria-hidden="true">{{ w.kind === 'expansion' ? 'library_add' : 'menu_book' }}</mat-icon>
+              <div><a class="row-title" [routerLink]="['/editorial', 'works', w.workId]">{{ workTitle(w) }}</a>
+                <div class="row-sub">{{ 'bk.kind.' + w.kind | t }} · {{ 'wrk.listingsN' | t: { n: w.listings.length } }}<ng-container *ngIf="w.listings.length"> ({{ listingStores(w) }})</ng-container>
+                  <ng-container *ngIf="w.requires.length"> · {{ 'wrk.rel.requires' | t }}: {{ w.requires[0].title }}</ng-container></div></div></div>
+          </li>
+        </ul>
+        <ng-template #noWorks><p class="wk-empty">{{ 'wrk.none' | t }}</p></ng-template>
+        <form class="ed-newwork" (ngSubmit)="createWork()" autocomplete="off" data-ed-newwork>
+          <h4>{{ 'wrk.new' | t }}</h4>
+          <div class="lib-add-row">
+            <label class="wk-field"><span>{{ 'wrk.titleEn' | t }}</span><input name="nwen" [(ngModel)]="newWork.en" maxlength="200" data-nw-en></label>
+            <label class="wk-field"><span>{{ 'wrk.titleIt' | t }}</span><input name="nwit" [(ngModel)]="newWork.it" maxlength="200"></label>
+            <label class="wk-field"><span>{{ 'wrk.publisher' | t }}</span><input name="nwpub" [(ngModel)]="newWork.publisher" maxlength="120"></label>
+            <label class="wk-field"><span>{{ 'wrk.kind' | t }}</span><select name="nwkind" [(ngModel)]="newWork.kind" data-nw-kind><option *ngFor="let k of kinds" [value]="k">{{ 'bk.kind.' + k | t }}</option></select></label>
+            <label class="wk-field"><span>{{ 'wrk.listingsIds' | t }}</span><input name="nwl" [(ngModel)]="newWork.listings" placeholder="drivethrurpg:123, itchio:456" spellcheck="false" autocapitalize="off" data-nw-listings></label>
+          </div>
+          <button mat-stroked-button type="submit" [disabled]="!newWork.en.trim() || !!busy" data-nw-create><mat-icon>add</mat-icon> {{ 'wrk.create' | t }}</button>
+        </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-sug" *ngIf="suggestions.length" data-ed-suggestions>
+        <h3 id="ed-sug">{{ 'wrk.sugTitle' | t }}</h3>
+        <p class="hint">{{ 'wrk.sugHelp' | t }}</p>
+        <ul class="rows">
+          <li class="row" *ngFor="let s of suggestions" [attr.data-ed-suggestion]="s.title">
+            <div class="row-main"><mat-icon aria-hidden="true">join_inner</mat-icon>
+              <div><span class="row-title">{{ s.title }}</span><div class="row-sub"><ng-container *ngIf="s.publisher">{{ s.publisher }} · </ng-container>
+                <ng-container *ngFor="let l of s.listings; let last = last"><code>{{ l.productId }}</code><ng-container *ngIf="l.workId"> ({{ 'wrk.inWork' | t }})</ng-container><ng-container *ngIf="!last">, </ng-container></ng-container></div></div></div>
+            <div class="row-actions"><button mat-stroked-button type="button" (click)="confirm(s)" [disabled]="!!busy" data-ed-confirm>{{ (s.action === 'create' ? 'wrk.sugCreate' : 'wrk.sugAttach') | t }}</button></div>
           </li>
         </ul>
       </section>
@@ -123,6 +161,13 @@
             <input name="url" [(ngModel)]="regUrl" placeholder="https://…" spellcheck="false" autocapitalize="off"></label>
           <button mat-stroked-button type="submit" [disabled]="!regTitle.trim() || !!busy" data-ed-register><mat-icon>save</mat-icon> {{ 'ed.register' | t }}</button>
         </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="ed-work" data-ed-work-of>
+        <h3 id="ed-work">{{ 'wrk.workTitle' | t }}</h3>
+        <p class="hint">{{ 'wrk.workHelp' | t }}</p>
+        <p *ngIf="d.workId"><a [routerLink]="['/editorial', 'works', d.workId]" data-ed-work-link>{{ d.workTitle || d.workId }}</a></p>
+        <button mat-stroked-button type="button" *ngIf="!d.workId" (click)="makeWork()" [disabled]="!!busy" data-ed-make-work><mat-icon>add</mat-icon> {{ 'wrk.make' | t }}</button>
       </section>
 
       <section class="section card ed-block" aria-labelledby="ed-vis" data-ed-visibility>

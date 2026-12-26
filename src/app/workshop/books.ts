@@ -9,7 +9,7 @@
  *
  * Plain TypeScript (no Angular), so the logic tests run in Node.
  */
-import { AdventureRecord, Book, CatalogueProduct, GmcError, Rights } from './gm-central';
+import { AdventureRecord, Book, CatalogueProduct, GmcError, MissingWork, Rights, WorkListing } from './gm-central';
 
 export type BookState = 'indexed' | 'not_indexed' | 'unavailable';
 
@@ -78,16 +78,16 @@ export function tierBadge(rec: { rights?: Rights; tier?: string } | string | und
   return 'private';
 }
 
-export interface BookSource { id: string; productId: string; title: string; url?: string; use: 'derived' | 'reference' }
+export interface BookSource { id: string; productId: string; workId?: string; title: string; url?: string; use: 'derived' | 'reference' }
 
 /** The adventure's books: the ones it cites (`reference`) and the ones it is written from (`derived`). */
 export function bookSources(rec: Pick<AdventureRecord, 'sources'> | undefined): BookSource[] {
   return (rec?.sources || [])
     .filter((s: any) => s && s.licence === 'commercial' && s.productId)
-    .map((s: any) => ({ id: s.id, productId: s.productId, title: s.title || s.productId, url: s.url, use: s.use === 'reference' ? 'reference' : 'derived' }));
+    .map((s: any) => ({ id: s.id, productId: s.productId, ...(s.workId ? { workId: s.workId } : {}), title: s.title || s.productId, url: s.url, use: s.use === 'reference' ? 'reference' : 'derived' }));
 }
 
-export interface Citable { productId: string; title: string; owned: boolean; storeUrl?: string | null }
+export interface Citable { productId: string; workId?: string | null; title: string; owned: boolean; storeUrl?: string | null }
 
 /**
  * The books that may be cited in the adventure: the GM's own and the platform's catalogue (titles
@@ -96,11 +96,12 @@ export interface Citable { productId: string; title: string; owned: boolean; sto
 export function addableBooks(books: Book[], rec: Pick<AdventureRecord, 'sources'> | undefined, query = '', catalogue: CatalogueProduct[] = []): Citable[] {
   const have = new Set(bookSources(rec).map((s) => s.productId));
   const q = query.trim().toLowerCase();
+  const haveWorks = new Set((rec?.sources || []).map((s: any) => s?.workId).filter(Boolean));
   const by = new Map<string, Citable>();
-  for (const b of books) if (b.owned && b.active !== false) by.set(b.productId, { productId: b.productId, title: b.title || b.productId, owned: true, storeUrl: b.storeUrl });
-  for (const c of catalogue) if (!by.has(c.productId)) by.set(c.productId, { productId: c.productId, title: c.title || c.productId, owned: !!c.owned, storeUrl: c.storeUrl });
+  for (const b of books) if (b.owned && b.active !== false) by.set(b.workId || b.productId, { productId: b.productId, workId: b.workId, title: b.title || b.productId, owned: true, storeUrl: b.storeUrl });
+  for (const c of catalogue) { const k = c.workId || c.productId; if (!by.has(k)) by.set(k, { productId: c.productId, workId: c.workId, title: c.title || c.productId, owned: !!c.owned, storeUrl: c.storeUrl }); }
   return [...by.values()]
-    .filter((b) => !have.has(b.productId))
+    .filter((b) => !have.has(b.productId) && !(b.workId && haveWorks.has(b.workId)))
     .filter((b) => !q || `${b.title} ${b.productId}`.toLowerCase().includes(q))
     .sort((a, b) => Number(b.owned) - Number(a.owned) || a.title.localeCompare(b.title));
 }
@@ -150,4 +151,36 @@ export function filterProducts<T extends { active?: boolean; platform: string; c
   return rows.filter((r) => (!f.state || (f.state === 'active') === (r.active !== false))
     && (!f.store || r.platform === f.store)
     && (!f.classification || (r.classification || '') === f.classification));
+}
+
+/** "DriveThruRPG and itch.io" / "DriveThruRPG o itch.io": a list of store names in words. */
+export function joinWords(names: string[], word: string): string {
+  const u = [...new Set(names.filter(Boolean))];
+  return u.length <= 1 ? (u[0] || '') : `${u.slice(0, -1).join(', ')} ${word} ${u[u.length - 1]}`;
+}
+
+/** The stores a GM owns a work on (its owned, shown listings), by name. */
+export function ownedOn(listings: WorkListing[] | undefined): string[] {
+  return [...new Set((listings || []).filter((l) => l.owned !== false && l.active !== false).map((l) => storeName(l.store, l.url)).filter(Boolean))];
+}
+
+/** Where a missing work can be had: each listing's store and page ("Own it on X or on Y"). */
+export function buyLinks(works: MissingWork[] | undefined): { store: string; url: string }[] {
+  const out: { store: string; url: string }[] = [];
+  for (const w of works || []) for (const l of w.listings || []) {
+    const name = storeName(l.store, l.url);
+    if (l.url && name && !out.some((o) => o.url === l.url)) out.push({ store: name, url: l.url });
+  }
+  return out;
+}
+
+/**
+ * The library as a tree: one entry per work; an expansion sits under its core book when the GM
+ * owns the core (otherwise it stands alone and says the core is missing). Display only.
+ */
+export function libraryTree<T extends { workId?: string | null; productId: string; requires?: { workId: string; owned: boolean }[] }>(books: T[]): { book: T; children: T[] }[] {
+  const byWork = new Map(books.filter((b) => b.workId).map((b) => [b.workId as string, b]));
+  const parentOf = (b: T) => (b.requires || []).map((r) => r.workId).find((w) => w !== b.workId && byWork.has(w));
+  const top = books.filter((b) => !parentOf(b));
+  return top.map((b) => ({ book: b, children: books.filter((c) => b.workId && parentOf(c) === b.workId) }));
 }

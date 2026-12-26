@@ -1,0 +1,195 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
+import { I18nService } from '../i18n/i18n.service';
+import { ConfirmDialog } from '../ui/confirm.dialog';
+import { AuditEvent, DatasetPack, Work, WorkDetail, WorkListing } from './gm-central';
+import { GmCentralService } from './gm-central.service';
+import { problem } from './strings';
+import './books-strings';
+import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
+
+interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
+
+/**
+ * One work in the editors' area: the book itself, above its store listings. Its title (EN/IT),
+ * publisher and kind; its listings (attach a productId of any store, detach one); its relations
+ * (requires, supplements: shown to GMs, never access); shown to GMs or hidden; its index; the
+ * platform adventures made from it; the audit trail.
+ */
+@Component({
+  selector: 'app-editorial-work',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe],
+  templateUrl: './editorial-work.component.html',
+})
+export class EditorialWorkComponent implements OnInit {
+  forbidden = false;
+  error = '';
+  busy = '';
+  notice: { tone: 'ok' | 'error'; text: string } | null = null;
+  w: WorkDetail | null = null;
+  all: Work[] = [];
+  kinds: string[] = [];
+  edit = { en: '', it: '', publisher: '', kind: 'core' };
+  attachId = '';
+  attachError = '';
+  relRequires = '';
+  relSupplements = '';
+  hideReason = '';
+  form: IndexForm | null = null;
+
+  constructor(private gmc: GmCentralService, private i18n: I18nService, private dialog: MatDialog, private router: Router, private route: ActivatedRoute) {}
+
+  get enabled() { return this.gmc.enabled; }
+  get id() { return this.route.snapshot.paramMap.get('workId') || ''; }
+
+  ngOnInit() { if (this.enabled) this.route.paramMap.subscribe(() => this.load()); }
+
+  private fail(e: unknown) { if (isNotEditor(e)) this.forbidden = true; else this.error = problem(e); }
+  private say(tone: 'ok' | 'error', text: string) { this.notice = { tone, text }; }
+  errorText(e: unknown) { const c = refusalOf(e); return c ? this.i18n.t(`bk.err.${c}`) : problem(e); }
+
+  async load() {
+    this.error = '';
+    try {
+      const [w, all] = await Promise.all([this.gmc.edWork(this.id), this.gmc.edWorks()]);
+      this.set(w);
+      this.all = (all.works || []).filter((x) => x.workId !== w.workId);
+      this.kinds = all.kinds || [];
+    } catch (e) { this.fail(e); }
+  }
+
+  private set(w: WorkDetail) {
+    this.w = w;
+    this.edit = { en: w.title.en || '', it: w.title.it || '', publisher: w.publisher || '', kind: w.kind || 'core' };
+    this.i18n.setTitle('title.editorial', undefined, this.title(w));
+  }
+
+  title(w: { title: { en?: string; it?: string }; workId?: string }) {
+    return (this.i18n.lang() === 'it' ? w.title.it || w.title.en : w.title.en || w.title.it) || w.workId || '';
+  }
+  workTitle(id: string) { const x = this.all.find((a) => a.workId === id); return x ? this.title(x) : id; }
+  listingLabel(l: WorkListing) { const n = storeName(l.store, l.url); return n ? this.i18n.t('bk.on', { store: n }) : l.productId; }
+
+  async save() {
+    if (!this.w || !this.edit.en.trim()) return;
+    this.busy = 'save';
+    try {
+      const t: { en?: string; it?: string } = { en: this.edit.en.trim() };
+      if (this.edit.it.trim()) t.it = this.edit.it.trim();
+      this.set(await this.gmc.edPatchWork(this.w.workId, { title: t, publisher: this.edit.publisher.trim() || null, kind: this.edit.kind }));
+      this.say('ok', this.i18n.t('wrk.saved'));
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async attach() {
+    const pid = parseProductId(this.attachId);
+    this.attachError = pid ? '' : this.i18n.t('bk.err.bad_product');
+    if (!pid || !this.w) return;
+    this.busy = 'attach';
+    try { this.set(await this.gmc.edAttach(this.w.workId, pid)); this.attachId = ''; } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async detach(pid: string) {
+    if (!this.w) return;
+    this.busy = 'attach';
+    try { this.set(await this.gmc.edDetach(this.w.workId, pid)); } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async relate(kind: 'requires' | 'supplements', add: string | null, remove: string | null = null) {
+    if (!this.w) return;
+    const cur = this.w[kind].map((r) => r.workId);
+    const next = [...new Set([...cur.filter((x) => x !== remove), ...(add ? [add] : [])])];
+    this.busy = 'rel';
+    try {
+      this.set(await this.gmc.edPatchWork(this.w.workId, { [kind]: next }));
+      this.relRequires = ''; this.relSupplements = '';
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async setActive(active: boolean) {
+    if (!this.w || (!active && !this.hideReason.trim())) return;
+    this.busy = 'active';
+    try {
+      this.set(await this.gmc.edPatchWork(this.w.workId, { active, reason: active ? undefined : this.hideReason.trim() }));
+      this.hideReason = '';
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  openForm() {
+    const ix = this.w?.index;
+    this.form = { repo: ix?.repo || '', ref: ix?.ref || '', packs: null, chosen: new Set(ix?.packIds || []), found: '', error: '' };
+  }
+
+  async findPacks() {
+    const f = this.form;
+    if (!f || !this.w) return;
+    f.error = ''; f.packs = null;
+    const repo = parseRepo(f.repo);
+    if (!repo) { f.error = this.i18n.t('bk.err.bad_repo'); return; }
+    f.repo = repo;
+    this.busy = 'packs';
+    try {
+      const r = await this.gmc.edWorkPacks(this.w.workId, repo, f.ref.trim() || undefined);
+      f.packs = r.packs || []; f.found = r.repo;
+      const ids = new Set(f.packs.map((p) => p.id));
+      f.chosen = new Set([...f.chosen].filter((x) => ids.has(x)));
+      if (!f.chosen.size && f.packs.length === 1) f.chosen.add(f.packs[0].id);
+    } catch (e) { f.error = this.errorText(e); } finally { this.busy = ''; }
+  }
+
+  togglePack(id: string, on: boolean) { if (this.form) on ? this.form.chosen.add(id) : this.form.chosen.delete(id); }
+
+  async link() {
+    const f = this.form, w = this.w;
+    if (!f || !w || !f.packs || !f.chosen.size) return;
+    this.busy = 'link';
+    try {
+      const ix = await this.gmc.edWorkLink(w.workId, { repo: f.found || f.repo, ref: f.ref.trim() || undefined, packIds: [...f.chosen] });
+      this.form = null;
+      this.set(await this.gmc.edWork(w.workId));
+      this.say('ok', this.i18n.t('ed.linked', { title: this.title(w), repo: ix.repo }));
+    } catch (e) { f.error = this.errorText(e); } finally { this.busy = ''; }
+  }
+
+  async unlink() {
+    const w = this.w;
+    if (!w) return;
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialog, {
+      data: { title: this.i18n.t('ed.removeTitle', { title: this.title(w) }), text: this.i18n.t('ed.removeText'), confirm: this.i18n.t('ed.remove'), danger: true },
+    }).afterClosed());
+    if (!ok) return;
+    this.busy = 'unlink';
+    try { await this.gmc.edWorkUnlink(w.workId); this.set(await this.gmc.edWork(w.workId)); } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async createAdventure() {
+    const w = this.w;
+    if (!w) return;
+    this.busy = 'create';
+    try {
+      const r = await this.gmc.edCreate(w.workId, this.title(w), this.i18n.lang());
+      this.router.navigate(['/adventures', r.adventure.id]);
+    } catch (e) { this.say('error', this.errorText(e)); this.busy = ''; }
+  }
+
+  packsText(ix: { packs?: { id: string; title?: string | null }[]; packIds: string[] }) { return (ix.packs || []).map((p) => p.title || p.id).join(', ') || ix.packIds.join(', '); }
+  actionText(e: AuditEvent) { return this.i18n.t(`ed.action.${e.action}`); }
+  brief(v: any): string {
+    if (!v) return '';
+    if (v.repo) return `${v.repo}${v.ref ? '@' + v.ref : ''} (${(v.packIds || []).join(', ')})`;
+    if (v.productId) return v.productId;
+    if (v.listings) return (v.listings as string[]).join(', ');
+    if (v.title && v.id) return v.title;
+    if (v.title) return typeof v.title === 'string' ? v.title : Object.values(v.title).join(' / ');
+    if (v.reason) return v.reason;
+    return Object.entries(v).map(([k, x]) => `${k}: ${Array.isArray(x) ? x.join(', ') : x}`).join('; ');
+  }
+}

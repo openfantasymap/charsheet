@@ -118,7 +118,7 @@
       <p class="wk-empty" *ngIf="!sources.length">{{ 'src.none' | t }}</p>
       <ul class="wk-sources" *ngIf="sources.length">
         <li *ngFor="let s of sources" [attr.data-source]="s.productId" [attr.data-use]="s.use">
-          <span><b>{{ s.title }}</b> <small>{{ ' · ' }}{{ (s.use === 'reference' ? 'src.cited' : 'src.derived') | t }}{{ ' · ' }}{{ (owns(s.productId) ? 'src.owned' : 'src.notOwned') | t }}<ng-container *ngIf="store(s)">{{ ' · ' }}<a [href]="store(s)" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(store(s)) }}</a></ng-container></small></span>
+          <span><b>{{ s.title }}</b> <small>{{ ' · ' }}{{ (s.use === 'reference' ? 'src.cited' : 'src.derived') | t }}{{ ' · ' }}{{ (owns(s.productId, s.workId) ? 'src.owned' : 'src.notOwned') | t }}<ng-container *ngIf="store(s)">{{ ' · ' }}<a [href]="store(s)" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(store(s)) }}</a></ng-container></small></span>
           <button mat-button type="button" class="wk-danger" *ngIf="canEditSources && (s.use === 'reference' || record?.platform)" (click)="removeSource(s)" [disabled]="!!sourceBusy" data-source-remove>{{ sourceBusy === s.productId ? ('src.removing' | t) : ('src.remove' | t) }}</button>
           <small class="hint" *ngIf="s.use === 'derived' && !record?.platform">{{ 'src.derivedStays' | t }}</small>
         </li>
@@ -158,7 +158,7 @@
         <b>{{ l.book }}</b><ng-container *ngIf="l.pageLabel">{{ ' · ' }}{{ 'lk.page' | t: { page: l.pageLabel } }}</ng-container><ng-container *ngIf="l.section">{{ ' · ' }}{{ l.section }}</ng-container>
       </div>
       <p class="notice error" *ngIf="l.state === 'error'" role="alert" [attr.data-not-owned]="l.notOwned ? '' : null"><mat-icon aria-hidden="true">{{ l.notOwned ? 'lock' : 'report' }}</mat-icon><span>{{ l.error }}
-        <a *ngIf="l.notOwned && l.storeUrl" [href]="l.storeUrl" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(l.storeUrl) }}</a></span></p>
+        <ng-container *ngIf="l.notOwned && l.buy?.length"> {{ 'lk.ownItOn' | t }} <ng-container *ngFor="let b of l.buy; let last = last"><a [href]="b.url" target="_blank" rel="noopener noreferrer" data-store-link>{{ b.store || storeLabel(b.url) }}</a><ng-container *ngIf="!last"> {{ 'bk.or' | t }} </ng-container></ng-container>.</ng-container></span></p>
       <p class="wk-empty" *ngIf="l.state === 'done' && !l.passages?.length">{{ 'lk.none' | t: { query: l.query } }}</p>
       <ul class="wk-passages" *ngIf="l.state === 'done' && l.passages?.length" data-passages>
         <li *ngFor="let p of l.passages" [attr.data-passage]="p.id">

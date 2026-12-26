@@ -11,12 +11,12 @@ import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfigService } from '../config.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { Book, BookShelf, MarketplaceAccount, SyncResult } from './gm-central';
+import { Book, BookShelf, MarketplaceAccount, SyncResult, WorkListing } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
 import './books-strings';
-import { bookState, listedBooks, storeName, storeUrl } from './books';
+import { bookState, joinWords, libraryTree, listedBooks, ownedOn, storeName, storeUrl, STORE_NAMES } from './books';
 
 const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 
@@ -86,6 +86,19 @@ export class LibraryComponent implements OnInit {
   platformAdventures(b: Book) { return b.adventures.filter((a) => a.platform); }
   ownAdventures(b: Book) { return b.adventures.filter((a) => !a.platform); }
   store(b: Book) { return storeUrl(b.productId, b.url || b.storeUrl); }
+  /** One entry per work; expansions under their core when the GM owns it. */
+  get tree() { return libraryTree(this.products); }
+  shownListings(b: Book): WorkListing[] {
+    const ls = b.listings?.length ? b.listings : [{ productId: b.productId, store: b.store, url: this.store(b), owned: true }];
+    return ls.filter((l) => l.active !== false || b.active === false);
+  }
+  ownedStores(b: Book): string[] { return ownedOn(this.shownListings(b)); }
+  storeNames(keys: string[]): string[] { return keys.map((k) => STORE_NAMES[k] || k); }
+  storeOf(l: WorkListing) { return storeName(l.store, l.url) || this.i18n.t('bk.store'); }
+  listingLabel(l: WorkListing) { const n = storeName(l.store, l.url); return n ? this.i18n.t('bk.on', { store: n }) : this.i18n.t('bk.store'); }
+  joinAnd(names: string[]) { return joinWords(names, this.i18n.t('bk.and')); }
+  trackNode = (_: number, n: { book: Book }) => n.book.workId || n.book.productId;
+  trackBook = (_: number, b: Book) => b.workId || b.productId;
   /** “On DriveThruRPG”, “Su itch.io”: the store the product came from. */
   storeLabel(b: Book) { const n = storeName(b.store, this.store(b)); return n ? this.i18n.t('bk.on', { store: n }) : this.i18n.t('bk.store'); }
   platformName(p: string) { return this.i18n.t(`lib.platform.${p}`); }

@@ -45,6 +45,7 @@ export const routes: Routes = [
   { path: 'library', redirectTo: 'account/library' },
   // The platform's editors (gm-central's GMC_EDITORS): books, their index, platform adventures. Others get its 403 page.
   { path: 'editorial', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
+  { path: 'editorial/works/:workId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-work.component').then((m) => m.EditorialWorkComponent) },
   { path: 'editorial/:productId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
 
   { path: 'agent', title: 'title.agent', canActivate: [AuthGuard], loadComponent: () => import('./default/default.component').then((m) => m.DefaultComponent) },

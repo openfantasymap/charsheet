@@ -254,3 +254,10 @@
 .ed-bulk { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 4px 0 10px; }
 .ed-bulk .wk-field { flex: 1 1 220px; min-width: 0; }
 .ed-block .rows .row { flex-wrap: wrap; }
+.lib-children { flex-basis: 100%; margin: 6px 0 0 36px; padding-left: 12px; border-left: 2px solid var(--line-strong); }
+.lib-child { padding-top: 8px; }
+.lib-kind { color: var(--ink-3); font-weight: 400; }
+.lib-requires { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 0; font-size: 14px; color: var(--ok); overflow-wrap: anywhere; }
+.lib-requires.missing { color: var(--ink-2); }
+.lib-requires .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 1px; }
+@media (max-width: 520px) { .lib-children { margin-left: 12px; } }

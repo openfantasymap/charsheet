@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { AuditEvent, DatasetPack, EditorialProduct, EditorialProductDetail, GmcError, HideRules } from './gm-central';
+import { AuditEvent, DatasetPack, EditorialProduct, EditorialProductDetail, GmcError, HideRules, Work, WorkSuggestion } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { problem } from './strings';
 import './books-strings';
@@ -51,6 +51,11 @@ export class EditorialComponent implements OnInit {
   rules: HideRules | null = null;
   ruleNew = { platform: 'itchio', classification: 'assets', reason: '' };
   hideReason = '';
+  /** Works (the book above its store listings), a new one, and suggested groupings. */
+  works: Work[] = [];
+  kinds: string[] = [];
+  newWork = { en: '', it: '', publisher: '', kind: 'core', listings: '' };
+  suggestions: WorkSuggestion[] = [];
   private timer: any;
 
   constructor(private gmc: GmCentralService, private i18n: I18nService, private dialog: MatDialog, private router: Router, private route: ActivatedRoute) {}
@@ -82,10 +87,53 @@ export class EditorialComponent implements OnInit {
   async search() {
     this.error = '';
     try {
-      const [p, r] = await Promise.all([this.gmc.edProducts(this.q.trim()), this.rules ? Promise.resolve(this.rules) : this.gmc.edRules()]);
+      const [p, r, w, s] = await Promise.all([this.gmc.edProducts(this.q.trim()), this.rules ? Promise.resolve(this.rules) : this.gmc.edRules(),
+        this.gmc.edWorks(this.q.trim()), this.gmc.edSuggestions()]);
       this.products = p.products || [];
       this.rules = r;
+      this.works = w.works || [];
+      this.kinds = w.kinds || [];
+      this.suggestions = s.suggestions || [];
     } catch (e) { this.fail(e); this.products = this.products || []; }
+  }
+
+  // ------------------------------------------------------------ works
+  workTitle(w: { title: { en?: string; it?: string }; workId?: string }) {
+    return (this.i18n.lang() === 'it' ? w.title.it || w.title.en : w.title.en || w.title.it) || w.workId || '';
+  }
+  listingStores(w: Work) { return [...new Set(w.listings.map((l) => storeName(l.store, l.url) || l.productId))].join(' · '); }
+
+  async createWork(listings?: string[], title?: string, publisher?: string | null) {
+    const ids = listings || this.newWork.listings.split(/[\s,]+/).map(parseProductId).filter(Boolean);
+    const en = (title ?? this.newWork.en).trim();
+    if (!en) return;
+    this.busy = 'work';
+    try {
+      const t: { en?: string; it?: string } = { en };
+      if (!title && this.newWork.it.trim()) t.it = this.newWork.it.trim();
+      const w = await this.gmc.edCreateWork({ title: t, publisher: (publisher ?? this.newWork.publisher).trim?.() || undefined, kind: title ? 'core' : this.newWork.kind, listings: ids });
+      this.newWork = { en: '', it: '', publisher: '', kind: 'core', listings: '' };
+      this.router.navigate(['/editorial', 'works', w.workId]);
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  /** A suggestion confirmed: a new work from its listings, or its loose listings into the work. */
+  async confirm(s: WorkSuggestion) {
+    if (s.action === 'create') return this.createWork(s.listings.map((l) => l.productId), s.title || s.listings[0].productId, s.publisher || '');
+    const wid = s.workIds[0];
+    this.busy = 'work';
+    try {
+      for (const l of s.listings) if (l.workId !== wid) await this.gmc.edAttach(wid, l.productId);
+      this.router.navigate(['/editorial', 'works', wid]);
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  /** The product's work, made (one listing) when it has none. */
+  async makeWork() {
+    const d = this.detail;
+    if (!d) return;
+    if (d.workId) { this.router.navigate(['/editorial', 'works', d.workId]); return; }
+    await this.createWork([d.productId], d.title || d.productId, '');
   }
 
   // ------------------------------------------------------------ hiding what is not a book

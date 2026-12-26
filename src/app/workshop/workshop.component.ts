@@ -256,7 +256,10 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   /** The owner changes the sources (an editor on a platform adventure too: readOnly says so). */
   get canEditSources() { return !this.readOnly && (!!this.record?.mine || !!this.record?.platform); }
   get addable(): Citable[] { return addableBooks(this.books, this.record, this.bookQuery, this.catalogue); }
-  owns(productId: string) { return this.books.some((b) => b.owned && b.productId === productId); }
+  /** The GM owns the book: that listing, or any listing of its work. */
+  owns(productId: string, workId?: string | null) {
+    return this.books.some((b) => b.owned && (b.productId === productId || (!!workId && b.workId === workId) || (b.listings || []).some((l) => l.productId === productId)));
+  }
   indexed(productId: string) { return this.books.find((b) => b.productId === productId)?.index?.state === 'indexed'; }
   store(s: { productId: string; url?: string | null; storeUrl?: string | null }) { return storeUrl(s.productId, s.storeUrl || s.url); }
   /** “On DriveThruRPG”, “Su itch.io”, else “Store page”. */
@@ -300,15 +303,15 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     } catch { /* the next edit brings it */ }
   }
 
-  async addSource(b: { productId: string; title?: string }, title?: string) {
+  async addSource(b: { productId: string; workId?: string | null; title?: string }, title?: string) {
     if (!this.record) return;
     this.sourceBusy = b.productId;
     this.sourceNote = null;
     try {
-      this.record = await this.gmc.putSource(this.id, b.productId, title);
+      this.record = await this.gmc.putSource(this.id, b.workId || b.productId, title);
       this.bookQuery = '';
       this.catalogue = [];
-      const s = (this.record.sources || []).find((x) => x.productId === b.productId);
+      const s = (this.record.sources || []).find((x) => x.productId === b.productId || (!!b.workId && x.workId === b.workId));
       this.sourceNote = { tone: 'ok', text: this.i18n.t('src.added', { title: s?.title || b.title || b.productId }) };
       await this.refreshDoc();
     } catch (e) {

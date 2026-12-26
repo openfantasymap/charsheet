@@ -1,0 +1,147 @@
+<div class="page page-narrow ed-page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'ed.eyebrow' | t }} · {{ 'wrk.eyebrow' | t }}</span>
+      <h1>{{ w ? title(w) : ('ed.title' | t) }}</h1>
+      <p class="lede" *ngIf="!forbidden">{{ 'wrk.lede' | t }}</p>
+    </div>
+  </header>
+
+  <div class="state" *ngIf="forbidden" role="alert" data-forbidden>
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <h2>{{ 'ed.forbiddenTitle' | t }}</h2>
+    <p>{{ 'ed.forbiddenText' | t }}</p>
+    <div class="state-actions"><a mat-flat-button color="primary" routerLink="/adventures"><mat-icon>edit_note</mat-icon> {{ 'ed.toAdventures' | t }}</a></div>
+  </div>
+
+  <ng-container *ngIf="enabled && !forbidden">
+    <p><a routerLink="/editorial" class="wk-back"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ 'ed.back' | t }}</a></p>
+    <p class="notice" [class.error]="notice.tone === 'error'" *ngIf="notice as notice" [attr.role]="notice.tone === 'error' ? 'alert' : 'status'" data-notice>
+      <mat-icon aria-hidden="true">{{ notice.tone === 'ok' ? 'check_circle' : 'report' }}</mat-icon><span>{{ notice.text }}</span></p>
+    <div class="state error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon><h2>{{ 'state.errorTitle' | t }}</h2><p>{{ error }}</p></div>
+
+    <ng-container *ngIf="w as d">
+      <p class="row-sub"><code>{{ d.workId }}</code><ng-container *ngIf="d.publisher"> · {{ d.publisher }}</ng-container> · {{ 'bk.kind.' + d.kind | t }}</p>
+
+      <section class="section card ed-block" aria-labelledby="wk-about" data-wk-about>
+        <h3 id="wk-about">{{ 'wrk.about' | t }}</h3>
+        <form class="lib-add-row ed-byid" (ngSubmit)="save()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'wrk.titleEn' | t }}</span><input name="en" [(ngModel)]="edit.en" maxlength="200" data-wk-title-en></label>
+          <label class="wk-field"><span>{{ 'wrk.titleIt' | t }}</span><input name="it" [(ngModel)]="edit.it" maxlength="200" data-wk-title-it></label>
+          <label class="wk-field"><span>{{ 'wrk.publisher' | t }}</span><input name="pub" [(ngModel)]="edit.publisher" maxlength="120"></label>
+          <label class="wk-field"><span>{{ 'wrk.kind' | t }}</span>
+            <select name="kind" [(ngModel)]="edit.kind" data-wk-kind><option *ngFor="let k of kinds" [value]="k">{{ 'bk.kind.' + k | t }}</option></select></label>
+          <button mat-stroked-button type="submit" [disabled]="!edit.en.trim() || !!busy"><mat-icon>save</mat-icon> {{ 'ed.register' | t }}</button>
+        </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-listings" data-wk-listings>
+        <h3 id="wk-listings">{{ 'wrk.listings' | t }}</h3>
+        <p class="hint">{{ 'wrk.listingsHelp' | t }}</p>
+        <ul class="rows" *ngIf="d.listings.length; else noListings">
+          <li class="row" *ngFor="let l of d.listings" [attr.data-wk-listing]="l.productId" [class.lib-book-hidden]="l.active === false">
+            <div class="row-main"><mat-icon aria-hidden="true">{{ l.store === 'itchio' ? 'sports_esports' : 'storefront' }}</mat-icon>
+              <div><span class="row-title">{{ l.title || l.productId }}</span>
+                <div class="row-sub"><code>{{ l.productId }}</code><ng-container *ngIf="l.url"> · <a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ listingLabel(l) }}</a></ng-container>
+                  <ng-container *ngIf="l.active === false"> · {{ 'bk.hiddenWhy' | t: { reason: l.hiddenReason || '' } }}</ng-container></div></div></div>
+            <div class="row-actions"><a mat-button [routerLink]="['/editorial', l.productId]">{{ 'wrk.listingOpen' | t }}</a>
+              <button mat-button type="button" class="wk-danger" (click)="detach(l.productId)" [disabled]="!!busy">{{ 'wrk.detach' | t }}</button></div>
+          </li>
+        </ul>
+        <ng-template #noListings><p class="wk-empty">{{ 'wrk.noListings' | t }}</p></ng-template>
+        <form class="lib-add-row ed-byid" (ngSubmit)="attach()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'wrk.attachLabel' | t }}</span>
+            <input name="attach" [(ngModel)]="attachId" [placeholder]="'ed.byIdPlaceholder' | t" spellcheck="false" autocapitalize="off" data-wk-attach></label>
+          <button mat-stroked-button type="submit" [disabled]="!attachId.trim() || !!busy" data-wk-attach-go><mat-icon>add_link</mat-icon> {{ 'wrk.attach' | t }}</button>
+        </form>
+        <p class="notice error" *ngIf="attachError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ attachError }}</span></p>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-rel" data-wk-relations>
+        <h3 id="wk-rel">{{ 'wrk.relations' | t }}</h3>
+        <p class="hint">{{ 'wrk.relationsHelp' | t }}</p>
+        <ng-container *ngFor="let kind of ['requires', 'supplements']">
+          <h4>{{ 'wrk.rel.' + kind | t }}</h4>
+          <ul class="rows" *ngIf="$any(d)[kind].length">
+            <li class="row" *ngFor="let r of $any(d)[kind]" [attr.data-wk-rel]="kind + ':' + r.workId">
+              <div class="row-main"><mat-icon aria-hidden="true">link</mat-icon><a class="row-title" [routerLink]="['/editorial', 'works', r.workId]">{{ r.title || r.workId }}</a></div>
+              <div class="row-actions"><button mat-button type="button" class="wk-danger" (click)="relate($any(kind), null, r.workId)" [disabled]="!!busy">{{ 'src.remove' | t }}</button></div>
+            </li>
+          </ul>
+          <form class="lib-add-row ed-byid" (ngSubmit)="relate($any(kind), kind === 'requires' ? relRequires : relSupplements)" autocomplete="off">
+            <label class="wk-field"><span>{{ 'wrk.relAdd' | t }}</span>
+              <select [name]="'rel' + kind" *ngIf="kind === 'requires'" [(ngModel)]="relRequires" data-wk-rel-requires><option value=""></option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select>
+              <select [name]="'rel' + kind" *ngIf="kind === 'supplements'" [(ngModel)]="relSupplements"><option value=""></option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
+            <button mat-stroked-button type="submit" [disabled]="!(kind === 'requires' ? relRequires : relSupplements) || !!busy" [attr.data-wk-rel-add]="kind"><mat-icon>add</mat-icon> {{ 'wrk.relAddGo' | t }}</button>
+          </form>
+        </ng-container>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-vis" data-ed-visibility>
+        <h3 id="wk-vis">{{ 'ed.visTitle' | t }}</h3>
+        <p class="hint">{{ 'wrk.visHelp' | t }}</p>
+        <form class="lib-add-row ed-byid" *ngIf="d.active !== false; else hidden" (ngSubmit)="setActive(false)" autocomplete="off">
+          <label class="wk-field"><span>{{ 'ed.reasonLabel' | t }}</span><input name="hide" [(ngModel)]="hideReason" maxlength="120" [placeholder]="'ed.reasonPlaceholder' | t"></label>
+          <button mat-stroked-button type="submit" [disabled]="!hideReason.trim() || !!busy"><mat-icon>visibility_off</mat-icon> {{ 'ed.hide' | t }}</button>
+        </form>
+        <ng-template #hidden>
+          <p class="lib-hidden-why"><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: d.hiddenReason || '' } }}</p>
+          <button mat-stroked-button type="button" (click)="setActive(true)" [disabled]="!!busy"><mat-icon>visibility</mat-icon> {{ 'ed.show' | t }}</button>
+        </ng-template>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-ix" data-ed-index>
+        <h3 id="wk-ix">{{ 'ed.indexTitle' | t }}</h3>
+        <p class="hint">{{ 'wrk.indexHelp' | t }}</p>
+        <p class="notice warn lib-rule" role="note"><mat-icon aria-hidden="true">lock</mat-icon><span><b>{{ 'ed.rule' | t }}</b></span></p>
+        <div class="lib-index-state" *ngIf="d.index as ix; else notIndexed" [attr.data-index-state]="ix.state">
+          <span class="wk-chip" [class.ok]="ix.state === 'active'" [class.bad]="ix.state === 'refused'"><mat-icon aria-hidden="true">{{ ix.state === 'active' ? 'check_circle' : 'block' }}</mat-icon>{{ 'ed.index.' + ix.state | t }}</span>
+          <span class="lib-index-where">{{ 'ed.indexedIn' | t: { repo: ix.repo + (ix.ref ? '@' + ix.ref : ''), packs: packsText(ix) } }}</span>
+          <span class="lib-index-where" *ngIf="ix.indexedBy">{{ 'ed.indexedBy' | t: { by: ix.indexedBy, when: (ix.indexedAt | ldate: 'datetime') } }}</span>
+        </div>
+        <ng-template #notIndexed><p class="wk-empty">{{ 'ed.indexNone' | t }}</p></ng-template>
+        <div class="wk-row" *ngIf="!form">
+          <button mat-flat-button color="primary" type="button" (click)="openForm()" [disabled]="!!busy" data-ed-link-open><mat-icon>link</mat-icon> {{ (d.index ? 'ed.replace' : 'ed.link') | t }}</button>
+          <button mat-button type="button" class="wk-danger" *ngIf="d.index" (click)="unlink()" [disabled]="!!busy">{{ 'ed.remove' | t }}</button>
+        </div>
+        <form class="lib-index-step" *ngIf="form as f" (ngSubmit)="f.packs ? link() : findPacks()" autocomplete="off" data-ed-form>
+          <p class="hint">{{ 'ed.appHelp' | t }}</p>
+          <div class="lib-add-row">
+            <label class="wk-field"><span>{{ 'ed.repoLabel' | t }}</span><input name="repo" [(ngModel)]="f.repo" (ngModelChange)="f.packs = null; f.error = ''" [placeholder]="'ed.repoPlaceholder' | t" spellcheck="false" autocapitalize="off" data-ed-repo></label>
+            <label class="wk-field"><span>{{ 'ed.refLabel' | t }}</span><input name="ref" [(ngModel)]="f.ref" (ngModelChange)="f.packs = null" [placeholder]="'ed.refPlaceholder' | t" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <button mat-stroked-button type="button" (click)="findPacks()" [disabled]="!f.repo.trim() || !!busy" data-ed-find><mat-icon>travel_explore</mat-icon> {{ busy === 'packs' ? ('ed.finding' | t) : ('ed.findPacks' | t) }}</button>
+          <p class="notice error" *ngIf="f.error" role="alert" data-ed-error><mat-icon aria-hidden="true">report</mat-icon><span>{{ f.error }}</span></p>
+          <fieldset class="wk-pick" *ngIf="f.packs" data-ed-packs>
+            <legend><b>{{ 'ed.packsLabel' | t }}</b></legend>
+            <label *ngFor="let pk of f.packs" [class.on]="f.chosen.has(pk.id)"><input type="checkbox" [checked]="f.chosen.has(pk.id)" (change)="togglePack(pk.id, $any($event.target).checked)" [attr.data-pack]="pk.id"><span>{{ pk.title || pk.id }}</span></label>
+          </fieldset>
+          <div class="wk-row">
+            <button mat-flat-button color="primary" type="submit" *ngIf="f.packs" [disabled]="!f.chosen.size || !!busy" data-ed-save><mat-icon>link</mat-icon> {{ 'ed.linkIt' | t }}</button>
+            <button mat-button type="button" (click)="form = null">{{ 'action.cancel' | t }}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-adv" data-ed-adventures>
+        <h3 id="wk-adv">{{ 'ed.adventures' | t }}</h3>
+        <p class="hint">{{ 'ed.createHelp' | t }}</p>
+        <ul class="rows" *ngIf="d.adventures.length; else noAdv">
+          <li class="row" *ngFor="let a of d.adventures"><div class="row-main"><mat-icon aria-hidden="true">auto_stories</mat-icon><a class="row-title" [routerLink]="['/adventures', a.id]">{{ a.title }}</a></div></li>
+        </ul>
+        <ng-template #noAdv><p class="wk-empty">{{ 'ed.adventuresNone' | t }}</p></ng-template>
+        <button mat-flat-button color="primary" type="button" (click)="createAdventure()" [disabled]="!!busy" data-ed-create><mat-icon>auto_stories</mat-icon> {{ busy === 'create' ? ('ed.creating' | t) : ('ed.create' | t) }}</button>
+      </section>
+
+      <section class="section card ed-block" aria-labelledby="wk-audit" data-ed-audit>
+        <h3 id="wk-audit">{{ 'ed.audit' | t }}</h3>
+        <p class="wk-empty" *ngIf="!d.audit.length">{{ 'ed.auditNone' | t }}</p>
+        <ol class="ed-audit" *ngIf="d.audit.length">
+          <li *ngFor="let e of d.audit"><b>{{ e.at | ldate: 'datetime' }}</b> · {{ e.by }} {{ actionText(e) }}
+            <small *ngIf="brief(e.value)">{{ 'ed.now' | t: { what: brief(e.value) } }}</small>
+            <small *ngIf="brief(e.previous)">{{ 'ed.was' | t: { what: brief(e.previous) } }}</small></li>
+        </ol>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

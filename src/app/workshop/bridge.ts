@@ -27,7 +27,7 @@
  * Plain TypeScript (no Angular): the logic tests drive it with a fake gm-central.
  */
 import { AdventureRecord, GmCentral, GmcError, Issue, Passage, Proposal } from './gm-central';
-import { lookupQuery, storeUrl } from './books';
+import { buyLinks, lookupQuery, storeUrl } from './books';
 
 /** Proposals made from the workshop are filed under this session id (gm-central keeps it as a label). */
 export const PREP_SESSION = 'prep';
@@ -72,6 +72,8 @@ export interface Lookup {
   /** The GM does not own the book: the reference only, and where to buy it. */
   notOwned?: boolean;
   storeUrl?: string;
+  /** Every store the book is sold on (its work's listings): "Own it on X or on Y". */
+  buy?: { store: string; url: string }[];
 }
 
 type Gmc = Pick<GmCentral, 'edit' | 'render' | 'propose' | 'accept' | 'dismiss'> & Partial<Pick<GmCentral, 'putSource' | 'lore'>>;
@@ -158,13 +160,14 @@ export class ViewerBridge {
     if (!query || !productId) { this.host.onLookup?.({ ...base, state: 'error', error: this.host.t('lk.noIndex') }); return; }
     this.host.onLookup?.(base);
     try {
-      const passages = await this.gmc.lore(query, { productId, k: 5 });
+      const passages = await this.gmc.lore(query, { productId: src?.workId ? undefined : productId, workId: src?.workId, k: 5 });
       this.host.onLookup?.({ ...base, state: 'done', passages: passages || [] });
     } catch (e: any) {
       const err = e instanceof GmcError ? e : null;
       if (err && err.status === 403 && err.detail?.error === 'not_owned') {
         const url = storeUrl(productId, err.detail?.storeUrl || src?.url);
-        this.host.onLookup?.({ ...base, state: 'error', notOwned: true, storeUrl: url || undefined, error: this.host.t('lk.notOwned') });
+        const buy = buyLinks(err.detail?.missingWorks);
+        this.host.onLookup?.({ ...base, state: 'error', notOwned: true, storeUrl: url || undefined, buy: buy.length ? buy : url ? [{ store: '', url }] : [], error: this.host.t('lk.notOwned') });
         return;
       }
       this.host.onLookup?.({ ...base, state: 'error', error: err && err.status === 403 ? this.host.t('lk.noIndex') : err ? (err.status === 0 ? this.host.t('ws.refusedOffline') : err.message) : String(e) });

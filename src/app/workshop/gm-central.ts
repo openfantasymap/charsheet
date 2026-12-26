@@ -33,7 +33,7 @@ export interface AdventureRecord extends Omit<AdventureItem, 'access' | 'updated
   licenceNote?: string | null;
 }
 /** One of an adventure's sources; a book is `derived` (its text is in the adventure) or a `reference` (only cited). */
-export interface SourceRef { id: string; platform?: string; productId?: string; packId?: string; licence?: string; title?: string; url?: string; dataset?: string; use?: 'derived' | 'reference' }
+export interface SourceRef { id: string; platform?: string; productId?: string; workId?: string; packId?: string; licence?: string; title?: string; url?: string; dataset?: string; use?: 'derived' | 'reference' }
 
 export interface EditResult { accepted: boolean; edit?: string | null; touched?: string[]; new_issues?: Issue[]; resolved_issues?: Issue[]; checks?: any; dryRun?: boolean }
 
@@ -70,19 +70,35 @@ export interface Entitlements { user?: string; products: Product[]; platforms: {
 /** A book's index as a GM sees it: the platform indexed it, or not yet, or it is not available now. */
 export interface BookIndex { state: 'indexed' | 'not_indexed' | 'unavailable'; checkedAt?: string | null }
 export interface BookAdventure { id: string; title: string; tier: string; mine?: boolean; locked?: boolean; platform?: boolean; derivedFrom?: string | null }
-export interface Book extends Product { owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[] }
+/** One store listing of a work (where a GM owns it, or where to get it). */
+export interface WorkListing { productId: string; title?: string | null; store?: string | null; url?: string | null; owned?: boolean; active?: boolean; hiddenReason?: string | null; workId?: string | null; accounts?: AccountRef[] }
+/** A related work (an expansion's core): display only, never access. */
+export interface WorkRelation { workId: string; title?: string | null; owned: boolean; ownedOn: string[]; listings: WorkListing[] }
+/** One entry per work (a book owned on two stores is one entry); `workId` null for a product no editor grouped. */
+export interface Book extends Product {
+  owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[];
+  workId?: string | null; kind?: string | null; publisher?: string | null; listings?: WorkListing[];
+  requires?: WorkRelation[]; supplements?: WorkRelation[];
+}
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
+export interface Work {
+  workId: string; title: { en?: string; it?: string }; publisher?: string | null; kind: string; listings: WorkListing[];
+  requires: WorkRelation[]; supplements: WorkRelation[]; index: ProductIndex | null; active?: boolean; hiddenReason?: string | null; adventureCount?: number;
+}
+export interface WorkDetail extends Work { adventures: BookAdventure[]; audit: AuditEvent[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
+export interface WorkSuggestion { title?: string | null; publisher?: string | null; action: 'create' | 'attach' | 'merge'; workIds: string[]; listings: WorkListing[] }
 export interface BookShelf { books: Book[]; editor?: boolean; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 /** A product the platform knows, to cite (titles only). */
-export interface CatalogueProduct { productId: string; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean }
+export interface CatalogueProduct { productId: string; workId?: string | null; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean; listings?: WorkListing[] }
 /** A product's index as editors see it (gm-central's ProductIndex). */
 export interface ProductIndex {
   productId: string; repo: string; ref?: string | null; packIds: string[]; packs?: { id: string; title?: string | null }[];
   dataset?: { id?: string; name?: string; license?: string }; state: 'active' | 'refused';
   reason?: string | null; detail?: string | null; indexedBy?: string | null; indexedAt?: string | null; checkedAt?: string | null;
 }
-export interface AuditEvent { at: string; by: string; action: 'registered' | 'indexed' | 'replaced' | 'removed' | 'adventure' | 'deactivated' | 'reactivated' | 'rule'; previous?: any; value?: any }
+export interface AuditEvent { at: string; by: string; action: 'registered' | 'indexed' | 'replaced' | 'removed' | 'adventure' | 'deactivated' | 'reactivated' | 'rule' | 'work' | 'attached' | 'detached'; previous?: any; value?: any }
 export interface EditorialProduct {
-  productId: string; title?: string | null; platform: string; url?: string | null; storeUrl?: string | null; store?: string | null;
+  productId: string; workId?: string | null; workTitle?: string | null; title?: string | null; platform: string; url?: string | null; storeUrl?: string | null; store?: string | null;
   owned: boolean; registered: boolean; index: ProductIndex | null; adventureCount?: number;
   classification?: string | null; active?: boolean; hiddenReason?: string | null;
 }
@@ -269,11 +285,32 @@ export class GmCentral {
   edUnlink(productId: string) { return this.call<void>('DELETE', `/editorial/products/${this.id(productId)}/dataset`); }
   edAdventures(productId?: string) { return this.call<AdventureItem[]>('GET', '/editorial/adventures', undefined, { productId }); }
   /** A platform adventure from a book: the platform's, entitled, for the book's owners. */
-  edCreate(productId: string, title?: string, lang?: string) {
-    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/editorial/adventures', { productId, title: title || undefined, lang });
+  edCreate(key: string, title?: string, lang?: string) {
+    const which = key.startsWith('work:') ? { workId: key } : { productId: key };
+    return this.call<{ adventure: AdventureRecord; checks?: any }>('POST', '/editorial/adventures', { ...which, title: title || undefined, lang });
   }
+  // works: the book itself, above its store listings
+  edWorks(q = '') { return this.call<{ works: Work[]; kinds: string[] }>('GET', '/editorial/works', undefined, { q }); }
+  edWork(workId: string) { return this.call<WorkDetail>('GET', `/editorial/works/${this.id(workId)}`); }
+  edCreateWork(body: { title: { en?: string; it?: string }; publisher?: string; kind?: string; listings?: string[]; requires?: string[]; supplements?: string[] }) {
+    return this.call<WorkDetail>('POST', '/editorial/works', body);
+  }
+  edPatchWork(workId: string, body: { title?: { en?: string; it?: string }; publisher?: string | null; kind?: string; requires?: string[]; supplements?: string[]; active?: boolean; reason?: string }) {
+    return this.call<WorkDetail>('PATCH', `/editorial/works/${this.id(workId)}`, body);
+  }
+  edDeleteWork(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}`); }
+  edAttach(workId: string, productId: string) { return this.call<WorkDetail>('PUT', `/editorial/works/${this.id(workId)}/listings/${this.id(productId)}`); }
+  edDetach(workId: string, productId: string) { return this.call<WorkDetail>('DELETE', `/editorial/works/${this.id(workId)}/listings/${this.id(productId)}`); }
+  edWorkPacks(workId: string, repo: string, ref?: string) {
+    return this.call<DatasetPacks>('GET', `/editorial/works/${this.id(workId)}/dataset/packs`, undefined, { repo, ref });
+  }
+  edWorkLink(workId: string, body: { repo: string; ref?: string; packIds: string[] }) {
+    return this.call<ProductIndex>('PUT', `/editorial/works/${this.id(workId)}/dataset`, { ...body, ref: body.ref || undefined });
+  }
+  edWorkUnlink(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}/dataset`); }
+  edSuggestions() { return this.call<{ suggestions: WorkSuggestion[] }>('GET', '/editorial/suggestions'); }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
-  lore(query: string, o: { productId?: string; packs?: string[]; k?: number } = {}) {
-    return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, packs: o.packs });
+  lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number } = {}) {
+    return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs });
   }
 }
