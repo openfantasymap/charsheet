@@ -275,7 +275,7 @@ function annex(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
   }
   if (d.known?.length) {
     parts.push(`<section class="ac-annex-part"><h3>${esc(L.known)}</h3><ul class="ac-list">${d.known.map((k) =>
-      `<li><span class="ac-li-main">${esc(k.name)}</span>${k.rank ? `<span class="ac-li-sub">${esc((lang === 'it' && k.rank_it) || k.rank)}</span>` : ''}</li>`).join('')}</ul></section>`);
+      `<li><span class="ac-li-main">${esc(k.name)}</span><span class="ac-li-sub">${esc(k.rank ? (lang === 'it' && k.rank_it) || k.rank : L.noRank)}</span></li>`).join('')}</ul></section>`);
   }
   return parts.length ? `<div class="ac-annex" part="annex">${parts.join('')}</div>` : '';
 }

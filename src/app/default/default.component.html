@@ -20,6 +20,7 @@
     <ng-container *ngIf="card() as c">
       <agent-card class="card-main" [data]="c" size="full" copy [attr.lang]="i18n.lang()" [attr.theme]="themeAttr()"></agent-card>
 
+      <p class="hint owner-note" *ngIf="!share.nicknames || !share.honours || !share.known">{{ 'agent.ownerView' | t }}</p>
       <div class="card-actions">
         <a mat-stroked-button [routerLink]="['/agent', c.code]" [queryParams]="{ agency: c.agency.slug }"><mat-icon>visibility</mat-icon>{{ 'agent.seePublic' | t }}</a>
         <a mat-stroked-button routerLink="/agent/print" [queryParams]="{ agency: c.agency.slug }"><mat-icon>print</mat-icon>{{ 'agent.print' | t }}</a>

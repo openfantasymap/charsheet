@@ -21,7 +21,8 @@
         <option *ngFor="let p of parties" [value]="p.id">{{ 'print.partyOption' | t: { name: p.name } }}</option>
       </select>
     </label>
-    <fieldset class="field-block" [disabled]="!!partyChoice">
+    <p class="hint" *ngIf="partyChoice">{{ 'print.partyPaper' | t }}</p>
+    <fieldset class="field-block" *ngIf="!partyChoice">
       <legend class="field-label">{{ 'print.layout' | t }}</legend>
       <label class="radio"><input type="radio" name="layout" value="sheet" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutSheet' | t }}</label>
       <label class="radio"><input type="radio" name="layout" value="card" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutCard' | t }}</label>

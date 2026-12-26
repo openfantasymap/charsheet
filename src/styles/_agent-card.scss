@@ -80,3 +80,10 @@ agent-card qrcode svg, agent-card qrcode canvas, agent-card qrcode img { display
 .print-form fieldset:disabled .radio { opacity: .55; }
 .checks .mat-icon.moot { color: var(--ink-3); }
 .tech-details { margin: 6px 0 0; padding-left: 18px; font-size: 13px; overflow-wrap: anywhere; color: var(--ink-2); }
+.embed-box summary::before { content: "\25B8"; margin-right: 8px; color: var(--ink-3); }
+.embed-box[open] summary::before { content: "\25BE"; }
+.owner-note { margin: 8px auto 0; max-width: 520px; }
+/* The A4 preview fits narrow screens (on paper it is always 210 x 297 mm). */
+@media screen and (max-width: 860px) { .a4-page { zoom: .8; } }
+@media screen and (max-width: 680px) { .a4-page { zoom: .6; } }
+@media screen and (max-width: 480px) { .a4-page { zoom: .42; } }
