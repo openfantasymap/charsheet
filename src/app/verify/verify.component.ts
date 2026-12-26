@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { AotmService } from '../aotm.service';
 import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
+import '../honours/strings';
 
 /** /verify: paste or open an Open Badges 3.0 credential (an AOTM agency's badge) and check it. No sign-in. */
 @Component({
@@ -42,12 +43,18 @@ import { I18nService } from '../i18n/i18n.service';
         <h2>{{ (r.valid ? 'verify.valid' : 'verify.invalid') | t }}</h2>
         <ng-container *ngIf="r.valid; else claims">
           <p *ngIf="r.credential?.achievement">{{ 'verify.what' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
+          <div class="table-honour" *ngIf="r.credential?.table_honour as th" data-table-honour>
+            <p><b>{{ 'verify.tableWhat' | t: { gm: th.gm, table: th.table } }}</b></p>
+            <p *ngIf="th.adventure">{{ 'verify.tableFor' | t: { adventure: th.adventure } }}</p>
+            <p class="hint">{{ 'verify.tableNote' | t: { issuer: r.credential.issuer || 'AOTM' } }}</p>
+          </div>
           <p class="hint" *ngIf="r.credential?.validFrom">{{ 'verify.since' | t: { value: (r.credential.validFrom | ldate) } }}</p>
           <p *ngIf="r.credential?.subject"><a [href]="r.credential.subject" target="_blank" rel="noopener">{{ 'verify.seeCard' | t }}</a></p>
         </ng-container>
         <ng-template #claims>
           <p>{{ (untrusted(r) ? 'verify.invalidWhy' : 'verify.invalidOther') | t }}</p>
           <p class="hint" *ngIf="r.credential?.achievement">{{ 'verify.claims' | t: { what: r.credential.achievement, who: r.credential.issuer || '?', name: r.credential.subject_name || i18n.t('verify.noName') } }}</p>
+          <p class="hint" *ngIf="r.credential?.table_honour as th" data-table-honour>{{ 'verify.tableWhat' | t: { gm: th.gm, table: th.table } }}</p>
         </ng-template>
       </div>
     </div>

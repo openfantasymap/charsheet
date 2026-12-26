@@ -83,7 +83,7 @@
       <h2 id="badges-title">{{ 'agent.badgesTitle' | t }}</h2>
       <p>{{ 'agent.badgesLede' | t }}</p>
       <ng-container *ngIf="card() as c">
-        <p class="muted" *ngIf="!badgesOf(c).length">{{ 'agent.noBadges' | t: { name: c.agency.short_name } }}</p>
+        <p class="muted" *ngIf="!badgesOf(c).length && !tableBadges(c).length">{{ 'agent.noBadges' | t: { name: c.agency.short_name } }}</p>
         <h3 class="badges-of" *ngIf="badgesOf(c).length">{{ 'agent.badgesOf' | t: { name: c.agency.name } }}</h3>
         <ul class="rows" *ngIf="badgesOf(c).length">
           <li class="row badge-row" *ngFor="let b of badgesOf(c)">
@@ -104,6 +104,29 @@
             </span>
           </li>
         </ul>
+        <ng-container *ngIf="tableBadges(c).length">
+          <h3 class="badges-of" id="table-badges">{{ 'agent.tableBadges' | t }}</h3>
+          <p class="hint">{{ 'agent.tableBadgesLede' | t }}</p>
+          <ul class="rows" aria-labelledby="table-badges">
+            <li class="row badge-row" *ngFor="let b of tableBadges(c)" [attr.data-badge]="b.ref">
+              <span class="row-main">
+                <img [src]="b.icon" alt="" width="40" height="40">
+                <span>
+                  <span class="row-title">{{ i18n.lang() === 'it' ? b.name_it : b.name }}</span>
+                  <span class="row-sub">{{ 'agent.badgeTable' | t: { gm: b.gm, table: b.table } }} · {{ b.awarded | ldate }}</span>
+                </span>
+              </span>
+              <span class="badge-actions">
+                <span class="stamp" *ngIf="b.revoked">{{ 'agent.revoked' | t }}</span>
+                <span class="hint" *ngIf="!b.revoked && !b.signable">{{ 'agent.notSignable' | t }}</span>
+                <ng-container *ngIf="!b.revoked && b.signable">
+                  <button mat-stroked-button type="button" (click)="download(b, 'jwt')"><mat-icon>download</mat-icon>{{ 'agent.downloadBadge' | t }}</button>
+                  <button mat-button type="button" (click)="copyBadge(b)"><mat-icon>content_copy</mat-icon>{{ 'agent.copyBadge' | t }}</button>
+                </ng-container>
+              </span>
+            </li>
+          </ul>
+        </ng-container>
         <p class="hint" *ngIf="otherBadges(c)">{{ 'agent.otherBadges' | t: { n: otherBadges(c) } }}</p>
         <details class="embed-box" *ngIf="badgesOf(c).length">
           <summary>{{ 'agent.badgeAdvanced' | t }}</summary>

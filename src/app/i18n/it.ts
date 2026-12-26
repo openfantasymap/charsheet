@@ -481,7 +481,7 @@ export const IT: Record<string, string> = {
   'verify.failed': 'non superato',
 
   // ------------------------------------------------------------ tesserino, secondo giro
-  'agent.noticesTitle': 'Novità dalle tue agenzie',
+  'agent.noticesTitle': 'Novità sui tuoi gradi e onorificenze',
   'agent.cipherHint': 'La riga di simboli in fondo è il tuo codice agente nel cifrario dell’agenzia. Gli altri agenti al tuo tavolo vedono il tuo codice solo così; qui, sul tuo tesserino, è scritto anche in chiaro.',
   'agent.notice_award_rank': '{agency} ti ha conferito il grado di {name}.',
   'agent.notice_award_honour': '{agency} ti ha conferito l’onorificenza «{name}».',

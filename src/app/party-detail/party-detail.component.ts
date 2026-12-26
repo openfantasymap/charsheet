@@ -15,6 +15,7 @@ import { ConfirmData, ConfirmDialog } from '../ui/confirm.dialog';
 import { SystemNamePipe, SystemsService } from '../systems.service';
 import { ThemeService } from '../theme.service';
 import { defineAgentCard } from '../../agent-card/agent-card';
+import { TableHonoursComponent } from '../honours/table-honours.component';
 
 defineAgentCard();
 
@@ -26,7 +27,7 @@ defineAgentCard();
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })

@@ -14,6 +14,8 @@ import { ThemeService } from '../theme.service';
 import { StateComponent } from '../ui/state.component';
 import { defineAgentCard } from '../../agent-card/agent-card';
 import { embedSnippet } from '../../agent-card/embed';
+import { noticeText as tableNoticeText } from '../honours/honours';
+import '../honours/strings';
 
 defineAgentCard();
 
@@ -86,6 +88,7 @@ export class DefaultComponent implements OnInit {
 
   /** A notice in words: "F.U.S.A. gave you the rank Senior Agent", "… revoked your honour …". */
   noticeText(n: any): string {
+    if (n.award_kind === 'table') return tableNoticeText(n, this.i18n.lang(), (k, p) => this.i18n.t(k, p));
     const name = this.i18n.lang() === 'it' ? n.name_it || n.name : n.name;
     const key = `agent.notice_${n.kind === 'revoke' ? 'revoke' : 'award'}_${n.award_kind === 'rank' ? 'rank' : 'honour'}`;
     return this.i18n.t(key, { agency: n.agency_short || n.agency_name, name });
@@ -135,13 +138,19 @@ export class DefaultComponent implements OnInit {
     });
   }
 
-  /** The badges of the agency on show. */
+  /** The badges of the agency on show (its own ranks and honours). */
   badgesOf(c: any): any[] {
-    return (this.data()?.credentials || []).filter((b: any) => b.agency === c.agency.slug);
+    return (this.data()?.credentials || []).filter((b: any) => b.agency === c.agency.slug && b.kind !== 'table');
+  }
+
+  /** Table honours, on the card that carries them (AOTM's): given by game masters, signed by AOTM. */
+  tableBadges(c: any): any[] {
+    if (c?.table_honours === undefined) return [];
+    return (this.data()?.credentials || []).filter((b: any) => b.kind === 'table');
   }
 
   otherBadges(c: any): number {
-    return (this.data()?.credentials || []).length - this.badgesOf(c).length;
+    return (this.data()?.credentials || []).length - this.badgesOf(c).length - this.tableBadges(c).length;
   }
 
   themeAttr(): string {

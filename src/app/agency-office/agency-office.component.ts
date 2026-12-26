@@ -12,6 +12,7 @@ import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { StateComponent, errorText } from '../ui/state.component';
 import { codeGroups } from '../../agent-card/card-core';
+import '../honours/strings';
 
 /**
  * /agency/{slug}/office: an agency's officers award its ranks and honours to agents, and revoke

@@ -494,7 +494,7 @@ export const EN: Record<string, string> = {
   'verify.failed': 'failed',
 
   // ------------------------------------------------------------ agent card, second round
-  'agent.noticesTitle': 'News from your agencies',
+  'agent.noticesTitle': 'News about your ranks and honours',
   'agent.cipherHint': 'The row of symbols along the bottom is your agent code in the agency’s cipher. Other agents at your table see your code only that way; here, on your own card, it is also written out.',
   'agent.notice_award_rank': '{agency} gave you the rank of {name}.',
   'agent.notice_award_honour': '{agency} gave you the honour “{name}”.',

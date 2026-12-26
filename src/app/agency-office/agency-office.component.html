@@ -111,10 +111,11 @@
       <ul class="rows award-rows" *ngIf="awards().length">
         <li class="row award-row" *ngFor="let a of awards()" [class.is-revoked]="a.revoked">
           <span class="row-main">
-            <mat-icon aria-hidden="true">{{ a.kind === 'rank' ? 'military_tech' : 'workspace_premium' }}</mat-icon>
+            <mat-icon aria-hidden="true">{{ a.kind === 'rank' ? 'military_tech' : a.kind === 'table' ? 'emoji_events' : 'workspace_premium' }}</mat-icon>
             <span>
               <span class="row-title">{{ name(a) }} · {{ a.agent.name }}</span>
-              <span class="row-sub">{{ (a.kind === 'rank' ? 'agent.badgeRank' : 'agent.badgeHonour') | t }} · {{ a.awarded | ldate }}<ng-container *ngIf="a.awarded_by"> · {{ 'office.by' | t: { name: a.awarded_by } }}</ng-container></span>
+              <span class="row-sub" *ngIf="a.kind === 'table'">{{ 'office.tableHonour' | t: { gm: a.table?.gm, table: a.table?.table } }} · {{ a.awarded | ldate }}</span>
+              <span class="row-sub" *ngIf="a.kind !== 'table'">{{ (a.kind === 'rank' ? 'agent.badgeRank' : 'agent.badgeHonour') | t }} · {{ a.awarded | ldate }}<ng-container *ngIf="a.awarded_by"> · {{ 'office.by' | t: { name: a.awarded_by } }}</ng-container></span>
               <span class="row-sub" *ngIf="a.note">“{{ a.note }}”</span>
               <span class="row-sub revoked-why" *ngIf="a.revoked">{{ 'office.revokedOn' | t: { date: (a.revoked_at | ldate), name: a.revoked_by || '—' } }}: {{ a.revoked_reason }}</span>
             </span>

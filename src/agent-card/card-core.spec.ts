@@ -149,3 +149,29 @@ describe('embed snippet', () => {
     expect(embedSnippet('x', '"><script>', 'a', 'en')).not.toContain('"><script>');
   });
 });
+
+describe('agent card: table honours', () => {
+  const th = { name: 'Walked the Low Road', name_it: 'Ha percorso la Strada Bassa', icon: 'https://api.test/api/honour-icons/boot.svg',
+    acquired: '2026-12-26', gm: 'Marta <Rossi>', table: 'The Thursday crew', adventure: 'The Crooked Milestone' };
+
+  it('draws them apart from the agency honours, with who gave them and where', () => {
+    const html = renderCard(card({ honours: [{ name: 'Night Owl' }], table_honours: [th] }), { lang: 'en' });
+    expect(html).toContain('<h3>Honours</h3>');
+    expect(html).toContain('<h3>Table honours</h3>');
+    expect(html).toContain('given by Marta &lt;Rossi&gt; at The Thursday crew');
+    expect(html).toContain('src="https://api.test/api/honour-icons/boot.svg"');
+    expect(html.indexOf('Night Owl')).toBeLessThan(html.indexOf('Table honours'));
+  });
+
+  it('speaks Italian and drops a bad icon', () => {
+    const html = renderCard(card({ table_honours: [{ ...th, icon: 'javascript:alert(1)' }] }), { lang: 'it' });
+    expect(html).toContain('Onorificenze al tavolo');
+    expect(html).toContain('Ha percorso la Strada Bassa');
+    expect(html).toContain('data da Marta &lt;Rossi&gt; al tavolo «The Thursday crew»');
+    expect(html).not.toContain('javascript:');
+  });
+
+  it('shows nothing when there are none', () => {
+    expect(renderCard(card({ table_honours: [] }), { lang: 'en' })).not.toContain('Table honours');
+  });
+});

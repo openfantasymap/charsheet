@@ -90,6 +90,9 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
+    <!-- Table honours: given at the end of an adventure (the master and the seated players). -->
+    <app-table-honours *ngIf="role === 'master' || role === 'player'" [party]="party"></app-table-honours>
+
     <!-- The agents at this table: their ID cards; other agents' codes only in glyphs. -->
     <section class="section" *ngIf="cards.length" aria-labelledby="agents-h">
       <div class="section-head">

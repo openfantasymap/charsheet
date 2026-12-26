@@ -1,0 +1,17 @@
+/* Table honours: the master view's "End the adventure: honours" (the dialog keeps its own styles). */
+.hn-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink); }
+.hn-cta > .mat-icon { color: var(--gold-deep); flex: none; }
+.hn-cta-text { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
+.hn-cta-text small { color: var(--ink-2); font-size: 13px; }
+
+/* The honours dialog's fields and chips (shared with the party page). */
+.hn-field { display: grid; gap: 4px; }
+.hn-field > span { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.hn-field input { font: inherit; font-size: 15px; color: var(--ink); min-height: 40px; padding: 6px 10px; box-sizing: border-box; width: 100%;
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-raised); }
+.hn-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.hn-chip:hover:not([disabled]) { border-color: var(--gold-deep); }
+.hn-chip[disabled] { opacity: .5; cursor: default; }
+.hn-chip .mat-icon { font-size: 20px; width: 20px; height: 20px; margin-left: 4px; }

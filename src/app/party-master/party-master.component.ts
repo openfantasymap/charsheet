@@ -29,6 +29,7 @@ import { ScribePanelComponent } from '../live/scribe-panel.component';
 import { TavernPanelComponent } from '../live/tavern-panel.component';
 import { AdventureLinkComponent } from '../workshop/adventure-link.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
+import '../honours/strings';
 
 type Action = BarAction;
 
@@ -244,6 +245,18 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       this.busy = '';
       this.refreshRows();
     }
+  }
+
+  /**
+   * "End the adventure: honours": the dialog (loaded on demand), with the open live table so the
+   * awards go in the log, and the session number the log last started.
+   */
+  endWithHonours() {
+    const session = [...(this.live?.entries || [])].reverse().find((e: any) => e.type === 'session.start')?.body?.number ?? null;
+    import('../honours/honours-dialog.component').then(({ HonoursDialogComponent }) => {
+      const ref = this.d.open(HonoursDialogComponent, { data: { party: this.party, live: this.tabula ? this.live : undefined, session }, width: '720px', maxWidth: '100vw', autoFocus: false });
+      ref.afterClosed().subscribe((given) => { if (given?.length) this.rebuildTimeline(); });
+    });
   }
 
   /** The per-party switch between the live table and the legacy channel. */

@@ -30,6 +30,13 @@
     <!-- The party's adventure (gm-central): the workshop and the players' view. -->
     <app-adventure-link #advLink [partyId]="partyId"></app-adventure-link>
 
+    <!-- End the adventure: honours for the seated players (a badge each, signed by AOTM as given by the master). -->
+    <section class="hn-cta" [attr.aria-label]="'honours.end' | t">
+      <mat-icon aria-hidden="true">military_tech</mat-icon>
+      <div class="hn-cta-text"><b>{{ 'honours.end' | t }}</b><small>{{ 'honours.endHint' | t }}</small></div>
+      <button mat-stroked-button type="button" (click)="endWithHonours()" [disabled]="!party" data-end-honours><mat-icon>military_tech</mat-icon> {{ 'honours.end' | t }}</button>
+    </section>
+
     <p class="live-hint" *ngIf="link && link.transport !== 'tabula'">{{ 'master.oldHint' | t }}</p>
     <p class="live-hint" *ngIf="tabula && !seats.length">{{ 'master.nobodyHint' | t }}</p>
     <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">{{ 'master.loadingSheets' | t }}</p>

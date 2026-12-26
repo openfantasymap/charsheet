@@ -47,6 +47,8 @@ export interface AgencyProfile {
 
 export interface Rank { name: string; name_it?: string; order?: number; icon?: string; awarded?: string }
 export interface Honour { name: string; name_it?: string; icon?: string; acquired?: string }
+/** A table honour: given by a game master at their table, signed by AOTM (never an agency's honour). */
+export interface TableHonour extends Honour { gm?: string; table?: string; adventure?: string }
 export interface Known { name: string; rank?: string; rank_it?: string }
 
 /** SVG path data drawn by the API (aotm core/glyphs.py): a code in glyphs, or a QR code. */
@@ -62,6 +64,7 @@ export interface CardData {
   rank?: Rank | null;
   nicknames?: string[];
   honours?: Honour[];
+  table_honours?: TableHonour[];
   known?: Known[];
   agency: AgencyProfile;
   agencies?: { slug: string; name: string; short_name?: string }[];
@@ -72,6 +75,7 @@ export interface Labels {
   title: string; name: string; rank: string; noRank: string; nicknames: string; code: string;
   honours: string; known: string; since: string; back: string; scan: string; seal: string;
   copy: string; copied: string; public: string; back_side: string; codeHidden: string;
+  tableHonours: string; tableBy: string;
 }
 
 /** The API sends both languages complete; these are for inline JSON that carries none. */
@@ -81,7 +85,7 @@ export const DEFAULT_LABELS: Record<Lang, Labels> = {
     code: 'Agent code', honours: 'Honours', known: 'Known agents', since: 'since',
     back: 'If found, return to the agency.', scan: 'Scan to check this card', seal: 'The seal of {agency}',
     copy: 'Copy the agent code', copied: 'Copied', public: 'Public card', back_side: 'Back of the card',
-    codeHidden: 'Agent code hidden',
+    codeHidden: 'Agent code hidden', tableHonours: 'Table honours', tableBy: 'given by {gm} at {table}',
   },
   it: {
     title: 'Tesserino dell’agente', name: 'Nome dell’agente', rank: 'Grado', noRank: 'Recluta',
@@ -89,6 +93,7 @@ export const DEFAULT_LABELS: Record<Lang, Labels> = {
     since: 'dal', back: 'Se lo trovi, restituiscilo all’agenzia.', scan: 'Inquadra per verificare il tesserino',
     seal: 'Il sigillo di {agency}', copy: 'Copia il codice agente', copied: 'Copiato', public: 'Tesserino pubblico',
     back_side: 'Retro del tesserino', codeHidden: 'Codice agente nascosto',
+    tableHonours: 'Onorificenze al tavolo', tableBy: 'data da {gm} al tavolo «{table}»',
   },
 };
 
@@ -352,6 +357,15 @@ function annex(d: CardData, L: Labels, lang: Lang, o: RenderOptions): string {
       return `<li>${icon ? `<img src="${esc(icon)}" alt="" width="32" height="32" loading="lazy">` : ''}<span class="ac-li-main">${esc((lang === 'it' && h.name_it) || h.name)}</span>${h.acquired ? `<span class="ac-li-sub">${esc(L.since)} ${esc(fmtDate(h.acquired, lang))}</span>` : ''}</li>`;
     }).join('')}</ul></section>`);
   }
+  if (d.table_honours?.length) {
+    // Kept apart from the agency's honours: a game master gave them, at their table.
+    const by = (h: TableHonour) => L.tableBy.replace('{gm}', h.gm || '—').replace('{table}', h.table || '—');
+    parts.push(`<section class="ac-annex-part ac-table-part"><h3>${esc(L.tableHonours)}</h3><ul class="ac-list">${d.table_honours.map((h) => {
+      const icon = safeUrl(h.icon);
+      return `<li>${icon ? `<img src="${esc(icon)}" alt="" width="32" height="32" loading="lazy">` : ''}<span class="ac-li-col"><span class="ac-li-main">${esc((lang === 'it' && h.name_it) || h.name)}</span>`
+        + `<span class="ac-li-sub">${esc(by(h))}</span></span>${h.acquired ? `<span class="ac-li-sub">${esc(fmtDate(h.acquired, lang))}</span>` : ''}</li>`;
+    }).join('')}</ul></section>`);
+  }
   if (d.known?.length) {
     parts.push(`<section class="ac-annex-part"><h3>${esc(L.known)}</h3><ul class="ac-list">${d.known.map((k) =>
       `<li><span class="ac-li-main">${esc(k.name)}</span><span class="ac-li-sub">${esc(k.rank ? (lang === 'it' && k.rank_it) || k.rank : L.noRank)}</span></li>`).join('')}</ul></section>`);
@@ -492,6 +506,8 @@ p{margin:0}dl,dd{margin:0}
 .ac-list img{width:32px;height:32px;object-fit:contain;flex:none}
 .ac-li-main{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
 .ac-li-sub{font-size:13px;opacity:.78}
+.ac-li-col{display:grid;flex:1;min-width:0;gap:1px}
+.ac-li-col .ac-li-main{flex:none}
 /* compact and chip */
 .ac-compact{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--paper);border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);
   border-left:6px solid var(--accent);border-radius:12px}
