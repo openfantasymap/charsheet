@@ -210,3 +210,8 @@
 .wk-passages li { padding: 10px 12px; border-left: 3px solid var(--gold-deep); background: var(--paper-sunk); border-radius: 0 var(--radius) var(--radius) 0; }
 .wk-passages blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wk-passages cite { display: block; margin-top: 6px; font-style: normal; font-size: 13px; color: var(--ink-2); }
+.wk-tier-help .mat-icon { flex: none; font-size: 20px; width: 20px; height: 20px; overflow: visible; }
+.lib-index-step .lib-ok { margin: 0 0 4px; }
+@media (min-width: 521px) {
+  .lib-book .row-actions { flex-basis: 100%; padding-left: 36px; }
+}

@@ -22,7 +22,7 @@ import { bookState, parseRepo, refusalOf } from './books';
 export const ONTORAG_DESKTOP_URL = 'https://ontorag.org/tools/#desktop';
 
 /** The "Index this book" form of one book: the repository typed, the packs found, the choice. */
-interface IndexForm { productId: string; repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; error: string; ok: string; found: string }
+interface IndexForm { productId: string; repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; error: string; code?: string; ok: string; found: string }
 
 const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 
@@ -232,7 +232,7 @@ export class LibraryComponent implements OnInit {
   async findPacks() {
     const f = this.form;
     if (!f) return;
-    f.error = ''; f.ok = ''; f.packs = null;
+    f.error = ''; f.code = ''; f.ok = ''; f.packs = null;
     const repo = parseRepo(f.repo);
     if (!repo) { f.error = this.i18n.t('bk.err.bad_repo'); return; }
     f.repo = repo;
@@ -247,7 +247,7 @@ export class LibraryComponent implements OnInit {
       f.chosen = new Set([...f.chosen].filter((x) => ids.has(x)));
       if (!f.chosen.size && f.packs.length === 1) f.chosen.add(f.packs[0].id);
     } catch (e) {
-      if (this.form === f) f.error = this.errorText(e);
+      if (this.form === f) { f.error = this.errorText(e); f.code = refusalOf(e); }
     } finally {
       this.busy = '';
     }
@@ -270,6 +270,7 @@ export class LibraryComponent implements OnInit {
       this.say('ok', this.i18n.t('bk.linked', { title: b.title || b.productId, repo: d.repo }));
     } catch (e) {
       f.error = this.errorText(e);
+      f.code = refusalOf(e);
     } finally {
       this.busy = '';
     }

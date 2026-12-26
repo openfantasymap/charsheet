@@ -110,7 +110,7 @@
       <p class="wk-empty" *ngIf="!sources.length">{{ 'src.none' | t }}</p>
       <ul class="wk-sources" *ngIf="sources.length">
         <li *ngFor="let s of sources" [attr.data-source]="s.productId">
-          <span><b>{{ s.title }}</b> <small>· {{ (indexed(s.productId) ? 'src.indexed' : 'src.notIndexed') | t }}</small></span>
+          <span><b>{{ s.title }}</b> <small>{{ ' · ' }}{{ (indexed(s.productId) ? 'src.indexed' : 'src.notIndexed') | t }}</small></span>
           <button mat-button type="button" class="wk-danger" *ngIf="canEditSources" (click)="removeSource(s)" [disabled]="!!sourceBusy" data-source-remove>{{ sourceBusy === s.productId ? ('src.removing' | t) : ('src.remove' | t) }}</button>
         </li>
       </ul>
@@ -139,7 +139,7 @@
       <ul class="wk-passages" *ngIf="l.state === 'done' && l.passages?.length" data-passages>
         <li *ngFor="let p of l.passages" [attr.data-passage]="p.id">
           <blockquote>{{ p.text }}</blockquote>
-          <cite>{{ headingText(p) || p.pack }}<ng-container *ngIf="p.pack && headingText(p)"> · {{ p.pack }}</ng-container></cite>
+          <cite>{{ l.book || p.pack }}<ng-container *ngIf="headingText(p)">{{ ' · ' }}{{ headingText(p) }}</ng-container></cite>
         </li>
       </ul>
       <div class="wk-row"><button mat-button type="button" (click)="closeLookup()">{{ 'lk.close' | t }}</button></div>

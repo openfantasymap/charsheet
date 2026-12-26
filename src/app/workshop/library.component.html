@@ -126,7 +126,7 @@
             </div>
             <p class="lib-book-advs" *ngIf="p.adventures.length">
               <span>{{ 'bk.adventures' | t }}</span>
-              <a *ngFor="let a of p.adventures" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}</a>
+              <a *ngFor="let a of p.adventures" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}<small *ngIf="a.locked"> ({{ 'bk.locked' | t }})</small></a>
             </p>
             <ng-container *ngIf="form?.productId === p.productId">
               <ng-container *ngTemplateOutlet="indexForm; context: { $implicit: p }"></ng-container>
@@ -149,6 +149,10 @@
               <div class="row-actions">
                 <button mat-button type="button" class="wk-danger" (click)="unlinkBook(p)" [disabled]="!!busy">{{ 'bk.unlink' | t }}</button>
               </div>
+              <p class="lib-book-advs" *ngIf="p.adventures.length">
+                <span>{{ 'bk.adventures' | t }}</span>
+                <span *ngFor="let a of p.adventures" [attr.data-book-adventure]="a.id">{{ a.title }} <small>({{ 'bk.locked' | t }})</small></span>
+              </p>
             </li>
           </ul>
         </ng-container>
@@ -183,13 +187,14 @@
               <button mat-stroked-button type="button" (click)="findPacks()" [disabled]="!f.repo.trim() || !!busy || !appConfigured" data-index-find>
                 <mat-icon>travel_explore</mat-icon> {{ busy === 'packs' ? ('bk.finding' | t) : ('bk.findPacks' | t) }}</button>
               <p class="notice error" *ngIf="f.error" role="alert" data-index-error><mat-icon aria-hidden="true">report</mat-icon><span>{{ f.error }}
-                <a *ngIf="appUrl" [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></span></p>
+                <a *ngIf="appUrl && f.code === 'not_installed'" [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></span></p>
               <fieldset class="wk-pick" *ngIf="f.packs" data-index-packs>
-                <legend><b>{{ 'bk.packsLabel' | t }}</b> <span class="lib-ok"><mat-icon aria-hidden="true">lock</mat-icon>{{ 'bk.privateOk' | t }}</span></legend>
+                <p class="lib-ok"><mat-icon aria-hidden="true">lock</mat-icon>{{ 'bk.privateOk' | t }}</p>
+                <legend><b>{{ 'bk.packsLabel' | t }}</b></legend>
                 <small class="hint">{{ 'bk.packsHelp' | t }}</small>
                 <label *ngFor="let pk of f.packs" [class.on]="f.chosen.has(pk.id)">
                   <input type="checkbox" [checked]="f.chosen.has(pk.id)" (change)="togglePack(pk.id, $any($event.target).checked)" [attr.data-pack]="pk.id">
-                  <span>{{ pk.title || pk.id }}<small>{{ pk.id }}</small></span>
+                  <span>{{ pk.title || pk.id }}</span>
                 </label>
               </fieldset>
               <div class="wk-row" *ngIf="f.packs">
@@ -207,7 +212,7 @@
                 <li>{{ 'bk.make1' | t }}</li>
                 <li>{{ 'bk.make2' | t }}</li>
                 <li>{{ 'bk.make3' | t }}</li>
-                <li>{{ 'bk.make4' | t }}<ng-container *ngIf="appUrl"> <a [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></ng-container></li>
+                <li>{{ 'bk.make4' | t }}<ng-container *ngIf="appUrl">{{ ' ' }}<a [href]="appUrl + '/installations/new'" target="_blank" rel="noopener">{{ 'bk.appLink' | t }}</a></ng-container></li>
                 <li>{{ 'bk.make5' | t }}</li>
               </ol>
               <a mat-stroked-button [href]="desktopUrl" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> {{ 'bk.desktopLink' | t }}</a>
