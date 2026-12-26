@@ -83,6 +83,30 @@ export class AotmService {
     return this.h.put(this.url('parties/' + encodeURIComponent(partyId) + '/table/seats/' + encodeURIComponent(characterId)), body);
   }
 
+  /** My ID cards (one per agency I hold, everything on them), what my public card shares, my badges. */
+  getMyCards(): Observable<any> {
+    return this.h.get(this.url('me/cards'));
+  }
+
+  putMyCard(share: { nicknames?: boolean; honours?: boolean; known?: boolean }): Observable<any> {
+    return this.h.put(this.url('me/card'), share);
+  }
+
+  /** A badge (an award) as a signed Open Badges 3.0 credential (`jwt`) or its JSON (`json`). */
+  getCredential(ref: string, format: 'jwt' | 'json'): Observable<string> {
+    return this.h.get(this.url('me/credentials/' + encodeURIComponent(ref)), { params: { format }, responseType: 'text' });
+  }
+
+  /** Someone's public card (what they chose to share). */
+  getPublicCard(code: string, agency?: string): Observable<any> {
+    const params: Record<string, string> = agency ? { agency } : {};
+    return this.h.get(this.url('agents/' + encodeURIComponent(code) + '/card'), { params });
+  }
+
+  verifyBadge(credential: string): Observable<any> {
+    return this.h.post(this.url('badges/verify'), { credential });
+  }
+
   getTemplateProject(ruleset: string, sheetType: string): Observable<any> {
     return this.h.get(this.url(`templates/${encodeURIComponent(ruleset)}/${encodeURIComponent(sheetType)}/project`));
   }

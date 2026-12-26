@@ -1,0 +1,67 @@
+/* The agent ID card pages: /agent, /agent/{code}, /agent/print, /verify. The card itself is
+   the <agent-card> web component (src/agent-card/), styled in its shadow root. */
+
+agent-card.card-main { margin: 4px auto 0; max-width: 520px; }
+.agency-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.agency-switch button { font: inherit; font-weight: 700; min-height: 44px; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+  background: var(--paper-raised); color: var(--ink); border: 1px solid var(--line-strong); }
+.agency-switch button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.agency-switch button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.share-toggles { display: grid; gap: 10px; margin: 10px 0; }
+.embed-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--paper-raised); }
+.embed-box summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.embed-box textarea, .page textarea#cred { box-sizing: border-box; width: 100%; font: 13px/1.4 var(--font-type); padding: 8px; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); resize: vertical; }
+.embed-label { display: block; font-weight: 700; margin: 8px 0 4px; }
+.badge-row { flex-wrap: wrap; gap: 8px; }
+.badge-row .row-main { align-items: flex-start; gap: 10px; }
+.badge-row .row-main > span { display: grid; }
+.badge-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: auto; }
+
+/* /verify */
+.file-pick { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 20px;
+  border: 1px solid var(--line-strong); cursor: pointer; font-weight: 600; }
+.file-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-pick:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.verdict { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: 2px solid; }
+.verdict .mat-icon { flex: none; font-size: 36px; width: 36px; height: 36px; line-height: 36px; }
+.verify-result h3 { margin-top: 18px; }
+.verdict h2 { margin: 0 0 4px; }
+.verdict p { margin: 2px 0; }
+.verdict.ok { border-color: var(--ok); background: var(--ok-wash); }
+.verdict.ok > .mat-icon { color: var(--ok); }
+.verdict.bad { border-color: var(--stamp); background: var(--stamp-wash); }
+.verdict.bad > .mat-icon { color: var(--stamp); }
+.checks .mat-icon.ok { color: var(--ok); }
+.checks .mat-icon.bad { color: var(--stamp); }
+.checks .row-main { align-items: flex-start; gap: 10px; }
+.checks .row-main > span { display: grid; }
+.checks .row-sub { overflow-wrap: anywhere; }
+
+/* /agent/print: on screen, the controls and a preview; on paper, only the cards. */
+.print-form { display: grid; gap: 12px; max-width: 560px; }
+.print-form select { font: inherit; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); max-width: 100%; }
+.field-block { display: grid; gap: 4px; border: 0; margin: 0; padding: 0; }
+.field-label { font-weight: 700; }
+.radio { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.print-area { display: grid; justify-items: center; gap: 18px; padding: 0 16px 32px; overflow-x: auto; }
+.cr80-page { width: 85.6mm; height: 54mm; }
+.cr80-page agent-card, .a4-slot agent-card { width: 85.6mm; max-width: none; }
+.a4-page { position: relative; width: 210mm; height: 297mm; flex: none; background: #fff; color: #000; box-shadow: var(--shadow-lift); }
+.a4-slot { position: absolute; width: 85.6mm; height: 54mm; }
+.a4-slot .crop { position: absolute; left: -8mm; top: -8mm; width: 101.6mm; height: 70mm; fill: none; stroke: #000; stroke-width: .15; pointer-events: none; }
+.a4-note { position: absolute; left: 0; right: 0; bottom: 10mm; margin: 0; text-align: center; font: 9pt/1.2 system-ui, sans-serif; color: #333; }
+agent-card qrcode, agent-card qrcode > div { display: block; }
+agent-card qrcode svg, agent-card qrcode canvas, agent-card qrcode img { display: block; width: 100% !important; height: 100% !important; }
+
+@media print {
+  body.ac-printing { background: #fff !important; margin: 0; }
+  body.ac-printing .topbar, body.ac-printing .bottomnav, body.ac-printing .skip-link, body.ac-printing #dice-box,
+  body.ac-printing .print-controls, body.ac-printing .mat-mdc-snack-bar-container, body.ac-printing .cdk-overlay-container { display: none !important; }
+  body.ac-printing main { padding: 0 !important; margin: 0 !important; }
+  body.ac-printing .print-area { display: block; padding: 0; gap: 0; overflow: visible; }
+  body.ac-printing .cr80-page, body.ac-printing .a4-page { break-after: page; box-shadow: none; margin: 0; }
+  body.ac-printing .cr80-page:last-child, body.ac-printing .a4-page:last-child { break-after: auto; }
+  body.ac-printing .cr80-page { overflow: hidden; }
+}

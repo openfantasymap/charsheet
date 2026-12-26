@@ -4,6 +4,15 @@ Angular 17 frontend for AotM: character sheets rendered from per-game templates 
 `src/assets/templates/<game>/<type>/` (sheet.html/css, rules.json, creation.json,
 template.json), live party play over MQTT, and the AotM API (`/api`).
 
+## The agent ID card
+
+`/agent` shows the signed-in agent's ID card, one per agency they hold (AOTM, F.U.S.A., …),
+themed by the agency's profile in the API; `/agent/{code}` is anyone's public card (no sign-in),
+`/agent/print` prints cards at CR80 size (front and back, or A4 sheets with crop marks, a
+party's players too), `/verify` checks an Open Badges 3.0 badge. The card is the framework-free
+`<agent-card>` web component, also served at `/agent-card.js` for other tools:
+`src/agent-card/README.md`.
+
 ## Runtime configuration
 
 Defaults (`src/app/config.service.ts`) assume a same-origin proxy:

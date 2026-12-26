@@ -1,0 +1,74 @@
+<div class="page print-controls">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ 'agent.eyebrow' | t }}</span>
+      <h1>{{ 'print.title' | t }}</h1>
+      <p class="lede">{{ 'print.lede' | t }}</p>
+    </div>
+  </header>
+
+  <form class="form print-form" (ngSubmit)="apply()">
+    <label class="field-block">
+      <span class="field-label">{{ 'print.agency' | t }}</span>
+      <select name="agency" [(ngModel)]="agencyChoice" (change)="apply()">
+        <option *ngFor="let c of mine" [value]="c.agency.slug">{{ c.agency.name }}</option>
+      </select>
+    </label>
+    <label class="field-block">
+      <span class="field-label">{{ 'print.whose' | t }}</span>
+      <select name="party" [(ngModel)]="partyChoice" (change)="apply()">
+        <option value="">{{ 'print.justMe' | t }}</option>
+        <option *ngFor="let p of parties" [value]="p.id">{{ 'print.partyOption' | t: { name: p.name } }}</option>
+      </select>
+    </label>
+    <fieldset class="field-block" [disabled]="!!partyChoice">
+      <legend class="field-label">{{ 'print.layout' | t }}</legend>
+      <label class="radio"><input type="radio" name="layout" value="card" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutCard' | t }}</label>
+      <label class="radio"><input type="radio" name="layout" value="sheet" [(ngModel)]="layoutChoice" (change)="apply()"> {{ 'print.layoutSheet' | t }}</label>
+    </fieldset>
+    <div class="card-actions">
+      <button mat-flat-button color="primary" type="button" (click)="print()" [disabled]="loading() || !cards().length"><mat-icon>print</mat-icon>{{ 'print.print' | t }}</button>
+      <a mat-button routerLink="/agent">{{ 'print.back' | t }}</a>
+    </div>
+    <p class="hint">{{ (layoutChoice === 'sheet' ? 'print.hintSheet' : 'print.hintCard') | t }}</p>
+  </form>
+  <p class="loading" *ngIf="loading()" role="status">{{ 'state.loading' | t }}</p>
+  <p class="muted" *ngIf="failed()">{{ 'error.offline' | t }}</p>
+  <h2 class="print-preview-title" *ngIf="!loading() && cards().length">{{ 'print.preview' | t: { n: cards().length } }}</h2>
+</div>
+
+<div class="print-area" *ngIf="!loading() && cards().length" [class.layout-card]="layoutChoice === 'card'" [class.layout-sheet]="layoutChoice === 'sheet'">
+  <ng-container *ngIf="layoutChoice === 'card'">
+    <ng-container *ngFor="let c of cards()">
+      <section class="cr80-page" [attr.aria-label]="'print.front' | t">
+        <agent-card print face-only size="full" theme="light" [data]="c" [attr.lang]="i18n.lang()"></agent-card>
+      </section>
+      <section class="cr80-page" [attr.aria-label]="'print.backSide' | t">
+        <agent-card print side="back" theme="light" [data]="c" [attr.lang]="i18n.lang()">
+          <qrcode slot="qr" [qrdata]="c.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
+        </agent-card>
+      </section>
+    </ng-container>
+  </ng-container>
+
+  <ng-container *ngIf="layoutChoice === 'sheet'">
+    <ng-container *ngFor="let s of sheets()">
+      <section class="a4-page" [attr.aria-label]="'print.fronts' | t">
+        <div class="a4-slot" *ngFor="let x of s.fronts" [style.left.mm]="x.left" [style.top.mm]="x.top">
+          <svg class="crop" viewBox="0 0 101.6 70" aria-hidden="true"><path d="M0 8h5M8 0v5M96.6 8h5M93.6 0v5M0 62h5M8 65v5M96.6 62h5M93.6 65v5"/></svg>
+          <agent-card print face-only size="full" theme="light" [data]="x.card" [attr.lang]="i18n.lang()"></agent-card>
+        </div>
+        <p class="a4-note">{{ 'print.sheetFronts' | t }}</p>
+      </section>
+      <section class="a4-page" [attr.aria-label]="'print.backs' | t">
+        <div class="a4-slot" *ngFor="let x of s.backs" [style.left.mm]="x.left" [style.top.mm]="x.top">
+          <svg class="crop" viewBox="0 0 101.6 70" aria-hidden="true"><path d="M0 8h5M8 0v5M96.6 8h5M93.6 0v5M0 62h5M8 65v5M96.6 62h5M93.6 65v5"/></svg>
+          <agent-card print side="back" theme="light" [data]="x.card" [attr.lang]="i18n.lang()">
+            <qrcode slot="qr" [qrdata]="x.card.links.page" [width]="256" [margin]="0" elementType="svg" errorCorrectionLevel="M" [alt]="'print.qrAlt' | t"></qrcode>
+          </agent-card>
+        </div>
+        <p class="a4-note">{{ 'print.sheetBacks' | t }}</p>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

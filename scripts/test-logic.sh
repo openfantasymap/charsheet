@@ -7,9 +7,11 @@ cat > "$OUT/setup.js" <<'JS'
 // Minimal browser globals: claim @scope support so the scoping path is exercised.
 globalThis.window = { CSSScopeRule: function () {}, location: { origin: 'http://localhost', protocol: 'http:' } };
 JS
-for spec in src/app/field-path.spec.ts src/app/sheet-paths.spec.ts src/app/roll-eval.spec.ts src/app/sheet-style.spec.ts src/app/sheet-theme.spec.ts src/app/live/live.spec.ts src/app/live/action-bar.spec.ts src/app/live/scribe.spec.ts src/app/i18n/format.spec.ts src/app/i18n/i18n.spec.ts src/app/systems.spec.ts src/app/workshop/workshop.spec.ts; do
+for spec in src/app/field-path.spec.ts src/app/sheet-paths.spec.ts src/app/roll-eval.spec.ts src/app/sheet-style.spec.ts src/app/sheet-theme.spec.ts src/app/live/live.spec.ts src/app/live/action-bar.spec.ts src/app/live/scribe.spec.ts src/app/i18n/format.spec.ts src/app/i18n/i18n.spec.ts src/app/systems.spec.ts src/app/workshop/workshop.spec.ts src/agent-card/card-core.spec.ts; do
   npx esbuild "$spec" --bundle --platform=node --format=cjs --log-level=warning --outfile="$OUT/$(basename "$spec" .ts).js"
 done
 npx -y jasmine@5.1.0 --helper="$OUT/setup.js" "$OUT"/*.spec.js
+# The <agent-card> bundle (src/agent-card.js) matches its source.
+node scripts/build-agent-card.mjs --check
 # The slot generator and every system's slot table.
 node --test scripts/gen-slots.test.mjs

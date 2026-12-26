@@ -129,20 +129,7 @@
 a.row-main { text-decoration: none; color: inherit; min-height: 44px; }
 a.row-main:hover .row-title { text-decoration: underline; }
 
-/* ---------------------------------------------------------------- the agent's ID card */
-.idcard { background: var(--paper-raised); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow-lift); overflow: hidden; }
-.idcard-band { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 18px; background: var(--ink); color: var(--gold-wash);
-  font-family: var(--font-type); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
-.idcard-band .stamp { color: var(--band-stamp); border-color: var(--band-stamp); font-size: 12px; }
-.idcard-body { display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; align-items: center; }
-.idcard-seal { width: 160px; height: 160px; border-radius: 50%; flex: none; }
-.idcard-fields { flex: 1 1 260px; margin: 0; display: grid; gap: 10px; }
-.idcard-fields dt { font-family: var(--font-type); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-.idcard-fields dd { margin: 0; font-size: 17px; }
-.idcard-name { font-family: var(--font-head); font-size: 26px !important; font-weight: 700; }
-.idcard-code { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.code-text { font-family: var(--font-type); font-weight: 700; font-size: 17px; letter-spacing: .04em; overflow-wrap: anywhere; }
-.code-glyphs { font-family: 'The Orb Report', var(--font-type); color: var(--gold-deep); font-size: 11px; opacity: .8; overflow-wrap: anywhere; }
+/* ---------------------------------------------------------------- the agent's ID card: styles/_agent-card.scss */
 
 /* ---------------------------------------------------------------- the party hub */
 .hub-title { display: flex; gap: 14px; align-items: flex-start; }

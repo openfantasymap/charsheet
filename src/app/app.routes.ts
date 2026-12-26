@@ -45,6 +45,10 @@ export const routes: Routes = [
   { path: 'library', redirectTo: 'account/library' },
 
   { path: 'agent', title: 'title.agent', canActivate: [AuthGuard], loadComponent: () => import('./default/default.component').then((m) => m.DefaultComponent) },
+  { path: 'agent/print', title: 'title.agentPrint', canActivate: [AuthGuard], loadComponent: () => import('./agent-print/agent-print.component').then((m) => m.AgentPrintComponent) },
+  // Anyone's public ID card (links, QR codes on printed cards): no sign-in.
+  { path: 'agent/:code', title: 'title.agentPublic', loadComponent: () => import('./agent-public/agent-public.component').then((m) => m.AgentPublicComponent) },
+  { path: 'verify', title: 'title.verify', loadComponent: () => import('./verify/verify.component').then((m) => m.VerifyComponent) },
   { path: 'editor/:game/:ttype', title: 'title.editor', canActivate: [AuthGuard], loadComponent: () => import('./sheet-editor/sheet-editor.component').then((m) => m.SheetEditorComponent) },
 
   { path: 'auth/callback', redirectTo: '' },
