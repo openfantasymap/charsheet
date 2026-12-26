@@ -101,6 +101,8 @@ export class EditorialComponent implements OnInit {
   workTitle(w: { title: { en?: string; it?: string }; workId?: string }) {
     return (this.i18n.lang() === 'it' ? w.title.it || w.title.en : w.title.en || w.title.it) || w.workId || '';
   }
+  /** The title of the work a suggestion would add to. */
+  workName(id?: string | null) { const w = this.works.find((x) => x.workId === id); return w ? this.workTitle(w) : id || ''; }
   listingStores(w: Work) { return [...new Set(w.listings.map((l) => storeName(l.store, l.url) || l.productId))].join(' · '); }
 
   async createWork(listings?: string[], title?: string, publisher?: string | null) {

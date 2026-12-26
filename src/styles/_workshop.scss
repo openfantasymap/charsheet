@@ -261,3 +261,6 @@
 .lib-requires.missing { color: var(--ink-2); }
 .lib-requires .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 1px; }
 @media (max-width: 520px) { .lib-children { margin-left: 12px; } }
+.ed-newwork { align-self: stretch; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ed-newwork .lib-add-row { align-self: stretch; }
+.wk-reference b { overflow-wrap: anywhere; }

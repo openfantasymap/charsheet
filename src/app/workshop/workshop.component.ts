@@ -361,7 +361,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     if (!this.record) return;
     this.cloning = true;
     try {
-      const r = await this.gmc.clone(this.id, `${this.record.title} (${this.i18n.t('bk.copy')})`, this.i18n.lang());
+      const r = await this.gmc.clone(this.id, this.record.title, this.i18n.lang());
       // a new adventure: the workshop loads it afresh (same route, a new id)
       location.assign(`/adventures/${encodeURIComponent(r.adventure.id)}` + (this.fromParty ? `?party=${encodeURIComponent(this.fromParty)}` : ''));
     } catch (e) {

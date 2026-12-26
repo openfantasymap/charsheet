@@ -77,7 +77,7 @@ export interface WorkRelation { workId: string; title?: string | null; owned: bo
 /** One entry per work (a book owned on two stores is one entry); `workId` null for a product no editor grouped. */
 export interface Book extends Product {
   owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[];
-  workId?: string | null; kind?: string | null; publisher?: string | null; listings?: WorkListing[];
+  workId?: string | null; titles?: { en?: string; it?: string } | null; kind?: string | null; publisher?: string | null; listings?: WorkListing[];
   requires?: WorkRelation[]; supplements?: WorkRelation[];
 }
 export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }

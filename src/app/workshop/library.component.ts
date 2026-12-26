@@ -96,6 +96,10 @@ export class LibraryComponent implements OnInit {
   storeNames(keys: string[]): string[] { return keys.map((k) => STORE_NAMES[k] || k); }
   storeOf(l: WorkListing) { return storeName(l.store, l.url) || this.i18n.t('bk.store'); }
   listingLabel(l: WorkListing) { const n = storeName(l.store, l.url); return n ? this.i18n.t('bk.on', { store: n }) : this.i18n.t('bk.store'); }
+  /** The book's title in the app's language (a work has EN and IT). */
+  titleOf(b: Book) { const t = b.titles || {}; return (this.i18n.lang() === 'it' ? t.it || t.en : t.en || t.it) || b.title || b.productId; }
+  /** A related work's title, in the app's language when the GM holds it (its entry has both). */
+  relTitle(r: { workId: string; title?: string | null }) { const b = (this.shelf?.books || []).find((x) => x.workId === r.workId); return b ? this.titleOf(b) : r.title || r.workId; }
   joinAnd(names: string[]) { return joinWords(names, this.i18n.t('bk.and')); }
   trackNode = (_: number, n: { book: Book }) => n.book.workId || n.book.productId;
   trackBook = (_: number, b: Book) => b.workId || b.productId;

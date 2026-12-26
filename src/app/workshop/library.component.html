@@ -123,7 +123,7 @@
             <div class="row-main">
               <mat-icon aria-hidden="true">{{ p.kind === 'expansion' ? 'library_add' : p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
               <div>
-                <span class="row-title">{{ p.title || p.productId }}<small class="lib-kind" *ngIf="p.kind && p.kind !== 'core'"> · {{ 'bk.kind.' + p.kind | t }}</small></span>
+                <span class="row-title">{{ titleOf(p) }}<small class="lib-kind" *ngIf="p.kind && p.kind !== 'core'"> · {{ 'bk.kind.' + p.kind | t }}</small></span>
                 <div class="row-sub">
                   {{ 'bk.ownedOnPrefix' | t }}
                   <ng-container *ngFor="let l of shownListings(p); let i = index; let last = last"><ng-container *ngIf="i > 0">{{ last ? ' ' + ('bk.and' | t) + ' ' : ', ' }}</ng-container><a *ngIf="l.url; else noUrl" [href]="l.url" target="_blank" rel="noopener noreferrer" data-store-link [attr.aria-label]="listingLabel(l)">{{ storeOf(l) }}</a><ng-template #noUrl>{{ storeOf(l) }}</ng-template></ng-container>
@@ -131,8 +131,8 @@
                 <p class="lib-hidden-why" *ngIf="p.active === false" data-hidden-why><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: p.hiddenReason || '' } }}</p>
                 <p class="lib-requires" *ngFor="let r of p.requires || []" [class.missing]="!r.owned" [attr.data-requires]="r.workId" [attr.data-owned]="r.owned ? '' : null">
                   <mat-icon aria-hidden="true">{{ r.owned ? 'check_circle' : 'info' }}</mat-icon>
-                  <span *ngIf="r.owned">{{ 'bk.needsOwned' | t: { title: r.title, stores: joinAnd(storeNames(r.ownedOn)) } }}</span>
-                  <span *ngIf="!r.owned">{{ 'bk.needsMissing' | t: { title: r.title } }}
+                  <span *ngIf="r.owned">{{ 'bk.needsOwned' | t: { title: relTitle(r), stores: joinAnd(storeNames(r.ownedOn)) } }}</span>
+                  <span *ngIf="!r.owned">{{ 'bk.needsMissing' | t: { title: relTitle(r) } }}
                     <ng-container *ngIf="r.listings.length"> {{ 'bk.ownItOn' | t }} <ng-container *ngFor="let l of r.listings; let last = last"><a *ngIf="l.url" [href]="l.url" target="_blank" rel="noopener noreferrer">{{ storeOf(l) }}</a><ng-container *ngIf="!last"> {{ 'bk.or' | t }} </ng-container></ng-container>.</ng-container></span>
                 </p>
                 <div class="lib-index-state" *ngIf="p.active !== false" [attr.data-index-state]="state(p)">
@@ -146,13 +146,10 @@
             <div class="row-actions" *ngIf="editor">
               <a mat-stroked-button [routerLink]="p.workId ? ['/editorial', 'works', p.workId] : ['/editorial', p.productId]" data-editorial-book><mat-icon>edit_note</mat-icon> {{ 'bk.editorial' | t }}</a>
             </div>
-            <div class="lib-book-advs" data-platform-adventures *ngIf="p.active !== false">
+            <div class="lib-book-advs" data-platform-adventures *ngIf="p.active !== false && platformAdventures(p).length">
               <span>{{ 'bk.platformAdventures' | t }}</span>
-              <ng-container *ngIf="platformAdventures(p).length; else noneYet">
-                <a *ngFor="let a of platformAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}</a>
-                <small class="hint">{{ 'bk.platformHelp' | t }}</small>
-              </ng-container>
-              <ng-template #noneYet><small class="hint">{{ 'bk.platformNone' | t }}</small></ng-template>
+              <a *ngFor="let a of platformAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}</a>
+              <small class="hint">{{ 'bk.platformHelp' | t }}</small>
             </div>
             <p class="lib-book-advs" *ngIf="ownAdventures(p).length" data-own-adventures>
               <span>{{ 'bk.yourAdventures' | t }}</span>

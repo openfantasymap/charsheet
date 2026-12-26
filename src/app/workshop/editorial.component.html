@@ -101,6 +101,7 @@
             <label class="wk-field"><span>{{ 'wrk.kind' | t }}</span><select name="nwkind" [(ngModel)]="newWork.kind" data-nw-kind><option *ngFor="let k of kinds" [value]="k">{{ 'bk.kind.' + k | t }}</option></select></label>
             <label class="wk-field"><span>{{ 'wrk.listingsIds' | t }}</span><input name="nwl" [(ngModel)]="newWork.listings" placeholder="drivethrurpg:123, itchio:456" spellcheck="false" autocapitalize="off" data-nw-listings></label>
           </div>
+          <small class="hint">{{ 'wrk.listingsHint' | t }}</small>
           <button mat-stroked-button type="submit" [disabled]="!newWork.en.trim() || !!busy" data-nw-create><mat-icon>add</mat-icon> {{ 'wrk.create' | t }}</button>
         </form>
       </section>
@@ -112,8 +113,8 @@
           <li class="row" *ngFor="let s of suggestions" [attr.data-ed-suggestion]="s.title">
             <div class="row-main"><mat-icon aria-hidden="true">join_inner</mat-icon>
               <div><span class="row-title">{{ s.title }}</span><div class="row-sub"><ng-container *ngIf="s.publisher">{{ s.publisher }} · </ng-container>
-                <ng-container *ngFor="let l of s.listings; let last = last"><code>{{ l.productId }}</code><ng-container *ngIf="l.workId"> ({{ 'wrk.inWork' | t }})</ng-container><ng-container *ngIf="!last">, </ng-container></ng-container></div></div></div>
-            <div class="row-actions"><button mat-stroked-button type="button" (click)="confirm(s)" [disabled]="!!busy" data-ed-confirm>{{ (s.action === 'create' ? 'wrk.sugCreate' : 'wrk.sugAttach') | t }}</button></div>
+                <ng-container *ngFor="let l of s.listings; let last = last"><code>{{ l.productId }}</code><ng-container *ngIf="l.workId"> ({{ 'wrk.inWorkNamed' | t: { title: workName(l.workId) } }})</ng-container><ng-container *ngIf="!last">, </ng-container></ng-container></div></div></div>
+            <div class="row-actions"><button mat-stroked-button type="button" (click)="confirm(s)" [disabled]="!!busy" data-ed-confirm>{{ s.action === 'create' ? ('wrk.sugCreate' | t) : ('wrk.sugAttachNamed' | t: { title: workName(s.workIds[0]) }) }}</button></div>
           </li>
         </ul>
       </section>

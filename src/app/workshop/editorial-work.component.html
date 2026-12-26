@@ -61,7 +61,7 @@
         <h3 id="wk-rel">{{ 'wrk.relations' | t }}</h3>
         <p class="hint">{{ 'wrk.relationsHelp' | t }}</p>
         <ng-container *ngFor="let kind of ['requires', 'supplements']">
-          <h4>{{ 'wrk.rel.' + kind | t }}</h4>
+          <h4>{{ 'wrk.rel.' + kind | t }}</h4><p class="hint" *ngIf="!$any(d)[kind].length">{{ 'wrk.relNone' | t }}</p>
           <ul class="rows" *ngIf="$any(d)[kind].length">
             <li class="row" *ngFor="let r of $any(d)[kind]" [attr.data-wk-rel]="kind + ':' + r.workId">
               <div class="row-main"><mat-icon aria-hidden="true">link</mat-icon><a class="row-title" [routerLink]="['/editorial', 'works', r.workId]">{{ r.title || r.workId }}</a></div>
@@ -70,8 +70,8 @@
           </ul>
           <form class="lib-add-row ed-byid" (ngSubmit)="relate($any(kind), kind === 'requires' ? relRequires : relSupplements)" autocomplete="off">
             <label class="wk-field"><span>{{ 'wrk.relAdd' | t }}</span>
-              <select [name]="'rel' + kind" *ngIf="kind === 'requires'" [(ngModel)]="relRequires" data-wk-rel-requires><option value=""></option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select>
-              <select [name]="'rel' + kind" *ngIf="kind === 'supplements'" [(ngModel)]="relSupplements"><option value=""></option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
+              <select [name]="'rel' + kind" *ngIf="kind === 'requires'" [(ngModel)]="relRequires" data-wk-rel-requires><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select>
+              <select [name]="'rel' + kind" *ngIf="kind === 'supplements'" [(ngModel)]="relSupplements"><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
             <button mat-stroked-button type="submit" [disabled]="!(kind === 'requires' ? relRequires : relSupplements) || !!busy" [attr.data-wk-rel-add]="kind"><mat-icon>add</mat-icon> {{ 'wrk.relAddGo' | t }}</button>
           </form>
         </ng-container>

@@ -181,11 +181,12 @@ export class EditorialWorkComponent implements OnInit {
   }
 
   packsText(ix: { packs?: { id: string; title?: string | null }[]; packIds: string[] }) { return (ix.packs || []).map((p) => p.title || p.id).join(', ') || ix.packIds.join(', '); }
-  actionText(e: AuditEvent) { return this.i18n.t(`ed.action.${e.action}`); }
+  actionText(e: AuditEvent) { return this.i18n.t(e.action === 'work' && !e.previous ? 'ed.action.workCreated' : `ed.action.${e.action}`); }
   brief(v: any): string {
     if (!v) return '';
     if (v.repo) return `${v.repo}${v.ref ? '@' + v.ref : ''} (${(v.packIds || []).join(', ')})`;
     if (v.productId) return v.productId;
+    if (v.listings && v.title) return `${typeof v.title === 'string' ? v.title : Object.values(v.title).join(' / ')} (${(v.listings as string[]).join(', ')})`;
     if (v.listings) return (v.listings as string[]).join(', ');
     if (v.title && v.id) return v.title;
     if (v.title) return typeof v.title === 'string' ? v.title : Object.values(v.title).join(' / ');
