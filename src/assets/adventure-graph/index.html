@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventure graph</title>
+<meta name="description" content="A tabletop adventure saved once as a Relate graph, read in lenses (story, mystery, cast, places) for the GM or the players.">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/relate-wasm/relate.js">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1 id="title">Adventure graph</h1>
+    <button id="theme" class="icon-btn" aria-label="Colour theme: automatic" title="Theme: automatic">◐</button>
+  </div>
+  <nav class="lenses" role="tablist" aria-label="Lenses">
+    <button role="tab" data-lens="story" aria-selected="true" class="on">Story</button>
+    <button role="tab" data-lens="mystery" aria-selected="false">Mystery</button>
+    <button role="tab" data-lens="cast" aria-selected="false">Cast</button>
+    <button role="tab" data-lens="places" aria-selected="false">Places</button>
+  </nav>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Who is looking">
+      <button id="as-gm" class="on" aria-pressed="true">GM</button>
+      <button id="as-players" aria-pressed="false">Players</button>
+    </div>
+    <select id="seat" aria-label="Which player the players' view shows" title="Which player" hidden></select>
+    <select id="lang" aria-label="Language"></select>
+    <input id="search" type="search" placeholder="Find…" aria-label="Find a node by name" list="names" autocomplete="off">
+    <datalist id="names"></datalist>
+  </div>
+</header>
+<div id="who" class="who" role="status"></div>
+<div id="editbar" class="editbar" hidden></div>
+<div class="lensbar">
+  <p id="lens-about" class="about"></p>
+  <div class="stage-tools" id="stage-tools"></div>
+  <button id="key-toggle" class="key-toggle" aria-expanded="false" aria-controls="legend">Key</button>
+  <div id="legend" class="legend" aria-label="Key"></div>
+</div>
+<main>
+  <section class="stage" id="stage" aria-label="The lens">
+    <div class="view" id="view" tabindex="-1"></div>
+  </section>
+  <aside class="panel" id="panel" aria-label="Details">
+    <div class="grab" aria-hidden="true"></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="node" class="on">Details</button>
+      <button role="tab" data-tab="checks">Issues <span id="issue-count" class="count"></span></button>
+      <button role="tab" data-tab="cypher" title="Ask the graph in Cypher, its query language">Query</button>
+      <button id="sheet-close" class="icon-btn sheet-only" aria-label="Close the details">✕</button>
+    </nav>
+    <div id="ed-notice" class="ed-notice" hidden></div>
+    <div id="tab-node" class="tab"><p class="hint">Pick anything in the lens, or find it by name, to see it here with everything it links to.</p></div>
+    <div id="tab-checks" class="tab" hidden></div>
+    <div id="tab-cypher" class="tab" hidden>
+      <p class="hint">Ask the graph anything in Cypher, the query language of the Relate database it is loaded into.</p>
+      <p class="hint" id="dataset">loading…</p>
+      <textarea id="cypher" spellcheck="false" rows="5" aria-label="Cypher query"></textarea>
+      <div class="row"><button id="run">Run</button><select id="examples" aria-label="Example queries"></select></div>
+      <div id="result" class="result"></div>
+    </div>
+  </aside>
+</main>
+<dialog id="ed-dialog" class="ed-dialog" aria-label="Edit"></dialog>
+<svg id="ed-line" class="ed-line" hidden aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/></svg>
+<script type="module" src="app.js"></script>
+</body>
+</html>

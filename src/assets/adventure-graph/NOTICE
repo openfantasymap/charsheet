@@ -1,0 +1,18 @@
+adventure-graph
+Copyright 2026 OpenFantasyMap contributors
+
+Code: Apache-2.0 (LICENSE), proposed; see README "Licences".
+The model, the interchange schema and the documentation (docs/, schemas/): CC BY 4.0 (LICENSES/CC-BY-4.0.txt).
+
+Includes
+--------
+web/vendor/relate-wasm/: @relate/relate-wasm 1.2.0, unmodified, Apache-2.0
+  (https://github.com/relatedb/relate), as vendored by Strata (https://github.com/openhistorymap/strata).
+
+Content
+-------
+adventures/crooked-milestone/: "The Crooked Milestone", by Marco Montanari, CC BY 4.0
+  (https://github.com/sirmmo/openizakaya), converted to an adventure graph; see its CREDITS.md.
+  Its optional rules hints include material from the System Reference Document 5.2.1 ("SRD 5.2.1")
+  by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/legalcode).

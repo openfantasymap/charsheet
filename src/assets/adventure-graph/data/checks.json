@@ -1,0 +1,58 @@
+[
+ {
+  "name": "three_clue_rule",
+  "kind": "three_clue_rule",
+  "severity": "warning",
+  "about": "A discoverable secret (visibility players or pcs, no parts of its own) has fewer than three distinct clues leading to it (points_to, or reveals straight to it).",
+  "cypher": "MATCH (s:Secret) WHERE s.visibility <> 'gm' AND coalesce(s.d_clueRule, true) = true AND NOT EXISTS { MATCH (:Secret)-[:PART_OF]->(s) } OPTIONAL MATCH (c:Node)-[r:POINTS_TO|REVEALS]->(s) WHERE c.kind <> 'secret' WITH s, collect(DISTINCT c) AS cs RETURN s.id AS id, s.name_en AS name, [c IN cs | c.id] AS clues, [c IN cs WHERE c.system IS NULL | c.id] AS ruleFree, [c IN cs WHERE c.gm_truth = 'false' | c.id] AS falseOnes ORDER BY id"
+ },
+ {
+  "name": "npc_nowhere",
+  "kind": "npc_nowhere",
+  "severity": "warning",
+  "about": "The NPC appears in no scene or act.",
+  "cypher": "MATCH (n:NPC) WHERE NOT EXISTS { MATCH (n)-[:APPEARS_IN]->(s:Node) WHERE s.kind IN ['scene', 'act'] } RETURN n.id AS id, n.name_en AS name, coalesce(n.d_offstage, false) AS offstage, [(n)-[r]-(m:Node) WHERE type(r) <> 'MEMBER_OF' | m.id] AS links ORDER BY id"
+ },
+ {
+  "name": "handout_no_recipient",
+  "kind": "handout_no_recipient",
+  "severity": "warning",
+  "about": "A handout with no given_to edge and no hands_out edge: nobody receives it.",
+  "cypher": "MATCH (h:Handout) WHERE NOT EXISTS { MATCH (h)-[:GIVEN_TO]->(:Node) } AND NOT EXISTS { MATCH (:Node)-[:HANDS_OUT]->(h) } RETURN h.id AS id, h.name_en AS name ORDER BY id"
+ },
+ {
+  "name": "clue_no_target",
+  "kind": "clue_no_target",
+  "severity": "warning",
+  "about": "A clue with no points_to (to a secret) and no leads_to (to a scene).",
+  "cypher": "MATCH (c:Clue) WHERE NOT EXISTS { MATCH (c)-[:POINTS_TO|LEADS_TO]->(:Node) } RETURN c.id AS id, c.name_en AS name ORDER BY id"
+ },
+ {
+  "name": "requirement_unrevealable",
+  "kind": "requirement_unrevealable",
+  "severity": "warning",
+  "about": "A scene requires a clue that no scene, NPC, check or handout reveals.",
+  "cypher": "MATCH (s:Node)-[:REQUIRES]->(c:Node) WHERE NOT EXISTS { MATCH (x:Node)-[:REVEALS]->(c) } AND NOT EXISTS { MATCH (c)-[:GIVEN_TO]->(:Node) } AND coalesce(c.disclosure, '') <> 'open' RETURN s.id AS id, s.name_en AS name, c.id AS needs ORDER BY id, needs"
+ },
+ {
+  "name": "gm_leak_edges",
+  "kind": "gm_leak",
+  "severity": "error",
+  "about": "GM-only content is reachable from a players-visible node: a players-visible edge to a GM-only node, a [[link]] in players' text to a GM-only node, or GM-only text copied into it.",
+  "cypher": "MATCH (a:Node)-[r]->(b:Node) WHERE r.visibility = 'players' AND (a.visibility = 'gm' OR b.visibility = 'gm') RETURN a.id AS a, type(r) AS type, b.id AS b, a.visibility AS av, b.visibility AS bv ORDER BY a, type, b"
+ },
+ {
+  "name": "dangling_props",
+  "kind": "dangling_ref",
+  "severity": "error",
+  "about": "A [[link]] in text, a *Ref/*Refs field, or visible_to names a node that does not exist.",
+  "cypher": "MATCH (n:Node) UNWIND keys(n) AS k WITH n, k WHERE (k STARTS WITH 'd_' OR k STARTS WITH 'gm_') AND (k ENDS WITH 'Ref' OR k ENDS WITH 'Refs') UNWIND (CASE WHEN k ENDS WITH 'Refs' THEN n[k] ELSE [n[k]] END) AS v WITH n, k, v WHERE NOT v STARTS WITH 'adv:' AND NOT EXISTS { MATCH (m:Node {id: v}) } RETURN n.id AS id, k AS field, v AS target ORDER BY id, field, target"
+ },
+ {
+  "name": "dangling_visible_to",
+  "kind": "dangling_ref",
+  "severity": "error",
+  "about": "A [[link]] in text, a *Ref/*Refs field, or visible_to names a node that does not exist.",
+  "cypher": "MATCH (n:Node) WHERE n.visible_to IS NOT NULL UNWIND n.visible_to AS v WITH n, v WHERE NOT EXISTS { MATCH (m:Node {id: v}) } RETURN n.id AS id, v AS target ORDER BY id, target"
+ }
+]
