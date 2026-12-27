@@ -20,10 +20,9 @@ import './compendium-strings';
   <article class="cmp-entry" *ngIf="entry as e" [attr.data-cmp-entry]="e.id" [attr.data-cmp-access]="e.access">
     <p class="cmp-entry-meta">
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
-      <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ accessKey(e) | t }}</span>
+      <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
     </p>
     <p class="cmp-cite"><b>{{ 'cmp.from' | t }}:</b> {{ cite(e) }}</p>
-    <p class="hint cmp-licence-line" *ngIf="e.via === 'master'"><mat-icon inline aria-hidden="true">groups</mat-icon> {{ 'cmp.sharedLine' | t }}</p>
 
     <div class="notice warn cmp-stub" *ngIf="e.access === 'stub'" role="note" data-cmp-stub>
       <mat-icon aria-hidden="true">lock</mat-icon>

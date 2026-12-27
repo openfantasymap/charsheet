@@ -43,9 +43,7 @@ import './compendium-strings';
         <div class="cmp-share" *ngIf="info.role === 'master'" data-cmp-share>
           <mat-slide-toggle [checked]="info.sharing.enabled" (change)="toggle($event.checked)" [disabled]="busy" data-cmp-share-toggle>{{ 'cmp.shareToggle' | t }}</mat-slide-toggle>
           <p class="hint cmp-licence-line"><mat-icon inline aria-hidden="true">groups</mat-icon> {{ 'cmp.masterLine' | t }}</p>
-          <p class="hint" data-cmp-players-see>{{ 'cmp.playersSee' | t: { note: info.sharing.note } }}</p>
           <p class="hint" *ngIf="!info.shared.length && !info.yours.length">{{ 'cmp.shareNoBooks' | t }}</p>
-          <p class="hint" *ngIf="info.sharing.enabled && info.shared.length">{{ 'cmp.shareOn' | t: { n: info.shared.length } }}</p>
           <p class="hint" *ngIf="!info.sharing.enabled">{{ 'cmp.shareOff' | t }}</p>
         </div>
 

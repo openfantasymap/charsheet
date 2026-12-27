@@ -39,8 +39,7 @@ export type LiveAsk = (list: CompendiumList, entry: Entry, item: any) => Promise
         <ul class="rows" *ngIf="refsOf(l).length; else none">
           <li class="row" *ngFor="let r of refsOf(l)" [attr.data-cmp-ref]="r.ref.name">
             <div class="row-main"><div><span class="row-title">{{ r.ref.name }}</span>
-              <div class="row-sub">{{ cite(r.ref) }}</div>
-              <div class="row-sub cmp-sum" *ngIf="r.item.system?.description">{{ r.item.system.description }}</div></div></div>
+              <div class="row-sub">{{ cite(r.ref) }}</div></div></div>
             <div class="row-actions">
               <button mat-button type="button" (click)="read(r.ref)" data-cmp-read><mat-icon>menu_book</mat-icon> {{ 'cmp.read' | t }}</button>
               <button mat-button type="button" *ngIf="editable" class="danger-btn" (click)="remove(l, r.ref)">{{ 'cmp.remove' | t }}</button>
