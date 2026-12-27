@@ -1,0 +1,77 @@
+/* The compendium: the party page's box, the search and entry pages, the sheet's lists and reader,
+   the editors' rulesets. Tokens only (light and dark follow them); cmp- and rs- prefixes. */
+
+.cmp-box .cmp-lede { margin: 0 0 10px; }
+.cmp-search { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; }
+.cmp-search-field { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); }
+.cmp-search-field:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cmp-search-field .mat-icon { color: var(--ink-3); flex: none; }
+.cmp-search-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 0; outline: none; }
+.cmp-search-big .cmp-search-field input { font-size: 18px; padding: 12px 0; }
+
+.cmp-share { padding: 12px 14px; margin: 0 0 12px; border-radius: var(--radius); background: var(--gold-wash); border: 1px solid var(--gold-border); }
+.cmp-share .hint { margin: 6px 0 0; }
+.cmp-licence-line { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink-2); }
+.cmp-licence-line .mat-icon { color: var(--gold-deep); }
+
+.cmp-sources { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cmp-sources li { display: flex; gap: 10px; align-items: flex-start; }
+.cmp-sources li > .mat-icon { color: var(--gold-deep); flex: none; margin-top: 2px; }
+.cmp-attrib { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); line-height: 1.4; max-width: 80ch; }
+.cmp-group { margin-top: 14px; }
+.cmp-group h3 { font-size: 16px; margin: 0 0 6px; }
+.cmp-group summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
+
+.cmp-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cmp-kind { appearance: none; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; min-height: 36px; border-radius: 999px; cursor: pointer;
+  background: var(--paper-sunk); color: var(--ink-2); border: 1px solid var(--line); }
+.cmp-kind small { font-weight: 400; color: var(--ink-3); }
+.cmp-kind.on { background: var(--gold-ink); color: var(--on-accent); border-color: var(--gold-ink); }
+.cmp-kind.on small { color: var(--on-accent); }
+.cmp-kind:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cmp-results .row-main > .mat-icon { color: var(--gold-deep); }
+.cmp-sum { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 80ch; }
+.cmp-warn { color: var(--warn); font-weight: 600; }
+
+.cmp-entry { max-width: 80ch; }
+.cmp-entry-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.cmp-cite { margin: 0 0 10px; color: var(--ink-2); }
+.cmp-stub { margin: 8px 0 16px; }
+.cmp-stub p + p { margin-top: 6px; }
+.cmp-store-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.cmp-text h3 { font-size: 17px; margin: 16px 0 6px; }
+.cmp-text h3 small { font-weight: 400; color: var(--ink-3); }
+.cmp-text p { margin: 0 0 10px; line-height: 1.55; white-space: pre-line; }
+.cmp-summary { font-size: 17px; line-height: 1.5; }
+.cmp-entry-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+.cmp-entry-foot p { margin: 0 0 6px; overflow-wrap: anywhere; }
+
+.cmp-sheet { margin: 24px 8px 0; }
+.cmp-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.cmp-list { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); min-width: 0; }
+.cmp-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.cmp-list-head h3 { margin: 0; font-size: 17px; }
+
+.cmp-reader { position: fixed; z-index: 900; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); overflow-y: auto;
+  padding: 16px 18px 24px; background: var(--paper-raised); color: var(--ink); border-left: 1px solid var(--line-strong); box-shadow: var(--shadow-lift); }
+.cmp-reader-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cmp-reader-head h2 { margin: 2px 0 0; font-size: 22px; }
+
+.cmp-picker .rows { max-height: 55vh; overflow-y: auto; }
+
+.rs-source h4 { margin: 14px 0 6px; }
+.rs-kinds-scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+.rs-kinds { border-collapse: collapse; width: 100%; font-size: 14px; }
+.rs-kinds th, .rs-kinds td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.rs-kinds select { font: inherit; padding: 4px; background: var(--paper-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; }
+.rs-open { grid-column: 1 / -1; border: 0; margin: 0; padding: 0; min-width: 0; }
+.rs-open legend { font-weight: 600; padding: 0; }
+.choice-inline { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.choice-inline input[type=checkbox] { width: 18px; height: 18px; flex: none; margin: 0; }
+.cmp-results .row-main > .mat-icon, .cmp-sources li > .mat-icon { flex: none; width: 24px; }
+.cmp-share .mat-mdc-slide-toggle .mdc-label { padding-left: 10px; }
+.cmp-table { margin: 0 0 10px; padding: 8px 10px; overflow-x: auto; white-space: pre-wrap; font-size: 13px; line-height: 1.45;
+  background: var(--paper-sunk); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); }
+.cmp-attrib summary { cursor: pointer; color: var(--ink-3); }
+.cmp-add-here { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }

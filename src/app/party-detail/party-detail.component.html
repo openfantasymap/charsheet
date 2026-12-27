@@ -90,6 +90,9 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
+    <!-- The ruleset's compendium: what this table may read (open, shared by the master, yours). -->
+    <app-table-content *ngIf="role === 'master' || role === 'player'" [party]="party"></app-table-content>
+
     <!-- Table honours: given at the end of an adventure (the master and the seated players). -->
     <app-table-honours *ngIf="role === 'master' || role === 'player'" [party]="party"></app-table-honours>
 

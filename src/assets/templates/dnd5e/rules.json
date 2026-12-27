@@ -7,6 +7,48 @@
     "foundry": "dnd5e",
     "roll20": "5th Edition Legacy"
   },
+  "compendium": {
+    "_about": "Lists of this sheet that take entries from the ruleset's compendium (gm-central /compendium): a reference and, if the player may read it, the summary; never the text (src/app/compendium/compendium.ts).",
+    "lists": [
+      {
+        "id": "spells",
+        "label": "Spells",
+        "kinds": [
+          "spell"
+        ],
+        "at": {
+          "array": "items",
+          "type": "spell"
+        }
+      },
+      {
+        "id": "features",
+        "label": "Feats and features",
+        "kinds": [
+          "feat",
+          "class",
+          "species",
+          "background"
+        ],
+        "at": {
+          "array": "items",
+          "type": "feat"
+        }
+      },
+      {
+        "id": "inventory",
+        "slot": "inventory",
+        "label": "Equipment",
+        "kinds": [
+          "item"
+        ],
+        "at": {
+          "array": "items",
+          "type": "loot"
+        }
+      }
+    ]
+  },
   "slots": [
     {
       "id": "currencies.pp",

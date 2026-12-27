@@ -36,6 +36,9 @@ export const routes: Routes = [
   { path: 'parties/:party', title: 'title.party', canActivate: [AuthGuard], loadComponent: () => import('./party-detail/party-detail.component').then((m) => m.PartyDetailComponent) },
   { path: 'parties/:party/master', title: 'title.master', canActivate: [AuthGuard], loadComponent: () => import('./party-master/party-master.component').then((m) => m.PartyMasterComponent) },
   { path: 'parties/:party/join', title: 'title.join', canActivate: [AuthGuard], loadComponent: () => import('./party-join/party-join.component').then((m) => m.PartyJoinComponent) },
+  // The party's compendium: its ruleset's entries as this table may read them, and one entry.
+  { path: 'parties/:party/compendium', title: 'title.compendium', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
+  { path: 'parties/:party/compendium/:entry', title: 'title.compendiumEntry', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
   { path: 'parties/:party/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
 
   // The GM's workshop (gm-central): adventures, writing one, and the marketplace library.
@@ -45,6 +48,8 @@ export const routes: Routes = [
   { path: 'library', redirectTo: 'account/library' },
   // The platform's editors (gm-central's GMC_EDITORS): books, their index, platform adventures. Others get its 403 page.
   { path: 'editorial', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
+  { path: 'editorial/rulesets', title: 'title.rulesets', canActivate: [AuthGuard], loadComponent: () => import('./compendium/editorial-rulesets.component').then((m) => m.EditorialRulesetsComponent) },
+  { path: 'editorial/rulesets/:id', title: 'title.rulesets', canActivate: [AuthGuard], loadComponent: () => import('./compendium/editorial-rulesets.component').then((m) => m.EditorialRulesetsComponent) },
   { path: 'editorial/works/:workId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-work.component').then((m) => m.EditorialWorkComponent) },
   { path: 'editorial/:productId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
 

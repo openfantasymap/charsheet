@@ -24,6 +24,8 @@ import { errorText, StateComponent } from '../ui/state.component';
 import { SystemsService } from '../systems.service';
 import { SHEET_THEMES, SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeService } from '../theme.service';
 import { NightLens } from '../sheet-night';
+import { SheetCompendiumComponent, LiveAsk } from '../compendium/sheet-compendium.component';
+import { liveItemId } from '../compendium/compendium';
 
 const PING_MS = 5000;
 
@@ -36,7 +38,7 @@ const PING_MS = 5000;
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
@@ -68,6 +70,8 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** Whether this browser draws the lens (else the stylesheet's filter fallback). */
   private readonly lensSupported = NightLens.supported();
   private liveStarted = false;
+  /** The system's rules.json (the compendium's lists come from it). */
+  rules: any;
 
   private styleElement?: HTMLStyleElement;
   private scriptElement?: HTMLScriptElement;
@@ -126,6 +130,7 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || data.game_label || data.game));
         this.gr.loaded.pipe(take(1)).subscribe((rules) => {
+          this.rules = rules;
           this.char.useRules(rules);
           this.darkMode = sheetDarkMode(rules);
           // A tuned palette lives in the sheet's @scope'd CSS: without @scope, the generic pass.
@@ -278,6 +283,21 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
     this.readable = [...groups.entries()].map(([group, rows]) => ({ group, rows }));
   }
+
+  /**
+   * At a live table, an entry added to a list the master controls (and the table can write)
+   * becomes a request to the master (`item.add`, its id carrying the reference), as other edits of
+   * master-controlled slots do. Anything else is saved on the sheet as usual.
+   */
+  readonly liveAsk: LiveAsk = async (list, entry) => {
+    const lp = this.livePlayer;
+    const book = lp?.book;
+    const slot = list.slot ? book?.slot(list.slot) : undefined;
+    if (!lp || !book || !slot || slot.control !== 'master' || !this.charId || !book.canWrite(this.char.getData(), slot)) return false;
+    const effect = book.effect(slot, { op: 'give', item: { name: entry.name, qty: 1, id: liveItemId(this.party?.game || '', entry.id) } }, this.charId);
+    await lp.ask([effect], entry.name);
+    return true;
+  };
 
   /** The sheet's dark class now ('' on paper). */
   get sheetClass(): string {

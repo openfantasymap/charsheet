@@ -1,0 +1,169 @@
+/**
+ * The ruleset compendium (gm-central's /compendium, docs/ECOSYSTEM.md §7.12): the content of a
+ * party's ruleset — spells, items, monsters, feats, rules — from the open datasets, the caller's
+ * own books, and the books the party's master shares with the table.
+ *
+ * Plain TypeScript (no Angular) so the logic tests run in Node.
+ *
+ * Sheets keep **references**, never the book: adding an entry to a character puts one item in a
+ * list of the sheet (`{type, name, system.description: the summary if you may read it,
+ * compendium: {entryId, ruleset, workId, source, page, section, name, kind}}`); the full text is
+ * fetched live when the reader opens it, and is not stored anywhere (not the sheet, not the
+ * browser's storage).
+ */
+import { getPath, setPath } from '../field-path';
+
+export const KINDS = ['spell', 'item', 'monster', 'feat', 'class', 'species', 'background', 'condition', 'rule', 'character', 'other'] as const;
+export type Kind = (typeof KINDS)[number];
+
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
+
+export interface EntrySource {
+  key: string; type: 'open' | 'work'; title: string; role?: string; workId?: string | null; datasetId?: string | null;
+  licence?: string | null; licenceUrl?: string | null; attribution?: string | null; origin?: string | null;
+  /** The book of a dataset of many (Ars Magica's), where the entry's passage is. */
+  book?: string | null;
+}
+
+export interface Entry {
+  id: string; name: string; kind: Kind; iri?: string; rpgClass?: string | null; extClass?: string | null; class?: string | null;
+  tags?: string[]; source: EntrySource; access: 'full' | 'stub'; via?: 'open' | 'yours' | 'master' | null;
+  summary?: string; missingWorks?: MissingWork[];
+}
+
+export interface Page { label: string; index?: number | null }
+
+export interface EntryDetail extends Entry {
+  page?: Page | null; section?: string[]; text?: { heading: string[]; text: string; page?: Page | null }[];
+  reference: CompendiumRef; table?: TableInfo | null;
+}
+
+export interface TableInfo { party: string; role: 'master' | 'player' | 'none'; ruleset?: string | null; sharing: { enabled: boolean; state: SharingState } }
+export type SharingState = 'active' | 'off' | 'master_away' | 'not_seated' | 'no_ruleset' | 'none';
+
+export interface CompendiumRef {
+  entryId: string; ruleset: string; workId?: string | null; datasetId?: string | null; source?: string;
+  page?: Page | null; section?: string[]; name: string; kind: Kind;
+}
+
+/** One list of a sheet that takes compendium entries, from the system's rules.json. */
+export interface CompendiumList {
+  id: string; label: string; kinds: Kind[];
+  /** Where the sheet keeps the list (an AOTM sheet: `items`) and the type its rows carry (`spell`). */
+  array: string; type: string;
+  /** The live table's slot (rules.json `slots[].id`), when the list is one; who controls it. */
+  slot?: string; control?: 'master' | 'player';
+}
+
+/** A slot id's default kinds, for systems whose rules.json says nothing more. */
+const DEFAULT_KINDS: Record<string, Kind[]> = { inventory: ['item'], spells: ['spell'], feats: ['feat'], features: ['feat'] };
+
+/**
+ * The lists of a system's sheets that take compendium entries: rules.json `compendium.lists`
+ * (D&D 5e: spells, features, inventory), else every `kind: list` slot (its `compendium` kinds, or
+ * by its id: inventory takes items), written where the slot's AOTM path says (else `items`).
+ */
+export function compendiumLists(rules: any): CompendiumList[] {
+  const slots: any[] = Array.isArray(rules?.slots) ? rules.slots : [];
+  const own: any[] = Array.isArray(rules?.compendium?.lists) ? rules.compendium.lists : [];
+  const from = (l: any): CompendiumList | null => {
+    const slot = l.slot ? slots.find((s) => s.id === l.slot) : undefined;
+    const at = l.at || slot?.at?.aotm || {};
+    const kinds = (l.kinds || slot?.compendium || DEFAULT_KINDS[l.id] || ['other']).filter((k: string) => (KINDS as readonly string[]).includes(k));
+    if (!l.id || !kinds.length) return null;
+    return {
+      id: l.id, label: l.label || slot?.label || l.id, kinds,
+      array: typeof at.array === 'string' ? at.array : 'items', type: typeof at.type === 'string' ? at.type : (kinds[0] === 'item' ? 'item' : kinds[0]),
+      ...(slot ? { slot: slot.id, control: slot.control } : {}),
+    };
+  };
+  if (own.length) return own.map(from).filter((x): x is CompendiumList => !!x);
+  return slots.filter((s) => s.kind === 'list').map((s) => from({ id: s.id, slot: s.id })).filter((x): x is CompendiumList => !!x);
+}
+
+/** The row a list gets for an entry: a reference, and the summary only if the caller may read it. */
+export function referenceItem(entry: Entry | EntryDetail, list: CompendiumList, ruleset: string): any {
+  const d = entry as EntryDetail;
+  const ref: CompendiumRef = d.reference || {
+    entryId: entry.id, ruleset, workId: entry.source?.workId ?? null, datasetId: entry.source?.datasetId ?? null,
+    source: entry.source?.title, page: d.page ?? null, section: d.section || [], name: entry.name, kind: entry.kind,
+  };
+  const item: any = { type: list.type, name: entry.name, compendium: { ...ref, ruleset: ref.ruleset || ruleset } };
+  if (entry.access === 'full' && entry.summary) item.system = { description: entry.summary.slice(0, 1000) };
+  if (list.type === 'item' || list.kinds.includes('item')) item.system = { ...(item.system || {}), quantity: 1 };
+  return item;
+}
+
+function rows(sheet: any, list: CompendiumList): any[] {
+  const v = getPath(sheet, list.array);
+  return Array.isArray(v) ? v : [];
+}
+
+/** The sheet with the entry added to the list (a copy; the same entry twice is one row). */
+export function addReference(sheet: any, list: CompendiumList, item: any): { sheet: any; added: boolean } {
+  const out = JSON.parse(JSON.stringify(sheet ?? {}));
+  const cur = rows(out, list);
+  if (cur.some((r) => r?.compendium?.entryId === item?.compendium?.entryId && r?.type === list.type)) return { sheet: out, added: false };
+  if (!setPath(out, list.array, [...cur, item])) {
+    if (!list.array.includes('.')) out[list.array] = [...cur, item];
+    else return { sheet: out, added: false };
+  }
+  return { sheet: out, added: true };
+}
+
+/** The sheet without that entry in that list (a copy). */
+export function removeReference(sheet: any, list: CompendiumList, entryId: string): any {
+  const out = JSON.parse(JSON.stringify(sheet ?? {}));
+  const kept = rows(out, list).filter((r) => !(r?.compendium?.entryId === entryId && r?.type === list.type));
+  if (!setPath(out, list.array, kept) && !list.array.includes('.')) out[list.array] = kept;
+  return out;
+}
+
+/** The references a sheet holds, per list (rows a live table added carry `id: cmp:<ruleset>:<entry>`). */
+export function referencesOn(sheet: any, lists: CompendiumList[]): { list: CompendiumList; ref: CompendiumRef; item: any }[] {
+  const out: { list: CompendiumList; ref: CompendiumRef; item: any }[] = [];
+  for (const list of lists) {
+    for (const r of rows(sheet, list)) {
+      if (r?.type !== list.type) continue;
+      let ref: CompendiumRef | undefined = r?.compendium?.entryId ? r.compendium : undefined;
+      if (!ref && typeof r?.id === 'string' && r.id.startsWith('cmp:')) {
+        const [, ruleset, ...rest] = r.id.split(':');
+        ref = { entryId: rest.join(':'), ruleset, name: r.name, kind: list.kinds[0] };
+      }
+      if (ref) out.push({ list, ref, item: r });
+    }
+  }
+  return out;
+}
+
+/** The id a live-table `item.add` carries for an entry, so the reference survives the master's acceptance. */
+export function liveItemId(ruleset: string, entryId: string): string {
+  return `cmp:${ruleset}:${entryId}`.slice(0, 200);
+}
+
+/** "Own it on DriveThruRPG or on itch.io": each store once, with its page. */
+export function storeLinks(missing: MissingWork[] | undefined): { store: string; url: string; title: string }[] {
+  const seen = new Set<string>();
+  const out: { store: string; url: string; title: string }[] = [];
+  for (const w of missing || []) {
+    for (const l of w.listings || []) {
+      if (!l.url || seen.has(l.url)) continue;
+      seen.add(l.url);
+      out.push({ store: l.store || 'store', url: l.url, title: w.title || '' });
+    }
+  }
+  return out;
+}
+
+/** A citation in words: "Tome of Lost Lanterns, p. 42, Chapter 3 › Lantern Ward". */
+export function citation(e: { source?: { title?: string; book?: string | null }; page?: Page | null; section?: string[] }, pageWord = 'p.'): string {
+  const parts = [e.source?.book || e.source?.title || ''];
+  if (e.page?.label) parts.push(`${pageWord} ${e.page.label}`);
+  if (e.section?.length) parts.push(e.section.join(' › '));
+  return parts.filter(Boolean).join(', ');
+}
+
+/** The store's name for "Own it on …". */
+export function storeName(store: string): string {
+  return ({ drivethrurpg: 'DriveThruRPG', dmsguild: 'DMs Guild', itchio: 'itch.io', storytellersvault: 'Storytellers Vault' } as Record<string, string>)[store] || store;
+}

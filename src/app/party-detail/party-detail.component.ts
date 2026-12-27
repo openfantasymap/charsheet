@@ -16,6 +16,7 @@ import { SystemNamePipe, SystemsService } from '../systems.service';
 import { ThemeService } from '../theme.service';
 import { defineAgentCard } from '../../agent-card/agent-card';
 import { TableHonoursComponent } from '../honours/table-honours.component';
+import { TableContentComponent } from '../compendium/table-content.component';
 
 defineAgentCard();
 
@@ -27,7 +28,7 @@ defineAgentCard();
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })

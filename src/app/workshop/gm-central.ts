@@ -309,6 +309,29 @@ export class GmCentral {
   }
   edWorkUnlink(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}/dataset`); }
   edSuggestions() { return this.call<{ suggestions: WorkSuggestion[] }>('GET', '/editorial/suggestions'); }
+  // ------------------------------------------------------------ the compendium (docs/ECOSYSTEM.md §7.12)
+  /** The rulesets, each with its open datasets. */
+  compendiumRulesets(lang?: string) { return this.call<any[]>('GET', '/compendium', undefined, { lang }); }
+  /** A ruleset's entries (by its id or an AOTM slug); `party`: the master's shared books while seated. */
+  compendium(ruleset: string, o: { q?: string; kind?: string; party?: string; limit?: number; lang?: string } = {}) {
+    return this.call<any>('GET', `/compendium/${this.id(ruleset)}`, undefined,
+      { q: o.q, kind: o.kind, party: o.party, limit: o.limit ? String(o.limit) : undefined, lang: o.lang });
+  }
+  compendiumEntry(ruleset: string, entryId: string, o: { party?: string; lang?: string } = {}) {
+    return this.call<any>('GET', `/compendium/${this.id(ruleset)}/entries/${this.id(entryId)}`, undefined, { party: o.party, lang: o.lang });
+  }
+  compendiumSharing(partyId: string, lang?: string) { return this.call<any>('GET', `/parties/${this.id(partyId)}/compendium-sharing`, undefined, { lang }); }
+  setCompendiumSharing(partyId: string, enabled: boolean, lang?: string) {
+    return this.call<any>('PUT', `/parties/${this.id(partyId)}/compendium-sharing`, { enabled }, { lang });
+  }
+  edRulesets(lang?: string) { return this.call<any[]>('GET', '/editorial/rulesets', undefined, { lang }); }
+  edRuleset(id: string, lang?: string) { return this.call<any>('GET', `/editorial/rulesets/${this.id(id)}`, undefined, { lang }); }
+  edPutRuleset(id: string, body: any, lang?: string) { return this.call<any>('PUT', `/editorial/rulesets/${this.id(id)}`, body, { lang }); }
+  edDeleteRuleset(id: string) { return this.call<any>('DELETE', `/editorial/rulesets/${this.id(id)}`); }
+  edWorkRuleset(workId: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/ruleset`); }
+  edPutWorkRuleset(workId: string, rulesetId: string | null, role?: 'core' | 'supplement') {
+    return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/ruleset`, { rulesetId, role: role || undefined });
+  }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
   lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number } = {}) {
     return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs });

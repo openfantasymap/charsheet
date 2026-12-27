@@ -57,6 +57,21 @@
         <p class="notice error" *ngIf="attachError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ attachError }}</span></p>
       </section>
 
+      <section class="section card ed-block" aria-labelledby="wk-rs" *ngIf="rs" data-wk-ruleset>
+        <h3 id="wk-rs">{{ 'rs.pick' | t }}</h3>
+        <p class="hint">{{ 'rs.pickHelp' | t }}</p>
+        <form class="lib-add-row ed-byid" (ngSubmit)="saveRuleset()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'rs.pick' | t }}</span>
+            <select name="rs" [(ngModel)]="rsPick" data-wk-ruleset-pick><option value="">{{ 'rs.pickNone' | t }}</option>
+              <option *ngFor="let r of rs.choices" [value]="r.id">{{ r.title }}</option></select></label>
+          <label class="wk-field"><span>{{ 'rs.role' | t }}</span>
+            <select name="role" [(ngModel)]="rsRole"><option value="">{{ 'rs.roleAuto' | t }}</option>
+              <option value="core">{{ 'rs.core' | t }}</option><option value="supplement">{{ 'rs.supplement' | t }}</option></select></label>
+          <button mat-stroked-button type="submit" [disabled]="!!busy" data-wk-ruleset-save><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
+          <a mat-button routerLink="/editorial/rulesets">{{ 'rs.toRulesets' | t }}</a>
+        </form>
+      </section>
+
       <section class="section card ed-block" aria-labelledby="wk-rel" data-wk-relations>
         <h3 id="wk-rel">{{ 'wrk.relations' | t }}</h3>
         <p class="hint">{{ 'wrk.relationsHelp' | t }}</p>

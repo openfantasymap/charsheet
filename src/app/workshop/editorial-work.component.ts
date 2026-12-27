@@ -13,6 +13,7 @@ import { AuditEvent, DatasetPack, Work, WorkDetail, WorkListing } from './gm-cen
 import { GmCentralService } from './gm-central.service';
 import { problem } from './strings';
 import './books-strings';
+import '../compendium/compendium-strings';
 import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
@@ -44,6 +45,10 @@ export class EditorialWorkComponent implements OnInit {
   relSupplements = '';
   hideReason = '';
   form: IndexForm | null = null;
+  /** The compendium: the ruleset this book belongs to (one at most), and the choices. */
+  rs: { rulesets: { rulesetId: string; role: string }[]; choices: { id: string; title: string }[] } | null = null;
+  rsPick = '';
+  rsRole = '';
 
   constructor(private gmc: GmCentralService, private i18n: I18nService, private dialog: MatDialog, private router: Router, private route: ActivatedRoute) {}
 
@@ -63,7 +68,23 @@ export class EditorialWorkComponent implements OnInit {
       this.set(w);
       this.all = (all.works || []).filter((x) => x.workId !== w.workId);
       this.kinds = all.kinds || [];
+      this.gmc.edWorkRuleset(w.workId).then((r) => this.setRs(r), () => (this.rs = null));
     } catch (e) { this.fail(e); }
+  }
+
+  private setRs(r: any) {
+    this.rs = r;
+    this.rsPick = r?.rulesets?.[0]?.rulesetId || '';
+    this.rsRole = r?.rulesets?.[0]?.role || '';
+  }
+
+  async saveRuleset() {
+    if (!this.w) return;
+    this.busy = 'ruleset';
+    try {
+      this.setRs(await this.gmc.edPutWorkRuleset(this.w.workId, this.rsPick || null, (this.rsRole || undefined) as any));
+      this.say('ok', this.i18n.t('cmp.saved'));
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }
 
   private set(w: WorkDetail) {

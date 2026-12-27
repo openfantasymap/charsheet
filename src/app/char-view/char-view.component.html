@@ -57,6 +57,9 @@
     </div>
   </div>
 
+  <app-sheet-compendium *ngIf="party && charData && rules" [rules]="rules" [ruleset]="party.game" [rulesetTitle]="systemName"
+    [partyId]="partyId" [editable]="editable" [liveAsk]="liveAsk" (changed)="rerender()"></app-sheet-compendium>
+
   <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">
     <div *ngFor="let m of messages.slice(0, 5)">
       <ng-container *ngIf="m.op === 'msg'">💬 {{ m.msg }}</ng-container>
