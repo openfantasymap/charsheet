@@ -23,6 +23,8 @@ export interface EntrySource {
   licence?: string | null; licenceUrl?: string | null; attribution?: string | null; origin?: string | null;
   /** The book of a dataset of many (Ars Magica's), where the entry's passage is. */
   book?: string | null;
+  /** From a ruleset compatible with the one asked for: its id and edition mark ("5e 2014 edition"). */
+  ruleset?: string | null; compatible?: boolean; edition?: string | null; compatibilityNote?: string | null;
 }
 
 export interface Entry {

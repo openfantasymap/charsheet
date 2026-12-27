@@ -15,6 +15,8 @@ import { problem } from './strings';
 import './books-strings';
 import '../compendium/compendium-strings';
 import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
+import { percent, reasonWords, Reason, Suggestion } from '../compendium/rulesets';
+import '../compendium/rulesets-strings';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
 
@@ -46,7 +48,7 @@ export class EditorialWorkComponent implements OnInit {
   hideReason = '';
   form: IndexForm | null = null;
   /** The compendium: the ruleset this book belongs to (one at most), and the choices. */
-  rs: { rulesets: { rulesetId: string; role: string }[]; choices: { id: string; title: string }[] } | null = null;
+  rs: { rulesets: { rulesetId: string; role: string }[]; choices: { id: string; title: string }[]; wikidata?: string | null; suggestion?: Suggestion | null } | null = null;
   rsPick = '';
   rsRole = '';
 
@@ -68,12 +70,27 @@ export class EditorialWorkComponent implements OnInit {
       this.set(w);
       this.all = (all.works || []).filter((x) => x.workId !== w.workId);
       this.kinds = all.kinds || [];
-      this.gmc.edWorkRuleset(w.workId).then((r) => this.setRs(r), () => (this.rs = null));
+      this.gmc.edWorkRuleset(w.workId, this.i18n.lang()).then((r) => this.setRs(r), () => (this.rs = null));
     } catch (e) { this.fail(e); }
+  }
+
+  qid = '';
+  pct(c: number) { return percent(c); }
+  why(r: Reason) { const w = reasonWords(r); return this.i18n.t(w.key, w.v); }
+
+  async saveWikidata() {
+    if (!this.w) return;
+    this.busy = 'wikidata';
+    try {
+      await this.gmc.edWorkWikidata(this.w.workId, this.qid.trim() || null);
+      this.setRs(await this.gmc.edWorkRuleset(this.w.workId, this.i18n.lang()));
+      this.say('ok', this.i18n.t('cmp.saved'));
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }
 
   private setRs(r: any) {
     this.rs = r;
+    this.qid = r?.wikidata || '';
     this.rsPick = r?.rulesets?.[0]?.rulesetId || '';
     this.rsRole = r?.rulesets?.[0]?.role || '';
   }
@@ -82,7 +99,8 @@ export class EditorialWorkComponent implements OnInit {
     if (!this.w) return;
     this.busy = 'ruleset';
     try {
-      this.setRs(await this.gmc.edPutWorkRuleset(this.w.workId, this.rsPick || null, (this.rsRole || undefined) as any));
+      await this.gmc.edPutWorkRuleset(this.w.workId, this.rsPick || null, (this.rsRole || undefined) as any);
+      this.setRs(await this.gmc.edWorkRuleset(this.w.workId, this.i18n.lang()));
       this.say('ok', this.i18n.t('cmp.saved'));
     } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }

@@ -70,6 +70,19 @@
           <button mat-stroked-button type="submit" [disabled]="!!busy" data-wk-ruleset-save><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
           <a mat-button routerLink="/editorial/rulesets">{{ 'rs.toRulesets' | t }}</a>
         </form>
+        <div class="rsb-suggest" *ngIf="rs.suggestion?.best as best" data-wk-ruleset-suggestion>
+          <p><mat-icon aria-hidden="true" inline>lightbulb</mat-icon> {{ 'rsb.suggested' | t: { title: best.title, pct: pct(best.confidence) } }}
+            <span class="wk-chip" [class.ok]="best.level === 'high'">{{ 'rsb.level.' + best.level | t }}</span></p>
+          <ul class="plain-list rsb-reasons"><li *ngFor="let r of best.reasons">{{ why(r) }}</li></ul>
+          <button mat-stroked-button type="button" (click)="rsPick = best.rulesetId; rsRole = best.role || ''" data-wk-ruleset-use>{{ 'rsb.useSuggestion' | t }}</button>
+        </div>
+        <form class="lib-add-row ed-byid" (ngSubmit)="saveWikidata()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'rsb.wikidata' | t }}</span>
+            <input name="qid" [(ngModel)]="qid" maxlength="16" spellcheck="false" autocapitalize="off" placeholder="Q64706124" data-wk-wikidata></label>
+          <button mat-stroked-button type="submit" [disabled]="!!busy || (qid || '') === (rs.wikidata || '')"><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
+          <a mat-button *ngIf="rs.wikidata" [href]="'https://www.wikidata.org/wiki/' + rs.wikidata" target="_blank" rel="noopener noreferrer">{{ 'rsb.openWikidata' | t }}</a>
+        </form>
+        <p class="hint">{{ 'rsb.wikidataHelp' | t }}</p>
       </section>
 
       <section class="section card ed-block" aria-labelledby="wk-rel" data-wk-relations>

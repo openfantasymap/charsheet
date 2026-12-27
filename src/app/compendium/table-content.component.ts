@@ -9,7 +9,9 @@ import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { storeLinks, storeName } from './compendium';
+import { countsLine } from './rulesets';
 import './compendium-strings';
+import './rulesets-strings';
 
 /**
  * The party page's "Rules content at this table": the party's ruleset and what this table may
@@ -33,6 +35,15 @@ import './compendium-strings';
       <p class="muted" *ngIf="!info.ruleset">{{ 'cmp.noRuleset' | t }}</p>
       <ng-container *ngIf="info.ruleset">
         <p class="hint cmp-lede">{{ 'cmp.atTableHelp' | t: { ruleset: info.ruleset.title } }}</p>
+        <div class="rsb-counts" data-cmp-counts>
+          <p><b>{{ countsKey | t: countsVals }}</b></p>
+          <p class="hint" *ngIf="info.inCompendium < (info.counts?.own || 0) + (info.counts?.compatible || 0)">{{ 'rsb.inCompendium' | t: { n: info.inCompendium } }}</p>
+          <p class="hint" *ngIf="info.counts?.compatible">{{ 'rsb.countsCompatHelp' | t: { list: compatList } }}</p>
+          <label class="wk-field" *ngIf="info.role === 'master' && info.options?.length > 1" data-cmp-edition-pick><span>{{ 'rsb.editionPick' | t }}</span>
+            <select name="edition" [ngModel]="info.ruleset.id" (ngModelChange)="pickEdition($event)" [disabled]="busy">
+              <option *ngFor="let o of info.options" [value]="o.id">{{ o.title }}</option></select>
+            <small class="hint">{{ 'rsb.editionHelp' | t }}</small></label>
+        </div>
         <form class="cmp-search" role="search" (ngSubmit)="search()">
           <label class="cmp-search-field"><span class="visually-hidden">{{ 'cmp.searchLabel' | t }}</span>
             <mat-icon aria-hidden="true">search</mat-icon>
@@ -49,13 +60,13 @@ import './compendium-strings';
 
         <div class="cmp-group" *ngIf="info.role === 'master' && info.shared.length" data-cmp-mine-shared>
           <h3>{{ 'cmp.masterShares' | t }}</h3>
-          <ul class="cmp-sources"><li *ngFor="let w of info.shared"><mat-icon aria-hidden="true">menu_book</mat-icon><span class="row-title">{{ w.title }}</span></li></ul>
+          <ul class="cmp-sources"><li *ngFor="let w of info.shared"><mat-icon aria-hidden="true">menu_book</mat-icon><span class="row-title">{{ w.title }}</span><span class="rsb-edition" *ngIf="w.compatible && w.edition">{{ w.edition }}</span></li></ul>
         </div>
 
         <div class="cmp-group" *ngIf="info.role !== 'master'" data-cmp-shared>
           <h3>{{ info.sharing.note }}</h3>
           <ul class="cmp-sources" *ngIf="info.shared.length">
-            <li *ngFor="let w of info.shared"><mat-icon aria-hidden="true">menu_book</mat-icon><span class="row-title">{{ w.title }}</span></li>
+            <li *ngFor="let w of info.shared"><mat-icon aria-hidden="true">menu_book</mat-icon><span class="row-title">{{ w.title }}</span><span class="rsb-edition" *ngIf="w.compatible && w.edition" data-cmp-edition>{{ w.edition }}</span></li>
           </ul>
           <p class="hint" *ngIf="info.shared.length">{{ 'cmp.playerLine' | t }}</p>
           <p class="muted" *ngIf="!info.shared.length">{{ sharedEmpty }}</p>
@@ -66,7 +77,7 @@ import './compendium-strings';
           <ul class="cmp-sources">
             <li *ngFor="let o of info.open" data-cmp-source-open>
               <mat-icon aria-hidden="true">public</mat-icon>
-              <div><span class="row-title">{{ o.title }}</span> <span class="wk-chip ok">{{ o.licence }}</span>
+              <div><span class="row-title">{{ o.title }}</span> <span class="wk-chip ok">{{ o.licence }}</span> <span class="rsb-edition" *ngIf="o.compatible && o.edition">{{ o.edition }}</span>
                 <details class="cmp-attrib" *ngIf="o.attribution"><summary>{{ 'cmp.licenceDetails' | t }}</summary>{{ o.attribution }}</details></div>
             </li>
           </ul>
@@ -74,7 +85,7 @@ import './compendium-strings';
 
         <div class="cmp-group" *ngIf="info.yours.length" data-cmp-yours>
           <h3>{{ 'cmp.yoursTitle' | t }}</h3>
-          <ul class="cmp-sources"><li *ngFor="let w of info.yours"><mat-icon aria-hidden="true">bookmark</mat-icon><span class="row-title">{{ w.title }}</span></li></ul>
+          <ul class="cmp-sources"><li *ngFor="let w of info.yours"><mat-icon aria-hidden="true">bookmark</mat-icon><span class="row-title">{{ w.title }}</span><span class="rsb-edition" *ngIf="w.compatible && w.edition">{{ w.edition }}</span></li></ul>
         </div>
 
         <details class="cmp-group" *ngIf="info.locked.length" data-cmp-locked>
@@ -82,7 +93,7 @@ import './compendium-strings';
           <p class="hint">{{ 'cmp.lockedHelp' | t }}</p>
           <ul class="cmp-sources">
             <li *ngFor="let w of info.locked"><mat-icon aria-hidden="true">lock</mat-icon>
-              <div><span class="row-title">{{ w.title }}</span>
+              <div><span class="row-title">{{ w.title }}</span> <span class="rsb-edition" *ngIf="w.compatible && w.edition">{{ w.edition }}</span>
                 <div class="row-sub"><ng-container *ngFor="let l of links(w); let last = last"><a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a><ng-container *ngIf="!last"> · </ng-container></ng-container></div></div></li>
           </ul>
         </details>
@@ -134,6 +145,19 @@ export class TableContentComponent implements OnChanges {
 
   search() {
     this.router.navigate(['/parties', this.party.id, 'compendium'], { queryParams: this.q.trim() ? { q: this.q.trim() } : {} });
+  }
+
+  get countsKey() { return countsLine(this.info?.counts).key; }
+  get countsVals() { const c = countsLine(this.info?.counts); return { n: c.n, m: c.m }; }
+  get compatList() { return (this.info?.ruleset?.compatible || []).map((c: any) => c.edition || c.title).join(', '); }
+
+  /** The master: the edition this table plays (D&D 5e: 2014 or 5.2). */
+  async pickEdition(id: string) {
+    if (!id || id === this.info?.ruleset?.id) return;
+    this.busy = true;
+    try { this.info = await this.gmc.setPartyRuleset(this.party.id, id, this.i18n.lang()); }
+    catch { await this.load(); }
+    finally { this.busy = false; }
   }
 
   links(w: any) { return storeLinks(w.missingWorks); }

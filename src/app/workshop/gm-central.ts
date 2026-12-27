@@ -324,11 +324,26 @@ export class GmCentral {
   setCompendiumSharing(partyId: string, enabled: boolean, lang?: string) {
     return this.call<any>('PUT', `/parties/${this.id(partyId)}/compendium-sharing`, { enabled }, { lang });
   }
+  /** The master's choice of edition for the party (one of the box's `options`). */
+  setPartyRuleset(partyId: string, ruleset: string, lang?: string) {
+    return this.call<any>('PUT', `/parties/${this.id(partyId)}/compendium-sharing`, { ruleset }, { lang });
+  }
+  // ------------------------------------------------------------ books and rulesets (docs/ECOSYSTEM.md §7.13)
+  /** The caller's books for a ruleset (an id or an AOTM slug) and its compatible ones: party creation's counts. */
+  compendiumMine(ruleset: string, lang?: string) { return this.call<any>('GET', `/compendium/${this.id(ruleset)}/mine`, undefined, { lang }); }
+  /** The library's view: every ruleset and, per work, the one it belongs to. */
+  myRulesets(lang?: string) { return this.call<any>('GET', '/me/rulesets', undefined, { lang }); }
+  edRulesetSuggestions(o: { lang?: string; includeDismissed?: boolean } = {}) {
+    return this.call<any>('GET', '/editorial/ruleset-suggestions', undefined, { lang: o.lang, includeDismissed: o.includeDismissed ? 'true' : undefined });
+  }
+  edAcceptSuggestions(body: { items: any[]; via?: 'suggestion' | 'editor' | 'library' }) { return this.call<any>('POST', '/editorial/ruleset-suggestions/accept', body); }
+  edDismissSuggestion(key: string, rulesetId: string, undo = false) { return this.call<any>('POST', '/editorial/ruleset-suggestions/dismiss', { key, rulesetId, undo }); }
+  edWorkWikidata(workId: string, qid: string | null) { return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/wikidata`, { qid }); }
   edRulesets(lang?: string) { return this.call<any[]>('GET', '/editorial/rulesets', undefined, { lang }); }
   edRuleset(id: string, lang?: string) { return this.call<any>('GET', `/editorial/rulesets/${this.id(id)}`, undefined, { lang }); }
   edPutRuleset(id: string, body: any, lang?: string) { return this.call<any>('PUT', `/editorial/rulesets/${this.id(id)}`, body, { lang }); }
   edDeleteRuleset(id: string) { return this.call<any>('DELETE', `/editorial/rulesets/${this.id(id)}`); }
-  edWorkRuleset(workId: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/ruleset`); }
+  edWorkRuleset(workId: string, lang?: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/ruleset`, undefined, { lang }); }
   edPutWorkRuleset(workId: string, rulesetId: string | null, role?: 'core' | 'supplement') {
     return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/ruleset`, { rulesetId, role: role || undefined });
   }

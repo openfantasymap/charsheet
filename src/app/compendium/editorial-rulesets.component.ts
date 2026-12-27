@@ -8,8 +8,11 @@ import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { KINDS } from './compendium';
+import { changedFields, formatWeighted, parseWeighted } from './rulesets';
+import { RulesetSuggestionsComponent } from './ruleset-suggestions.component';
 import '../workshop/books-strings';
 import './compendium-strings';
+import './rulesets-strings';
 
 /**
  * The platform's editors: rulesets (gm-central's /editorial/rulesets). Each one's title, the AOTM
@@ -20,7 +23,7 @@ import './compendium-strings';
 @Component({
   selector: 'app-editorial-rulesets',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent],
   template: `
   <div class="page page-narrow ed-page">
     <header class="page-head"><div>
@@ -38,13 +41,17 @@ import './compendium-strings';
       <p><a [routerLink]="id ? ['/editorial', 'rulesets'] : ['/editorial']" class="wk-back"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ id ? ('rs.list' | t) : ('ed.back' | t) }}</a></p>
 
       <ng-container *ngIf="!id">
+        <app-ruleset-suggestions (changed)="load()"></app-ruleset-suggestions>
         <ul class="rows" data-rs-list>
           <li class="row" *ngFor="let r of list" [attr.data-rs]="r.id">
             <div class="row-main"><mat-icon aria-hidden="true">menu_book</mat-icon>
               <div><a class="row-title" [routerLink]="['/editorial', 'rulesets', r.id]">{{ r.title }}</a>
+                <span class="wk-chip" *ngIf="r.own">{{ 'rsb.ownGame' | t }}</span>
+                <span class="rsb-edition" *ngIf="r.edition">{{ r.edition }}</span>
                 <div class="row-sub"><code>{{ r.id }}</code><ng-container *ngIf="r.aotm?.length"> · AOTM: {{ r.aotm.join(', ') }}</ng-container>
                   <ng-container *ngIf="r.extension"> · {{ r.extension.prefix }}:</ng-container>
-                  · {{ r.open.length }} {{ 'rs.open' | t | lowercase }} · {{ r.works }} {{ 'rs.works' | t | lowercase }}</div></div></div>
+                  · {{ r.open.length }} {{ 'rs.open' | t | lowercase }} · {{ r.works }} {{ 'rs.works' | t | lowercase }}
+                  <ng-container *ngIf="r.compatible?.length"> · ⇄ {{ titlesOf(r.compatible) }}</ng-container></div></div></div>
           </li>
         </ul>
         <section class="section card ed-block" aria-labelledby="rs-new-h">
@@ -58,13 +65,21 @@ import './compendium-strings';
       </ng-container>
 
       <ng-container *ngIf="id && d">
-        <p class="row-sub"><code>{{ d.id }}</code><ng-container *ngIf="d.seeded"> · {{ 'rs.seeded' | t }}</ng-container></p>
+        <p class="row-sub"><code>{{ d.id }}</code><ng-container *ngIf="d.origin"> · {{ 'rsb.origin.' + d.origin | t }}</ng-container>
+          <ng-container *ngIf="d.tabula"> · Tabula: <code>{{ d.tabula }}</code></ng-container>
+          <span class="wk-chip" *ngIf="d.own">{{ 'rsb.ownGame' | t }}</span></p>
+        <p class="rsb-edit-note" *ngIf="d.edited?.length" data-rs-edited>{{ 'rsb.edited' | t: { fields: d.edited.join(', ') } }}
+          <button mat-button type="button" (click)="reset()" [disabled]="busy" *ngIf="d.seeded">{{ 'rsb.reset' | t }}</button></p>
         <section class="section card ed-block" aria-labelledby="rs-about">
           <h3 id="rs-about">{{ 'rs.about' | t }}</h3>
           <form class="lib-add-row ed-byid" (ngSubmit)="save()" autocomplete="off">
             <label class="wk-field"><span>{{ 'rs.titleEn' | t }}</span><input name="en" [(ngModel)]="f.en" maxlength="200" data-rs-title-en></label>
             <label class="wk-field"><span>{{ 'rs.titleIt' | t }}</span><input name="it" [(ngModel)]="f.it" maxlength="200"></label>
+            <label class="wk-field"><span>{{ 'rsb.editionEn' | t }}</span><input name="eden" [(ngModel)]="f.edEn" maxlength="200" data-rs-edition-en></label>
+            <label class="wk-field"><span>{{ 'rsb.editionIt' | t }}</span><input name="edit" [(ngModel)]="f.edIt" maxlength="200"></label>
             <label class="wk-field"><span>{{ 'rs.aotm' | t }}</span><input name="aotm" [(ngModel)]="f.aotm" maxlength="400" spellcheck="false" data-rs-aotm></label>
+            <label class="wk-field"><span>{{ 'rsb.sheets' | t }}</span><input name="sheets" [(ngModel)]="f.sheets" maxlength="400" spellcheck="false"></label>
+            <label class="choice-inline rs-open"><input type="checkbox" name="own" [(ngModel)]="f.own" data-rs-own><span>{{ 'rsb.own' | t }}<br><small class="hint">{{ 'rsb.ownHelp' | t }}</small></span></label>
             <label class="wk-field"><span>{{ 'rs.extension' | t }}</span>
               <select name="ext" [(ngModel)]="f.extension" data-rs-ext><option value="">{{ 'rs.noExtension' | t }}</option>
                 <option *ngFor="let x of d.extensions" [value]="x.id">{{ x.prefix }}: {{ x.title }}</option></select></label>
@@ -72,6 +87,38 @@ import './compendium-strings';
               <p class="hint">{{ 'rs.openHelp' | t }}</p>
               <label *ngFor="let o of d.openDatasets" class="choice-inline" [attr.data-rs-open]="o.id"><input type="checkbox" [name]="'o-' + o.id" [(ngModel)]="f.open[o.id]"><span>{{ o.title }} <small>({{ o.licence }})</small></span></label></fieldset>
             <button mat-flat-button color="primary" type="submit" [disabled]="!f.en.trim() || busy" data-rs-save><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
+          </form>
+        </section>
+
+        <section class="section card ed-block" aria-labelledby="rs-compat" data-rs-compat>
+          <h3 id="rs-compat">{{ 'rsb.compatTitle' | t }}</h3>
+          <p class="hint">{{ 'rsb.compatEdHelp' | t }}</p>
+          <ul class="rsb-compat" *ngIf="compat.length; else noCompat">
+            <li *ngFor="let c of compat; let i = index" [attr.data-rs-compat-row]="c.id"><b>{{ titleOf(c.id) }}</b>
+              <span class="hint" *ngIf="c.note?.[lang] as n">{{ n }}</span>
+              <button mat-button type="button" class="wk-danger" (click)="compat.splice(i, 1); saveCompat()" [disabled]="busy">{{ 'rsb.remove' | t }}</button></li>
+          </ul>
+          <ng-template #noCompat><p class="wk-empty">{{ 'rsb.compatNone' | t }}</p></ng-template>
+          <form class="rsb-compat-add" (ngSubmit)="addCompat()" autocomplete="off">
+            <label class="wk-field"><span>{{ 'rs.pick' | t }}</span>
+              <select name="cid" [(ngModel)]="nc.id" data-rs-compat-pick><option value="" disabled>—</option>
+                <option *ngFor="let r of d.rulesets" [value]="r.id">{{ r.title }}</option></select></label>
+            <label class="wk-field"><span>{{ 'rsb.note' | t }}</span><input name="cnote" [(ngModel)]="nc.note" maxlength="500"></label>
+            <label class="choice-inline"><input type="checkbox" name="cboth" [(ngModel)]="nc.both"><span>{{ 'rsb.bothWays' | t }}</span></label>
+            <button mat-stroked-button type="submit" [disabled]="!nc.id || busy" data-rs-compat-add><mat-icon>add</mat-icon> {{ 'rsb.compatAdd' | t }}</button>
+          </form>
+        </section>
+
+        <section class="section card ed-block rsb-form" aria-labelledby="rs-hints" data-rs-hints>
+          <h3 id="rs-hints">{{ 'rsb.hintsTitle' | t }}</h3>
+          <p class="hint">{{ 'rsb.hintsHelp' | t }}</p>
+          <form class="lib-add-row ed-byid" (ngSubmit)="saveHints()" autocomplete="off">
+            <label class="wk-field"><span>{{ 'rsb.keywords' | t }}</span><textarea name="kw" [(ngModel)]="h.keywords" data-rs-keywords></textarea></label>
+            <label class="wk-field"><span>{{ 'rsb.publishers' | t }}</span><textarea name="pub" [(ngModel)]="h.publishers"></textarea></label>
+            <label class="wk-field"><span>{{ 'rsb.wikidataItems' | t }}</span><textarea name="wd" [(ngModel)]="h.wikidata" spellcheck="false"></textarea></label>
+            <label class="wk-field"><span>{{ 'rsb.periodFrom' | t }}</span><input name="pf" [(ngModel)]="h.from" maxlength="7" placeholder="2024-09"></label>
+            <label class="wk-field"><span>{{ 'rsb.periodTo' | t }}</span><input name="pt" [(ngModel)]="h.to" maxlength="7"><small class="hint">{{ 'rsb.periodHelp' | t }}</small></label>
+            <button mat-stroked-button type="submit" [disabled]="busy" data-rs-save-hints><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
           </form>
         </section>
 
@@ -114,7 +161,14 @@ export class EditorialRulesetsComponent implements OnInit {
   id = '';
   list: any[] = [];
   d: any;
-  f: { en: string; it: string; aotm: string; extension: string; open: Record<string, boolean> } = { en: '', it: '', aotm: '', extension: '', open: {} };
+  f: { en: string; it: string; edEn: string; edIt: string; aotm: string; sheets: string; own: boolean; extension: string; open: Record<string, boolean> } =
+    { en: '', it: '', edEn: '', edIt: '', aotm: '', sheets: '', own: false, extension: '', open: {} };
+  h = { keywords: '', publishers: '', wikidata: '', from: '', to: '' };
+  compat: { id: string; note?: Record<string, string> }[] = [];
+  nc = { id: '', note: '', both: true };
+  get lang() { return this.i18n.lang(); }
+  titleOf(id: string) { return (this.d?.rulesets || []).find((r: any) => r.id === id)?.title || (this.list || []).find((r: any) => r.id === id)?.title || id; }
+  titlesOf(ids: any[]) { return ids.map((c: any) => (typeof c === 'string' ? this.titleOf(c) : c.edition || c.title)).join(', '); }
   kinds = KINDS;
   edits: Record<string, Record<string, string>> = {};
   dirtyKinds = false;
@@ -142,9 +196,14 @@ export class EditorialRulesetsComponent implements OnInit {
   private set(d: any) {
     this.d = d;
     this.f = {
-      en: d.titles?.en || '', it: d.titles?.it || '', aotm: (d.aotm || []).join(', '), extension: d.extension?.id || '',
+      en: d.titles?.en || '', it: d.titles?.it || '', edEn: d.editions?.en || '', edIt: d.editions?.it || '',
+      aotm: (d.aotm || []).join(', '), sheets: (d.sheets || []).join(', '), own: !!d.own, extension: d.extension?.id || '',
       open: Object.fromEntries((d.openDatasets || []).map((o: any) => [o.id, !!o.selected])),
     };
+    this.h = { keywords: formatWeighted(d.keywords, 'text', 0.6), publishers: formatWeighted(d.publishers, 'name', 0.35),
+               wikidata: formatWeighted(d.wikidata, 'qid', 0.9), from: d.period?.from || '', to: d.period?.to || '' };
+    this.compat = JSON.parse(JSON.stringify(d.compatibleRaw || []));
+    this.nc = { id: '', note: '', both: true };
     this.edits = JSON.parse(JSON.stringify(d.kinds || {}));
     this.dirtyKinds = false;
   }
@@ -162,14 +221,48 @@ export class EditorialRulesetsComponent implements OnInit {
     } finally { this.busy = false; }
   }
 
+  private list_(s: string) { return s.split(',').map((x) => x.trim()).filter(Boolean); }
+
+  /** Only what changed: gm-central keeps following the seeds on every field an editor did not set. */
   save() {
-    return this.put({
+    const d = this.d;
+    const before = {
+      title: d.titles, edition: d.editions || null, aotm: d.aotm || [], sheets: d.sheets || [], own: !!d.own,
+      extension: d.extension?.id || null, open: (d.openDatasets || []).filter((o: any) => o.selected).map((o: any) => o.id),
+    };
+    const ed = { ...(this.f.edEn.trim() ? { en: this.f.edEn.trim() } : {}), ...(this.f.edIt.trim() ? { it: this.f.edIt.trim() } : {}) };
+    const after = {
       title: { en: this.f.en.trim(), ...(this.f.it.trim() ? { it: this.f.it.trim() } : {}) },
-      aotm: this.f.aotm.split(',').map((s) => s.trim()).filter(Boolean),
-      extension: this.f.extension || null,
-      open: Object.entries(this.f.open).filter(([, v]) => v).map(([k]) => k),
-    });
+      edition: Object.keys(ed).length ? ed : null, aotm: this.list_(this.f.aotm), sheets: this.list_(this.f.sheets), own: this.f.own,
+      extension: this.f.extension || null, open: Object.entries(this.f.open).filter(([, v]) => v).map(([k]) => k),
+    };
+    const body = changedFields(before, after);
+    if (!Object.keys(body).length) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
+    return this.put(body);
   }
+
+  saveHints() {
+    const d = this.d;
+    const period = { ...(this.h.from.trim() ? { from: this.h.from.trim() } : {}), ...(this.h.to.trim() ? { to: this.h.to.trim() } : {}) };
+    const body = changedFields(
+      { keywords: d.keywords || [], publishers: d.publishers || [], wikidata: (d.wikidata || []).map((w: any) => ({ qid: w.qid, weight: w.weight ?? 0.9 })), period: d.period || null },
+      { keywords: parseWeighted(this.h.keywords, 'text', 0.6), publishers: parseWeighted(this.h.publishers, 'name', 0.35),
+        wikidata: parseWeighted(this.h.wikidata, 'qid', 0.9), period: Object.keys(period).length ? period : null });
+    if (!Object.keys(body).length) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
+    return this.put(body);
+  }
+
+  saveCompat(extra?: { id: string; note: Record<string, string>; both?: boolean }) {
+    return this.put({ compatible: [...this.compat.map((c) => ({ id: c.id, note: c.note || {} })), ...(extra ? [extra] : [])] });
+  }
+
+  addCompat() {
+    if (!this.nc.id) return;
+    const note = this.nc.note.trim() ? { [this.lang]: this.nc.note.trim() } : {};
+    return this.saveCompat({ id: this.nc.id, note, ...(this.nc.both ? { both: true } : {}) });
+  }
+
+  reset() { return this.put({ reset: this.d.edited || [] }); }
 
   saveKinds() { return this.put({ kinds: this.edits }); }
 

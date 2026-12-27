@@ -17,6 +17,9 @@ import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
 import './books-strings';
 import { bookState, joinWords, libraryTree, listedBooks, ownedOn, storeName, storeUrl, STORE_NAMES } from './books';
+import { ALL, UNASSIGNED, filterByRuleset, groupByRuleset, placementOf, rulesetChoices, MyRulesets, Suggestion } from '../compendium/rulesets';
+import { AssignRulesetDialog } from '../compendium/assign-ruleset.dialog';
+import '../compendium/rulesets-strings';
 
 const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 
@@ -78,8 +81,42 @@ export class LibraryComponent implements OnInit {
   get activeCount() { return this.owned.length - this.hiddenCount; }
   get products(): Book[] {
     const f = this.filter.trim().toLowerCase();
-    const all = listedBooks(this.owned, this.showHidden);
+    const all = filterByRuleset(listedBooks(this.owned, this.showHidden), this.my, this.rsFilter);
     return f ? all.filter((p) => `${p.title || ''} ${p.productId}`.toLowerCase().includes(f)) : all;
+  }
+  /** The ruleset each book is for (gm-central's /me/rulesets), the filter, the groups. */
+  my: MyRulesets | null = null;
+  rsFilter = ALL;
+  readonly UNASSIGNED = UNASSIGNED;
+  private suggestions: Map<string, Suggestion> | null = null;
+  get rsChoices() { return rulesetChoices(listedBooks(this.owned, this.showHidden), this.my); }
+  get hasUnassigned() { return filterByRuleset(listedBooks(this.owned, this.showHidden), this.my, UNASSIGNED).length > 0; }
+  /** One group per ruleset (expansions under their core inside it), the unassigned last. */
+  get groups() { return groupByRuleset(this.products, this.my).map((g) => ({ ...g, tree: libraryTree(g.books) })); }
+  placement(b: Book) { return placementOf(b, this.my); }
+  trackGroup = (_: number, g: { id: string }) => g.id;
+
+  /** Editors: "Assign…" a book to a ruleset, with its suggestions. */
+  async assign(b: Book) {
+    if (!this.editor || !this.my) return;
+    if (!this.suggestions) {
+      try {
+        const s = await this.gmc.edRulesetSuggestions({ lang: this.i18n.lang() });
+        this.suggestions = new Map((s.suggestions || []).map((x: Suggestion) => [x.key, x]));
+      } catch { this.suggestions = new Map(); }
+    }
+    const key = b.workId || b.productId;
+    const title = this.titleOf(b);
+    const picked = await firstValueFrom(this.dialog.open(AssignRulesetDialog, {
+      data: { title, workId: b.workId, productId: b.productId, current: this.placement(b)?.rulesetId || null,
+              rulesets: this.my.rulesets, suggestion: this.suggestions.get(key) || null },
+      width: '560px', maxWidth: '94vw',
+    }).afterClosed());
+    if (!picked) return;
+    this.suggestions = null;
+    await this.load();
+    const r = this.my?.rulesets.find((x) => x.id === picked);
+    this.say('ok', this.i18n.t('rsb.assignDone', { title, ruleset: r?.title || picked }));
   }
   /** One of the platform's editors (gm-central's GMC_EDITORS). */
   get editor() { return !!this.shelf?.editor; }
@@ -116,9 +153,10 @@ export class LibraryComponent implements OnInit {
   async load() {
     this.error = '';
     try {
-      const [t, b] = await Promise.all([this.gmc.tokens(), this.gmc.books()]);
+      const [t, b, my] = await Promise.all([this.gmc.tokens(), this.gmc.books(), this.gmc.myRulesets(this.i18n.lang()).catch(() => null)]);
       this.accounts = t.accounts || [];
       this.shelf = b;
+      this.my = my;
     } catch (e) {
       this.error = problem(e);
       this.accounts = this.accounts || [];

@@ -25,6 +25,16 @@
       </mat-select>
       <mat-hint>{{ 'createParty.systemHint' | t }}</mat-hint>
     </mat-form-field>
+    <div class="rsb-counts" *ngIf="books" role="status" data-party-books>
+      <p class="hint">{{ 'rsb.rulesetLine' | t: { title: books.ruleset?.title } }}</p>
+      <p><b>{{ countsKey | t: countsVals }}</b></p>
+      <ul class="plain-list rsb-reasons" *ngIf="booksTitles.length">
+        <li *ngFor="let w of booksTitles">{{ w.title }} <span class="rsb-edition" *ngIf="w.compatible && w.edition">{{ w.edition }}</span>
+          <small class="hint" *ngIf="!w.indexed"> · {{ 'rsb.notIndexed' | t }}</small></li></ul>
+      <p class="hint" *ngIf="books.counts?.compatible">{{ 'rsb.countsCompatHelp' | t: { list: compatList } }}</p>
+      <p class="hint">{{ (booksTitles.length ? 'rsb.masterWillShare' : 'rsb.masterNothing') | t }}</p>
+      <p class="hint" *ngIf="books.options?.length > 1">{{ 'rsb.editionLater' | t }}</p>
+    </div>
     <mat-form-field>
       <mat-label>{{ 'createParty.description' | t }}</mat-label>
       <textarea name="description" [(ngModel)]="party.description" matInput rows="3"></textarea>

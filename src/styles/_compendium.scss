@@ -75,3 +75,37 @@
   background: var(--paper-sunk); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-2); }
 .cmp-attrib summary { cursor: pointer; color: var(--ink-3); }
 .cmp-add-here { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+
+// ---- books and rulesets (gm-central §7.13): the library's groups, the suggestions, the counts
+.lib-rs-filter { margin: 0 0 12px; max-width: 360px; }
+.lib-rs-filter select, .rsb-row select, .rsb-form select { font: inherit; padding: 6px 8px; background: var(--paper-raised); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 4px; max-width: 100%; }
+.lib-group { margin: 0 0 18px; }
+.lib-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 18px; overflow-wrap: anywhere; }
+.lib-rs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.lib-rs .wk-chip, .rsb-edition { font-size: 13px; padding: 2px 8px; }
+.rsb-edition { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; font-weight: 600;
+  background: var(--gold-wash); color: var(--ink); border: 1px solid var(--gold-deep); white-space: nowrap; }
+.rsb-suggest { margin: 12px 0; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.rsb-suggest p { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rsb-reasons { margin: 0 0 8px; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.rsb-reasons li { overflow-wrap: anywhere; }
+.rsb-counts { margin: 10px 0 14px; padding: 10px 12px; border-radius: var(--radius); background: var(--paper-sunk); border: 1px solid var(--line); }
+.rsb-counts p { margin: 0 0 4px; }
+.rsb-counts p:last-child { margin-bottom: 0; }
+.rsb-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.rsb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; align-self: stretch; }
+.rsb-row { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--paper-raised); min-width: 0; }
+.rsb-row.on { border-color: var(--gold-deep); background: var(--gold-wash); }
+.rsb-row > input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; }
+.rsb-row .rsb-main { min-width: 0; }
+.rsb-row .row-title { overflow-wrap: anywhere; }
+.rsb-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.rsb-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.rsb-form .wk-field textarea { font: inherit; min-height: 84px; width: 100%; box-sizing: border-box; padding: 6px 8px; background: var(--paper-raised);
+  color: var(--ink); border: 1px solid var(--line-strong); border-radius: 4px; }
+.rsb-compat { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
+.rsb-compat li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rsb-compat-add { align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; align-items: end; }
+.rsb-edit-note { color: var(--ink-3); font-size: 13px; }

@@ -99,6 +99,12 @@
           <h2 id="lib-products">{{ 'lib.owned' | t: { n: activeCount } }}</h2>
           <input type="search" class="lib-filter" *ngIf="owned.length > 6" [(ngModel)]="filter" [placeholder]="'lib.filter' | t" [attr.aria-label]="'lib.filter' | t">
         </div>
+        <label class="wk-field lib-rs-filter" *ngIf="my && owned.length" data-rs-filter><span>{{ 'rsb.filter' | t }}</span>
+          <select name="rsfilter" [(ngModel)]="rsFilter">
+            <option value="">{{ 'rsb.filterAll' | t }}</option>
+            <option *ngFor="let r of rsChoices" [value]="r.id">{{ r.title }}</option>
+            <option *ngIf="hasUnassigned" [value]="UNASSIGNED">{{ 'rsb.unassigned' | t }}</option>
+          </select></label>
         <p class="hint">{{ 'bk.ownedHelp' | t }}</p>
         <label class="ed-check lib-hidden-toggle" *ngIf="hiddenCount" data-show-hidden>
           <input type="checkbox" [(ngModel)]="showHidden" name="showhidden"> <span>{{ 'bk.showHidden' | t: { n: hiddenCount } }}<br><small class="hint">{{ 'bk.showHiddenHelp' | t }}</small></span></label>
@@ -108,8 +114,13 @@
           <h2>{{ 'lib.emptyTitle' | t }}</h2>
           <p>{{ (accounts.length ? 'lib.emptySynced' : 'lib.emptyText') | t }}</p>
         </div>
-        <ul class="rows lib-products" *ngIf="owned.length">
-          <li class="row lib-book" *ngFor="let n of tree; trackBy: trackNode" [attr.data-book]="n.book.productId" [attr.data-work]="n.book.workId || null" [class.lib-book-hidden]="n.book.active === false" [attr.data-hidden]="n.book.active === false ? '' : null">
+        <section class="lib-group" *ngFor="let g of (owned.length ? groups : []); trackBy: trackGroup" [attr.data-rs-group]="g.id" [attr.aria-labelledby]="'lib-g-' + g.id">
+        <h3 class="lib-group-head" [id]="'lib-g-' + g.id" *ngIf="my">
+          <ng-container *ngIf="g.id !== UNASSIGNED">{{ g.title }}<span class="wk-chip" *ngIf="g.own">{{ 'rsb.ownGame' | t }}</span></ng-container>
+          <ng-container *ngIf="g.id === UNASSIGNED">{{ 'rsb.unassigned' | t }}</ng-container></h3>
+        <p class="hint" *ngIf="my && g.id === UNASSIGNED">{{ 'rsb.unassignedHelp' | t }}</p>
+        <ul class="rows lib-products">
+          <li class="row lib-book" *ngFor="let n of g.tree; trackBy: trackNode" [attr.data-book]="n.book.productId" [attr.data-work]="n.book.workId || null" [class.lib-book-hidden]="n.book.active === false" [attr.data-hidden]="n.book.active === false ? '' : null">
             <ng-container *ngTemplateOutlet="bookRow; context: { $implicit: n.book }"></ng-container>
             <ul class="rows lib-children" *ngIf="n.children.length" [attr.aria-label]="'bk.expansions' | t">
               <li class="row lib-book lib-child" *ngFor="let c of n.children; trackBy: trackBook" [attr.data-book]="c.productId" [attr.data-work]="c.workId || null" [class.lib-book-hidden]="c.active === false" [attr.data-hidden]="c.active === false ? '' : null">
@@ -118,12 +129,18 @@
             </ul>
           </li>
         </ul>
+        </section>
 
         <ng-template #bookRow let-p>
             <div class="row-main">
               <mat-icon aria-hidden="true">{{ p.kind === 'expansion' ? 'library_add' : p.platform === 'itchio' ? 'sports_esports' : 'menu_book' }}</mat-icon>
               <div>
                 <span class="row-title">{{ titleOf(p) }}<small class="lib-kind" *ngIf="p.kind && p.kind !== 'core'"> · {{ 'bk.kind.' + p.kind | t }}</small></span>
+                <div class="lib-rs" *ngIf="my" [attr.data-book-ruleset]="placement(p)?.rulesetId || ''">
+                  <span class="wk-chip" [class.ok]="!!placement(p)" *ngIf="placement(p) as pl"><mat-icon aria-hidden="true">auto_stories</mat-icon>{{ 'rsb.forRuleset' | t: { title: pl.title || pl.rulesetId } }}</span>
+                  <span class="wk-chip" *ngIf="!placement(p)"><mat-icon aria-hidden="true">help_outline</mat-icon>{{ 'rsb.unassignedChip' | t }}</span>
+                  <span class="wk-chip" *ngIf="placement(p)?.own">{{ 'rsb.ownGame' | t }}</span>
+                </div>
                 <div class="row-sub">
                   {{ 'bk.ownedOnPrefix' | t }}
                   <ng-container *ngFor="let l of shownListings(p); let i = index; let last = last"><ng-container *ngIf="i > 0">{{ last ? ' ' + ('bk.and' | t) + ' ' : ', ' }}</ng-container><a *ngIf="l.url; else noUrl" [href]="l.url" target="_blank" rel="noopener noreferrer" data-store-link [attr.aria-label]="listingLabel(l)">{{ storeOf(l) }}</a><ng-template #noUrl>{{ storeOf(l) }}</ng-template></ng-container>
@@ -144,6 +161,7 @@
               </div>
             </div>
             <div class="row-actions" *ngIf="editor">
+              <button mat-stroked-button type="button" *ngIf="my" (click)="assign(p)" [attr.aria-label]="'rsb.assignTo' | t: { title: titleOf(p) }" data-assign><mat-icon>rule</mat-icon> {{ 'rsb.assign' | t }}</button>
               <a mat-stroked-button [routerLink]="p.workId ? ['/editorial', 'works', p.workId] : ['/editorial', p.productId]" data-editorial-book><mat-icon>edit_note</mat-icon> {{ 'bk.editorial' | t }}</a>
             </div>
             <div class="lib-book-advs" data-platform-adventures *ngIf="p.active !== false && platformAdventures(p).length">

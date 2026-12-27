@@ -53,7 +53,8 @@ import './compendium-strings';
         <li class="row" *ngFor="let e of entries; trackBy: track" [attr.data-cmp-result]="e.name">
           <div class="row-main"><mat-icon aria-hidden="true">{{ icon(e.kind) }}</mat-icon>
             <div><a class="row-title" [routerLink]="['/parties', partyId, 'compendium', e.id]">{{ e.name }}</a>
-              <div class="row-sub">{{ 'cmp.kind.' + e.kind | t }} · {{ e.source.title }}</div>
+              <div class="row-sub">{{ 'cmp.kind.' + e.kind | t }} · {{ e.source.title }}
+                <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ e.source.edition }}</span></div>
               <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div></div></div>
           <div class="row-actions">
             <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'">{{ accessKey(e) | t }}</span>

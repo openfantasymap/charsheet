@@ -16,6 +16,9 @@ import { GameSystem, SystemsService } from '../systems.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText } from '../ui/state.component';
+import { GmCentralService } from '../workshop/gm-central.service';
+import { countsLine } from '../compendium/rulesets';
+import '../compendium/rulesets-strings';
 
 /** "New party": name, system, who gets in (anyone with the link, or the master accepts), seats, pregens. */
 @Component({
@@ -40,7 +43,21 @@ export class CreatePartyComponent implements OnInit {
     private aotm: AotmService,
     private r: Router,
     private i18n: I18nService,
+    private gmc: GmCentralService,
   ) {}
+
+  /** gm-central's answer for the chosen game: the books you own for its ruleset (+ compatible ones). */
+  books: any = null;
+  get countsKey() { return countsLine(this.books?.counts).key; }
+  get countsVals() { const c = countsLine(this.books?.counts); return { n: c.n, m: c.m }; }
+  get compatList() { return (this.books?.ruleset?.compatible || []).map((c: any) => c.edition || c.title).join(', '); }
+  get booksTitles() { return [...(this.books?.own || []), ...(this.books?.compatible || [])]; }
+
+  private loadBooks(game: string) {
+    this.books = null;
+    if (!this.gmc.enabled || !game) return;
+    this.gmc.compendiumMine(game, this.i18n.lang()).then((b) => { if (this.party.game === game) this.books = b; }, () => (this.books = null));
+  }
 
   async ngOnInit() {
     const all = await this.systems.list();
@@ -52,6 +69,7 @@ export class CreatePartyComponent implements OnInit {
     this.party.pregens = [];
     this.myCharacters = [];
     if (this.party.game) this.aotm.getCharactersFor(this.party.game).subscribe((list) => (this.myCharacters = list));
+    this.loadBooks(this.party.game);
   }
 
   add(event: MatChipInputEvent): void {

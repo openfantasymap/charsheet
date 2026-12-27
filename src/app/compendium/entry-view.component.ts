@@ -6,6 +6,7 @@ import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { citation, EntryDetail, storeLinks, storeName } from './compendium';
 import './compendium-strings';
+import './rulesets-strings';
 
 /**
  * One compendium entry as the caller may read it: its kind, where it comes from (work, page,
@@ -21,8 +22,10 @@ import './compendium-strings';
     <p class="cmp-entry-meta">
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
       <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
+      <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ 'rsb.fromEdition' | t: { edition: e.source.edition } }}</span>
     </p>
     <p class="cmp-cite"><b>{{ 'cmp.from' | t }}:</b> {{ cite(e) }}</p>
+    <details class="cmp-attrib" *ngIf="e.source.compatible && e.source.compatibilityNote" data-cmp-compat-note><summary>{{ 'rsb.compatNote' | t }}</summary>{{ e.source.compatibilityNote }}</details>
 
     <div class="notice warn cmp-stub" *ngIf="e.access === 'stub'" role="note" data-cmp-stub>
       <mat-icon aria-hidden="true">lock</mat-icon>
