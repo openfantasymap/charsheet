@@ -108,6 +108,9 @@
       </div>
     </section>
 
+    <!-- Ready-made characters from the attached adventure (the master): offered here, picked on the join page. -->
+    <app-pregen-offer *ngIf="role === 'master'" [party]="party"></app-pregen-offer>
+
     <!-- Invites (the master). -->
     <section class="section card" *ngIf="role === 'master'" aria-labelledby="inv-h">
       <h2 id="inv-h">{{ 'hub.invites' | t }}</h2>

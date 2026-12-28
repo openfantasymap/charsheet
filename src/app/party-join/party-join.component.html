@@ -44,6 +44,20 @@
       <ng-container *ngSwitchCase="'open'">
         <p class="notice error" *ngIf="joinError" role="alert"><mat-icon aria-hidden="true">report</mat-icon>{{ joinError }}</p>
 
+        <section class="section" *ngIf="offered.length" aria-labelledby="off-h" data-pregen-choose>
+          <h2 id="off-h">{{ 'join.offered' | t }}</h2>
+          <p class="muted">{{ 'join.offeredText' | t }}</p>
+          <ul class="rows">
+            <li class="row" *ngFor="let o of offered" [attr.data-pregen-offered]="o.id">
+              <span class="row-main"><img [src]="tile(party.game)" alt="" width="40" height="40">
+                <span><span class="row-title">{{ o.name }}</span>
+                  <ng-container *ngIf="o.summary as s"><br *ngIf="s.note"><span class="row-sub" *ngIf="s.note">{{ s.note }}</span>
+                    <br *ngIf="line(s)"><span class="row-sub" *ngIf="line(s)" data-pregen-summary>{{ line(s) }}</span></ng-container></span></span>
+              <button mat-flat-button color="primary" (click)="claim(o)" [disabled]="!!joining" [attr.data-pregen-claim]="o.id">{{ joining === o.id ? ('join.joining' | t) : ('join.playAs' | t: { name: o.name }) }}</button>
+            </li>
+          </ul>
+        </section>
+
         <section class="section" *ngIf="pregens.length" aria-labelledby="pre-h">
           <h2 id="pre-h">{{ 'join.pregens' | t }}</h2>
           <p class="muted">{{ 'join.pregensText' | t }}</p>
@@ -69,7 +83,7 @@
             <a mat-button [routerLink]="['/import']" [queryParams]="{ party: partyId }">{{ 'join.import' | t }}</a>
           </p>
         </section>
-        <p class="muted" *ngIf="!party.bringyourownchar && !pregens.length">{{ 'join.noSeatsLeft' | t }}</p>
+        <p class="muted" *ngIf="!party.bringyourownchar && !pregens.length && !offered.length">{{ 'join.noSeatsLeft' | t }}</p>
       </ng-container>
     </div>
   </ng-container>

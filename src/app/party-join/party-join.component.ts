@@ -10,10 +10,20 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemNamePipe, SystemsService } from '../systems.service';
+import { LiveService } from '../live/live.service';
+import { ESSENTIAL } from '../essential';
+import { SheetSummary, summarize, trackText } from '../sheet-summary';
+
+/** A ready-made character the adventure offers at this table, with a short summary of its sheet. */
+interface Offered { id: string; name: string; summary?: SheetSummary }
 
 /**
  * The join page (the invite link / QR code): the party in short, how players get in, and the
  * characters to sit with (pregens, or my own for this game), or "create one for this party".
+ *
+ * "Choose a ready-made character": the ones the master offers from the adventure
+ * (`party.adventure_pregens`, not taken yet), each with a short summary; "Play {name}" claims it:
+ * the player gets a copy of their own and joins with it.
  */
 @Component({
   selector: 'app-party-join',
@@ -25,12 +35,14 @@ export class PartyJoinComponent implements OnInit {
   partyId = '';
   party: any;
   pregens: any[] = [];
+  /** The adventure's ready-made characters still free. */
+  offered: Offered[] = [];
   mine: any[] = [];
   error = '';
   joinError = '';
   joining?: string;
 
-  constructor(ar: ActivatedRoute, private aotm: AotmService, private router: Router, private i18n: I18nService) {
+  constructor(ar: ActivatedRoute, private aotm: AotmService, private router: Router, private i18n: I18nService, private liveSvc: LiveService) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
 
@@ -44,6 +56,8 @@ export class PartyJoinComponent implements OnInit {
       next: (p) => {
         this.party = p;
         this.i18n.setTitle('title.joinParty', { name: p.name });
+        this.offered = (p.adventure_pregens || []).filter((x: any) => !x.taken).map((x: any) => ({ id: x.id, name: x.name }));
+        for (const o of this.offered) this.preview(o);
         forkJoin({
           pregens: p.pregens?.length ? forkJoin(p.pregens.map((id: string) => this.aotm.getCharacters(id).pipe(catchError(() => of(null))))) : of([]),
           mine: p.bringyourownchar ? this.aotm.getCharactersFor(p.game).pipe(catchError(() => of([]))) : of([]),
@@ -68,6 +82,43 @@ export class PartyJoinComponent implements OnInit {
 
   tile(game: string) {
     return SystemsService.tile(game);
+  }
+
+  /** A few lines of an offered character's sheet (readable like every pregen): its tracks and some stats. */
+  private preview(o: Offered) {
+    this.aotm.getCharacters(o.id).subscribe({
+      next: async (sheet: any) => {
+        try {
+          const essential = sheet?.sheet === ESSENTIAL;
+          o.summary = summarize(sheet, essential ? ESSENTIAL : sheet?.game || '', essential ? null : await this.liveSvc.book(sheet?.game || ''));
+        } catch { /* the name alone */ }
+      },
+      error: () => { /* the name alone */ },
+    });
+  }
+
+  /** "HP 7/12 · Luck 2 · Armour 15": the summary in a line. */
+  line(s: SheetSummary): string {
+    return [...s.tracks.map((t) => `${t.label} ${trackText(t)}`), ...s.stats.map((x) => `${x.label} ${x.value}`)].join(' · ');
+  }
+
+  /** "Play {name}": a copy of the offered sheet becomes the player's own character, and joins with it. */
+  claim(o: Offered) {
+    this.joining = o.id;
+    this.joinError = '';
+    this.aotm.claimPregen(this.partyId, o.id).subscribe({
+      next: (r) => {
+        if ((r.party?.players || []).includes(r.character)) this.router.navigate(['/parties', this.partyId, r.character]);
+        else this.router.navigate(['/parties', this.partyId]); // waiting for the master
+      },
+      error: (e) => {
+        this.joining = undefined;
+        const detail = e?.error?.detail;
+        this.joinError = e?.status === 409 && typeof detail === 'string' && detail ? detail : errorText(e, (k, x) => this.i18n.t(k, x));
+        // taken meanwhile, or the offer was withdrawn: the list as it is now
+        if (e?.status === 409 || e?.status === 404) this.load();
+      },
+    });
   }
 
   join(char: any) {

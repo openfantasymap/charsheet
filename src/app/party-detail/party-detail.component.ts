@@ -17,18 +17,20 @@ import { ThemeService } from '../theme.service';
 import { defineAgentCard } from '../../agent-card/agent-card';
 import { TableHonoursComponent } from '../honours/table-honours.component';
 import { TableContentComponent } from '../compendium/table-content.component';
+import { PregenOfferComponent } from '../npcs/pregen-offer.component';
 
 defineAgentCard();
 
 /**
  * The party hub (a mission file): who runs it, how players get in, who sits with which
  * character, the requests to join (the master accepts or refuses), invites, and each one's way
- * to the table: the master view, or "Open my sheet"; Leave and Remove.
+ * to the table: the master view, or "Open my sheet"; Leave and Remove. The master also offers
+ * the attached adventure's ready-made characters here (`<app-pregen-offer>`, beside the invitation).
  */
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent, PregenOfferComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })
