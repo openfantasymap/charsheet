@@ -13,6 +13,7 @@ import { storyModel, layoutStory, storyPositions, storySVG, storyOutline, STORY_
 import { mysteryHTML, castHTML, placesHTML, empty } from "./lenses.js";
 import { esc, kindLabel, kindClass } from "./ui.js";
 import { blankDocument } from "./ops.js";
+import { sheetBoxHTML, sheetMark, nodeFromProps } from "./sheets.js";
 
 const $ = (id) => document.getElementById(id);
 const LENSES = ["story", "mystery", "cast", "places"];
@@ -23,7 +24,7 @@ const HINT_GM = "Pick anything in the view, or find it by name, to see it here w
 const HINT_PLAYERS = "Pick anything in the view to see what the players know about it.";
 const state = {
   db: null, doc: null, fold: null, checks: [], audience: "gm", lang: "en", lens: "story", sel: null, seat: "s1",
-  known: [], G: null, model: null, layout: null, issues: [], issuesBy: new Map(), foldBy: new Map(),
+  known: [], G: null, model: null, layout: null, issues: [], issuesBy: new Map(), foldBy: new Map(), sheets: null,
   show: { next: true, gated: true, opens: false }, storyView: null, zoom: null, theme: "auto",
   edit: params.has("edit"), tryAs: null, ghost: new Set(), preview: false,
 };
@@ -162,7 +163,7 @@ function ui() {
   const sceneCol = new Map([...m.place].map(([id, p]) => [id, p.col]));
   const gm = state.audience === "gm";
   return { sel: state.sel, near, show: state.show, allGm: state.allGm, issues: state.issuesBy, fold: state.tryAs ? new Map() : state.foldBy, gm,
-    columns: m.columns, actCol: m.actCol, sceneCol, edit: !!editor && gm, ghost: state.ghost, model: m };
+    columns: m.columns, actCol: m.actCol, sceneCol, edit: !!editor && gm, ghost: state.ghost, model: m, sheetLang: state.sheets?.lang };
 }
 
 // ------------------------------------------------------------- the lens --
@@ -347,7 +348,7 @@ const CHECK_WORDS = {
   handout_no_recipient: "A handout nobody gets", clue_no_target: "A clue that leads nowhere", requirement_unrevealable: "A need nothing can meet",
   dangling_ref: "A link to nothing", gm_leak: "GM-only content visible to players", commercial_in_public: "Commercial content in a public file",
   commercial_dataset_public: "A commercial dataset in public", missing_translation: "A missing translation",
-  source_other_ruleset: "A book from another ruleset",
+  source_other_ruleset: "A book from another ruleset", npc_no_sheet: "In a fight with no sheet", sheet_other_ruleset: "A sheet for another ruleset",
 };
 const checkWords = (k) => CHECK_WORDS[k] || k.replace(/_/g, " ");
 /** a check's message with node ids turned into names */
@@ -383,9 +384,11 @@ function renderPanel(id) {
   const lenses = LENSES.filter((l) => l !== state.lens && appearsIn(l, id));
   $("tab-node").innerHTML =
     `<div class="kind ${kindClass(G.kind(id))}"><span class="dot"></span>${esc(kindLabel(G.kind(id)))}${p.system ? " · " + esc(p.system) : ""}${G.gmOnly(id) ? `<span class="gm-mark">GM ONLY</span>` : ""}</div>` +
-    `<h2>${esc(G.name(id))}</h2>` +
+    `<h2>${esc(G.name(id))}${sheetMark(p, state.sheets?.lang)}</h2>` +
     issues.map((i) => `<div class="issue ${esc(i.severity)}"><b>${esc(checkWords(i.kind))}</b> ${detailText(i.detail)}</div>`).join("") +
     (text ? `<p>${richText(text)}</p>` : "") +
+    // the sheet: the GM's from the document; the players' only what their rows carry (a players' sheet)
+    sheetBoxHTML(gm ? state.doc.nodes.find((n) => n.id === id) : nodeFromProps(id, p), { mode: gm ? "gm" : "players", host: app.host, info: state.sheets }) +
     (data.length ? `<details class="fields"${data.length <= 4 ? " open" : ""}><summary>Fields (${data.length})</summary><dl>${data.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${valueHTML(v)}</dd>`).join("")}</dl></details>` : "") +
     (gmRows.length ? `<div class="gmbox"><h3>For the GM only</h3><dl>${gmRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${valueHTML(v)}</dd>`).join("")}</dl></div>` : "") +
     (fold ? `<p class="hint">In the example evening's play log (Tabula): <b>${esc(fold)}</b></p>` : "") +
@@ -534,6 +537,7 @@ window.addEventListener("message", (e) => {
   else if (m.advgraph === "lens") setLens(m.lens);
   else if (m.advgraph === "audience") setAudience(m.audience, m.seat);
   else if (m.advgraph === "theme") setTheme(m.theme, false);
+  else if (m.advgraph === "sheets") setSheets(m);
   else if (m.advgraph === "load" && m.doc) {
     loadDoc(m.doc, m.fold);
     if (editor) editor.loaded(m.doc);
@@ -541,6 +545,18 @@ window.addEventListener("message", (e) => {
     post({ advgraph: "ready", adventure: m.doc.adventure.id, ...(editor ? { edit: true, protocol: 1 } : {}) });
   } else if (editor) editor.message(m);
 });
+
+/** The host's summaries of the nodes' sheets (sheets.js): kept, and Details drawn again. */
+function setSheets(m) {
+  const sums = m.summaries && typeof m.summaries === "object" ? m.summaries : {};
+  state.sheets = { lang: m.lang === "it" ? "it" : "en", template: m.template && typeof m.template === "object" ? { id: String(m.template.id || ""), title: String(m.template.title || m.template.id || "") } : null, summaries: sums };
+  if (state.G) { render(); if (state.sel && state.G.has(state.sel)) renderPanel(state.sel); }
+}
+/** "Give them a sheet" / "Open the sheet": the host opens its own sheet editor. */
+function openNodeSheet(id) {
+  const n = state.doc.nodes.find((x) => x.id === id);
+  if (n) post({ advgraph: "sheet-open", nodeId: id, kind: n.kind, has: !!n.sheet });
+}
 
 // ---------------------------------------------------------------- wiring --
 
@@ -590,6 +606,8 @@ function wire() {
   $("tab-node").addEventListener("click", (e) => {
     const a = e.target.closest("[data-go]");
     if (a) { select(a.dataset.go, { scroll: true }); return; }
+    const so = e.target.closest("[data-sheet-open]");
+    if (so) { openNodeSheet(so.dataset.sheetOpen); return; }
     const l = e.target.closest("[data-lens-go]");
     if (l) { state.lens = l.dataset.lensGo; $("view").scrollTo(0, 0); select(state.sel, { scroll: true }); }
   });
@@ -634,7 +652,7 @@ function wire() {
 const app = {
   state, $, q, post, select, clearFocus, render, renderPanel, showDoc, setAudience, setLens, jumpToIssue, showTab, openSheet, checkWords, detailText,
   loadDoc: (doc) => loadDoc(doc, null, { keep: true }),
-  host: window.parent !== window, phone, params, LENSES, HOME,
+  host: window.parent !== window, phone, params, LENSES, HOME, openNodeSheet,
 };
 
 start().catch((err) => {

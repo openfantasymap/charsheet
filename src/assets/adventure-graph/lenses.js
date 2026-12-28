@@ -2,11 +2,12 @@
 // ui: {sel, near:Set, issues:Map id->[issue], fold:Map id->state, gm:boolean, columns:[{id,label,n}], actCol:Map}
 import { clueCount, discoverable } from "./graph.js";
 import { esc, chip, issueBadge, kindLabel, kindClass, handle, newBtn, honourIcon } from "./ui.js";
+import { sheetMark } from "./sheets.js";
 
 const focusCls = (ui, id) => (ui.sel === id ? " sel" : ui.sel && ui.near.has(id) ? " near" : "");
 const nameBtn = (G, id, ui, tag = "span") =>
   `<button type="button" class="name-btn ${kindClass(G.kind(id))}${focusCls(ui, id)}" data-sel="${esc(id)}" data-id="${esc(id)}">${esc(G.name(id))}</button>` +
-  (G.gmOnly(id) ? `<span class="gm-mark">GM ONLY</span>` : "") + issueBadge(ui.issues.get(id)) + (ui.edit ? handle(G, id) : "");
+  (G.gmOnly(id) ? `<span class="gm-mark">GM ONLY</span>` : "") + sheetMark(G.nodes.get(id)?.p, ui.sheetLang) + issueBadge(ui.issues.get(id)) + (ui.edit ? handle(G, id) : "");
 
 const TRUTH = { true: ["true", "truth-true"], half: ["half true", "truth-half"], false: ["false rumour", "truth-false"] };
 

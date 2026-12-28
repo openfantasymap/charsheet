@@ -17,6 +17,11 @@
 // book from another ruleset than the adventure's), name the rulesets (`rulesetTitles: {id: title}`)
 // and say what the list holds (`scope: "rulesets" | "all"`): the Source field then has "Show books
 // from every ruleset", which posts {advgraph: "books-scope", scope}; the host answers with `books`.
+// Sheets (1.3): an NPC or a pregen has "Give them a sheet" / "Open the sheet" with a host, which
+// posts {advgraph: "sheet-open", nodeId, kind, has}; the host opens its own sheet editor and writes
+// `sheet` itself (a checked edit), then sends the new document (`applied` with clientId null) and
+// {advgraph: "sheets", lang, template, summaries} for the read-only summary Details shows. "Who can
+// see the sheet" and "Remove the sheet" are edits made here (update_node, set.sheet).
 // A node's source (GM only): {advgraph: "books", books: [{productId, title}], lang} in (the GM's
 // books, offered beside the adventure's sources); picking one that is not a source yet posts
 // {advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}, answered by
@@ -26,6 +31,7 @@
 import * as O from "./ops.js";
 import { evaluate, diffIssues, otherRulesetSources } from "./checks.js";
 import { esc, kindLabel, kindClass, newBtn, HONOUR_ICONS, honourIcon } from "./ui.js";
+import { sheetBoxHTML, sheetMark, sheetWords, sheetVisibility } from "./sheets.js";
 
 const TIMEOUT = 20000;
 const DRAFT = "advgraph.draft";
@@ -485,6 +491,7 @@ export function initEditor(app) {
       out.push(field("criteria", "What earns it", `<textarea data-field="criteria" rows="2" lang="${esc(L)}">${esc(textIn(crit, L))}</textarea>`, otherLang(crit, L)));
       out.push(`<fieldset class="ed-icons-box"><legend>Icon</legend>${iconsHTML(honourIcon((n.data || {}).icon), "icon")}</fieldset>`);
     }
+    out.push(sheetBoxHTML(n, { mode: "edit", host: ed.host, info: S.sheets }));
     out.push(sourceHTML(n));
     // add from here
     const here = {
@@ -673,6 +680,10 @@ export function initEditor(app) {
     if (!f || !n) return;
     const L = ed.lang, v = e.target.value;
     if (f === "source" || f === "pageLabel" || f === "section") { onSourceChange(id, f, v); return; }
+    if (f === "sheetVis") {
+      if (n.sheet && ["gm", "players"].includes(v) && v !== sheetVisibility(n)) commit(O.updateOps(ed.doc, id, { sheet: { visibility: v } }, sheetWords(S.sheets?.lang).visLabel(nm(id))), { select: false });
+      return;
+    }
     if (f === "name") {
       const t = v.trim();
       if (!t) { e.target.value = n.name[L] || ""; refuse(`rename ${nm(id)}`, "A name cannot be empty.", [], true); return; }
@@ -715,6 +726,15 @@ export function initEditor(app) {
       const label = `${check}, DC ${dc}`;
       commit(O.updateOps(ed.doc, id, { data: { check, dc }, name: Object.fromEntries(Object.keys(n.name).map((l) => [l, label])) }, `the check: ${label}`), { select: false });
     }
+  }
+
+  /** "Remove the sheet…": the card stays; an edit like any other, so undo puts the sheet back. */
+  function removeSheet(id) {
+    const n = node(id);
+    if (!n || !n.sheet) return;
+    const t = sheetWords(S.sheets?.lang);
+    if (!window.confirm(t.removeAsk(nm(id)))) return;
+    commit(O.updateOps(ed.doc, id, { sheet: null }, t.removed(nm(id))), { select: false });
   }
 
   function renderPanelPcs(id) {
@@ -1269,6 +1289,10 @@ export function initEditor(app) {
     if (u) { e.stopPropagation(); const [a, ty, b, id] = JSON.parse(u.dataset.unlink); commit({ ...O.unlinkOps(ed.doc, a, ty, b, id), label: `unlink ${nm(a)} and ${nm(b)}` }, { select: false }); return; }
     const k = t.closest("[data-link]");
     if (k) { linkPicker(k.dataset.link); return; }
+    const so = t.closest("[data-sheet-open]");
+    if (so) { e.stopPropagation(); app.openNodeSheet(so.dataset.sheetOpen); return; }
+    const sr = t.closest("[data-sheet-remove]");
+    if (sr) { removeSheet(sr.dataset.sheetRemove); return; }
     const r = t.closest("[data-remove]");
     if (r) { confirmRemove(r.dataset.remove); return; }
     const s = t.closest("[data-suggest]");

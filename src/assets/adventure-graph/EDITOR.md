@@ -44,6 +44,18 @@ document, `?edit&new` on a blank one. It is opt-in and for the GM only: the play
   has a box, **Show books from every ruleset**; ticking it asks the host for the rest
   (`books-scope`), which come in their own group, "Books from other rulesets", each marked. Nothing
   is ever refused because of a ruleset.
+- **Sheets** (revision 1.3, MODEL.md §2.4): a card with a character sheet has a small sheet mark
+  (in the Cast lens and in Details), and Details has a **Character sheet** box. The viewer never
+  reads a sheet's `data` (its format is the application's): the box shows the compact read-only
+  summary the host sends (`sheets`: a name, tracks, a few stats), which sheet it is, and with a host
+  **Open the sheet**, or, on an NPC or a pregen with none, **Give them a sheet**: both only ask the
+  host (`sheet-open`), which opens its own sheet editor in its own page (AOTM: a full page with a way
+  back) and writes `sheet` itself. Two things are edits made here: **Who can see the sheet** (Only
+  the GM / The players too: `update_node` with `set.sheet.visibility`) and **Remove the sheet…**
+  (`set.sheet: null`, after a confirmation; undo puts it back whole). Standalone, a sheet is kept and
+  said to be there, and cannot be made. The players' view shows a mark and a box only for a sheet
+  whose visibility is `players`; of a GM-only sheet its rows carry nothing, not even that it exists.
+  The box's words follow the host's language (`sheets.lang`).
 - **Checks, live:** after every edit the issues are recomputed, the Mystery lens's n/3 counts move,
   and "What's missing" lists the top issues, each a button to the node.
 - **Undo / redo** (also Ctrl+Z, Ctrl+Shift+Z): the GM's own edits, sent as their inverse operations.
@@ -78,6 +90,9 @@ Every change is a list of operations in the vocabulary of the library's `propose
 - A node's source is `update_node` with `set.provenance` (`{"source": "lantern", "pageLabel": "13",
   "section": "Part 1 > The Lamp Room"}`); its `source` must be one of `adventure.sources`, or the
   operation is refused (the library and `web/ops.js` alike).
+- A sheet (1.3) is `update_node` with `set.sheet`: its fields merge one by one, its `data` is
+  replaced whole, `"sheet": null` removes it. The viewer itself only ever sends
+  `{"sheet": {"visibility": …}}` and `{"sheet": null}`; a host's sheet editor sends the rest.
 - A layout position is `update_node` with `set.layout`; a change of visibility to GM-only also turns
   the node's players' edges GM-only (`remove_edge` then `add_edge`), so the edit leaks nothing.
 - New ids are the name as a slug (`the-cellar`, then `the-cellar-2`), never one used in the session.
@@ -110,6 +125,7 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}` | the GM picked one of the host's books that is not a source of the adventure yet, for that node: add it to `adventure.sources`, set the node's `provenance` (`source`, and the page and section if given), then answer `applied` (`clientId: null`) and `source-added`, or `source-refused` |
 | `{advgraph: "books-scope", scope: "all"\|"rulesets"}` | the GM ticked (or unticked) "Show books from every ruleset": answer with a new `books` of that scope |
 | `{advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}` | "Look it up in the book": show the passages of that source's dataset near `query` (the section, else the node's name) to a GM who owns the book, and the reference to anyone else; nothing is answered to the viewer |
+| `{advgraph: "sheet-open", nodeId, kind: "npc"\|"pregen", has}` | (1.3) "Give them a sheet" (`has: false`) or "Open the sheet" on that node, also when only viewing as the GM: open the host's own sheet editor for it. Nothing is answered to the viewer; when the host has written the sheet it sends the new document (`applied` with no `clientId`) and `sheets` again |
 
 **Host → viewer**
 
@@ -120,6 +136,7 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "refused", clientId, reason, newIssues}` | not applied: the viewer rolls its optimistic change back, undoes its undo/redo bookkeeping, and shows `reason` with each of `newIssues` in words, each a button to its node |
 | `{advgraph: "proposal", proposalId, ops, summary?, provenance, licence, issues?}` | a suggestion, shown as a dashed ghost preview with Accept / Dismiss. `provenance: {model, sources: [{title, id?, page?, licence?, url?, purchased?}], usesPurchased, external}`; the viewer shows the model, the sources (a purchased one marked "your purchased book"), "Uses your purchased book: yes/no", "Sent to an external model: yes/no" and the licence. `issues`: the document's issues after the proposal (default: the viewer's own checks) |
 | `{advgraph: "books", books: [{productId, title, ruleset?, other?}], lang?, scope?, rulesetTitles?}` | the GM's books (send it after `load`): offered in the Source field beside the adventure's own sources; `lang` (`en`, `it`) is the language of that field's labels. Rulesets (1.2), all optional: a book's `ruleset` is its ruleset **in words** (shown after its title) and `other: true` marks a book from another ruleset than the adventure's (listed last, in its own group); `scope` says what the list holds, `"rulesets"` (the adventure's rulesets, the compatible ones, the unassigned) or `"all"`, and makes the field show "Show books from every ruleset"; `rulesetTitles: {id: title}` names the rulesets of the adventure's own sources. Without `scope` nothing changes |
+| `{advgraph: "sheets", lang?, template?: {id, title}, summaries: {<nodeId>: {name?, template?, tracks?: [{label, value, max?}], stats?: [{label, value}], note?}}}` | (1.3) the read-only summaries Details shows for the nodes that have a sheet (send it after `load`, and again whenever a sheet changes): at most 6 tracks and 8 stats are shown, as text. `template.title` names the sheet a new one would be ("Sheet: D&D 5e"); a summary's `template` is that sheet's own name. `lang` (`en`, `it`) is the language of the box. A node with a sheet and no summary says only that it has one. Taken when viewing too |
 | `{advgraph: "source-added", requestId, sourceId}` | the book is now a source (send it after the `applied` that carries the new document) |
 | `{advgraph: "source-refused", requestId, reason}` | not added: `reason` is shown in the Source field and the select goes back. With no answer in 20 seconds the viewer says so |
 | `select`, `lens`, `audience`, `theme` | as when viewing |
@@ -145,6 +162,12 @@ that creates adventures sends its own document instead.
   light in English and dark in Italian, a host page that narrows its books: the marked source, the
   note on the card, the box and its `books-scope`, the other rulesets' group; the Issues tab names
   the note.
+- `tests/viewer.e2e.mjs` → `tests/sheets.e2e.part.mjs` (Playwright, `ONLY=sheets`): at 390 px, light
+  in English and dark in Italian, a host page that sends `sheets`: the mark in the Cast lens, the
+  summary in Details (and no string of the raw sheet in the page), `sheet-open` for a card with a
+  sheet and for one without, the visibility as one `update_node`, removal and its undo, and the
+  players' view with no mark, box or string of a GM-only sheet. `tests/web_smoke.mjs` has the same
+  for the rows, the checks and the operations under Node.
 - `tests/viewer.e2e.mjs` → `tests/editor.e2e.part.mjs` (Playwright): at 390 px, light and dark, a host
   page sends `books`; a page on an existing source is one `update_node`; a new book posts
   `source-add`, refused then added; the lookup posts `source-lookup`; None clears all three; the

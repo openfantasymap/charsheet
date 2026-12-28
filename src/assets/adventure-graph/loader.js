@@ -33,6 +33,13 @@ export function flattenNode(n) {
   flatFields("d", n.data, p);
   flatFields("gm", n.gm, p);
   flatFields("play", n.play, p);
+  if (n.sheet && typeof n.sheet === "object") {
+    // 1.3: what the lenses and the checks need of a sheet. Its `data` stays in the document: the
+    // viewer never reads it (its format is the application's), so it is in no query's rows.
+    if (n.sheet.template) p.sheet_template = n.sheet.template;
+    if (n.sheet.ruleset) p.sheet_ruleset = n.sheet.ruleset;
+    p.sheet_visibility = n.sheet.visibility || (n.kind === "pregen" ? "players" : "gm");
+  }
   for (const [k, v] of Object.entries(n.provenance || {})) p[`prov_${k}`] = v;
   return p;
 }

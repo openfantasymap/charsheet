@@ -19,7 +19,7 @@ const LANG_RE = /^[a-z]{2}$/;
 const VISIBILITY = ["gm", "players", "pcs"];
 const DISCLOSURE = ["open", "revealed"];
 const SYSTEM_KINDS = ["ruleset", "check", "statblock"];
-const NODE_FIELDS = ["id", "kind", "name", "text", "visibility", "visible_to", "disclosure", "system", "tags", "layout", "data", "gm", "play", "provenance"];
+const NODE_FIELDS = ["id", "kind", "name", "text", "visibility", "visible_to", "disclosure", "system", "tags", "layout", "data", "gm", "play", "sheet", "provenance"];
 const EDGE_FIELDS = ["id", "from", "type", "to", "visibility", "data", "gm", "play"];
 const PROVENANCE_KEYS = ["origin", "source", "credit", "licence", "url", "changes", "page", "pageEnd", "pageLabel", "section", "chunk"];
 export const SRD = "srd-5.2.1";
@@ -89,6 +89,45 @@ export function linkChoices(doc, x, y) {
 const isLocalised = (v) => isObj(v) && Object.keys(v).length > 0 && Object.keys(v).every((k) => LANG_RE.test(k)) && Object.values(v).every((s) => typeof s === "string");
 const isScalar = (v) => typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && !Number.isNaN(v));
 
+// ---------------------------------------------------------------- sheets --
+// model.py validate_sheet / normalise_sheet (1.3, MODEL.md §2.4): the shape and the bounds only.
+const SHEET_KINDS = ["npc", "pregen"];
+const SHEET_FIELDS = ["ruleset", "template", "visibility", "public", "data"];
+const SHEET_MAX_BYTES = 256 * 1024, SHEET_MAX_DEPTH = 32, SHEET_MAX_PUBLIC = 32;
+const TEMPLATE_RE = /^[a-z0-9][a-z0-9_.-]{0,63}$/;
+const PUBLIC_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+const SHEET_RULESET_RE = /^[a-z0-9][a-z0-9_.-]{0,40}(?::[a-z0-9][a-z0-9_.-]{0,40})?$/;
+const sortDeep = (v) => (Array.isArray(v) ? v.map(sortDeep) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortDeep(v[k])])) : v);
+const jsonDepth = (v, limit, d = 1) => d <= limit && (Array.isArray(v) ? v.every((x) => jsonDepth(x, limit, d + 1))
+  : v && typeof v === "object" ? Object.values(v).every((x) => jsonDepth(x, limit, d + 1))
+    : v === null || ["string", "boolean"].includes(typeof v) || (typeof v === "number" && Number.isFinite(v)));
+
+export function validateSheet(where, kind, s, problems) {
+  if (!SHEET_KINDS.includes(kind)) { problems.push(`${where}: only an npc or a pregen has a sheet`); return; }
+  if (!isObj(s)) { problems.push(`${where}: sheet is an object {ruleset, template, data}`); return; }
+  for (const k of Object.keys(s)) if (!SHEET_FIELDS.includes(k)) problems.push(`${where}: sheet has no field '${k}' (ruleset, template, visibility, public, data)`);
+  if (typeof s.template !== "string" || !TEMPLATE_RE.test(s.template)) problems.push(`${where}: sheet.template names the application's sheet template (a slug, or 'essential')`);
+  if (s.ruleset != null && !(typeof s.ruleset === "string" && SHEET_RULESET_RE.test(s.ruleset))) problems.push(`${where}: sheet.ruleset is a ruleset id`);
+  if (s.visibility != null && !["gm", "players"].includes(s.visibility)) problems.push(`${where}: sheet.visibility is one of ('gm', 'players')`);
+  if (s.public != null && (!Array.isArray(s.public) || s.public.length > SHEET_MAX_PUBLIC || new Set(s.public.map(String)).size !== s.public.length || !s.public.every((x) => typeof x === "string" && PUBLIC_RE.test(x)))) {
+    problems.push(`${where}: sheet.public lists at most ${SHEET_MAX_PUBLIC} field names, each once`);
+  }
+  if (!isObj(s.data)) { problems.push(`${where}: sheet.data is an object (the raw sheet, in its template's format)`); return; }
+  if (!jsonDepth(s.data, SHEET_MAX_DEPTH)) { problems.push(`${where}: sheet.data is plain JSON, nested at most ${SHEET_MAX_DEPTH} deep`); return; }
+  const size = new TextEncoder().encode(JSON.stringify(sortDeep(s.data))).length;
+  if (size > SHEET_MAX_BYTES) problems.push(`${where}: sheet.data is ${size} bytes; a sheet holds at most ${SHEET_MAX_BYTES} (keep pictures as links)`);
+}
+
+export function normaliseSheet(s, kind) {
+  const out = {};
+  if (s.ruleset) out.ruleset = s.ruleset;
+  out.template = s.template;
+  out.visibility = s.visibility || (kind === "pregen" ? "players" : "gm");
+  if (s.public && s.public.length) out.public = [...new Set(s.public)].sort();
+  out.data = sortDeep(s.data || {});
+  return out;
+}
+
 function checkValue(where, v, problems) {
   if (isScalar(v) || isLocalised(v)) return;
   if (Array.isArray(v) && v.every(isScalar)) {
@@ -114,6 +153,7 @@ export function validateNode(n, problems = []) {
     if (!KEY_RE.test(key)) problems.push(`${where}: ${ns} key '${key}' must be [a-z][a-zA-Z0-9]* (no underscores)`);
     checkValue(`${where}: ${ns}.${key}`, v, problems);
   }
+  if (n.sheet != null) validateSheet(where, n.kind, n.sheet, problems);
   for (const [k, v] of Object.entries(n.layout || {})) if (!["x", "y", "w", "h"].includes(k) || typeof v !== "number") problems.push(`${where}: layout has numbers x, y, w, h`);
   for (const [k, v] of Object.entries(n.provenance || {})) {
     const ok = ["page", "pageEnd"].includes(k) ? Number.isInteger(v) : typeof v === "string";
@@ -156,6 +196,7 @@ export function normaliseNode(n) {
     if (Object.keys(l).length) out.layout = l;
   }
   for (const ns of ["data", "gm", "play"]) if (n[ns] && Object.keys(n[ns]).length) out[ns] = nsCanon(n[ns]);
+  if (isObj(n.sheet)) out.sheet = normaliseSheet(n.sheet, n.kind);
   if (n.provenance) {
     const p = {};
     for (const k of PROVENANCE_KEYS) if (n.provenance[k]) p[k] = n.provenance[k];
@@ -177,7 +218,9 @@ const cmpKey = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i])
 
 /** The document in the library's canonical order (what `advgraph export` would write). */
 export function canonical(doc) {
-  const out = { format: "ofm-adventure/1", revision: doc.revision || "1.0", adventure: doc.adventure,
+  // a document with a sheet says 1.3 at least (interchange.revision_of)
+  const minor = Number(String(doc.revision || "").split(".")[1] || 0);
+  const out = { format: "ofm-adventure/1", revision: doc.nodes.some((n) => n.sheet) && minor < 3 ? "1.3" : doc.revision || "1.0", adventure: doc.adventure,
     nodes: doc.nodes.map(normaliseNode).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     edges: doc.edges.map(normaliseEdge).sort((a, b) => cmpKey(edgeKey(a), edgeKey(b))) };
   if (doc.issues && doc.issues.length) out.issues = [...doc.issues].sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -196,7 +239,12 @@ export function merge(a, b) {
   const out = { ...a };
   for (const [k, v] of Object.entries(b)) {
     if (v === null || v === undefined) delete out[k];
-    else if (isObj(v) && isObj(out[k]) && ["data", "gm", "play", "provenance", "layout"].includes(k)) out[k] = merge(out[k], v);
+    else if (k === "sheet" && isObj(v)) {
+      // a sheet merges by its own fields: `data` is replaced whole, a null removes a field
+      const sheet = { ...(out.sheet || {}) };
+      for (const [sk, sv] of Object.entries(v)) { if (sv === null || sv === undefined) delete sheet[sk]; else sheet[sk] = clone(sv); }
+      out.sheet = sheet;
+    } else if (isObj(v) && isObj(out[k]) && ["data", "gm", "play", "provenance", "layout"].includes(k)) out[k] = merge(out[k], v);
     else if (isObj(v) && (k === "name" || k === "text")) {
       out[k] = Object.fromEntries(Object.entries({ ...(out[k] || {}), ...v }).filter(([, s]) => s !== null && s !== undefined));
       if (!Object.keys(out[k]).length && k === "text") delete out[k];
@@ -280,7 +328,7 @@ export function inverseOps(doc, ops) {
       const cur = nodeOf(d, op.id);
       const back = {};
       for (const [k, v] of Object.entries(op.set || {})) {
-        if (isObj(v) && ["data", "gm", "play", "provenance", "layout", "name", "text"].includes(k) && isObj(cur[k])) {
+        if (isObj(v) && ["data", "gm", "play", "provenance", "layout", "name", "text", "sheet"].includes(k) && isObj(cur[k])) {
           back[k] = Object.fromEntries(Object.keys(v).map((kk) => [kk, cur[k][kk] === undefined ? null : clone(cur[k][kk])]));
         } else back[k] = cur[k] === undefined ? null : clone(cur[k]);
       }

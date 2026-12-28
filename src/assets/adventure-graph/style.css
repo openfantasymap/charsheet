@@ -483,3 +483,21 @@ svg.story .node.ghost .card { stroke: var(--info); stroke-width: 2.5; stroke-das
 .ed-icons input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .ed-icons input:focus-visible + img { outline: 2px solid var(--c-honour); border-radius: 50%; }
 .ed-icons img { width: 36px; height: 36px; }
+
+/* Character sheets on NPC and pregen nodes (sheets.js): the mark on a card, the box in Details. */
+.sheet-mark { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 6px; border-radius: 5px; vertical-align: middle; color: var(--info); background: color-mix(in srgb, var(--info) 14%, transparent); }
+h2 .sheet-mark { margin-left: 8px; }
+.sheet-box { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 8px; margin: 12px 0; min-width: 0; }
+.sheet-box > legend { padding: 0 4px; }
+div.sheet-box { padding-top: 8px; }
+.sheet-box h3 { margin: 0 0 4px; }
+.sheet-box .ed-field { margin: 6px 0; }
+.sheet-box .hint { margin: 2px 0 4px; }
+.sheet-sum { margin: 6px 0; }
+.sheet-name { font-weight: 700; }
+.sheet-tracks, .sheet-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0; padding: 0; }
+.sheet-tracks li, .sheet-stats li { border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 13px; background: var(--card); max-width: 100%; overflow-wrap: anywhere; }
+.sheet-tracks li { border-color: color-mix(in srgb, var(--info) 45%, var(--line)); }
+.sheet-k { color: var(--muted); }
+.sheet-tpl { color: var(--muted); margin: 4px 0; }
+.btn.quiet { background: transparent; }

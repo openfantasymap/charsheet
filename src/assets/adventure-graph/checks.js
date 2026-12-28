@@ -10,7 +10,9 @@ export const SEVERITY = {
   npc_nowhere: "warning", npc_offstage: "info", handout_no_recipient: "warning", clue_no_target: "warning",
   requirement_unrevealable: "warning", dangling_ref: "error", gm_leak: "error", commercial_in_public: "error",
   commercial_dataset_public: "error", missing_translation: "info", source_other_ruleset: "info",
+  npc_no_sheet: "info", sheet_other_ruleset: "info",
 };
+const CONFLICT = ["fight", "opposition"];
 const THREE = 3;
 const LEAK_MIN = 24;
 const WIKILINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
@@ -196,6 +198,26 @@ export function evaluate(doc) {
   for (const s of otherRulesetSources(adv).sort((a, b) => byId(a.id, b.id))) {
     const nodes = [...P].filter(([, p]) => p.prov_source === s.id).map(([id]) => id).sort(byId);
     found.push(issue("source_other_ruleset", nodes, `“${s.title || s.id}” is a book from another ruleset (${s.ruleset}); this adventure is for ${rulesetsOf(adv).join(", ")}. Citing it works: if the table mixes rulesets on purpose, say the adventure uses more than one (multiRuleset) and this note goes away.`, s.id));
+  }
+  // sheets (1.3, checks.py _sheets): an NPC in a fight or an opposition with no sheet; a sheet for
+  // a ruleset the adventure is not for
+  for (const n of ofKind("npc")) {
+    if (P.get(n).sheet_template) continue;
+    const scenes = [];
+    for (const e of outs(n, "appears_in")) {
+      if (kind(e.to) !== "scene") continue;
+      const sp = P.get(e.to);
+      const what = CONFLICT.includes(sp.d_conflict) ? sp.d_conflict : CONFLICT.find((t) => (sp.tags || []).includes(t));
+      if (what) scenes.push([e.to, sp.name_en || e.to, what]);
+    }
+    if (!scenes.length) continue;
+    scenes.sort((a, b) => byId(a[0], b[0]) || byId(a[1], b[1]));
+    const words = scenes.map(([, name, what]) => `${name} (${what === "fight" ? "a fight" : "an opposition"})`).join(", ");
+    found.push(issue("npc_no_sheet", [n, ...scenes.map((x) => x[0])], `${P.get(n).name_en || n} is in ${words} and has no sheet: give them one, or play them by ear.`));
+  }
+  const mine = rulesetsOf(adv);
+  if (mine.length) for (const [id, p] of [...P].sort(([a], [b]) => byId(a, b))) {
+    if (p.sheet_ruleset && !mine.includes(p.sheet_ruleset)) found.push(issue("sheet_other_ruleset", [id], `${p.name_en || id}'s sheet is for ${p.sheet_ruleset}; this adventure is for ${mine.join(", ")}.`, p.sheet_ruleset));
   }
   const uniq = new Map();
   for (const i of found) uniq.set(i.id, i);
