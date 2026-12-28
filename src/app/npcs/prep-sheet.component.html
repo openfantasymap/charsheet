@@ -41,7 +41,7 @@
         <p class="notice ro-notice" *ngIf="!writable" role="note" data-sheet-readonly><mat-icon aria-hidden="true">lock</mat-icon><span>{{ 'prep.readOnly' | t }}</span></p>
         <div class="notice error" *ngIf="problem" role="alert" data-sheet-problem>
           <mat-icon aria-hidden="true">report</mat-icon>
-          <p><b>{{ 'prep.notSavedTitle' | t }}</b> {{ problem }} {{ 'prep.notSavedKept' | t }}
+          <p><b>{{ 'prep.notSavedTitle' | t }}</b> {{ problem }} {{ (leaveAnyway ? 'prep.leaveAnyway' : 'prep.notSavedKept') | t }}
             <button mat-stroked-button type="button" (click)="retry()" [disabled]="saveState === 'saving'" data-sheet-retry>{{ 'prep.tryAgain' | t }}</button></p>
         </div>
       </div>

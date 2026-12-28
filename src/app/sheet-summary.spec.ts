@@ -84,14 +84,15 @@ describe('a sheet’s summary', () => {
     expect(blank.stats).toEqual([]);
   });
 
-  it('is what the viewer shows beside a node: labels and values, an http(s) portrait only', () => {
-    expect(viewerSummary(summarize(ilse(), ESSENTIAL))).toEqual({
-      name: 'Captain Ilse Varn', template: 'essential', portrait: 'https://img.example/ilse.webp',
+  it('is what the viewer shows beside a node: labels and values as text, the sheet named in words', () => {
+    expect(viewerSummary(summarize(ilse(), ESSENTIAL), 'Essential sheet')).toEqual({
+      name: 'Captain Ilse Varn', template: 'Essential sheet',
       tracks: [{ label: 'HP', value: 7, max: 12 }, { label: 'Luck', value: 2 }],
       stats: [{ label: 'Armour', value: 15 }, { label: 'Fighting', value: 'd8' }],
       note: 'Harbour captain, owes the guild',
     });
-    expect(viewerSummary(summarize(goblin(), 'dnd5e', dndBook)).portrait).toBeUndefined();
+    expect(viewerSummary(summarize(goblin(), 'dnd5e', dndBook)).template).toBe('dnd5e');
+    expect('portrait' in viewerSummary(summarize(ilse(), ESSENTIAL))).toBeFalse();
   });
 
   it('makes the viewer’s summaries from the document’s nodes that carry a sheet', () => {
@@ -109,6 +110,7 @@ describe('a sheet’s summary', () => {
     expect(out['goblin'].tracks).toEqual([{ label: jasmine.any(String), value: 7 }]);
     // a template whose slot table is not here yet: the name alone
     expect(summariesOf(doc)['goblin']).toEqual({ name: 'Quay Goblin', template: 'dnd5e' });
+    expect(summariesOf(doc, () => null, (tpl) => (tpl === 'dnd5e' ? 'D&D 5e' : 'Essential sheet'))['goblin'].template).toBe('D&D 5e');
   });
 });
 

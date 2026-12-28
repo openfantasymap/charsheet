@@ -45,7 +45,7 @@ export const routes: Routes = [
   { path: 'adventures', title: 'title.adventures', canActivate: [AuthGuard], loadComponent: () => import('./workshop/adventures.component').then((m) => m.AdventuresComponent) },
   { path: 'adventures/:id', title: 'title.workshop', canActivate: [AuthGuard], loadComponent: () => import('./workshop/workshop.component').then((m) => m.WorkshopComponent) },
   // An NPC's or a ready-made character's sheet, kept in the adventure: a page of its own, opened from the workshop and back to it (?node=).
-  { path: 'adventures/:id/sheets/:node', title: 'title.prepSheet', canActivate: [AuthGuard], loadComponent: () => import('./npcs/prep-sheet.component').then((m) => m.PrepSheetComponent) },
+  { path: 'adventures/:id/sheets/:node', title: 'title.prepSheet', canActivate: [AuthGuard], canDeactivate: [(page: { leave?: () => Promise<boolean> }) => page.leave?.() ?? true], loadComponent: () => import('./npcs/prep-sheet.component').then((m) => m.PrepSheetComponent) },
   { path: 'account/library', title: 'title.library', canActivate: [AuthGuard], loadComponent: () => import('./workshop/library.component').then((m) => m.LibraryComponent) },
   { path: 'library', redirectTo: 'account/library' },
   // The platform's editors (gm-central's GMC_EDITORS): books, their index, platform adventures. Others get its 403 page.

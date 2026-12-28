@@ -118,6 +118,10 @@ kept in the browser; a marketplace key typed into the library goes in one reques
   `books-scope`); "Look up" and AI help say which rulesets they read; attaching to a table of
   another ruleset says so first ("Attach anyway"); a party's adventures come as its ruleset's
   first, the others collapsed. Nothing is refused because of a ruleset.
+- **Lookups name the book** (gm-central §7.17; `workshop/passages.ts`): a passage of "Look up" or of a node's source
+  lookup is cited as "<Book title> · p. 42 · <section › path>" from the passage's `title`, `page` and `section`, with
+  the edition mark for a compatible ruleset's book and, for an open dataset, its licence and attribution; an untitled
+  open list is "Open content". The pack id (a technical field) is never shown, nor put in the page.
 - Strings are in `workshop/strings.ts` (EN, IT), added to the dictionaries when the chunk loads.
 
 ## Rulesets that don't exist yet, and the essential sheet
@@ -154,9 +158,11 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
   workshop with `?node=`, which selects that node again. The page offers two starts (a blank sheet; "Start from a
   compendium entry": a monster or a character of the template's ruleset gives its name, its kind and its summary, and its
   reference is kept as `data.compendium`, never its text), then shows the same sheet the archive shows
-  (`char-view/sheet-stage.component.ts`, shared with the character's page), saved to gm-central a moment after each
-  change (`PUT /adventures/{id}/nodes/{node}/sheet`; `CharacterService.store` is where a sheet that is not an archive
-  character is saved). A refused or failed save is said in words with "Try again"; the sheet stays on the page. Around
+  (`char-view/sheet-stage.component.ts`, shared with the character's page), saved to gm-central a few seconds after the
+  last change (`PUT /adventures/{id}/nodes/{node}/sheet`, the whole sheet; every save is one checked edit of the
+  adventure, so they are held back 2.5 s, and leaving the page or hiding the tab sends what is waiting first:
+  the route's `canDeactivate`; `CharacterService.store` is where a sheet that is not an archive character is saved).
+  A refused or failed save is said in words with "Try again"; the sheet stays on the page. Around
   the sheet: "Add from the compendium", "Who can see this sheet" (the GM, or the players too; an NPC starts as the GM's, a
   ready-made character as the players'), "On a card you show the players" (the `public` list: the portrait, each track,
   each stat) and "Remove the sheet". The workshop sends the viewer each sheet's summary (`sheets`) after `load` and
@@ -271,8 +277,8 @@ it, so the signed-out landing page can be seen too.
 `sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted): the specs of
 `field-path`, `sheet-paths`, `roll-eval`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
 the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
-gm-central client, the viewer bridge, zip, imports, strings), the sheet summaries
-(`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), and the slot generator's tests
+gm-central client, the viewer bridge, zip, imports, strings; `passages.spec.ts`: a lookup's citation), the sheet
+summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), and the slot generator's tests
 (`scripts/gen-slots.test.mjs`).
 
 ---

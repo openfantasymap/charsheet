@@ -26,6 +26,9 @@ import { blankSheet, BookLike, cleanPublic, dataFor, notesField, prefill, Public
 import '../compendium/compendium-strings';
 import './npc-strings';
 
+/** How long the sheet waits after the last change before it is saved to the adventure. */
+const SAVE_DELAY_MS = 2500;
+
 /**
  * An NPC's or a ready-made character's sheet, as the adventure keeps it (prep, in the graph): a
  * full page in the app's chrome, opened from the workshop ("Give them a sheet", "Open the sheet")
@@ -73,12 +76,17 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
   @ViewChild(SheetStageComponent) stage?: SheetStageComponent;
   @ViewChild(SheetCompendiumComponent) cmp?: SheetCompendiumComponent;
   private book: BookLike | null = null;
-  private queue: Promise<unknown> = Promise.resolve();
+  private queue: Promise<void> = Promise.resolve();
   private subs: Subscription[] = [];
-  /** The saves asked so far (the last one is the one that matters), and one held back while the sheet was being removed. */
-  private asked = 0;
+  /** The sheet waiting to be saved (the latest), its timer, and a change held back while the sheet was being removed. */
+  private waiting: NodeSheet | null = null;
+  private saveTimer?: ReturnType<typeof setTimeout>;
   private skipped = false;
-  private readonly store: SheetStore = { save: (data) => this.persist(data) };
+  /** The last save failed and the GM chose to leave: the next try to leave goes. */
+  leaveAnyway = false;
+  /** The sheet's own save comes here: kept at once (the widgets do not wait), sent a little later. */
+  private readonly store: SheetStore = { save: (data) => { this.persist(data); return Promise.resolve(); } };
+  private readonly onHide = () => { if (document.visibilityState === 'hidden') { this.char.flush(); this.send(); } };
 
   constructor(
     ar: ActivatedRoute,
@@ -112,7 +120,9 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (!this.enabled) return;
     this.subs.push(this.char.saveState.subscribe(() => this.refreshFields()));
-    this.subs.push(this.char.changed.subscribe(() => this.refreshFields()));
+    // a change on the sheet: not saved yet, and the chip says so at once
+    this.subs.push(this.char.changed.subscribe(() => { if (this.data && this.writable) this.saveState = 'saving'; this.refreshFields(); }));
+    document.addEventListener('visibilitychange', this.onHide);
     this.load();
     this.gmc.adventure(this.advId).then((rec) => (this.advTitle = rec.title || ''), () => { /* the page says "the adventure" */ });
   }
@@ -189,29 +199,50 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Saves the sheet as it is now (read at once: this page may be gone when its turn comes), after
-   * any save already on its way: one at a time, and only the latest of those waiting is sent.
+   * Keeps the sheet as it is now (read at once: this page may be gone when its turn comes) to be
+   * saved a few seconds after the last change. Every save is one checked edit of the adventure,
+   * whose history keeps the sheet it replaced: so not one per keystroke. Leaving the page, hiding
+   * the tab and "Try again" send what is waiting at once.
    */
-  private persist(data: any = this.char.getData()): Promise<void> {
-    if (!this.data || !this.writable || !data) return Promise.resolve();
-    if (this.removing) { this.skipped = true; return Promise.resolve(); }
-    const body = this.body(data);
-    const mine = ++this.asked;
-    const run = this.queue.then(async () => {
-      if (mine !== this.asked) return; // a later save carries this one's changes too
+  private persist(data: any = this.char.getData()): void {
+    if (!this.data || !this.writable || !data) return;
+    if (this.removing) { this.skipped = true; return; }
+    this.waiting = this.body(data);
+    this.saveState = 'saving';
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.send(), SAVE_DELAY_MS);
+  }
+
+  /** Sends what is waiting, after any save already on its way (one at a time). Never rejects: the page says what failed. */
+  private send(): Promise<void> {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    const body = this.waiting;
+    this.waiting = null;
+    if (!body) return this.queue;
+    this.queue = this.queue.then(async () => {
       this.saveState = 'saving';
       try {
         await this.gmc.putNodeSheet(this.advId, this.nodeId, body);
-        this.saveState = 'saved';
         this.problem = '';
+        this.leaveAnyway = false;
+        if (!this.waiting) this.saveState = 'saved';
       } catch (e) {
         this.saveState = 'error';
         this.problem = this.why(e);
-        throw e;
       }
     });
-    this.queue = run.catch(() => undefined);
-    return run;
+    return this.queue;
+  }
+
+  /** Before the page goes (the router asks): what is waiting is saved first, so the workshop shows it. */
+  async leave(): Promise<boolean> {
+    if (!this.data || !this.writable || this.char.store !== this.store) return true;
+    this.char.flush();
+    await this.send();
+    // a save that failed: once, the page stays and says so; leaving again goes without it
+    if (this.saveState === 'error' && !this.leaveAnyway) { this.leaveAnyway = true; return false; }
+    return true;
   }
 
   /** A refused or failed save, in words: gm-central's own where it has some. */
@@ -222,8 +253,8 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
     return problem(e);
   }
 
-  /** "Try again": the same sheet, saved again. */
-  retry() { this.persist().catch(() => { /* said on the page */ }); }
+  /** "Try again": the sheet as it is now, saved at once. */
+  retry() { this.persist(); this.send(); }
 
   get saveLabel(): string {
     if (!this.writable) return this.i18n.t('sheet.readOnly');
@@ -234,7 +265,7 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
   setVisibility(v: SheetVisibility) {
     if (!this.writable || v === this.visibility) return;
     this.visibility = v;
-    this.retry();
+    this.persist();
   }
 
   isPublic(key: string) { return this.publicKeys.includes(key); }
@@ -243,7 +274,7 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
     if (!this.writable) return;
     // in the order the card shows them; a field the sheet no longer has is dropped
     this.publicKeys = cleanPublic(this.fields.map((f) => f.key).filter((k) => (k === key ? on : this.publicKeys.includes(k))));
-    this.retry();
+    this.persist();
   }
 
   // --------------------------------------------------------------- the two starts, and Remove
@@ -312,7 +343,10 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
     this.removeError = '';
     this.skipped = false;
     try {
-      // what is on its way goes first; nothing is saved while the sheet is being removed
+      // what is on its way goes first; what was waiting goes with the sheet; nothing is saved meanwhile
+      clearTimeout(this.saveTimer);
+      this.skipped = !!this.waiting;
+      this.waiting = null;
       await this.queue;
       await this.gmc.removeNodeSheet(this.advId, this.nodeId);
       this.char.discard();
@@ -336,9 +370,11 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.forEach((s) => s.unsubscribe());
+    document.removeEventListener('visibilitychange', this.onHide);
     this.host.compendium = this.host.read = this.host.structureChanged = this.host.liveAdd = undefined;
     if (this.char.store === this.store) {
       this.char.flush();
+      this.send();
       this.char.store = undefined;
       this.char.readOnly = false;
     }

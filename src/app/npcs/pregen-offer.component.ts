@@ -82,13 +82,15 @@ export class PregenOfferComponent implements OnChanges {
   busy = '';
   private nodes: SheetNode[] = [];
   private offers: any[] = [];
+  /** Who took an offer, by its ref, where the party's seats do not say (found on the copy itself: its `derivedFrom`). */
+  private takers = new Map<string, string>();
 
   constructor(private aotm: AotmService, private gmc: GmCentralService, private systems: SystemsService, private dialog: MatDialog, private i18n: I18nService) {}
 
   get partyId(): string { return String(this.party?.id || ''); }
   /** Shown to the master when an adventure is attached, or while something is still offered. */
   get visible(): boolean { return !!this.party?.is_master && (!!this.adventure || this.items.length > 0); }
-  who(i: Item): string { return takenBy(i.offer || {}, this.party); }
+  who(i: Item): string { return takenBy(i.offer || {}, this.party) || this.takers.get(i.offer?.ref) || ''; }
 
   /** The party changed (someone was accepted, removed): who took what may have changed too. */
   ngOnChanges() {
@@ -114,6 +116,25 @@ export class PregenOfferComponent implements OnChanges {
     }
     this.loaded = true;
     this.build();
+    this.findTakers();
+  }
+
+  /**
+   * Who took each taken offer: the seat (or the request) whose character is a copy of it. A copy
+   * keeps the offer's name and says where it comes from (`derivedFrom`); the master may read the
+   * characters at their table.
+   */
+  private async findTakers() {
+    const held: any[] = [...(this.party?.seats || []), ...(this.party?.requests || [])];
+    for (const o of this.offers.filter((x) => x.taken && !takenBy(x, this.party) && !this.takers.has(x.ref))) {
+      const named = held.filter((h) => h.name === o.name);
+      for (const h of named.length ? named : held) {
+        try {
+          const sheet: any = await firstValueFrom(this.aotm.getCharacters(h.character));
+          if (sheet?.derivedFrom === o.ref) { this.takers.set(o.ref, h.player_name || ''); break; }
+        } catch { /* not readable: "taken", without a name */ }
+      }
+    }
   }
 
   /** The adventure's ready-made characters with their offers, then the offers no node of it answers to. */

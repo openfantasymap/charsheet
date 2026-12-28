@@ -41,7 +41,11 @@
 .npc-track .live-stepper button:disabled, .npc-track .live-stepper input:disabled { opacity: .5; cursor: not-allowed; }
 .npc-max { font-size: 14px; color: var(--live-muted); }
 .npc-flags { margin-top: 8px; }
-.npc-flags summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--live-muted); padding: 6px 0; }
+.npc-flags summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--live-accent); min-height: 36px; display: inline-flex; align-items: center; gap: 2px; list-style: none; }
+.npc-flags summary::-webkit-details-marker { display: none; }
+.npc-flags summary .mat-icon { font-size: 20px; width: 20px; height: 20px; transition: transform .15s; }
+.npc-flags[open] summary .mat-icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .npc-flags summary .mat-icon { transition: none; } }
 .npc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .npc-chips .live-target { min-height: 36px; }
 .npc-chips .live-target:disabled { opacity: .5; cursor: not-allowed; }

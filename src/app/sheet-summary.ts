@@ -169,12 +169,14 @@ export function handoutOf(card: Card): { title: string; public: { text: string; 
   return { title: card.title, public: { text: card.text || card.title, ...(card.media ? { media: card.media } : {}) } };
 }
 
-/** A summary as the adventure's viewer shows it beside a node (adventure-graph EDITOR.md, `sheets`). */
-export function viewerSummary(s: SheetSummary): any {
+/**
+ * A summary as the adventure's viewer shows it beside a node (adventure-graph EDITOR.md, `sheets`):
+ * text only (no portrait); `template` is the sheet's name in words ("D&D 5e", "Essential sheet").
+ */
+export function viewerSummary(s: SheetSummary, templateTitle?: string): any {
   return {
     ...(s.name ? { name: s.name } : {}),
-    ...(s.template ? { template: s.template } : {}),
-    ...(isHttpUrl(s.portrait) ? { portrait: s.portrait.trim() } : {}),
+    ...(templateTitle || s.template ? { template: templateTitle || s.template } : {}),
     ...(s.tracks.length ? { tracks: s.tracks.map((t) => ({ label: t.label, value: t.value, ...(t.max === null ? {} : { max: t.max }) })) } : {}),
     ...(s.stats.length ? { stats: s.stats.map((x) => ({ label: x.label, value: x.value })) } : {}),
     ...(s.note ? { note: s.note } : {}),
@@ -192,13 +194,13 @@ export function templatesIn(doc: any): string[] {
 }
 
 /** The viewer's `summaries`: one per npc or pregen node of the document that carries a sheet. */
-export function summariesOf(doc: any, bookOf: (template: string) => BookLike | null | undefined = () => null): Record<string, any> {
+export function summariesOf(doc: any, bookOf: (template: string) => BookLike | null | undefined = () => null, titleOf: (template: string) => string | undefined = () => undefined): Record<string, any> {
   const out: Record<string, any> = {};
   for (const n of doc?.nodes || []) {
     const sh = n?.sheet;
     if (!n?.id || !sh || typeof sh !== 'object' || !sh.data || typeof sh.data !== 'object') continue;
     const tpl = typeof sh.template === 'string' ? sh.template : '';
-    out[String(n.id)] = viewerSummary(summarize(sh.data, tpl, tpl === ESSENTIAL ? null : bookOf(tpl)));
+    out[String(n.id)] = viewerSummary(summarize(sh.data, tpl, tpl === ESSENTIAL ? null : bookOf(tpl)), titleOf(tpl));
   }
   return out;
 }
