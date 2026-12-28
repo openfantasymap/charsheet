@@ -142,6 +142,47 @@ list is the `inventory` slot. Party creation offers every gm-central ruleset ("T
 characters use the essential sheet"). Tabula's party ruleset is AOTM's slug made a slug (`tabulaRuleset`:
 `gmc:savage-worlds` → `gmc-savage-worlds`, `cyberpunk_red` → `cyberpunk-red`). Specs: `src/app/essential.spec.ts`.
 
+## NPC and ready-made character sheets
+
+Prep lives in the adventure; play does not. An `npc` or `pregen` node of the graph may carry a sheet
+(`sheet: {template, ruleset?, visibility, public, data}`, ofm-adventure/1 revision 1.3): the raw AOTM character JSON of the
+adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essential`). At a table the master works on
+**copies** held for the party; the adventure's own sheet is never written by play.
+
+- **In the workshop.** The viewer's "Give them a sheet" / "Open the sheet" (`sheet-open`) opens the sheet as a page of
+  its own, `/adventures/:id/sheets/:node` (`npcs/prep-sheet.component.ts`), never in the iframe; Back returns to the
+  workshop with `?node=`, which selects that node again. The page offers two starts (a blank sheet; "Start from a
+  compendium entry": a monster or a character of the template's ruleset gives its name, its kind and its summary, and its
+  reference is kept as `data.compendium`, never its text), then shows the same sheet the archive shows
+  (`char-view/sheet-stage.component.ts`, shared with the character's page), saved to gm-central a moment after each
+  change (`PUT /adventures/{id}/nodes/{node}/sheet`; `CharacterService.store` is where a sheet that is not an archive
+  character is saved). A refused or failed save is said in words with "Try again"; the sheet stays on the page. Around
+  the sheet: "Add from the compendium", "Who can see this sheet" (the GM, or the players too; an NPC starts as the GM's, a
+  ready-made character as the players'), "On a card you show the players" (the `public` list: the portrait, each track,
+  each stat) and "Remove the sheet". The workshop sends the viewer each sheet's summary (`sheets`) after `load` and
+  after every change.
+- **The summary** (`src/app/sheet-summary.ts`, pure): the name, the portrait, a few tracks and stats and the conditions
+  of a raw sheet, each under its live-table slot id (`tracks.hp`, `values.ac`, `conditions.prone`; `portrait`). The
+  essential sheet gives them directly, a dedicated sheet through its slot table (`SlotBook`). The viewer's summaries, the
+  roster's rows, the join page's preview and the card are all made from it; `cardFor` holds only the public fields of a
+  GM-only sheet (the name alone when none is marked), the whole summary of a sheet the players may see, and the
+  portrait only as an http(s) address.
+- **At the table** (`npcs/npc-roster.component.ts`, on the master's live view): the attached adventure's NPCs that have a
+  sheet (`GET /adventures/{id}/sheets`, "In the current scene" from the graph's active scene), each with **Bring in**:
+  the node's sheet is read from gm-central and copied into an instance (`POST /api/parties/{pid}/npcs`; the API numbers
+  several of one node, "Goblin 1", "Goblin 2"). The roster (`GET /api/parties/{pid}/npcs`) shows each instance's tracks
+  with − / + and a number, and its conditions, saved on the instance (`PUT /api/characters/{cid}`); "Open the sheet" is
+  the ordinary sheet page, editable by the master; "Show the players a card" previews the card and sends it as a public
+  handout (`handout.send`, to the table); Remove. Only the master's pages ask for the roster: nothing of an NPC is in what
+  a player's page loads. The roster works on the old channel too; only the card needs the live table.
+- **Ready-made characters** (`npcs/pregen-offer.component.ts` on the party hub; the join page): the master offers the
+  adventure's `pregen` nodes that have a sheet the players may see (`POST`/`DELETE /api/parties/{pid}/pregens…`); the
+  join page lists `party.adventure_pregens` under "Choose a ready-made character" with a short summary, and "Play {name}"
+  claims one (`…/claim`): the player gets a copy of their own and joins with it.
+- `data.game` is the template's slug for a dedicated sheet; for the essential sheet the sheet's ruleset, else the party's
+  game when the party plays on the essential sheet, else `essential` (`gameFor`). Strings: `npcs/npc-strings.ts` (EN, IT).
+  Specs: `src/app/sheet-summary.spec.ts`, and the bridge's and the client's part in `workshop.spec.ts`.
+
 ## Words (glossary, EN · IT)
 
 The app pairs each theme word with a plain one, the same everywhere (menus, titles, messages):
@@ -230,7 +271,8 @@ it, so the signed-out landing page can be seen too.
 `sh scripts/test-logic.sh` (e.g. inside `node:22` with the repo mounted): the specs of
 `field-path`, `sheet-paths`, `roll-eval`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
 the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
-gm-central client, the viewer bridge, zip, imports, strings), and the slot generator's tests
+gm-central client, the viewer bridge, zip, imports, strings), the sheet summaries
+(`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), and the slot generator's tests
 (`scripts/gen-slots.test.mjs`).
 
 ---
