@@ -37,7 +37,7 @@ export const ADV_RULESETS_EN: Record<string, string> = {
   'ar.multiOn': 'More than one ruleset: the workshop offers every book you own.',
   'ar.chipEvery': '+ every other ruleset',
   'ar.chipEveryTitle': '“More than one ruleset” is on: books and rules of every ruleset are offered',
-  'ar.multiOff': 'One ruleset: the workshop offers its books first.',
+  'ar.multiOff': 'Back to this adventure’s rulesets: their books are offered; the others are one tick away.',
   // books offered
   'ar.showAll': 'Show books from every ruleset',
   'ar.listFor': 'These are the books for {rulesets}.',
@@ -125,7 +125,7 @@ export const ADV_RULESETS_IT: Record<string, string> = {
   'ar.multiOn': 'Più regolamenti: il laboratorio propone tutti i libri che possiedi.',
   'ar.chipEvery': '+ ogni altro regolamento',
   'ar.chipEveryTitle': '“Più regolamenti” è attivo: vengono proposti libri e regole di ogni regolamento',
-  'ar.multiOff': 'Un regolamento: il laboratorio propone per primi i suoi libri.',
+  'ar.multiOff': 'Di nuovo i regolamenti di questa avventura: vengono proposti i loro libri; gli altri sono a una spunta di distanza.',
   'ar.showAll': 'Mostra i libri di ogni regolamento',
   'ar.listFor': 'Questi sono i libri per {rulesets}.',
   'ar.listForCompat': 'Questi sono i libri per {rulesets}, e quelli compatibili ({compatible}).',

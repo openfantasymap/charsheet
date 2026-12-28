@@ -59,7 +59,7 @@ describe('adventures and rulesets', () => {
     expect(bookMark({ ruleset: 'dnd-5e-2014', compatible: true })).toBe('compatible');
     expect(bookMark({ unassigned: true })).toBe('unassigned');
     expect(bookMark({ ruleset: 'blades', otherRuleset: true })).toBe('other');
-    expect(bookMark({})).toBe('');
+    expect(bookMark({})).toBe('unassigned');   // also when nothing is narrowed (more than one ruleset)
   });
 
   it('finds the sources that are books from another ruleset', () => {

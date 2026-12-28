@@ -58,12 +58,14 @@ export function searchScope(rec: Ruled | null | undefined, and: string, every = 
 }
 
 export type BookMark = 'own' | 'compatible' | 'unassigned' | 'other' | '';
-/** How a book offered for an adventure relates to its rulesets (gm-central's marks). */
+/**
+ * How a book offered for an adventure relates to its rulesets (gm-central's marks). A book with no
+ * ruleset is "not assigned" whether or not the list is narrowed, so it never stands unexplained.
+ */
 export function bookMark(b: { otherRuleset?: boolean | null; compatible?: boolean | null; unassigned?: boolean | null; ruleset?: string | null }): BookMark {
   if (b.otherRuleset) return 'other';
   if (b.compatible) return 'compatible';
-  if (b.unassigned) return 'unassigned';
-  return b.ruleset ? 'own' : '';
+  return b.unassigned || !b.ruleset ? 'unassigned' : 'own';
 }
 
 /** The adventure's sources that are books from another ruleset (the checks' info note). */
