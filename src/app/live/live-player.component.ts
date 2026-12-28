@@ -17,6 +17,7 @@ import { listenOffer } from './scribe';
 import { ScribeListenComponent } from './scribe-listen.component';
 import { TavernNotebookComponent } from './tavern-notebook.component';
 import { isCredits, isTavernEntry, tavernMarks } from './tavern';
+import { isHttpUrl } from '../sheet-summary';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -27,6 +28,8 @@ interface Card extends Line {
   answered?: any;
   sealed?: boolean;
   opened?: string;
+  /** A public handout's picture (an http(s) address). */
+  media?: string;
   why?: string;
 }
 
@@ -261,6 +264,8 @@ export class LivePlayerComponent implements OnDestroy {
         c.kind = 'handout';
         c.sealed = !!e.body.sealed;
         c.opened = e.body.public?.text || this.opened.get(e.id);
+        // a picture the master sends with a public handout (an NPC's portrait): an http(s) address only
+        if (isHttpUrl(e.body.public?.media)) c.media = e.body.public.media.trim();
         if (c.sealed && !this.opened.has(e.id)) this.openSealed(e);
       } else if (e.type === 'accept' || e.type === 'reject') {
         c.kind = 'decision';

@@ -28,6 +28,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { ScribePanelComponent } from '../live/scribe-panel.component';
 import { TavernPanelComponent } from '../live/tavern-panel.component';
 import { AdventureLinkComponent } from '../workshop/adventure-link.component';
+import { NpcRosterComponent } from '../npcs/npc-roster.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 import '../honours/strings';
 
@@ -61,7 +62,8 @@ function loadGridStyles() {
  * The master's view of a party: who sits at the table and their sheets' slots (stress, coin,
  * hit points...), an action bar to change them, ask rolls, give and take items, send handouts
  * and messages, the players' requests to accept or refuse, and the session's timeline with each
- * message's state per player (sent, seen, applied, refused, disputed).
+ * message's state per player (sent, seen, applied, refused, disputed). Below the grid, the NPCs
+ * of the attached adventure brought to this table (`<app-npc-roster>`: copies, the master's alone).
  *
  * On a Tabula table (a party log on a Lilienstern server) everything is kept and signed in; on
  * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
@@ -69,7 +71,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, NpcRosterComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
@@ -79,6 +81,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   party: any;
   /** The party's adventure on gm-central (the workshop's link). */
   @ViewChild('advLink') advLink?: AdventureLinkComponent;
+  /** The NPCs brought to this table (the master's roster). */
+  @ViewChild(NpcRosterComponent) npcs?: NpcRosterComponent;
   book?: SlotBook;
   link?: TableLinkInfo;
   live?: LiveTable;
@@ -288,6 +292,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (seat?.character?.id && (e.type === 'receipt' || e.type === 'event.raise')) this.reload(seat.character.id);
     if (e.type === 'party.sync') this.syncSeats();
     if (e.type === 'adventure.attach') this.advLink?.refresh();
+    // the table moved to another scene: the NPCs offered are that scene's
+    if (e.type === 'adventure.mark') this.npcs?.refreshScenes();
     this.rebuildTimeline();
   }
 

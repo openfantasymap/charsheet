@@ -197,6 +197,10 @@
         (gridReady)="onGridReady($event)"></ag-grid-angular>
     </section>
 
+    <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
+    <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
+      [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'"></app-npc-roster>
+
     <section class="live-timeline" [attr.aria-label]="'master.sessionLabel' | t">
       <h2>{{ 'master.session' | t }}</h2>
       <p class="live-hint" *ngIf="tabula && !visibleLines.length">{{ 'master.nothingYet' | t }}</p>

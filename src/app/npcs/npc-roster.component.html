@@ -1,0 +1,73 @@
+<section class="npc-section" *ngIf="visible" aria-labelledby="npc-h" data-npc-section>
+  <h2 id="npc-h">{{ 'npc.title' | t }}</h2>
+  <p class="live-hint">{{ 'npc.lede' | t }}</p>
+  <p class="live-hint npc-note" *ngIf="note" role="status" data-npc-note>{{ note }}</p>
+
+  <!-- From the adventure: the NPCs that have a sheet, to bring in. -->
+  <div class="npc-box" *ngIf="gmcOn" data-npc-from>
+    <h3 id="npc-from-h">{{ (adventure ? 'npc.fromAdventure' : 'npc.fromNone') | t: { title: adventure?.title } }}</h3>
+    <p class="live-hint" *ngIf="!adventure">{{ 'npc.attachFirst' | t }}</p>
+    <ng-container *ngIf="adventure as a">
+      <p class="live-hint live-problem" *ngIf="advError" role="alert">{{ advError }}
+        <button mat-button type="button" (click)="loadAdventure()">{{ 'action.retry' | t }}</button></p>
+      <label class="live-check" *ngIf="scenes.length && nodes.length">
+        <input type="checkbox" [(ngModel)]="onlyScene" name="npcScene" data-npc-scene-filter> {{ 'npc.inScene' | t: { scene: sceneNames } }}</label>
+      <ul class="npc-list" aria-labelledby="npc-from-h" *ngIf="shown.length">
+        <li *ngFor="let n of shown; trackBy: trackNode" [attr.data-npc-available]="n.id">
+          <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small></span>
+          <button mat-stroked-button type="button" (click)="bring(n)" [disabled]="!!bringing" [attr.data-npc-bring]="n.id"
+            [attr.aria-label]="'npc.bringNamed' | t: { name: n.name }"><mat-icon>login</mat-icon> {{ (bringing === n.id ? 'npc.bringing' : 'npc.bring') | t }}</button>
+        </li>
+      </ul>
+      <p class="live-hint" *ngIf="nodes.length && !shown.length" data-npc-none-here>{{ 'npc.noneInScene' | t }}
+        <button mat-button type="button" (click)="onlyScene = false">{{ 'npc.showAll' | t }}</button></p>
+      <p class="live-hint" *ngIf="!nodes.length && !advError" data-npc-none>{{ (npcCount ? 'npc.noneWithSheet' : 'npc.noneAtAll') | t }}
+        <a [routerLink]="['/adventures', a.id]" [queryParams]="{ party: partyId }">{{ 'live.openWorkshop' | t }}</a></p>
+    </ng-container>
+  </div>
+
+  <!-- At this table: the instances, with their tracks and conditions. -->
+  <div class="npc-box" data-npc-roster>
+    <h3 id="npc-here-h">{{ 'npc.atTable' | t }}</h3>
+    <p class="live-hint" data-npc-copies>{{ 'npc.copies' | t }}</p>
+    <p class="live-hint live-problem" *ngIf="rosterError" role="alert">{{ rosterError }}
+      <button mat-button type="button" (click)="loadRoster()">{{ 'action.retry' | t }}</button></p>
+    <p class="live-hint" *ngIf="!loaded" role="status">{{ 'state.loading' | t }}</p>
+    <p class="live-hint" *ngIf="loaded && !rows.length && !rosterError" data-npc-empty>{{ 'npc.nobody' | t }}</p>
+    <ul class="npc-rows" aria-labelledby="npc-here-h" *ngIf="rows.length">
+      <li class="npc-row" *ngFor="let r of rows; trackBy: trackRow" [attr.data-npc-instance]="r.id" [attr.data-npc-name]="r.name">
+        <div class="npc-row-top">
+          <b class="npc-name">{{ r.name }}</b>
+          <span class="npc-state" role="status" *ngIf="r.saving || r.unsaved" [class.bad]="r.unsaved && !r.saving" data-npc-state>{{ (r.saving ? 'sheet.saving' : 'sheet.notSaved') | t }}</span>
+        </div>
+        <div class="npc-tracks" *ngIf="r.summary?.tracks?.length">
+          <div class="npc-track" *ngFor="let t of r.summary!.tracks" [attr.data-npc-track]="t.id">
+            <span class="npc-track-label">{{ t.label }}</span>
+            <span class="live-stepper">
+              <button type="button" (click)="adjust(r, t, -1)" [disabled]="!canWrite(r, t.id)" [attr.aria-label]="'npc.less' | t: { name: t.label }" data-npc-minus>−</button>
+              <input #num type="number" inputmode="numeric" [value]="t.value" (change)="setTrack(r, t, num.value, num)" [disabled]="!canWrite(r, t.id)" [attr.aria-label]="r.name + ' · ' + t.label" data-npc-value>
+              <button type="button" (click)="adjust(r, t, 1)" [disabled]="!canWrite(r, t.id)" [attr.aria-label]="'npc.more' | t: { name: t.label }" data-npc-plus>+</button>
+            </span>
+            <span class="npc-max" *ngIf="t.max !== null">{{ 'npc.of' | t: { n: t.max } }}</span>
+          </div>
+        </div>
+        <p class="live-hint" *ngIf="r.sheet && !r.summary?.tracks?.length">{{ 'npc.noTracks' | t }}</p>
+        <p class="live-hint" *ngIf="fixed(r)">{{ 'npc.fixed' | t }}</p>
+        <details class="npc-flags" *ngIf="r.flags.length" [open]="onCount(r) > 0">
+          <summary>{{ 'npc.flags' | t: { n: onCount(r) } }}</summary>
+          <div class="npc-chips">
+            <button type="button" class="live-target" *ngFor="let f of r.flags" [class.active]="f.on" [attr.aria-pressed]="f.on" [disabled]="!f.writable" (click)="toggle(r, f)" [attr.data-npc-flag]="f.slot.id">{{ f.slot.label }}</button>
+          </div>
+        </details>
+        <p class="live-hint live-problem" *ngIf="r.error" role="alert" data-npc-problem>{{ r.error }}
+          <button mat-button type="button" *ngIf="r.unsaved" (click)="save(r)" [disabled]="r.saving">{{ 'action.retry' | t }}</button></p>
+        <div class="npc-actions">
+          <a mat-button [routerLink]="['/parties', partyId, r.id]" data-npc-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</a>
+          <button mat-button type="button" (click)="card(r)" [disabled]="!live || !r.sheet" [attr.aria-describedby]="cardOff ? 'npc-card-off' : null" data-npc-card><mat-icon>style</mat-icon> {{ 'npc.card' | t }}</button>
+          <button mat-button type="button" class="danger-btn" (click)="remove(r)" data-npc-remove>{{ 'npc.remove' | t }}</button>
+        </div>
+      </li>
+    </ul>
+    <p class="live-hint" id="npc-card-off" *ngIf="rows.length && cardOff" data-npc-card-off>{{ cardOff }}</p>
+  </div>
+</section>

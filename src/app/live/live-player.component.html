@@ -64,6 +64,7 @@
       </div>
       <div class="live-why" *ngIf="c.detail && c.kind !== 'handout'">{{ c.detail }}</div>
       <div class="live-why" *ngIf="c.why">{{ 'live.couldNotTake' | t: { why: c.why } }}</div>
+      <img class="live-media" *ngIf="c.kind === 'handout' && c.media" [src]="c.media" alt="" loading="lazy" data-handout-media>
       <div class="live-sealed" *ngIf="c.kind === 'handout' && c.opened">{{ c.opened }}</div>
       <div class="live-why" *ngIf="c.kind === 'roll' && c.answered">{{ 'live.youRolled' | t: { what: resultOf(c) } }}</div>
 
