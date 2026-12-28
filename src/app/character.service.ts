@@ -1,6 +1,6 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, tap } from 'rxjs';
+import { from, Observable, tap } from 'rxjs';
 import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
@@ -8,6 +8,13 @@ import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
 import { derivedValues, derivedWins } from './derive';
 
 const SAVE_DELAY_MS = 1000;
+
+/**
+ * Where the open sheet is saved when it is not one of the archive's characters: an NPC's or a
+ * ready-made character's sheet kept in an adventure (the page that opened it saves it to
+ * gm-central). The page says what a failed save was; the sheet stays as it is on the page.
+ */
+export interface SheetStore { save(data: any): Promise<unknown> | Observable<unknown> }
 
 /**
  * Holds the character currently open in a sheet and persists edits:
@@ -37,6 +44,8 @@ export class CharacterService {
   guard?: (field: string, value: any, old: any) => boolean;
   /** Someone else's sheet (e.g. the master reading a player's): nothing is changed or saved. */
   readOnly = false;
+  /** Set by a page whose sheet is not an archive character: saves go there (no `aotm` id is needed), never to the API. */
+  store?: SheetStore;
 
   constructor(
     private aotm: AotmService,
@@ -122,28 +131,43 @@ export class CharacterService {
     this.derivedCache = undefined;
     this.dirty = true;
     return new Promise((resolve) => {
-      if (!this.data?.aotm) { resolve(); return; }
+      if (!this.store && !this.data?.aotm) { resolve(); return; }
       this.dirty = false;
       this.saveState.emit('saving');
-      this.aotm.saveCharacter(this.data.aotm, this.data).subscribe({
+      this.saving().subscribe({
         next: () => { this.saveState.emit('saved'); resolve(); },
         error: () => { this.dirty = true; this.saveState.emit('error'); resolve(); },
       });
     });
   }
 
+  /** The save of the sheet as it is now: to the page's store when it set one, else to the API. */
+  private saving(): Observable<unknown> {
+    return this.store ? from(this.store.save(this.data)) : this.aotm.saveCharacter(this.data.aotm, this.data);
+  }
+
+  /** Forgets the open sheet and any change not saved yet (the sheet was removed). */
+  discard() {
+    clearTimeout(this.saveTimer);
+    this.dirty = false;
+    this.data = undefined;
+    this.derivedCache = undefined;
+  }
+
   /** Saves pending changes immediately (call before leaving a sheet). */
   flush() {
     clearTimeout(this.saveTimer);
-    if (!this.dirty || !this.data?.aotm || this.readOnly) return;
+    if (!this.dirty || (!this.store && !this.data?.aotm) || this.readOnly) return;
     this.dirty = false;
     this.saveState.emit('saving');
-    this.aotm.saveCharacter(this.data.aotm, this.data).subscribe({
+    const own = !!this.store;
+    this.saving().subscribe({
       next: () => this.saveState.emit('saved'),
       error: (e) => {
         this.dirty = true;
         this.saveState.emit('error');
-        this.sb.open(t(e?.status === 403 ? 'sheet.onlyYours' : e?.status === 0 ? 'sheet.saveOffline' : 'sheet.saveFailed'), t('action.ok'), { duration: 5000 });
+        // a page with its own store says what happened itself, in its own words
+        if (!own) this.sb.open(t(e?.status === 403 ? 'sheet.onlyYours' : e?.status === 0 ? 'sheet.saveOffline' : 'sheet.saveFailed'), t('action.ok'), { duration: 5000 });
       },
     });
   }

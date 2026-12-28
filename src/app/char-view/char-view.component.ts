@@ -1,20 +1,15 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Inject, Injector, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
-import { forkJoin, of, Subject, take, takeUntil } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { CharacterService } from '../character.service';
 import { DiceTowerService } from '../dice-tower.service';
-import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { AotmService } from '../aotm.service';
-import { isAppShell, scopeCss } from '../sheet-style';
-import { registerSheetElements } from '../sheet-elements';
 import { LivePlayerComponent } from '../live/live-player.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { CharacterActionsService } from '../character-actions.service';
@@ -22,12 +17,11 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemsService } from '../systems.service';
-import { SHEET_THEMES, SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeService } from '../theme.service';
-import { NightLens } from '../sheet-night';
+import { SHEET_THEMES, ThemeService } from '../theme.service';
 import { SheetCompendiumComponent, LiveAsk } from '../compendium/sheet-compendium.component';
 import { liveItemId } from '../compendium/compendium';
 import { EssentialHost } from '../essential/essential-sheet.component';
-import { ESSENTIAL } from '../essential';
+import { SheetStageComponent } from './sheet-stage.component';
 import '../essential/essential-strings';
 
 const PING_MS = 5000;
@@ -36,63 +30,52 @@ const PING_MS = 5000;
 /**
  * A character's sheet in its system's own skin, inside the app's file-folder frame: name,
  * system, party, save state, a ⋮ menu (export, duplicate, open party) and Back. Read-only when
- * you can't edit it; a readable list of its data when its system has no sheet yet.
+ * you can't edit it; a readable list of its data when its system has no sheet yet. The sheet
+ * itself (template, skin, dark pass, readable list) is `<app-sheet-stage>`.
+ *
+ * In a party, the master also opens here the NPCs they brought to the table (copies of the
+ * adventure's prep sheets, held for the party): theirs to edit, and never a seat.
  */
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent],
   templateUrl: './char-view.component.html',
 })
-export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class CharViewComponent implements OnInit, OnDestroy {
   charId?: string | null;
   partyId?: string | null;
   party: any;
-  content?: SafeHtml;
   charData: any;
   systemName = '';
   messages: any[] = [];
   saveState?: string;
   error = '';
   errorIcon = 'report';
-  /** No sheet for this system yet: the readable view of its slots instead. */
-  missing = false;
-  readable: { group: string; rows: { label: string; value: string }[] }[] = [];
   editable = false;
-  /** The system's dark sheet: hand-tuned in its sheet.css, the generic pass, or paper only. */
-  darkMode: SheetDarkMode = 'off';
+  /** An NPC the master brought to this table (a copy held for the party, not a seat). */
+  npc = false;
   readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
   @ViewChild(LivePlayerComponent) livePlayer?: LivePlayerComponent;
   @ViewChild(SheetCompendiumComponent) cmp?: SheetCompendiumComponent;
+  /** The sheet itself: its template, its skin, the readable list of a system without one. */
+  @ViewChild(SheetStageComponent) stage?: SheetStageComponent;
   /** The character uses the essential sheet (its ruleset has no sheet of its own). */
   essential = false;
-  @ViewChild('sheet') sheetEl?: ElementRef<HTMLElement>;
-  @ViewChild('lens') lensEl?: ElementRef<HTMLElement>;
-  /** The generic dark pass's lens (sheet-night.ts), while the sheet takes it. */
-  private lens?: NightLens;
-  private lensFor?: HTMLElement;
-  /** Whether this browser draws the lens (else the stylesheet's filter fallback). */
-  private readonly lensSupported = NightLens.supported();
   private liveStarted = false;
   /** The system's rules.json (the compendium's lists come from it). */
   rules: any;
 
-  private styleElement?: HTMLStyleElement;
-  private scriptElement?: HTMLScriptElement;
   private pinger?: ReturnType<typeof setInterval>;
   private legacy = false;
   private destroy$ = new Subject<void>();
 
   constructor(
     ar: ActivatedRoute,
-    private h: HttpClient,
-    private d: DomSanitizer,
     private char: CharacterService,
-    private renderer: Renderer2,
     private dt: DiceTowerService,
-    private gr: GamerulesService,
     private conn: ConnectionService,
     private liveSvc: LiveService,
     private aotm: AotmService,
@@ -103,10 +86,7 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     private cd: ChangeDetectorRef,
     public theme: ThemeService,
     private host: EssentialHost,
-    injector: Injector,
-    @Inject(DOCUMENT) private document: Document,
   ) {
-    registerSheetElements(injector);
     this.charId = ar.snapshot.paramMap.get('character');
     this.partyId = ar.snapshot.paramMap.get('party');
   }
@@ -127,37 +107,39 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
       data: this.char.getCharacter(charId),
       mine: this.aotm.getCharacters().pipe(catchError(() => of([]))),
       party: this.partyId ? this.aotm.getParty(this.partyId).pipe(catchError(() => of(null))) : of(null),
-    }).subscribe({
-      next: ({ data, mine, party }) => {
-        this.charData = data;
+    }).pipe(
+      // The party's master, on a sheet that is neither theirs nor a seat's: one of the NPCs they
+      // brought to this table? (Only the master asks for the roster: a player's page never does.)
+      switchMap((r) => {
+        const mine = (r.mine as any[]).some((c) => c.id === charId);
+        const seated = [...(r.party?.players || []), ...(r.party?.my_seats || [])].includes(charId);
+        if (!this.partyId || !r.party?.is_master || mine || seated) return of({ ...r, npc: false });
+        return this.aotm.getNpcs(this.partyId).pipe(catchError(() => of([])), map((npcs) => ({ ...r, npc: (npcs || []).some((n: any) => n.id === charId) })));
+      }),
+    ).subscribe({
+      next: ({ data, mine, party, npc }) => {
         this.party = party;
-        // Yours, or a pregen you sit with: editable. Anything else (the master looking): read only.
-        this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId);
+        this.npc = npc;
+        // Yours, a pregen you sit with, or (the master) an NPC of this table: editable. Anything else (the master looking): read only.
+        this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId) || npc;
         this.char.readOnly = !this.editable;
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
-        this.systems.essential(data.game, data).then((essential) => {
-          this.essential = essential;
-          this.hostUp();
-          this.gr.loaded.pipe(take(1)).subscribe((rules) => {
-            this.rules = rules;
-            this.char.useRules(rules);
-            this.darkMode = sheetDarkMode(rules);
-            // A tuned palette lives in the sheet's @scope'd CSS: without @scope, the generic pass.
-            if (this.darkMode === 'tuned' && !('CSSScopeRule' in window)) this.darkMode = 'auto';
-            // A page that binds no character data (sheetBound: false) is no sheet: show the data instead.
-            if (rules?.sheetBound === false && !essential) this.noSheet();
-            else this.loadTemplate(essential ? ESSENTIAL : data.game, essential ? 'character' : data.type || 'character');
-          });
-          this.gr.loadFor(essential ? ESSENTIAL : data.game);
-          this.startTable();
-        });
+        // the sheet renders now (<app-sheet-stage>), with the service's sheet and its read-only say
+        this.charData = data;
       },
       error: (e) => {
         this.errorIcon = e?.status === 403 ? 'lock' : 'report';
         this.error = e?.status === 403 ? this.i18n.t('sheet.noAccess') : errorText(e, (k, p) => this.i18n.t(k, p));
       },
     });
+  }
+
+  /** The stage knows which sheet this is (the essential one, or the system's own): the table may start. */
+  onKnown(essential: boolean) {
+    this.essential = essential;
+    this.hostUp();
+    this.startTable();
   }
 
   /**
@@ -198,8 +180,8 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   /** Joins the live table once both the sheet and the table's link are here. */
-  private startLive() {
-    if (this.liveStarted || !this.link || !this.charData || !this.content) return;
+  startLive() {
+    if (this.liveStarted || !this.link || !this.charData || !this.stage?.ready) return;
     this.cd.detectChanges();
     if (!this.livePlayer) return;
     this.liveStarted = true;
@@ -208,12 +190,7 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   /** Renders the sheet again: the widgets read the values the live table applied. */
   rerender() {
-    const c = this.content;
-    this.content = undefined;
-    this.cd.detectChanges();
-    this.content = c;
-    this.cd.detectChanges();
-    if (this.missing) this.buildReadable();
+    this.stage?.rerender();
   }
 
   /** The old channel (MQTT): presence pings, GM commands, table chat. */
@@ -240,80 +217,6 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     try { return JSON.parse(payload); } catch { return null; }
   }
 
-  /** Loads the game's sheet (first-party files under /assets/templates). */
-  private loadTemplate(game: string, type: string) {
-    const base = '/assets/templates/' + encodeURIComponent(game) + '/' + encodeURIComponent(type) + '/';
-    this.h.get(base + 'sheet.html', { responseType: 'text' }).subscribe({
-      next: (data) => {
-        if (isAppShell(data)) return this.noSheet();
-        this.h.get(base + 'sheet.css', { responseType: 'text' }).subscribe({
-          next: (css) => {
-            if (isAppShell(css)) return;
-            this.styleElement = this.renderer.createElement('style') as HTMLStyleElement;
-            this.styleElement.appendChild(this.renderer.createText(scopeCss(css, '#rollcontainer')));
-            this.renderer.appendChild(this.document.head, this.styleElement);
-          },
-          error: () => { /* sheet without stylesheet */ },
-        });
-        const [html, rest] = data.split('<script>');
-        // Templates are trusted first-party files; character data is rendered by the
-        // charsheet-* elements with Angular bindings, never concatenated into HTML.
-        this.content = this.d.bypassSecurityTrustHtml(html);
-        const js = rest?.split('</script>')[0]?.trim();
-        if (js) {
-          this.scriptElement = this.renderer.createElement('script');
-          this.renderer.setProperty(this.scriptElement, 'text', 'setTimeout(()=>{' + js + '}, 250);');
-          this.renderer.appendChild(this.document.head, this.scriptElement);
-        }
-        this.cd.detectChanges();
-        // One h1 per page (the character's name in the chrome): a sheet's own h1s read as h2s.
-        this.document.querySelectorAll('#rollcontainer h1').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
-        this.startLive();
-      },
-      error: () => this.noSheet(),
-    });
-  }
-
-  /** No sheet for this system: show its data from the slot table, readable, with Export. */
-  private noSheet() {
-    this.missing = true;
-    this.content = this.d.bypassSecurityTrustHtml('');
-    this.buildReadable();
-    this.startLive();
-  }
-
-  private async buildReadable() {
-    const data = this.char.getData() || this.charData;
-    const groups = new Map<string, { label: string; value: string }[]>();
-    try {
-      const book = await this.liveSvc.book(data.game);
-      for (const s of book.slots) {
-        const v = book.display(data, s);
-        if (v === '—') continue;
-        const g = s.group || this.i18n.t('sheet.details');
-        groups.set(g, [...(groups.get(g) || []), { label: s.label, value: v }]);
-      }
-    } catch { /* no slot table */ }
-    if (!groups.size) {
-      // No slots: the sheet's own top-level values, as they are.
-      const rows: { label: string; value: string }[] = [];
-      const walk = (obj: any, prefix: string, depth: number) => {
-        for (const [k, v] of Object.entries(obj || {})) {
-          if (rows.length >= 60 || k.startsWith('_') || k === 'aotm') continue;
-          const nice = k.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
-          const label = prefix ? `${prefix} › ${nice}` : nice;
-          if (v !== null && typeof v === 'object' && !Array.isArray(v) && depth < 2) walk(v, label, depth + 1);
-          else if (Array.isArray(v)) rows.push({ label, value: v.map((x: any) => (typeof x === 'object' ? x?.name ?? '' : String(x))).filter(Boolean).join(', ') });
-          else if (v !== '' && v !== null && v !== undefined) rows.push({ label, value: String(v) });
-        }
-      };
-      const { name, game, type, system, ...rest } = data;
-      walk(system && typeof system === 'object' ? { ...system, ...rest } : rest, '', 0);
-      groups.set(this.i18n.t('sheet.details'), rows.filter((r) => r.value));
-    }
-    this.readable = [...groups.entries()].map(([group, rows]) => ({ group, rows }));
-  }
-
   /**
    * At a live table, an entry added to a list the master controls (and the table can write)
    * becomes a request to the master (`item.add`, its id carrying the reference), as other edits of
@@ -329,43 +232,13 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     return true;
   };
 
-  /** The sheet's dark class now ('' on paper). */
-  get sheetClass(): string {
-    return sheetDarkClass(this.theme.sheetDark(), this.darkMode);
-  }
-
-  /** The lens is on: the generic dark pass, in a browser that can draw it. */
-  get nightLens(): boolean {
-    return this.lensSupported && this.sheetClass === 'sheet-auto-dark';
-  }
-
-  /** Starts or stops the lens's holes over the sheet's pictures as the sheet and the setting change. */
-  ngAfterViewChecked() {
-    const sheet = this.sheetEl?.nativeElement;
-    const want = this.nightLens && !!sheet && !!this.lensEl;
-    if (want && this.lensFor !== sheet) {
-      this.lens?.stop();
-      this.lens = new NightLens(sheet!, this.lensEl!.nativeElement);
-      this.lensFor = sheet;
-      this.lens.start();
-    } else if (!want && this.lens) {
-      this.lens.stop();
-      this.lens = undefined;
-      this.lensFor = undefined;
-    }
-  }
-
-  /** The folder frame goes dark with the sheet (and with the readable list of a sheetless system). */
-  get folderDark(): boolean {
-    return this.theme.sheetDark() && (this.missing || this.darkMode !== 'off');
-  }
-
-  /** Sheets are dark now, but this one has paper only. */
+  /** Sheets are dark now, but this one has paper only (said in the ⋮ menu). */
   get paperOnly(): boolean {
-    return this.theme.sheetDark() && !this.missing && this.darkMode === 'off';
+    return !!this.stage?.paperOnly;
   }
 
   get backLink(): any[] {
+    if (this.partyId && this.npc) return ['/parties', this.partyId, 'master'];
     return this.partyId ? ['/parties', this.partyId] : ['/sheets'];
   }
 
@@ -392,13 +265,10 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   ngOnDestroy(): void {
     this.host.compendium = this.host.read = this.host.structureChanged = this.host.liveAdd = undefined;
-    this.lens?.stop();
     this.char.flush();
     this.char.readOnly = false;
     this.destroy$.next();
     this.destroy$.complete();
-    this.scriptElement?.remove();
-    this.styleElement?.remove();
     clearInterval(this.pinger);
     if (this.charId && this.partyId && this.legacy) this.conn.disconnect(this.charId, this.partyId);
   }

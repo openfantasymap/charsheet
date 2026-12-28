@@ -35,29 +35,10 @@
     <mat-icon aria-hidden="true">lock</mat-icon><p>{{ 'sheet.readOnlyText' | t }}</p>
   </div>
 
-  <section class="folder" *ngIf="missing" aria-labelledby="nosheet-h" [class.folder-dark]="folderDark">
-    <div class="state">
-      <mat-icon aria-hidden="true">description</mat-icon>
-      <h2 id="nosheet-h">{{ 'sheet.noSheetTitle' | t }}</h2>
-      <p>{{ 'sheet.noSheetText' | t: { game: systemName || charData?.game } }}</p>
-      <div class="state-actions"><button mat-flat-button color="primary" (click)="exportJson()"><mat-icon>download</mat-icon> {{ 'action.exportJson' | t }}</button></div>
-    </div>
-    <div class="readable">
-      <section *ngFor="let g of readable">
-        <h3>{{ g.group }}</h3>
-        <dl><ng-container *ngFor="let r of g.rows"><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></ng-container></dl>
-      </section>
-    </div>
-  </section>
+  <p class="notice ro-notice" *ngIf="charData && npc" role="note" data-npc-sheet-note><mat-icon aria-hidden="true">theater_comedy</mat-icon><span>{{ 'sheet.npcAtTable' | t }}</span></p>
 
-  <p class="notice ess-notice" *ngIf="essential && charData" role="note" data-essential-note><mat-icon aria-hidden="true">description</mat-icon><span>{{ 'ess.about' | t }}</span></p>
-
-  <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable" [class.folder-dark]="folderDark">
-    <div class="sheet-stage" #stage [class.sheet-night]="nightLens">
-      <div class="{{ charId }}" id="rollcontainer" #sheet [class.sheet-dark]="sheetClass === 'sheet-dark'" [class.sheet-auto-dark]="sheetClass === 'sheet-auto-dark'" [innerHtml]="content"></div>
-      <div class="sheet-night-lens" #lens aria-hidden="true"></div>
-    </div>
-  </div>
+  <app-sheet-stage *ngIf="charData" [data]="charData" [editable]="editable" [systemName]="systemName" [sheetId]="charId || ''"
+    (known)="onKnown($event)" (rulesLoaded)="rules = $event" (rendered)="startLive()" (exportJson)="exportJson()"></app-sheet-stage>
 
   <app-sheet-compendium *ngIf="party && charData && rules" [rules]="rules" [ruleset]="party.game" [rulesetTitle]="systemName"
     [partyId]="partyId" [editable]="editable" [liveAsk]="liveAsk" [listsHidden]="essential" (changed)="rerender()"></app-sheet-compendium>
