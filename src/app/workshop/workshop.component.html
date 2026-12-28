@@ -36,6 +36,22 @@
           <mat-icon aria-hidden="true">fact_check</mat-icon>{{ 'ws.issues' | t: { e: counts.errors, w: counts.warnings, n: counts.notes } }}
         </span>
       </div>
+    <section class="wk-ruleset" *ngIf="!playersView && record" [attr.aria-label]="'ar.chipsLabel' | t" data-ruleset-bar>
+      <div class="wk-ruleset-row">
+        <span class="wk-ruleset-label">{{ 'ar.label' | t }}</span>
+        <span class="wk-chip wk-rs-chip" *ngFor="let r of ownRs; let first = first" [class.main]="first" [attr.data-ruleset]="r.id" [title]="(first ? 'ar.chipMainTitle' : 'ar.chipAlsoTitle') | t">{{ rsName(r) }}</span>
+        <span class="wk-chip wk-rs-chip every" *ngIf="ownRs.length && record.multiRuleset" [title]="'ar.chipEveryTitle' | t" data-ruleset="every">{{ 'ar.chipEvery' | t }}</span>
+        <span class="wk-chip wk-rs-chip none" *ngIf="!ownRs.length" data-ruleset="none">{{ 'ar.chipNone' | t }}</span>
+        <button mat-stroked-button type="button" *ngIf="canEditSources" (click)="changeRuleset()" [disabled]="rulesetBusy" data-ruleset-change>{{ 'ar.change' | t }}</button>
+      </div>
+      <label class="wk-switch wk-multi" *ngIf="ownRs.length && canEditSources" data-multi>
+        <input type="checkbox" [checked]="!!record.multiRuleset" (change)="setMulti($any($event.target).checked)" [disabled]="rulesetBusy">
+        <span><b>{{ 'ar.multi' | t }}</b><small>{{ 'ar.multiHelp' | t }}</small></span>
+      </label>
+      <p class="hint" *ngIf="ownRs.length && !canEditSources && record.multiRuleset">{{ 'ar.multiOn' | t }}</p>
+      <p class="hint" *ngIf="compatRs.length && !record.multiRuleset" data-compatible>{{ 'ar.alsoOffered' | t: { list: compatList } }}</p>
+      <p class="hint" *ngIf="!ownRs.length && canEditSources">{{ 'ar.noneHelp' | t }}</p>
+    </section>
     <div class="wk-top">
       <p class="wk-attached" *ngIf="attachedTo.length && !playersView"><mat-icon aria-hidden="true">link</mat-icon>{{ 'ws.attachedTo' | t: { names: attachedNames } }}</p>
       <p class="hint wk-explain">{{ (playersView ? 'ws.playersLede' : canClone ? 'ws.platformLede' : readOnly ? 'ws.readOnlyLede' : 'ws.lede') | t: { party: fromPartyName || ('ws.theParty' | t) } }}</p>
@@ -71,6 +87,10 @@
       <div class="wk-tool">
         <button mat-stroked-button type="button" (click)="toggle('sources')" [class.on]="panel === 'sources'" [attr.aria-expanded]="panel === 'sources'" aria-controls="wk-sources" [disabled]="!record" data-tool="sources"><mat-icon>menu_book</mat-icon> {{ 'src.tool' | t }}<ng-container *ngIf="sources.length"> ({{ sources.length }})</ng-container></button>
         <small>{{ 'src.toolHelp' | t }}</small>
+      </div>
+      <div class="wk-tool" *ngIf="!readOnly">
+        <button mat-stroked-button type="button" (click)="toggle('search')" [class.on]="panel === 'search'" [attr.aria-expanded]="panel === 'search'" aria-controls="wk-search" [disabled]="!record" data-tool="search"><mat-icon>search</mat-icon> {{ 'ar.lookupTool' | t }}</button>
+        <small>{{ 'ar.lookupToolHelp' | t }}</small>
       </div>
       <div class="wk-tool" *ngIf="!readOnly">
         <button mat-stroked-button type="button" (click)="toggle('ai')" [class.on]="panel === 'ai'" [attr.aria-expanded]="panel === 'ai'" aria-controls="wk-aipanel" data-tool="ai"><mat-icon>auto_awesome</mat-icon> {{ 'ws.ai' | t }}</button>
@@ -118,11 +138,13 @@
       <p class="wk-empty" *ngIf="!sources.length">{{ 'src.none' | t }}</p>
       <ul class="wk-sources" *ngIf="sources.length">
         <li *ngFor="let s of sources" [attr.data-source]="s.productId" [attr.data-use]="s.use">
-          <span><b>{{ s.title }}</b> <small>{{ ' · ' }}{{ (s.use === 'reference' ? 'src.cited' : 'src.derived') | t }}{{ ' · ' }}{{ (owns(s.productId, s.workId) ? 'src.owned' : 'src.notOwned') | t }}<ng-container *ngIf="store(s)">{{ ' · ' }}<a [href]="store(s)" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(store(s)) }}</a></ng-container></small></span>
+          <span><b>{{ s.title }}</b> <small>{{ ' · ' }}{{ (s.use === 'reference' ? 'src.cited' : 'src.derived') | t }}{{ ' · ' }}{{ (owns(s.productId, s.workId) ? 'src.owned' : 'src.notOwned') | t }}<ng-container *ngIf="srcMark(s) as m">{{ ' · ' }}<span class="wk-mark" [class.other]="m.other" [attr.data-other-ruleset]="m.other ? '' : null">{{ m.text }}</span></ng-container><ng-container *ngIf="store(s)">{{ ' · ' }}<a [href]="store(s)" target="_blank" rel="noopener noreferrer" data-store-link>{{ storeLabel(store(s)) }}</a></ng-container></small></span>
           <button mat-button type="button" class="wk-danger" *ngIf="canEditSources && (s.use === 'reference' || record?.platform)" (click)="removeSource(s)" [disabled]="!!sourceBusy" data-source-remove>{{ sourceBusy === s.productId ? ('src.removing' | t) : ('src.remove' | t) }}</button>
           <small class="hint" *ngIf="s.use === 'derived' && !record?.platform">{{ 'src.derivedStays' | t }}</small>
         </li>
       </ul>
+      <p class="notice wk-other-note" *ngFor="let o of otherSources" role="note" data-other-note>
+        <mat-icon aria-hidden="true">info</mat-icon><span>{{ 'ar.noteOther' | t: { title: o.title || o.productId, name: o.rulesetTitle || o.ruleset } }}<ng-container *ngIf="canEditSources"> {{ 'ar.noteOtherFix' | t: { name: o.rulesetTitle || o.ruleset } }}</ng-container></span></p>
       <label class="ed-check wk-share" *ngIf="canShare" data-share>
         <input type="checkbox" [checked]="shared" (change)="setShared($any($event.target).checked)"> <span><b>{{ 'src.share' | t }}</b><br><small class="hint">{{ 'src.shareHelp' | t }}</small></span></label>
       <p class="hint" *ngIf="!canEditSources">{{ 'src.readOnly' | t }}</p>
@@ -130,10 +152,15 @@
         <label class="wk-field"><span>{{ 'src.add' | t }}</span>
           <input type="search" name="bookq" [(ngModel)]="bookQuery" (ngModelChange)="findBooks()" [placeholder]="'src.find' | t" autocomplete="off" data-source-find></label>
         <p class="notice error" *ngIf="booksError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ booksError }}</span></p>
+        <div class="wk-book-scope" *ngIf="narrowed" data-book-scope>
+          <p class="hint" role="status">{{ bookScopeText }}<ng-container *ngIf="hasUnassigned"> {{ 'ar.listUnassigned' | t }}</ng-container></p>
+          <label class="wk-switch"><input type="checkbox" [checked]="showAllBooks" (change)="setShowAll($any($event.target).checked)" data-show-all>
+            <span><b>{{ 'ar.showAll' | t }}</b></span></label>
+        </div>
         <ul *ngIf="addable.length" data-source-choices>
           <li *ngFor="let b of addable.slice(0, 30)">
-            <button type="button" class="wk-pickbook" (click)="addSource(b)" [disabled]="!!sourceBusy" [attr.data-add-book]="b.productId">
-              <mat-icon aria-hidden="true">add_circle</mat-icon><span>{{ b.title }} <small>· {{ (b.owned ? 'src.owned' : 'src.notOwned') | t }}</small><ng-container *ngIf="sourceBusy === b.productId"> · {{ 'src.adding' | t }}</ng-container></span></button>
+            <button type="button" class="wk-pickbook" (click)="addSource(b)" [disabled]="!!sourceBusy" [attr.data-add-book]="b.productId" [attr.data-mark]="b.mark || null">
+              <mat-icon aria-hidden="true">add_circle</mat-icon><span>{{ b.title }} <small>· {{ (b.owned ? 'src.owned' : 'src.notOwned') | t }}</small><small *ngIf="markText(b)"> · <span class="wk-mark" [class.other]="b.mark === 'other'">{{ markText(b) }}</span></small><ng-container *ngIf="sourceBusy === b.productId"> · {{ 'src.adding' | t }}</ng-container></span></button>
           </li>
         </ul>
         <p class="hint" *ngIf="!addable.length && !booksError">{{ 'src.noBooks' | t }} <a routerLink="/account/library">{{ 'src.toLibrary' | t }}</a></p>
@@ -152,6 +179,7 @@
       <h2>{{ 'lk.title' | t }}</h2>
       <p class="hint">{{ 'lk.lede' | t }}</p>
       <p class="hint" *ngIf="l.query && l.book"><b>{{ 'lk.for' | t: { query: l.query, book: l.book } }}</b></p>
+      <p class="hint wk-scope" *ngIf="l.book" data-scope><mat-icon aria-hidden="true">travel_explore</mat-icon>{{ 'ar.scope.book' | t: { book: l.book } }}</p>
       <p class="wk-asking" *ngIf="l.state === 'asking'" role="status"><mat-icon aria-hidden="true">hourglass_top</mat-icon> {{ 'lk.asking' | t }}</p>
       <div class="wk-reference" *ngIf="l.book" data-reference>
         <span class="lword">{{ 'lk.reference' | t }}</span>
@@ -169,9 +197,32 @@
       <div class="wk-row"><button mat-button type="button" (click)="closeLookup()">{{ 'lk.close' | t }}</button></div>
     </section>
 
+    <section class="wk-panel" id="wk-search" *ngIf="panel === 'search' && record" [attr.aria-label]="'ar.lookupTitle' | t" data-search>
+      <h2>{{ 'ar.lookupTitle' | t }}</h2>
+      <p class="hint">{{ 'ar.lookupLede' | t }}</p>
+      <form class="wk-search" (ngSubmit)="search()" autocomplete="off">
+        <label class="wk-field"><span>{{ 'ar.lookupLabel' | t }}</span>
+          <input type="search" name="lookupq" [(ngModel)]="searchQuery" [placeholder]="'ar.lookupPlaceholder' | t" maxlength="300" data-search-input></label>
+        <button mat-flat-button color="primary" type="submit" [disabled]="!searchQuery.trim() || searching" data-search-go><mat-icon>search</mat-icon> {{ 'ar.lookupGo' | t }}</button>
+      </form>
+      <p class="hint wk-scope" data-scope><mat-icon aria-hidden="true">travel_explore</mat-icon>{{ scopeText('scope', searchEvery) }}</p>
+      <label class="wk-switch" *ngIf="narrowed"><input type="checkbox" name="lookupEvery" [(ngModel)]="searchEvery" data-search-every>
+        <span><b>{{ 'ar.lookupEvery' | t }}</b></span></label>
+      <p class="wk-asking" *ngIf="searching" role="status"><mat-icon aria-hidden="true">hourglass_top</mat-icon> {{ 'lk.asking' | t }}</p>
+      <p class="notice error" *ngIf="searchError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ searchError }}</span></p>
+      <p class="wk-empty" *ngIf="found && !found.length && !searching">{{ 'ar.lookupNone' | t: { query: searched } }}</p>
+      <ul class="wk-passages" *ngIf="found?.length" data-found>
+        <li *ngFor="let p of found" [attr.data-passage]="p.id">
+          <blockquote>{{ p.text }}</blockquote>
+          <cite>{{ p.pack }}<ng-container *ngIf="headingText(p)">{{ ' · ' }}{{ headingText(p) }}</ng-container></cite>
+        </li>
+      </ul>
+    </section>
+
     <section class="wk-panel" id="wk-aipanel" *ngIf="panel === 'ai'" [attr.aria-label]="'ws.ai' | t">
       <h2>{{ 'ai.title' | t }}</h2>
       <p class="hint">{{ 'ai.lede' | t }}</p>
+      <p class="hint wk-scope" *ngIf="record" data-ai-scope><mat-icon aria-hidden="true">travel_explore</mat-icon>{{ scopeText('ai') }}</p>
       <p class="wk-how"><mat-icon aria-hidden="true">touch_app</mat-icon><span>{{ 'ai.how' | t }}</span></p>
       <p class="hint" *ngIf="checkingParties">{{ 'ai.checkingParties' | t }}</p>
       <div class="notice warn" *ngIf="!checkingParties && !attachedTo.length" role="status" [class.error]="needParty">

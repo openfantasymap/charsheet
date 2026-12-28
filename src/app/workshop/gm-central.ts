@@ -9,12 +9,27 @@
 
 export interface Issue { id?: string; kind: string; severity: 'error' | 'warning' | 'info'; detail?: string; nodes?: string[]; status?: string }
 
-export interface AdventurePreset {
+/**
+ * A ruleset as gm-central names it beside an adventure (§7.15): the adventure's own (the first is
+ * `main`), then the ones compatible with them (`compatible`, with their `edition` mark).
+ */
+export interface RulesetInfo { id: string; title: string; edition?: string | null; main?: boolean; compatible?: boolean; via?: string; note?: string | null }
+/** What an adventure says about rulesets: none means any ruleset. */
+export interface Ruled { rulesets?: string[]; multiRuleset?: boolean; rulesetInfo?: RulesetInfo[] }
+/** "This adventure is for X; this table plays Y": said when attaching, never a refusal. */
+export interface RulesetMismatch { adventure: RulesetInfo[]; party: RulesetInfo; message: string }
+/** What a list of books holds for an adventure: narrowed to its rulesets, or every book. */
+export interface BookScope { narrowed: boolean; allRulesets: boolean; hidden: number; rulesets: RulesetInfo[]; multiRuleset: boolean }
+export interface AdventureFit { partyId: string; partyRuleset: RulesetInfo | null; adventure: { id: string } & Ruled; fits: 'ruleset' | 'compatible' | 'any' | 'other'; rulesetMismatch: RulesetMismatch | null }
+
+export interface AdventurePreset extends Ruled {
   id: string; kind: 'template' | 'adventure'; title: string; description?: string; system?: string;
   languages?: string[]; licence?: string; tier?: string;
+  /** With `?ruleset=`: how it fits that ruleset. */
+  match?: 'ruleset' | 'compatible' | 'any' | 'other' | null;
 }
 
-export interface AdventureItem {
+export interface AdventureItem extends Ruled {
   id: string; title: string; description?: string | null; tier: 'public' | 'private' | 'entitled';
   access: 'own' | 'entitled' | 'public'; mine?: boolean; languages: string[]; origin?: any;
   readOnly?: boolean; updatedAt?: string; platform?: boolean; rights?: Rights;
@@ -31,9 +46,18 @@ export interface AdventureRecord extends Omit<AdventureItem, 'access' | 'updated
   /** A copy of a platform adventure: the original, and whether the platform changed it since. */
   derivedFrom?: { id: string; version?: string | null; at?: string; updated?: boolean } | null;
   licenceNote?: string | null;
+  /**
+   * Which AOTM sheet this adventure's characters (NPCs, pregens) use: its main ruleset's template
+   * slug, or `essential` (no dedicated sheet, or no ruleset). A hook for NPC sheets; nothing uses it yet.
+   */
+  sheet?: { ruleset: string | null; aotm: string; edition?: string | null } | null;
 }
 /** One of an adventure's sources; a book is `derived` (its text is in the adventure) or a `reference` (only cited). */
-export interface SourceRef { id: string; platform?: string; productId?: string; workId?: string; packId?: string; licence?: string; title?: string; url?: string; dataset?: string; use?: 'derived' | 'reference' }
+export interface SourceRef {
+  id: string; platform?: string; productId?: string; workId?: string; packId?: string; licence?: string; title?: string; url?: string; dataset?: string; use?: 'derived' | 'reference';
+  /** The ruleset the book belongs to, its title, the edition mark of a compatible one, and whether it is another ruleset's. */
+  ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; otherRuleset?: boolean | null;
+}
 
 export interface EditResult { accepted: boolean; edit?: string | null; touched?: string[]; new_issues?: Issue[]; resolved_issues?: Issue[]; checks?: any; dryRun?: boolean }
 
@@ -91,7 +115,11 @@ export interface WorkDetail extends Work { adventures: BookAdventure[]; audit: A
 export interface WorkSuggestion { title?: string | null; publisher?: string | null; action: 'create' | 'attach' | 'merge'; workIds: string[]; listings: WorkListing[] }
 export interface BookShelf { books: Book[]; editor?: boolean; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 /** A product the platform knows, to cite (titles only). */
-export interface CatalogueProduct { productId: string; workId?: string | null; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean; listings?: WorkListing[] }
+export interface CatalogueProduct {
+  productId: string; workId?: string | null; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean; listings?: WorkListing[];
+  /** Rulesets (§7.15): the book's ruleset; for an adventure, a compatible one's edition, "not assigned", or another ruleset. */
+  ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; compatible?: boolean | null; unassigned?: boolean | null; otherRuleset?: boolean | null;
+}
 /** A product's index as editors see it (gm-central's ProductIndex). */
 export interface ProductIndex {
   productId: string; repo: string; ref?: string | null; packIds: string[]; packs?: { id: string; title?: string | null }[];
@@ -170,13 +198,18 @@ export class GmCentral {
   private id(s: string) { return encodeURIComponent(s); }
 
   // ------------------------------------------------------------ adventures
-  presets() { return this.call<AdventurePreset[]>('GET', '/presets/adventures'); }
-  adventures() { return this.call<AdventureItem[]>('GET', '/adventures'); }
-  adventure(id: string) { return this.call<AdventureRecord>('GET', `/adventures/${this.id(id)}`); }
-  create(body: { from: 'blank' | 'preset' | 'import'; presetId?: string; import?: any; title?: string; description?: string; lang?: string; partyId?: string }) {
-    return this.call<{ adventure: AdventureRecord; checks?: any; attached?: any }>('POST', '/adventures', body);
+  /** The catalogue and the templates; with `ruleset` (a party's), each says how it fits, the party's own first. */
+  presets(o: { ruleset?: string; allRulesets?: boolean } = {}) {
+    return this.call<AdventurePreset[]>('GET', '/presets/adventures', undefined, { ruleset: o.ruleset, allRulesets: o.ruleset && o.allRulesets ? 'true' : undefined });
   }
-  patch(id: string, body: { title?: string; description?: string; lang?: string; visibility?: 'private' | 'public'; sharing?: 'personal' | 'verified-owners' }) {
+  /** `ruleset`: only the adventures that name it (`none`: those with no ruleset). */
+  adventures(ruleset?: string) { return this.call<AdventureItem[]>('GET', '/adventures', undefined, { ruleset }); }
+  adventure(id: string) { return this.call<AdventureRecord>('GET', `/adventures/${this.id(id)}`); }
+  /** `rulesets`: `[]` is none on purpose; left out, gm-central takes the original's, the book's or the party's. */
+  create(body: { from: 'blank' | 'preset' | 'import'; presetId?: string; import?: any; title?: string; description?: string; lang?: string; partyId?: string; rulesets?: string[]; multiRuleset?: boolean }) {
+    return this.call<{ adventure: AdventureRecord; checks?: any; attached?: { partyId: string; entry?: string; rulesetMismatch?: RulesetMismatch | null } }>('POST', '/adventures', body);
+  }
+  patch(id: string, body: { title?: string; description?: string; lang?: string; visibility?: 'private' | 'public'; sharing?: 'personal' | 'verified-owners'; rulesets?: string[]; multiRuleset?: boolean }) {
     return this.call<AdventureRecord>('PATCH', `/adventures/${this.id(id)}`, body);
   }
   remove(id: string) { return this.call<void>('DELETE', `/adventures/${this.id(id)}`); }
@@ -216,7 +249,9 @@ export class GmCentral {
     }
   }
   /** Attaches a catalogue or own adventure (or makes one from a template) for the party. */
-  attach(pid: string, presetId: string) { return this.call<any>('PUT', `/parties/${this.id(pid)}/adventure`, { presetId }); }
+  attach(pid: string, presetId: string) { return this.call<{ id: string; title?: string; rulesetMismatch?: RulesetMismatch | null }>('PUT', `/parties/${this.id(pid)}/adventure`, { presetId }); }
+  /** Before attaching: the party's ruleset, the adventure's, and the notice attaching would give (or null). */
+  adventureFit(pid: string, adventureId: string) { return this.call<AdventureFit>('GET', `/parties/${this.id(pid)}/adventure-fit`, undefined, { adventureId }); }
   handouts(pid: string, nodes: string[], lang?: string) { return this.call<any>('POST', `/parties/${this.id(pid)}/handouts`, { nodes, lang }); }
 
   // ------------------------------------------------------------ AI proposals
@@ -247,7 +282,10 @@ export class GmCentral {
   /** The caller's books: the platform's index and adventures for each (read-only). */
   books() { return this.call<BookShelf>('GET', '/me/books'); }
   /** Products to cite: the platform's catalogue and the caller's own, by title or id. */
-  catalogue(q: string) { return this.call<{ products: CatalogueProduct[] }>('GET', '/catalogue/products', undefined, { q }); }
+  catalogue(q: string, o: { adventureId?: string; allRulesets?: boolean; owned?: boolean } = {}) {
+    return this.call<{ products: CatalogueProduct[]; scope?: BookScope | null }>('GET', '/catalogue/products', undefined,
+      { q, adventureId: o.adventureId, allRulesets: o.allRulesets ? 'true' : undefined, owned: o.owned ? 'true' : undefined });
+  }
   /** Cites a book (any product) in the adventure's sources; `title` for a product nobody knows yet. */
   putSource(adventureId: string, productId: string, title?: string) {
     return this.call<AdventureRecord>('PUT', `/adventures/${this.id(adventureId)}/sources/${this.id(productId)}`, title ? { title } : undefined);
@@ -373,7 +411,8 @@ export class GmCentral {
   edAcceptProposal(id: string, body: { rulesetId?: string; new?: any; role?: string; note?: string } = {}) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/accept`, body); }
   edDeclineProposal(id: string, note: string) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/decline`, { note }); }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
-  lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number } = {}) {
-    return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs });
+  lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number; adventureId?: string; allRulesets?: boolean } = {}) {
+    return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs,
+      adventureId: o.adventureId, allRulesets: o.allRulesets || undefined });
   }
 }

@@ -36,6 +36,14 @@ document, `?edit&new` on a blank one. It is opt-in and for the GM only: the play
   (gm-central: only to a GM who owns the book; anyone else gets the reference and the store page).
   The players' view and Try as a player never show the field. Its labels follow the host's
   language (`books.lang`: `en`, `it`); the rest of the editor stays in English.
+- **Rulesets** (revision 1.2, MODEL.md §5.1): a source whose book is from another ruleset than the
+  adventure's is marked in the Book select ("… (another ruleset: Savage Worlds)") and the card says
+  "This book is from another ruleset. You can cite it all the same: the checks only add a note."
+  (read from the record: `sources[].ruleset`, `adventure.rulesets`, `compatibleRulesets`,
+  `multiRuleset`). When the host says its list is narrowed (`books.scope: "rulesets"`), the field
+  has a box, **Show books from every ruleset**; ticking it asks the host for the rest
+  (`books-scope`), which come in their own group, "Books from other rulesets", each marked. Nothing
+  is ever refused because of a ruleset.
 - **Checks, live:** after every edit the issues are recomputed, the Mystery lens's n/3 counts move,
   and "What's missing" lists the top issues, each a button to the node.
 - **Undo / redo** (also Ctrl+Z, Ctrl+Shift+Z): the GM's own edits, sent as their inverse operations.
@@ -100,6 +108,7 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "proposal-accept", proposalId, clientId, ops}` | the GM accepts a suggestion: answer it as an edit (`applied` or `refused` with that `clientId`) |
 | `{advgraph: "proposal-dismiss", proposalId}` | the GM dismisses it (also sent, with `replaced: true`, when a new proposal replaces one not yet answered) |
 | `{advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}` | the GM picked one of the host's books that is not a source of the adventure yet, for that node: add it to `adventure.sources`, set the node's `provenance` (`source`, and the page and section if given), then answer `applied` (`clientId: null`) and `source-added`, or `source-refused` |
+| `{advgraph: "books-scope", scope: "all"\|"rulesets"}` | the GM ticked (or unticked) "Show books from every ruleset": answer with a new `books` of that scope |
 | `{advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}` | "Look it up in the book": show the passages of that source's dataset near `query` (the section, else the node's name) to a GM who owns the book, and the reference to anyone else; nothing is answered to the viewer |
 
 **Host → viewer**
@@ -110,7 +119,7 @@ messages only from there, as for viewing (README, "In the browser"). In edit mod
 | `{advgraph: "applied", clientId, doc, issues}` | the edit was applied: `doc` is the new document, `issues` its check results (default `doc.issues`). Without a known `clientId` (another device's edit) it is taken as the new document |
 | `{advgraph: "refused", clientId, reason, newIssues}` | not applied: the viewer rolls its optimistic change back, undoes its undo/redo bookkeeping, and shows `reason` with each of `newIssues` in words, each a button to its node |
 | `{advgraph: "proposal", proposalId, ops, summary?, provenance, licence, issues?}` | a suggestion, shown as a dashed ghost preview with Accept / Dismiss. `provenance: {model, sources: [{title, id?, page?, licence?, url?, purchased?}], usesPurchased, external}`; the viewer shows the model, the sources (a purchased one marked "your purchased book"), "Uses your purchased book: yes/no", "Sent to an external model: yes/no" and the licence. `issues`: the document's issues after the proposal (default: the viewer's own checks) |
-| `{advgraph: "books", books: [{productId, title}], lang?}` | the GM's books (send it after `load`): offered in the Source field beside the adventure's own sources; `lang` (`en`, `it`) is the language of that field's labels |
+| `{advgraph: "books", books: [{productId, title, ruleset?, other?}], lang?, scope?, rulesetTitles?}` | the GM's books (send it after `load`): offered in the Source field beside the adventure's own sources; `lang` (`en`, `it`) is the language of that field's labels. Rulesets (1.2), all optional: a book's `ruleset` is its ruleset **in words** (shown after its title) and `other: true` marks a book from another ruleset than the adventure's (listed last, in its own group); `scope` says what the list holds, `"rulesets"` (the adventure's rulesets, the compatible ones, the unassigned) or `"all"`, and makes the field show "Show books from every ruleset"; `rulesetTitles: {id: title}` names the rulesets of the adventure's own sources. Without `scope` nothing changes |
 | `{advgraph: "source-added", requestId, sourceId}` | the book is now a source (send it after the `applied` that carries the new document) |
 | `{advgraph: "source-refused", requestId, reason}` | not added: `reason` is shown in the Source field and the select goes back. With no answer in 20 seconds the viewer says so |
 | `select`, `lens`, `audience`, `theme` | as when viewing |
@@ -132,6 +141,10 @@ that creates adventures sends its own document instead.
   every operation's inverse gives the document back; invalid operations are refused with the
   library's reasons; the relationship types offered follow MODEL.md; the edit layout's `+ scene`
   buttons sit on no card.
+- `tests/viewer.e2e.mjs` → `tests/rulesets.e2e.part.mjs` (Playwright, `ONLY=rulesets`): at 390 px,
+  light in English and dark in Italian, a host page that narrows its books: the marked source, the
+  note on the card, the box and its `books-scope`, the other rulesets' group; the Issues tab names
+  the note.
 - `tests/viewer.e2e.mjs` → `tests/editor.e2e.part.mjs` (Playwright): at 390 px, light and dark, a host
   page sends `books`; a page on an existing source is one `update_node`; a new book posts
   `source-add`, refused then added; the lookup posts `source-lookup`; None clears all three; the

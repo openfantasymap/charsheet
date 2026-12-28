@@ -14,17 +14,20 @@ import { has } from '../i18n/i18n';
 import { ThemeService } from '../theme.service';
 import { AotmService } from '../aotm.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { AdventureRecord, AiSettings, Book, CatalogueProduct, Issue, Proposal } from './gm-central';
+import { AdventureRecord, AiSettings, Book, BookScope, CatalogueProduct, Issue, Passage, Proposal, SourceRef } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { asPlayersDoc, countIssues, Lookup, SaveState, ViewerBridge, viewerSrc } from './bridge';
-import { addableBooks, bookSources, Citable, parseProductId, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
+import { bookSources, parseProductId, refusalOf, storeName, storeUrl, tierBadge } from './books';
 import './books-strings';
+import { compatibleRulesets, isNarrowed, listWords, Offered, offeredBooks, otherRulesetSources, ownRulesets, rulesetName, searchScope, viewerBooksFor } from './adv-rulesets';
+import './adv-rulesets-strings';
+import { RulesetDialog } from './ruleset.dialog';
 import { AttachDialog } from './attach.dialog';
 import { AiSettingsComponent } from './ai-settings.component';
 import { exportFile, ExportKind, save } from './export';
 import { problem } from './strings';
 
-type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup';
+type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup' | 'search';
 
 /**
  * The GM's workshop: the adventure-graph viewer in edit mode (same origin, an iframe), with AOTM
@@ -32,6 +35,11 @@ type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup';
  * issues, Try as a player, Attach to a party, Export, and AI help. `?party=` names the party the
  * GM came from (suggestions use its table); `?view=players&party=` shows that party's players'
  * view instead (what the table has found so far), read-only.
+ *
+ * Rulesets (gm-central §7.15): the adventure's ruleset chips with "Change…" and the switch "More
+ * than one ruleset"; the books offered (the Sources panel, the viewer's Source field) are those of
+ * its rulesets, with "Show books from every ruleset"; lookups and AI help say which rulesets they
+ * read. Nothing is refused because of a ruleset: a book from another one only adds a note.
  */
 @Component({
   selector: 'app-workshop',
@@ -83,6 +91,19 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   sourceNote: { tone: 'ok' | 'error'; text: string } | null = null;
   /** The last passage lookup (a node's source, from the viewer). */
   lookup: Lookup | null = null;
+  /** The GM's books for this adventure (gm-central's list: its rulesets' unless widened), and what that list holds. */
+  offered: CatalogueProduct[] = [];
+  bookScope: BookScope | null = null;
+  /** "Show books from every ruleset" (the Sources panel and the viewer's Source field share it). */
+  showAllBooks = false;
+  rulesetBusy = false;
+  /** "Look up": a search of the rules and the GM's books, in the adventure's rulesets. */
+  searchQuery = '';
+  searchEvery = false;
+  searching = false;
+  searched = '';
+  found: Passage[] | null = null;
+  searchError = '';
   private bridge?: ViewerBridge;
   private doc: any = null;
   private ready = false;
@@ -130,6 +151,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       onNeedParty: () => this.zone.run(() => { this.needParty = true; this.panel = 'ai'; }),
       onRecord: (rec) => this.zone.run(() => { this.record = rec; }),
       onLookup: (l) => this.zone.run(() => { this.lookup = l; this.panel = 'lookup'; if (l.state !== 'asking') this.scrollToPanel(); }),
+      onBooksScope: (scope) => this.zone.run(() => this.setShowAll(scope === 'all')),
       t: (k, p) => this.i18n.t(k, p),
     });
     this.findParties();
@@ -138,6 +160,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       this.record = await this.gmc.adventure(this.id);
       this.i18n.setTitle(this.playersView ? 'title.playersView' : 'title.workshop', undefined, this.record.title);
       this.exportLang = this.languages[0] || '';
+      this.loadOffered();
       const theme = this.theme.appDark() ? 'dark' : 'light';
       if (this.playersView) {
         this.doc = asPlayersDoc(await this.gmc.render(this.id, 'json', { audience: 'players', partyId: this.fromParty }));
@@ -214,7 +237,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     if (!this.attachedTo.some((p) => p.id === r.partyId)) this.attachedTo = [...this.attachedTo, { id: r.partyId, name: r.name }];
     this.aiParty = this.aiParty || r.partyId;
     this.needParty = false;
-    const ref = this.snack.open(this.i18n.t('attach.done', { party: r.name }), this.i18n.t('attach.openTable'), { duration: 6000 });
+    const ref = this.snack.open(this.i18n.t('attach.done', { party: r.name }) + (r.rulesetMismatch ? ` ${r.rulesetMismatch.message}` : ''), this.i18n.t('attach.openTable'), { duration: r.rulesetMismatch ? 10000 : 6000 });
     ref.onAction().subscribe(() => this.router.navigate(['/parties', r.partyId, 'master']));
   }
 
@@ -255,7 +278,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   get sources() { return bookSources(this.record); }
   /** The owner changes the sources (an editor on a platform adventure too: readOnly says so). */
   get canEditSources() { return !this.readOnly && (!!this.record?.mine || !!this.record?.platform); }
-  get addable(): Citable[] { return addableBooks(this.books, this.record, this.bookQuery, this.catalogue); }
+  get addable(): Offered[] { return offeredBooks(this.offered, this.catalogue, this.record, this.bookQuery); }
   /** The GM owns the book: that listing, or any listing of its work. */
   owns(productId: string, workId?: string | null) {
     return this.books.some((b) => b.owned && (b.productId === productId || (!!workId && b.workId === workId) || (b.listings || []).some((l) => l.productId === productId)));
@@ -286,13 +309,128 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     const q = this.bookQuery.trim();
     if (q.length < 2) { this.catalogue = []; return; }
     this.catalogueTimer = setTimeout(async () => {
-      try { this.catalogue = (await this.gmc.catalogue(q)).products || []; } catch { this.catalogue = []; }
+      try { this.catalogue = (await this.gmc.catalogue(q, { adventureId: this.id, allRulesets: this.showAllBooks })).products || []; } catch { this.catalogue = []; }
     }, 250);
   }
 
-  /** The viewer's Source field offers the books the GM holds (labels in the app's language). */
+  /**
+   * The viewer's Source field offers the books the GM holds for this adventure (labels in the
+   * app's language): those of its rulesets, each with its ruleset in words, and the box "Show
+   * books from every ruleset" when the list is narrowed.
+   */
   private postBooks() {
-    if (this.ready && !this.readOnly) this.post({ advgraph: 'books', books: viewerBooks(this.books), lang: this.i18n.lang() });
+    if (this.ready && !this.readOnly) this.post({ advgraph: 'books', ...viewerBooksFor(this.offered, this.bookScope, this.record), lang: this.i18n.lang() });
+  }
+
+  // --------------------------------------------------------------- rulesets
+  get ownRs() { return ownRulesets(this.record); }
+  get compatRs() { return compatibleRulesets(this.record); }
+  /** The books, lookups and AI help are narrowed to the adventure's rulesets. */
+  get narrowed() { return isNarrowed(this.record); }
+  get otherSources() { return otherRulesetSources(this.record); }
+  rsName(r: { id?: string; title?: string | null; edition?: string | null }) { return rulesetName(r); }
+  get compatList() { return listWords(this.compatRs.map((c) => c.edition || c.title), this.i18n.t('bk.and')); }
+  private srcRef(s: { id: string }): SourceRef | undefined { return (this.record?.sources || []).find((x) => x.id === s.id); }
+  /** A cited book's mark: another ruleset, or a compatible one's edition. */
+  srcMark(s: { id: string }): { other: boolean; text: string } | null {
+    const r = this.srcRef(s);
+    if (r?.otherRuleset) return { other: true, text: this.i18n.t(r.rulesetTitle ? 'ar.mark.other' : 'ar.mark.otherPlain', { name: r.rulesetTitle }) };
+    if (r?.edition) return { other: false, text: this.i18n.t('ar.mark.compatible', { edition: r.edition }) };
+    return r?.rulesetTitle ? { other: false, text: r.rulesetTitle } : null;
+  }
+  /** An offered book's mark, in words ('' for a book of the adventure's own ruleset). */
+  markText(b: Offered): string {
+    if (b.mark === 'other') return this.i18n.t(b.rulesetTitle ? 'ar.mark.other' : 'ar.mark.otherPlain', { name: b.rulesetTitle });
+    if (b.mark === 'compatible') return this.i18n.t('ar.mark.compatible', { edition: b.edition || b.rulesetTitle });
+    if (b.mark === 'unassigned') return this.i18n.t('ar.mark.unassigned');
+    return b.rulesetTitle || '';
+  }
+  get hasUnassigned() { return this.addable.some((b) => b.mark === 'unassigned'); }
+  /** What the list of books holds, in a line. */
+  get bookScopeText(): string {
+    const sc = searchScope(this.record, this.i18n.t('bk.and'));
+    if (this.showAllBooks) return this.i18n.t('ar.listEvery');
+    const line = this.i18n.t(sc.compatible ? 'ar.listForCompat' : 'ar.listFor', sc);
+    const hidden = this.bookScope?.hidden || 0;
+    return hidden ? `${line} ${this.i18n.t('ar.listHidden', { n: hidden })}` : line;
+  }
+  /** Which rulesets a lookup (`ar.scope.*`) or AI help (`ar.ai.*`) reads. */
+  scopeText(kind: 'scope' | 'ai', every = false): string {
+    const sc = searchScope(this.record, this.i18n.t('bk.and'), every);
+    return this.i18n.t(`ar.${kind}.${kind === 'ai' && sc.key === 'every' ? 'all' : sc.key}`, sc);
+  }
+
+  /** The GM's books for this adventure, as gm-central narrows them (or all of them, on request). */
+  async loadOffered() {
+    try {
+      const r = await this.gmc.catalogue('', { adventureId: this.id, owned: true, allRulesets: this.showAllBooks });
+      this.offered = r.products || [];
+      this.bookScope = r.scope || null;
+    } catch { /* the Sources panel says what failed (the library's books) */ }
+    this.postBooks();
+  }
+
+  /** "Show books from every ruleset": the Sources panel's box and the viewer's are one switch. */
+  async setShowAll(on: boolean) {
+    this.showAllBooks = on;
+    await this.loadOffered();
+    if (this.bookQuery.trim().length >= 2) this.findBooks();
+  }
+
+  /** After the adventure's rulesets changed: its record, its document (the viewer marks sources by it) and the books offered. */
+  private async rulesetsChanged(rec: AdventureRecord, said: string) {
+    this.record = rec;
+    this.showAllBooks = false;
+    this.snack.open(said, undefined, { duration: 3500 });
+    await this.refreshDoc();
+    await this.loadOffered();
+  }
+
+  /** "Change…": the main ruleset (or none) and the ones it also uses. */
+  async changeRuleset() {
+    if (!this.record || !this.canEditSources) return;
+    let options: any[] = [];
+    try { options = (await this.gmc.myRulesets(this.i18n.lang()))?.rulesets || []; } catch (e) { this.snack.open(problem(e), this.i18n.t('action.dismiss'), { duration: 8000 }); return; }
+    const picked: string[] | undefined = await firstValueFrom(this.dialog.open(RulesetDialog, { data: { rulesets: this.record.rulesets || [], options }, maxWidth: '95vw', width: '520px' }).afterClosed());
+    if (!picked || picked.join('|') === (this.record.rulesets || []).join('|')) return;
+    this.rulesetBusy = true;
+    try {
+      await this.rulesetsChanged(await this.gmc.patch(this.id, { rulesets: picked }), this.i18n.t('ar.saved'));
+    } catch (e) {
+      this.snack.open(problem(e), this.i18n.t('action.dismiss'), { duration: 8000 });
+    } finally {
+      this.rulesetBusy = false;
+    }
+  }
+
+  /** "More than one ruleset": the workshop offers books and rules from every ruleset the GM owns. */
+  async setMulti(on: boolean) {
+    if (!this.record) return;
+    this.rulesetBusy = true;
+    try {
+      await this.rulesetsChanged(await this.gmc.patch(this.id, { multiRuleset: on }), this.i18n.t(on ? 'ar.multiOn' : 'ar.multiOff'));
+    } catch (e) {
+      this.snack.open(problem(e), this.i18n.t('action.dismiss'), { duration: 8000 });
+    } finally {
+      this.rulesetBusy = false;
+    }
+  }
+
+  /** "Look up": the rules and the GM's books, in the adventure's rulesets (or every ruleset, this once). */
+  async search() {
+    const q = this.searchQuery.trim();
+    if (!q) return;
+    this.searching = true;
+    this.searchError = '';
+    try {
+      this.found = await this.gmc.lore(q, { adventureId: this.id, allRulesets: this.searchEvery, k: 6 });
+      this.searched = q;
+    } catch (e) {
+      this.found = null;
+      this.searchError = problem(e);
+    } finally {
+      this.searching = false;
+    }
   }
 
   /** After the record's sources change, the viewer gets gm-central's document (its sources too). */
@@ -314,6 +452,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       const s = (this.record.sources || []).find((x) => x.productId === b.productId || (!!b.workId && x.workId === b.workId));
       this.sourceNote = { tone: 'ok', text: this.i18n.t('src.added', { title: s?.title || b.title || b.productId }) };
       await this.refreshDoc();
+      this.postBooks();
     } catch (e) {
       const c = refusalOf(e);
       this.sourceNote = { tone: 'error', text: c ? this.i18n.t(`bk.err.${c}`) : problem(e) };

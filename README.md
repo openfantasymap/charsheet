@@ -109,6 +109,15 @@ kept in the browser; a marketplace key typed into the library goes in one reques
   (`/me/entitlements`); after a sync AOTM's own copy follows (`POST /api/me/library/sync`).
   gm-central sends the browser back to `GMC_OAUTH_DONE_URL?itchio=connected|error`; set it to
   `https://agents.ofthemultiverse.org/account/library` (the site's root works too: it forwards).
+- **Rulesets** (gm-central §7.15; `workshop/adv-rulesets.ts`, `adv-rulesets-strings.ts`,
+  `ruleset.dialog.ts`): an adventure names the rulesets it is for. The Adventures page shows them,
+  filters by them and asks for one in "New adventure" (prefilled from `?party=`, `?work=` or
+  `?ruleset=`; "No ruleset (system-neutral)" is a choice); the workshop has the ruleset chips,
+  "Change…" and the switch "More than one ruleset"; the Sources panel and the viewer's Source field
+  offer the books of those rulesets with "Show books from every ruleset" (`books.scope`,
+  `books-scope`); "Look up" and AI help say which rulesets they read; attaching to a table of
+  another ruleset says so first ("Attach anyway"); a party's adventures come as its ruleset's
+  first, the others collapsed. Nothing is refused because of a ruleset.
 - Strings are in `workshop/strings.ts` (EN, IT), added to the dictionaries when the chunk loads.
 
 ## Rulesets that don't exist yet, and the essential sheet

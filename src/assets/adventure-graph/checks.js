@@ -9,7 +9,7 @@ export const SEVERITY = {
   three_clue_rule: "warning", three_clue_rule_rules: "info", no_start: "warning", unreachable_scene: "warning",
   npc_nowhere: "warning", npc_offstage: "info", handout_no_recipient: "warning", clue_no_target: "warning",
   requirement_unrevealable: "warning", dangling_ref: "error", gm_leak: "error", commercial_in_public: "error",
-  commercial_dataset_public: "error", missing_translation: "info",
+  commercial_dataset_public: "error", missing_translation: "info", source_other_ruleset: "info",
 };
 const THREE = 3;
 const LEAK_MIN = 24;
@@ -192,9 +192,30 @@ export function evaluate(doc) {
       if (ids.has(p.prov_source) || p.prov_licence === "commercial") found.push(issue("commercial_in_public", [id], `${id} is commercial-sourced text (${p.prov_source || "licence: commercial"}) in a public adventure.`));
     }
   }
+  // a book from another ruleset (rulesets.py): a note per source, on the nodes that cite it
+  for (const s of otherRulesetSources(adv).sort((a, b) => byId(a.id, b.id))) {
+    const nodes = [...P].filter(([, p]) => p.prov_source === s.id).map(([id]) => id).sort(byId);
+    found.push(issue("source_other_ruleset", nodes, `“${s.title || s.id}” is a book from another ruleset (${s.ruleset}); this adventure is for ${rulesetsOf(adv).join(", ")}. Citing it works: if the table mixes rulesets on purpose, say the adventure uses more than one (multiRuleset) and this note goes away.`, s.id));
+  }
   const uniq = new Map();
   for (const i of found) uniq.set(i.id, i);
   return [...uniq.values()].sort((a, b) => byId(a.id, b.id));
+}
+
+// ------------------------------------------------------------ rulesets (1.2) --
+// adventure_graph/rulesets.py, ported: the adventure's rulesets (the main one first), the ones
+// whose books belong in it, and the sources from another ruleset.
+export const rulesetsOf = (adv) => ((adv && adv.rulesets) || []).filter((r) => typeof r === "string");
+/** The rulesets whose books belong in the adventure; null: every ruleset (none set, or multiRuleset). */
+export function acceptedRulesets(adv) {
+  const rs = rulesetsOf(adv);
+  if (!rs.length || adv.multiRuleset === true) return null;
+  return new Set([...rs, ...((adv.compatibleRulesets || []).filter((r) => typeof r === "string"))]);
+}
+export function otherRulesetSources(adv) {
+  const ok = acceptedRulesets(adv || {});
+  if (!ok) return [];
+  return ((adv && adv.sources) || []).filter((s) => s.ruleset && !ok.has(s.ruleset));
 }
 
 /** The issues `after` has that `before` did not, and the ones it no longer has. */

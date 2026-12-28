@@ -29,9 +29,18 @@
 
       <label class="wk-attach-to" *ngIf="parties.length">
         <span><b>{{ 'adv.attachTo' | t }}</b><small>{{ 'adv.attachToHelp' | t }}</small></span>
-        <select [(ngModel)]="partyId" name="attachTo">
+        <select [(ngModel)]="partyId" name="attachTo" (ngModelChange)="partyChanged()">
           <option value="">{{ 'adv.attachNone' | t }}</option>
           <option *ngFor="let p of parties" [value]="p.id">{{ p.name }}</option>
+        </select>
+      </label>
+
+      <label class="wk-attach-to" data-new-ruleset>
+        <span><b>{{ 'ar.label' | t }}</b><small>{{ 'ar.newHelp' | t }}</small>
+          <small class="wk-from" *ngIf="rulesetFrom && newRuleset" role="status" data-ruleset-from>{{ (rulesetFrom.kind === 'party' ? 'ar.fromParty' : 'ar.fromBook') | t: { party: rulesetFrom.name, book: rulesetFrom.name, ruleset: partyRulesetName } }}</small></span>
+        <select [(ngModel)]="newRuleset" name="newRuleset" (ngModelChange)="rulesetFrom = null">
+          <option value="">{{ 'ar.none' | t }}</option>
+          <option *ngFor="let r of rulesetOptions" [value]="r.id">{{ rsName(r) }}</option>
         </select>
       </label>
 
@@ -77,20 +86,43 @@
         </article>
       </div>
 
+      <ng-template #presetCard let-p>
+        <article class="card wk-card" [attr.data-preset]="p.id" [attr.data-match]="p.match || null">
+          <span class="badge" [class.badge-player]="!bought(p)" [class.badge-pending]="bought(p)">{{ (bought(p) ? 'adv.boughtBadge' : 'adv.openBadge') | t }}</span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.description || ('adv.noDescription' | t) }}</p>
+          <p class="wk-rs" data-rulesets>
+            <span class="wk-chip" *ngFor="let r of rulesetsOf(p)">{{ rsName(r) }}</span>
+            <span class="wk-chip none" *ngIf="!rulesetsOf(p).length">{{ 'ar.forAny' | t }}</span>
+            <span class="hint" *ngIf="p.match === 'compatible'"> · {{ 'ar.match.compatible' | t }}</span>
+          </p>
+          <small class="hint">{{ langNames(p.languages || []) }}<ng-container *ngIf="p.licence"> · {{ p.licence }}</ng-container></small>
+          <button mat-stroked-button type="button" *ngIf="!bought(p)" (click)="fromPreset(p)" [disabled]="!!busy">{{ busy === p.id ? ('adv.making' | t) : ('adv.copy' | t) }}</button>
+          <button mat-stroked-button type="button" (click)="attach(p)">{{ 'adv.attach' | t }}</button>
+          <small class="hint">{{ (bought(p) ? 'adv.boughtHelp' : 'adv.copyHelp') | t }}</small>
+        </article>
+      </ng-template>
       <ng-container *ngIf="catalogue.length">
         <h3 class="wk-sub">{{ 'adv.catalogueTitle' | t }}</h3>
         <p class="hint">{{ 'adv.catalogueText' | t }}</p>
-        <div class="wk-cards">
-          <article class="card wk-card" *ngFor="let p of catalogue">
-            <span class="badge" [class.badge-player]="!bought(p)" [class.badge-pending]="bought(p)">{{ (bought(p) ? 'adv.boughtBadge' : 'adv.openBadge') | t }}</span>
-            <h3>{{ p.title }}</h3>
-            <p>{{ p.description || ('adv.noDescription' | t) }}</p>
-            <small class="hint">{{ langNames(p.languages || []) }}<ng-container *ngIf="p.licence"> · {{ p.licence }}</ng-container></small>
-            <button mat-stroked-button type="button" *ngIf="!bought(p)" (click)="fromPreset(p)" [disabled]="!!busy">{{ busy === p.id ? ('adv.making' | t) : ('adv.copy' | t) }}</button>
-            <button mat-stroked-button type="button" (click)="attach(p)">{{ 'adv.attach' | t }}</button>
-            <small class="hint">{{ (bought(p) ? 'adv.boughtHelp' : 'adv.copyHelp') | t }}</small>
-          </article>
+        <!-- no party picked: the whole catalogue; with one, its ruleset's first, the others collapsed -->
+        <div class="wk-cards" *ngIf="!partyRulesetId">
+          <ng-container *ngFor="let p of catalogue"><ng-container *ngTemplateOutlet="presetCard; context: { $implicit: p }"></ng-container></ng-container>
         </div>
+        <ng-container *ngIf="partyRulesetId">
+          <h4 class="wk-sub2" data-presets-mine>{{ 'ar.presetsFor' | t: { ruleset: partyRulesetName } }}</h4>
+          <p class="hint">{{ 'ar.presetsForHelp' | t }}</p>
+          <div class="wk-cards">
+            <ng-container *ngFor="let p of catalogueGroups.mine"><ng-container *ngTemplateOutlet="presetCard; context: { $implicit: p }"></ng-container></ng-container>
+          </div>
+          <details class="wk-others" *ngIf="catalogueGroups.others.length" data-presets-others>
+            <summary>{{ 'ar.presetsOther' | t: { n: catalogueGroups.others.length } }}</summary>
+            <p class="hint">{{ 'ar.presetsOtherHelp' | t }}</p>
+            <div class="wk-cards">
+              <ng-container *ngFor="let p of catalogueGroups.others"><ng-container *ngTemplateOutlet="presetCard; context: { $implicit: p }"></ng-container></ng-container>
+            </div>
+          </details>
+        </ng-container>
       </ng-container>
     </section>
 
@@ -102,6 +134,15 @@
     </div>
     <p class="loading" *ngIf="!error && list === null" role="status">{{ 'state.loading' | t }}</p>
 
+    <label class="wk-attach-to wk-filter" *ngIf="!error && (filterOptions.length || filter)">
+      <span><b>{{ 'ar.filterLabel' | t }}</b></span>
+      <select [(ngModel)]="filter" name="rulesetFilter" (ngModelChange)="load()" data-ruleset-filter>
+        <option value="">{{ 'ar.filterAll' | t }}</option>
+        <option *ngFor="let r of filterOptions" [value]="r.id">{{ rsName(r) }}</option>
+        <option [value]="NONE">{{ 'ar.none' | t }}</option>
+      </select>
+    </label>
+
     <ng-container *ngIf="list">
 
       <section class="section" *ngFor="let g of ['own', 'entitled', 'public']" [attr.aria-labelledby]="'wk-g-' + g">
@@ -110,7 +151,8 @@
           <p class="hint">{{ 'adv.groupHelp.' + g | t }}</p>
         </div>
         <p class="hint wk-legend" *ngIf="g === 'own' && group(g).length">{{ 'adv.actionsLegend' | t }}</p>
-        <p class="wk-empty" *ngIf="!group(g).length">
+        <p class="wk-empty" *ngIf="!group(g).length && filter">{{ 'ar.filterNothing' | t }}</p>
+        <p class="wk-empty" *ngIf="!group(g).length && !filter">
           {{ 'adv.groupEmpty.' + g | t }}
           <a *ngIf="g === 'entitled'" routerLink="/account/library">{{ 'lib.open' | t }}</a>
           <button *ngIf="g === 'own' && !showNew" type="button" class="wk-link" (click)="showNew = true">{{ 'adv.new' | t }}</button>
@@ -121,6 +163,10 @@
               <mat-icon aria-hidden="true">{{ g === 'own' ? 'edit_note' : g === 'entitled' ? 'menu_book' : 'public' }}</mat-icon>
               <div>
                 <a class="row-title" [routerLink]="['/adventures', a.id]" [queryParams]="partyId ? { party: partyId } : {}">{{ a.title }}</a>
+                <div class="row-sub wk-rs" data-rulesets>
+                  <span class="wk-chip" *ngFor="let r of rulesetsOf(a)" [attr.data-ruleset]="r.id">{{ rsName(r) }}</span>
+                  <span class="wk-chip none" *ngIf="!rulesetsOf(a).length">{{ 'ar.forAny' | t }}</span>
+                </div>
                 <div class="row-sub">
                   {{ langNames(a.languages) }}<ng-container *ngIf="originText(a)"> · {{ originText(a) }}</ng-container><ng-container *ngIf="a.updatedAt"> · {{ 'adv.updated' | t: { when: (a.updatedAt | ldate) } }}</ng-container>
                   <ng-container *ngIf="a.readOnly"> · {{ 'adv.readOnly' | t }}</ng-container>

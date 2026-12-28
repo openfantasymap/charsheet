@@ -427,6 +427,9 @@ svg.story .node.ghost .card { stroke: var(--info); stroke-width: 2.5; stroke-das
 .ed-source .ed-field { margin: 6px 0; }
 .ed-source .tone-wait { color: var(--info); }
 .ed-source .refusal { margin: 6px 0; }
+.ed-source-scope { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; min-height: 32px; cursor: pointer; }
+.ed-source-scope input { width: 18px; height: 18px; flex: none; margin: 0; }
+.ed-source-other { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--info); border-radius: 6px; background: color-mix(in srgb, var(--info) 9%, var(--panel)); }
 .ed-here { margin: 12px 0 4px; }
 .ed-here .ed-row { margin: 4px 0; }
 .unlink { border: 0; background: none; color: var(--muted); padding: 0 6px; margin-left: 4px; min-width: 26px; min-height: 26px; border-radius: 6px; }

@@ -13,7 +13,9 @@ import { I18nService } from '../i18n/i18n.service';
 import { has } from '../i18n/i18n';
 import { ConfirmDialog } from '../ui/confirm.dialog';
 import { AotmService } from '../aotm.service';
-import { AdventureItem, AdventurePreset } from './gm-central';
+import { AdventureItem, AdventurePreset, RulesetInfo, RulesetMismatch } from './gm-central';
+import { createRulesets, groupPresets, NO_RULESET, ownRulesets, partyRuleset, rulesetName, rulesetsIn } from './adv-rulesets';
+import './adv-rulesets-strings';
 import { GmCentralService } from './gm-central.service';
 import { AttachDialog } from './attach.dialog';
 import { ImportProblem, readImport, titleOf } from './importer';
@@ -26,6 +28,11 @@ const LANGS = ['en', 'it'];
  * ones; and "New adventure": blank, from a template, a copy of a catalogue adventure, or an import
  * (ofm-adventure/1, gm-central's graph JSON, an OpenIzakaya module). Each entry: open in the
  * workshop, rename, language, delete, attach to a party.
+ *
+ * Rulesets (gm-central §7.15): each adventure shows the rulesets it is for; the list filters by
+ * ruleset; "New adventure" asks for one ("No ruleset (system-neutral)" is a choice), prefilled
+ * from the party picked (`?party=`) or from a book (`?work=`, `?ruleset=`); and with a party, the
+ * catalogue comes as that table's ruleset first, then the other rulesets, collapsed.
  */
 @Component({
   selector: 'app-adventures',
@@ -43,7 +50,21 @@ export class AdventuresComponent implements OnInit {
   showNew = false;
   /** The party to attach a new adventure to ('' = none); from ?party= (the live table's link). */
   partyId = '';
-  parties: { id: string; name: string }[] = [];
+  parties: { id: string; name: string; game?: string }[] = [];
+  /** gm-central's rulesets, for the new adventure's ruleset and the list's filter. */
+  rulesetOptions: { id: string; title: string; edition?: string | null; aotm?: string[] }[] = [];
+  /** The new adventure's ruleset ('' = "No ruleset (system-neutral)"). */
+  newRuleset = '';
+  /** Where the prefilled ruleset came from: the party picked, or a book. */
+  rulesetFrom: { kind: 'party' | 'book'; name: string } | null = null;
+  /** The ruleset the party picked plays (its presets come first). */
+  partyRulesetId = '';
+  /** The list's filter: '' every ruleset, an id, or `none`. */
+  filter = '';
+  filterOptions: RulesetInfo[] = [];
+  readonly NONE = NO_RULESET;
+  private fromWork = '';
+  private works: Record<string, { rulesetId: string; title?: string | null }> = {};
   blankTitle = '';
   blankLang: string;
   importError = '';
@@ -60,6 +81,9 @@ export class AdventuresComponent implements OnInit {
     this.partyId = route.snapshot.queryParamMap.get('party') || '';
     this.showNew = route.snapshot.queryParamMap.has('new');
     this.blankLang = i18n.lang() === 'it' ? 'it' : 'en';
+    this.newRuleset = route.snapshot.queryParamMap.get('ruleset') || '';
+    this.fromWork = route.snapshot.queryParamMap.get('work') || '';
+    if (this.newRuleset || this.fromWork) this.showNew = true;
   }
 
   get enabled() { return this.gmc.enabled; }
@@ -69,25 +93,71 @@ export class AdventuresComponent implements OnInit {
     return this.presets.filter((p) => p.kind === 'template').sort((a, b) => rank(a.id) - rank(b.id));
   }
   get catalogue() { return this.presets.filter((p) => p.kind === 'adventure'); }
+  /** With a party picked: the catalogue for its ruleset, then the other rulesets' (kept collapsed). */
+  get catalogueGroups() { return groupPresets(this.catalogue); }
   group(access: string) { return (this.list || []).filter((a) => a.access === access); }
+  rsName(r: { id?: string; title?: string | null; edition?: string | null }) { return rulesetName(r); }
+  rulesetsOf(a: AdventureItem | AdventurePreset) { return ownRulesets(a); }
+  get partyRulesetName() { return this.rsName(this.rulesetOptions.find((r) => r.id === this.partyRulesetId) || { id: this.partyRulesetId }); }
 
   ngOnInit() {
     if (!this.enabled) return;
     this.load();
-    firstValueFrom(this.aotm.getParties()).then((ps: any[]) => {
-      this.parties = ps.filter((p) => p.role === 'master').map((p) => ({ id: String(p.id), name: p.name }));
+    const parties = firstValueFrom(this.aotm.getParties()).then((ps: any[]) => {
+      this.parties = ps.filter((p) => p.role === 'master').map((p) => ({ id: String(p.id), name: p.name, game: p.game }));
       if (this.partyId && !this.parties.some((p) => p.id === this.partyId)) this.partyId = '';
     }).catch(() => { /* attaching is optional */ });
+    const rulesets = this.gmc.myRulesets(this.i18n.lang()).then((my: any) => {
+      this.rulesetOptions = my?.rulesets || [];
+      this.works = my?.works || {};
+    }).catch(() => { /* the ruleset stays "none": gm-central is asked again when one is picked */ });
+    Promise.all([parties, rulesets]).then(() => this.prefill());
+  }
+
+  /** The new adventure's ruleset, when the page was opened from a book or for a party. */
+  private async prefill() {
+    const w = this.fromWork && this.works[this.fromWork];
+    if (w && !this.newRuleset) {
+      this.newRuleset = w.rulesetId;
+      const book = (await this.gmc.books().catch(() => ({ books: [] as any[] }))).books.find((b: any) => b.workId === this.fromWork);
+      this.rulesetFrom = { kind: 'book', name: book?.title || this.fromWork };
+    }
+    await this.partyChanged(!this.newRuleset);
+  }
+
+  /** The party picked: its ruleset (and the edition its master chose) prefills the new adventure's, and sorts the catalogue. */
+  async partyChanged(prefill = true) {
+    const p = this.parties.find((x) => x.id === this.partyId);
+    let id = '';
+    if (p) {
+      let chosen = '';
+      try { const box: any = await this.gmc.compendiumSharing(p.id, this.i18n.lang()); chosen = typeof box?.ruleset === 'string' ? box.ruleset : box?.ruleset?.id || ''; } catch { /* AOTM's game decides */ }
+      if (this.partyId !== p.id) return; // another party was picked meanwhile
+      id = partyRuleset(this.rulesetOptions, p.game, chosen) || chosen;
+    }
+    const was = this.partyRulesetId;
+    this.partyRulesetId = id;
+    if (prefill && (id || this.rulesetFrom?.kind === 'party')) {
+      this.newRuleset = id;
+      this.rulesetFrom = id && p ? { kind: 'party', name: p.name } : null;
+    }
+    if (was !== id && this.list) this.loadPresets();
+  }
+
+  private async loadPresets() {
+    this.presets = await this.gmc.presets(this.partyRulesetId ? { ruleset: this.partyRulesetId, allRulesets: true } : {}).catch(() => [] as AdventurePreset[]);
   }
 
   async load() {
     this.error = '';
     this.list = null;
     try {
-      const [list, presets] = await Promise.all([this.gmc.adventures(), this.gmc.presets().catch(() => [] as AdventurePreset[])]);
+      const [list] = await Promise.all([this.gmc.adventures(this.filter || undefined), this.loadPresets()]);
       this.list = list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-      this.presets = presets;
-      if (!this.list.some((a) => a.access === 'own')) this.showNew = true;
+      if (!this.filter) {
+        this.filterOptions = rulesetsIn(this.list);
+        if (!this.list.some((a) => a.access === 'own')) this.showNew = true;
+      }
     } catch (e) {
       this.error = problem(e);
     }
@@ -112,13 +182,15 @@ export class AdventuresComponent implements OnInit {
     return '';
   }
 
-  private async make(body: any, label: string) {
+  private async make(body: any, label: string, from: 'blank' | 'template' | 'copy' | 'import') {
     this.busy = label;
     this.formError = '';
     try {
-      const out = await this.gmc.create({ ...body, ...(this.partyId ? { partyId: this.partyId } : {}) });
+      const rulesets = createRulesets(from, this.newRuleset);
+      const out = await this.gmc.create({ ...body, ...(rulesets ? { rulesets } : {}), ...(this.partyId ? { partyId: this.partyId } : {}) });
       const id = out.adventure.id;
-      if (out.attached) this.snack.open(this.i18n.t('adv.madeAttached', { party: this.partyName(this.partyId) }), undefined, { duration: 4000 });
+      const notice: RulesetMismatch | null | undefined = out.attached?.rulesetMismatch;
+      if (out.attached) this.snack.open(this.i18n.t('adv.madeAttached', { party: this.partyName(this.partyId) }) + (notice ? ` ${notice.message}` : ''), undefined, { duration: notice ? 9000 : 4000 });
       this.router.navigate(['/adventures', id], { queryParams: this.partyId ? { party: this.partyId } : {} });
     } catch (e) {
       this.formError = problem(e);
@@ -128,7 +200,7 @@ export class AdventuresComponent implements OnInit {
   }
 
   createBlank() {
-    this.make({ from: 'blank', title: this.blankTitle.trim() || this.i18n.t('adv.untitled'), lang: this.blankLang }, 'blank');
+    this.make({ from: 'blank', title: this.blankTitle.trim() || this.i18n.t('adv.untitled'), lang: this.blankLang }, 'blank', 'blank');
   }
 
   async fromPreset(p: AdventurePreset) {
@@ -141,7 +213,7 @@ export class AdventuresComponent implements OnInit {
       }).afterClosed());
       if (!title) return;
     }
-    this.make({ from: 'preset', presetId: p.id, lang, ...(title ? { title } : {}) }, p.id);
+    this.make({ from: 'preset', presetId: p.id, lang, ...(title ? { title } : {}) }, p.id, p.kind === 'template' ? 'template' : 'copy');
   }
 
   async importFiles(input: HTMLInputElement) {
@@ -152,7 +224,7 @@ export class AdventuresComponent implements OnInit {
     try {
       const spec = await readImport(files);
       const title = titleOf(spec, this.i18n.lang()) || undefined;
-      await this.make({ from: 'import', import: spec, title, lang: this.blankLang }, 'import');
+      await this.make({ from: 'import', import: spec, title, lang: this.blankLang }, 'import', 'import');
     } catch (e) {
       this.importError = e instanceof ImportProblem ? this.i18n.t(e.key, e.params) : problem(e);
     }
@@ -204,7 +276,7 @@ export class AdventuresComponent implements OnInit {
   async attach(a: { id: string; title: string }) {
     const r = await firstValueFrom(this.dialog.open(AttachDialog, { data: { adventureId: a.id, title: a.title, party: this.partyId }, maxWidth: '95vw', width: '520px' }).afterClosed());
     if (r?.partyId) {
-      const ref = this.snack.open(this.i18n.t('attach.done', { party: r.name }), this.i18n.t('attach.openTable'), { duration: 6000 });
+      const ref = this.snack.open(this.i18n.t('attach.done', { party: r.name }) + (r.rulesetMismatch ? ` ${r.rulesetMismatch.message}` : ''), this.i18n.t('attach.openTable'), { duration: r.rulesetMismatch ? 10000 : 6000 });
       ref.onAction().subscribe(() => this.router.navigate(['/parties', r.partyId, 'master']));
     }
   }

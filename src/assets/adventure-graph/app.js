@@ -347,6 +347,7 @@ const CHECK_WORDS = {
   handout_no_recipient: "A handout nobody gets", clue_no_target: "A clue that leads nowhere", requirement_unrevealable: "A need nothing can meet",
   dangling_ref: "A link to nothing", gm_leak: "GM-only content visible to players", commercial_in_public: "Commercial content in a public file",
   commercial_dataset_public: "A commercial dataset in public", missing_translation: "A missing translation",
+  source_other_ruleset: "A book from another ruleset",
 };
 const checkWords = (k) => CHECK_WORDS[k] || k.replace(/_/g, " ");
 /** a check's message with node ids turned into names */

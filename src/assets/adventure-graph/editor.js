@@ -13,6 +13,10 @@
 // ghost preview; {advgraph: "proposal-accept", proposalId, clientId, ops} or
 // {advgraph: "proposal-dismiss", proposalId} out. An accepted proposal is answered like an edit.
 //
+// Rulesets (1.2): `books` may mark each book's ruleset ({ruleset: "its title", other: true} for a
+// book from another ruleset than the adventure's), name the rulesets (`rulesetTitles: {id: title}`)
+// and say what the list holds (`scope: "rulesets" | "all"`): the Source field then has "Show books
+// from every ruleset", which posts {advgraph: "books-scope", scope}; the host answers with `books`.
 // A node's source (GM only): {advgraph: "books", books: [{productId, title}], lang} in (the GM's
 // books, offered beside the adventure's sources); picking one that is not a source yet posts
 // {advgraph: "source-add", requestId, productId, nodeId, pageLabel?, section?}, answered by
@@ -20,7 +24,7 @@
 // {advgraph: "source-refused", requestId, reason}; "Look it up in the book" posts
 // {advgraph: "source-lookup", requestId, nodeId, sourceId, productId, packId, pageLabel, section, query}.
 import * as O from "./ops.js";
-import { evaluate, diffIssues } from "./checks.js";
+import { evaluate, diffIssues, otherRulesetSources } from "./checks.js";
 import { esc, kindLabel, kindClass, newBtn, HONOUR_ICONS, honourIcon } from "./ui.js";
 
 const TIMEOUT = 20000;
@@ -47,6 +51,10 @@ const SRC_T = {
     adding: (t) => `Adding “${t}” to this adventure's sources…`, added: (t) => `“${t}” is now one of this adventure's sources.`,
     notAdded: "Not added", noAnswer: "The page around this one did not answer within 20 seconds. Try again.",
     pickFirst: "Pick the book first.", asked: "Looking it up: the passages show above the adventure.",
+    other: (r) => (r ? `another ruleset: ${r}` : "another ruleset"), others: "Books from other rulesets (adds it to this adventure's sources)",
+    showAll: "Show books from every ruleset",
+    showAllHelp: "The list offers your books for this adventure's rulesets, beside the books it already cites. Tick this to pick a book from any other ruleset.",
+    otherNote: (r) => `This book is from another ruleset${r ? ` (${r})` : ""}. You can cite it all the same: the checks only add a note.`,
   },
   it: {
     legend: "Fonte", help: "Il libro da cui viene questa scheda, e dove (solo per il GM: i giocatori non la vedono mai).",
@@ -56,6 +64,10 @@ const SRC_T = {
     adding: (t) => `Aggiungo “${t}” alle fonti di questa avventura…`, added: (t) => `“${t}” è ora una delle fonti di questa avventura.`,
     notAdded: "Non aggiunto", noAnswer: "La pagina intorno a questa non ha risposto entro 20 secondi. Riprova.",
     pickFirst: "Scegli prima il libro.", asked: "Cerco: i brani compaiono sopra l'avventura.",
+    other: (r) => (r ? `altro regolamento: ${r}` : "altro regolamento"), others: "Libri di altri regolamenti (lo aggiunge alle fonti dell'avventura)",
+    showAll: "Mostra i libri di ogni regolamento",
+    showAllHelp: "L'elenco propone i tuoi libri per i regolamenti di questa avventura, oltre a quelli che cita già. Spunta qui per scegliere un libro di un altro regolamento.",
+    otherNote: (r) => `Questo libro è di un altro regolamento${r ? ` (${r})` : ""}. Puoi citarlo comunque: i controlli aggiungono solo una nota.`,
   },
 };
 const SUGGEST = { secret: ["clues", "Suggest clues"], scene: ["next-scene", "Suggest the next scene"], faction: ["npc", "Suggest an NPC"] };
@@ -66,7 +78,7 @@ export function initEditor(app) {
     host: app.host, doc: S.doc, confirmed: S.doc, pending: [], undo: [], redo: [], retired: new Set(),
     proposal: null, notice: null, status: null, lang: S.lang, session: Math.random().toString(36).slice(2, 8), n: 0, req: 0,
     drag: null, suppressClick: false, asked: null,
-    books: [], uiLang: "en", sourceReq: null, sourceNotice: null,
+    books: [], uiLang: "en", sourceReq: null, sourceNotice: null, bookScope: null, rulesetTitles: {},
   };
   const T = () => SRC_T[ed.uiLang] || SRC_T.en;
   document.body.classList.add("editing");
@@ -516,18 +528,29 @@ export function initEditor(app) {
     const req = ed.sourceReq && ed.sourceReq.nodeId === n.id ? ed.sourceReq : null;
     const cur = req ? `book:${req.productId}` : pv.source ? `src:${pv.source}` : "";
     const opt = (v, label) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(label)}</option>`;
-    const ours = sources(), theirs = otherBooks();
+    const ours = sources(), all = otherBooks(), theirs = all.filter((b) => !b.other), others = all.filter((b) => b.other);
+    // rulesets (1.2): a source of another ruleset says so (the record's own sources[].ruleset)
+    const foreign = new Set(otherRulesetSources(ed.doc.adventure).map((x) => x.id));
+    const rsName = (id) => ed.rulesetTitles[id] || id;
+    const bookLabel = (b) => (b.title || b.productId) + (b.other ? ` (${t.other(b.ruleset)})` : b.ruleset ? ` (${b.ruleset})` : "");
     let opts = opt("", t.none);
     if (pv.source && !sourceOf(pv.source)) opts += opt(`src:${pv.source}`, pv.source);
-    if (ours.length) opts += `<optgroup label="${esc(t.ours)}">${ours.map((x) => opt(`src:${x.id}`, x.title || x.id)).join("")}</optgroup>`;
-    if (theirs.length) opts += `<optgroup label="${esc(t.theirs)}">${theirs.map((b) => opt(`book:${b.productId}`, b.title || b.productId)).join("")}</optgroup>`;
+    if (ours.length) opts += `<optgroup label="${esc(t.ours)}">${ours.map((x) => opt(`src:${x.id}`, (x.title || x.id) + (foreign.has(x.id) ? ` (${t.other(rsName(x.ruleset))})` : ""))).join("")}</optgroup>`;
+    if (theirs.length) opts += `<optgroup label="${esc(t.theirs)}">${theirs.map((b) => opt(`book:${b.productId}`, bookLabel(b))).join("")}</optgroup>`;
+    if (others.length) opts += `<optgroup label="${esc(t.others)}">${others.map((b) => opt(`book:${b.productId}`, bookLabel(b))).join("")}</optgroup>`;
     const off = !pv.source || req ? "disabled" : "";
     const src = pv.source ? sourceOf(pv.source) : null;
     const lookup = ed.host && src && !req && (src.productId || src.packId);
     const note = ed.sourceNotice && ed.sourceNotice.nodeId === n.id ? ed.sourceNotice : null;
+    const reqBook = req ? ed.books.find((b) => b.productId === req.productId) : null;
+    const otherNote = src && foreign.has(src.id) ? t.otherNote(rsName(src.ruleset)) : reqBook && reqBook.other ? t.otherNote(reqBook.ruleset) : "";
+    const scopeBox = ed.host && ed.bookScope ? `<label class="ed-source-scope"><input type="checkbox" data-books-scope="1" ${ed.bookScope === "all" ? "checked" : ""}> <span>${esc(t.showAll)}</span></label>` +
+      (ed.bookScope === "rulesets" ? `<p class="hint small">${esc(t.showAllHelp)}</p>` : "") : "";
     return `<fieldset class="ed-source" data-for="source" lang="${esc(ed.uiLang)}"><legend class="ed-label">${esc(t.legend)}</legend>` +
       `<p class="hint small">${esc(t.help)}</p>` +
       `<label class="ed-field"><span class="ed-label">${esc(t.book)}</span><select data-field="source" id="ed-source" ${req ? "disabled" : ""}>${opts}</select></label>` +
+      (otherNote ? `<p class="small ed-source-other" role="note" data-source-other>${esc(otherNote)}</p>` : "") +
+      scopeBox +
       `<div class="ed-pair ed-source-where">` +
       `<label class="ed-field"><span class="ed-label">${esc(t.page)}</span><input type="text" data-field="pageLabel" id="ed-source-page" value="${esc(req ? req.pageLabel || "" : pv.pageLabel || "")}" inputmode="text" autocomplete="off" ${off}></label>` +
       `<label class="ed-field"><span class="ed-label">${esc(t.section)}</span><input type="text" data-field="section" id="ed-source-section" value="${esc(req ? req.section || "" : pv.section || "")}" placeholder="${esc(t.sectionPh)}" autocomplete="off" ${off}></label>` +
@@ -605,8 +628,11 @@ export function initEditor(app) {
 
   function setBooks(m) {
     ed.books = (Array.isArray(m.books) ? m.books : []).filter((b) => b && typeof b.productId === "string")
-      .map((b) => ({ productId: b.productId, title: String(b.title || b.productId) }));
+      .map((b) => ({ productId: b.productId, title: String(b.title || b.productId),
+        ...(b.ruleset ? { ruleset: String(b.ruleset) } : {}), ...(b.other === true ? { other: true } : {}) }));
     if (m.lang && SRC_T[m.lang]) ed.uiLang = m.lang;
+    ed.bookScope = m.scope === "rulesets" || m.scope === "all" ? m.scope : null;
+    ed.rulesetTitles = m.rulesetTitles && typeof m.rulesetTitles === "object" ? m.rulesetTitles : {};
     const id = $("tab-node").dataset.node;
     if (id && node(id) && S.audience === "gm") renderPanel(id);
   }
@@ -1250,6 +1276,8 @@ export function initEditor(app) {
     const sl = t.closest("[data-source-lookup]");
     if (sl) { sourceLookup(sl.dataset.sourceLookup); return; }
     if (t.closest("[data-source-ok]")) { ed.sourceNotice = null; renderPanel(tab.dataset.node); return; }
+    const bs = t.closest("input[data-books-scope]");
+    if (bs) { app.post({ advgraph: "books-scope", scope: bs.checked ? "all" : "rulesets" }); return; }
     const n = t.closest("[data-new]");
     if (n) { e.stopPropagation(); onNew(n); }
   }, true);

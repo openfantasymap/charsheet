@@ -21,6 +21,9 @@
  *                                          GM who owns it; anyone else sees the reference and the
  *                                          store page
  *
+ *   books-scope {scope: all|rulesets}    → the host sends `books` again: every ruleset's books, or
+ *                                          only those of the adventure's rulesets (gm-central §7.15)
+ *
  * and, the other way, books {books: [{productId, title}], lang} (the GM's books, for the viewer's
  * Source field) whenever the viewer is ready or the library changes.
  *
@@ -54,6 +57,8 @@ export interface BridgeHost {
   onRecord?(rec: AdventureRecord): void;
   /** A passage lookup: asking, its passages, or why it failed. */
   onLookup?(l: Lookup): void;
+  /** The viewer asks for every ruleset's books (`all`), or only the adventure's rulesets' again. */
+  onBooksScope?(scope: 'all' | 'rulesets'): void;
   /** Words for the refusals this side makes (no answer, or a refusal without words). */
   t(key: string, params?: any): string;
 }
@@ -107,6 +112,8 @@ export class ViewerBridge {
       case 'proposal-dismiss': return this.dismiss(m.proposalId, !!m.replaced);
       case 'source-add': return this.sourceAdd(m);
       case 'source-lookup': return this.lookup(m);
+      // the Source field's "Show books from every ruleset": the host sends `books` again, wider or narrower
+      case 'books-scope': return this.host.onBooksScope?.(m.scope === 'all' ? 'all' : 'rulesets');
     }
   }
 

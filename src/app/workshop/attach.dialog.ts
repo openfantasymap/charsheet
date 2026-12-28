@@ -9,14 +9,20 @@ import { firstValueFrom } from 'rxjs';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { AotmService } from '../aotm.service';
 import { GmCentralService } from './gm-central.service';
+import { RulesetMismatch } from './gm-central';
 import { problem } from './strings';
+import './adv-rulesets-strings';
 
 export interface AttachData { adventureId: string; title: string; party?: string }
-interface Row { id: string; name: string; current?: string | null; checking: boolean }
+interface Row { id: string; name: string; current?: string | null; checking: boolean; mismatch?: RulesetMismatch | null; fits?: string }
 
 /**
  * "Attach to a party": the parties the GM runs (AOTM's), each with what is attached now, and
  * `PUT /parties/{id}/adventure {presetId}` for the one picked. Closes with the party's id.
+ *
+ * A party that plays another ruleset than the adventure's is told before attaching ("This
+ * adventure is for X; this table plays Y", gm-central's `adventure-fit`): the button then reads
+ * "Attach anyway". It is a notice, never a refusal.
  */
 @Component({
   selector: 'app-attach-dialog',
@@ -43,13 +49,19 @@ interface Row { id: string; name: string; current?: string | null; checking: boo
             <small *ngIf="!r.checking && r.current === data.adventureId">{{ 'attach.already' | t }}</small>
             <small *ngIf="!r.checking && r.current && r.current !== data.adventureId">{{ 'attach.replaces' | t: { name: r.current } }}</small>
             <small *ngIf="!r.checking && !r.current">{{ 'attach.nothingYet' | t }}</small>
+            <small *ngIf="r.fits === 'compatible'" class="wk-fits">{{ 'ar.fitsCompatible' | t }}</small>
+            <small *ngIf="r.mismatch" class="wk-mark other" [attr.data-row-mismatch]="r.id">{{ 'ar.rowOther' | t: { ruleset: r.mismatch.party.title } }}</small>
           </span>
         </label>
       </fieldset>
+      <div class="notice warn wk-mismatch" *ngIf="picked?.mismatch as m" role="status" data-mismatch>
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <p><b>{{ 'ar.mismatchTitle' | t }}.</b> {{ m.message }} {{ 'ar.mismatchHelp' | t }}</p>
+      </div>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" mat-dialog-close>{{ 'action.cancel' | t }}</button>
-      <button mat-flat-button color="primary" type="button" [disabled]="!pick || busy" (click)="attach()">{{ 'attach.confirm' | t }}</button>
+      <button mat-flat-button color="primary" type="button" [disabled]="!pick || busy" (click)="attach()" data-attach-confirm>{{ (picked?.mismatch ? 'ar.attachAnyway' : 'attach.confirm') | t }}</button>
     </mat-dialog-actions>`,
 })
 export class AttachDialog implements OnInit {
@@ -61,6 +73,7 @@ export class AttachDialog implements OnInit {
   pick = '';
   busy = false;
   error = '';
+  get picked(): Row | undefined { return this.rows?.find((r) => r.id === this.pick); }
 
   async ngOnInit() {
     try {
@@ -69,7 +82,10 @@ export class AttachDialog implements OnInit {
       if (this.data.party && this.rows.some((r) => r.id === this.data.party)) this.pick = this.data.party;
       else if (this.rows.length === 1) this.pick = this.rows[0].id;
       await Promise.all(this.rows.map(async (r) => {
+        // what is attached now, and whether this adventure's ruleset is the table's (a notice, not a gate)
+        const fit = this.gmc.adventureFit(r.id, this.data.adventureId).then((f) => { r.mismatch = f.rulesetMismatch; r.fits = f.fits; }, () => { r.mismatch = null; });
         try { r.current = (await this.gmc.partyAdventure(r.id))?.id || null; } catch { r.current = null; }
+        await fit;
         r.checking = false;
       }));
     } catch (e: any) {
@@ -82,9 +98,9 @@ export class AttachDialog implements OnInit {
     this.busy = true;
     this.error = '';
     try {
-      await this.gmc.attach(this.pick, this.data.adventureId);
+      const out = await this.gmc.attach(this.pick, this.data.adventureId);
       const r = this.rows?.find((x) => x.id === this.pick);
-      this.ref.close({ partyId: this.pick, name: r?.name || '' });
+      this.ref.close({ partyId: this.pick, name: r?.name || '', rulesetMismatch: out?.rulesetMismatch || null });
     } catch (e: any) {
       this.error = problem(e);
     } finally {

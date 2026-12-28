@@ -63,7 +63,7 @@
 .wk-chip.warn { background: var(--warn-wash); color: var(--warn); border-color: var(--warn-border); }
 .wk-chip.bad { background: var(--stamp-wash); color: var(--stamp); border-color: var(--stamp-border); }
 .wk-explain { margin: 0; max-width: 90ch; }
-.wk-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin: 12px 0; }
+.wk-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin: 12px 0; }
 .wk-tool { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .wk-tool > .mat-mdc-button-base { width: 100%; justify-content: flex-start; }
 .wk-tool > .mat-mdc-button-base.on { background: var(--gold-wash); }
@@ -264,3 +264,47 @@
 .ed-newwork { align-self: stretch; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .ed-newwork .lib-add-row { align-self: stretch; }
 .wk-reference b { overflow-wrap: anywhere; }
+
+/* Adventures and rulesets: the ruleset chips, the switch, the marks on books, the scope lines. */
+.wk-ruleset { margin: 6px 0 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2, var(--paper)); }
+.wk-ruleset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wk-ruleset-label { font-weight: 700; color: var(--ink-2, var(--ink)); margin-right: 2px; }
+.wk-rs-chip.main { background: var(--gold-wash); border-color: var(--gold-deep); color: var(--ink); }
+.wk-rs-chip.none { color: var(--ink-3); font-weight: 500; }
+.wk-ruleset .wk-multi { margin: 10px 0 0; }
+.wk-ruleset .hint { margin: 6px 0 0; }
+.wk-rs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 2px 0; }
+.wk-rs .wk-chip { font-size: 13px; padding: 2px 8px; }
+.wk-mark { font-weight: 600; white-space: normal; }
+.wk-mark.other { color: var(--warn); }
+.wk-other-note { margin: 8px 0; }
+.wk-book-scope { margin: 6px 0 10px; padding: 8px 12px; border-left: 4px solid var(--gold-deep); background: var(--gold-wash); border-radius: 0 var(--radius) var(--radius) 0; }
+.wk-book-scope .hint { margin: 0 0 6px; color: var(--ink); }
+.wk-scope { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0; }
+.wk-scope .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--gold-deep); }
+.wk-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+.wk-search .wk-field { flex: 1 1 240px; margin: 0; }
+.wk-filter { margin: 16px 0 0; }
+.wk-from { color: var(--ok); font-weight: 600; }
+.wk-sub2 { margin: 14px 0 2px; font-size: 16px; }
+.wk-others { margin: 14px 0 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+.wk-others > summary { cursor: pointer; font-weight: 700; padding: 6px 0; list-style: none; }
+.wk-others .wk-cards { margin-top: 8px; }
+.wk-mismatch { margin: 10px 0 0; }
+.ar-dialog .ar-also { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: 12px 0 0; min-width: 0; }
+.ar-dialog .ar-also legend { font-weight: 700; padding: 0 4px; }
+.ar-dialog .ar-also ul { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.ar-dialog .ar-also li { display: flex; align-items: center; gap: 2px; }
+.wk-live-list { flex: 1 1 100%; list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.wk-live-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.wk-live-more { flex: 1 1 100%; }
+.wk-live-more > summary { cursor: pointer; font-weight: 600; padding: 6px 0; list-style: none; }
+.wk-live-more[open] > summary { margin-bottom: 2px; }
+/* a collapsed group says it opens: a chevron that turns, and an underline */
+.wk-others > summary::-webkit-details-marker, .wk-live-more > summary::-webkit-details-marker { display: none; }
+.wk-others > summary::before, .wk-live-more > summary::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--gold-deep); }
+.wk-others[open] > summary::before, .wk-live-more[open] > summary::before { content: "▾"; }
+.wk-others > summary, .wk-live-more > summary { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+.wk-chip.none { color: var(--ink-3); font-weight: 500; }
+.wk-rs-chip.every { border-style: dashed; }
+.wk-live-for { margin: 4px 0 0; font-weight: 600; }
