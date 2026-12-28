@@ -223,10 +223,12 @@ describe('proposals for the viewer', () => {
     expect(m.licence).not.toMatch(/CC/);
     expect(m.provenance.usesPurchased).toBeTrue();
     expect(m.provenance.external).toBeFalse();
+    // as a reader names them: open content, and the book behind the purchased pack; never a pack's id
     expect(m.provenance.sources).toEqual([
-      { id: 'srd', title: 'srd', licence: 'open', purchased: false },
-      { id: 'lantern', title: 'lantern', licence: 'entitled', purchased: true },
+      { id: 'open', title: 'lk.openContent', licence: 'open', purchased: false },
+      { id: 'book-0', title: 'ai.aBook', licence: 'entitled', purchased: true },
     ]);
+    expect(JSON.stringify(m.provenance.sources)).not.toContain('lantern');
     expect(m.provenance.model).toContain('local');
   });
 
@@ -235,7 +237,10 @@ describe('proposals for the viewer', () => {
     expect(m.licence).toBe('open');
     expect(m.provenance.usesPurchased).toBeFalse();
     expect(m.provenance.external).toBeTrue();
-    expect(m.provenance.sources[1]).toEqual({ id: 'c1', title: 'lantern › Part 1 › The vault', licence: 'entitled', purchased: true });
+    expect(m.provenance.sources[1]).toEqual({ id: 'cited-0', title: 'ai.aBook › Part 1 › The vault', licence: 'entitled', purchased: true });
+    const named = toViewerProposal({ id: 'p', ops: [], licence: 'entitled', provenance: { packs: ['lantern'], entitledPacks: ['lantern'], products: ['drivethrurpg:1'], citations: [{ id: 'c1', pack: 'lantern', heading: ['The vault'], products: ['drivethrurpg:1'] }] } },
+      (k) => k, (pid) => (pid === 'drivethrurpg:1' ? 'Tome of Lost Lanterns' : undefined));
+    expect(named.provenance.sources.map((x) => x.title)).toEqual(['Tome of Lost Lanterns', 'Tome of Lost Lanterns › The vault']);
   });
 });
 

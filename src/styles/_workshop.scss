@@ -308,3 +308,6 @@
 .wk-chip.none { color: var(--ink-3); font-weight: 500; }
 .wk-rs-chip.every { border-style: dashed; }
 .wk-live-for { margin: 4px 0 0; font-weight: 600; }
+
+/* Where an open passage is from: its licence and attribution, under its citation. */
+.wk-passage-open { display: block; margin-top: 2px; color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }

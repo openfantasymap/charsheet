@@ -91,7 +91,7 @@ export interface ProposalProvenance {
   model?: string; curator?: string; requestedBy?: string; sources?: string[]; packs?: string[];
   entitledPacks?: string[]; products?: string[]; cited?: string[]; generatedAt?: string;
   modelHost?: 'external' | 'local'; commercialPassagesSent?: boolean; commercialTextToExternalModel?: boolean;
-  graphTier?: string; citations?: { id?: string; pack?: string; heading?: string[] }[];
+  graphTier?: string; citations?: { id?: string; pack?: string; heading?: string[]; products?: string[] }[];
 }
 
 export interface AiSettings { commercialToModel: boolean; defaultModel: 'openrouter' | 'local'; localModelAvailable?: boolean }
@@ -158,7 +158,20 @@ export interface EditorialProducts { products: EditorialProduct[]; github?: { co
 export interface EditorialProductDetail extends EditorialProduct { adventures: BookAdventure[]; audit: AuditEvent[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 export interface DatasetPack { id: string; title?: string | null; requires?: string[] }
 export interface DatasetPacks { repo: string; ref?: string | null; private: boolean; dataset?: any; packs: DatasetPack[] }
-export interface Passage { id: string; pack?: string; score?: number; heading?: string[]; text: string; licence?: 'open' | 'entitled'; repo?: string | null }
+/**
+ * A passage of a lookup. What a reader is shown is `title` (the book, in the request's language;
+ * null only for an untitled open list), with `work` (a book) or `dataset` (an open dataset: its
+ * licence and attribution), `page` and `section`: see passages.ts. `pack` and `repo` are technical
+ * ids, never shown.
+ */
+export interface Passage {
+  id: string; pack?: string; score?: number; heading?: string[]; text: string; licence?: 'open' | 'entitled'; repo?: string | null;
+  title?: string | null;
+  work?: { workId?: string | null; title?: string | null; ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; compatible?: boolean } | null;
+  dataset?: { id?: string; title?: string | null; book?: string | null; licence?: string | null; licenceUrl?: string | null; attribution?: string | null; ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; compatible?: boolean } | null;
+  page?: { label?: string | null; index?: number | null } | null;
+  section?: string[];
+}
 
 export interface SyncResult { added?: number; updated?: number; removed?: number; products?: number; errors?: string[]; verifiedAt?: string; transport?: string; accounts?: { platform: string; accountId: string; label?: string; products?: number; error?: string }[] }
 
@@ -452,9 +465,9 @@ export class GmCentral {
   }
   edAcceptProposal(id: string, body: { rulesetId?: string; new?: any; role?: string; note?: string } = {}) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/accept`, body); }
   edDeclineProposal(id: string, note: string) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/decline`, { note }); }
-  /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
-  lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number; adventureId?: string; allRulesets?: boolean } = {}) {
+  /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. `lang`: the language the books are named in. */
+  lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number; adventureId?: string; allRulesets?: boolean; lang?: string } = {}) {
     return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs,
-      adventureId: o.adventureId, allRulesets: o.allRulesets || undefined });
+      adventureId: o.adventureId, allRulesets: o.allRulesets || undefined }, { lang: o.lang });
   }
 }

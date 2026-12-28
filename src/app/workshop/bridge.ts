@@ -37,6 +37,7 @@
  */
 import { AdventureRecord, GmCentral, GmcError, Issue, Passage, Proposal } from './gm-central';
 import { buyLinks, lookupQuery, storeUrl } from './books';
+import { proposalSources } from './passages';
 
 /** Proposals made from the workshop are filed under this session id (gm-central keeps it as a label). */
 export const PREP_SESSION = 'prep';
@@ -67,6 +68,10 @@ export interface BridgeHost {
   onBooksScope?(scope: 'all' | 'rulesets'): void;
   /** The GM asks for a node's sheet (an NPC's, a ready-made character's): to give it one, or to open it. */
   onSheetOpen?(nodeId: string, kind: 'npc' | 'pregen', has: boolean): void;
+  /** A book of the GM's library by its product id, as a reader names it (a suggestion's sources). */
+  bookTitle?(productId: string): string | undefined;
+  /** The app's language (the books of a lookup are named in it). */
+  lang?(): string;
   /** Words for the refusals this side makes (no answer, or a refusal without words). */
   t(key: string, params?: any): string;
 }
@@ -179,7 +184,7 @@ export class ViewerBridge {
     if (!query || !productId) { this.host.onLookup?.({ ...base, state: 'error', error: this.host.t('lk.noIndex') }); return; }
     this.host.onLookup?.(base);
     try {
-      const passages = await this.gmc.lore(query, { productId: src?.workId ? undefined : productId, workId: src?.workId, k: 5 });
+      const passages = await this.gmc.lore(query, { productId: src?.workId ? undefined : productId, workId: src?.workId, k: 5, lang: this.host.lang?.() });
       this.host.onLookup?.({ ...base, state: 'done', passages: passages || [] });
     } catch (e: any) {
       const err = e instanceof GmcError ? e : null;
@@ -252,7 +257,7 @@ export class ViewerBridge {
       const p = (list || [])[0];
       if (!p) { this.host.onProposal(null, this.host.t('ai.none')); return; }
       this.proposals.set(p.id, p);
-      this.host.post(toViewerProposal(p));
+      this.host.post(toViewerProposal(p, this.host.t, (pid) => this.host.bookTitle?.(pid)));
       this.host.onProposal(p);
     } catch (e: any) {
       this.host.onProposal(null, e instanceof GmcError ? (e.status === 0 ? this.host.t('ws.refusedOffline') : e.message) : String(e));
@@ -288,16 +293,12 @@ export class ViewerBridge {
 /**
  * A gm-central proposal as the viewer's `proposal` message. The licence is gm-central's own word
  * (`open` or `entitled`): a proposal that drew on a purchased book is `entitled`, never an open
- * licence. Purchased packs are marked as such; citations (where to read a passage the model was
- * not shown) are listed as sources too.
+ * licence. Its sources are said as a reader names them (passages.ts `proposalSources`: open content,
+ * the GM's books, where to read a cited passage), never as pack ids.
  */
-export function toViewerProposal(p: Proposal) {
+export function toViewerProposal(p: Proposal, t: (k: string, p?: any) => string = (k) => k, bookTitle: (productId: string) => string | undefined = () => undefined) {
   const pv = p.provenance || {};
-  const bought = new Set(pv.entitledPacks || []);
-  const sources = [
-    ...(pv.packs || []).map((pack) => ({ id: pack, title: pack, licence: bought.has(pack) ? 'entitled' : 'open', purchased: bought.has(pack) })),
-    ...(pv.citations || []).map((c) => ({ id: c.id, title: [c.pack, ...(c.heading || [])].filter(Boolean).join(' › '), licence: 'entitled', purchased: true })),
-  ];
+  const sources = proposalSources(p, t, bookTitle).map((s) => ({ id: s.id, title: s.name, licence: s.bought ? 'entitled' : 'open', purchased: s.bought }));
   return {
     advgraph: 'proposal',
     proposalId: p.id,

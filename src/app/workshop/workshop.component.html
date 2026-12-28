@@ -189,9 +189,14 @@
         <ng-container *ngIf="l.notOwned && l.buy?.length"> {{ 'lk.ownItOn' | t }} <ng-container *ngFor="let b of l.buy; let last = last"><a [href]="b.url" target="_blank" rel="noopener noreferrer" data-store-link>{{ b.store || storeLabel(b.url) }}</a><ng-container *ngIf="!last"> {{ 'bk.or' | t }} </ng-container></ng-container>.</ng-container></span></p>
       <p class="wk-empty" *ngIf="l.state === 'done' && !l.passages?.length">{{ 'lk.none' | t: { query: l.query } }}</p>
       <ul class="wk-passages" *ngIf="l.state === 'done' && l.passages?.length" data-passages>
-        <li *ngFor="let p of l.passages" [attr.data-passage]="p.id">
+        <li *ngFor="let p of l.passages; let i = index" [attr.data-passage]="i">
           <blockquote>{{ p.text }}</blockquote>
-          <cite>{{ l.book || p.pack }}<ng-container *ngIf="headingText(p)">{{ ' · ' }}{{ headingText(p) }}</ng-container></cite>
+          <ng-container *ngIf="sourceOf(p, l.book || '') as s">
+            <cite data-passage-source>{{ s.line }}<span class="wk-mark" *ngIf="s.edition" data-passage-edition> · {{ s.edition }}</span></cite>
+            <small class="wk-passage-open" *ngIf="s.open && (s.licence || s.attribution)" data-passage-open>
+              <ng-container *ngIf="s.licence">{{ 'lk.licence' | t: { licence: s.licence } }}<ng-container *ngIf="s.licenceUrl"> · <a [href]="s.licenceUrl" target="_blank" rel="noopener noreferrer">{{ s.licenceUrl }}</a></ng-container></ng-container>
+              <ng-container *ngIf="s.attribution"><ng-container *ngIf="s.licence"> · </ng-container>{{ s.attribution }}</ng-container></small>
+          </ng-container>
         </li>
       </ul>
       <div class="wk-row"><button mat-button type="button" (click)="closeLookup()">{{ 'lk.close' | t }}</button></div>
@@ -212,9 +217,14 @@
       <p class="notice error" *ngIf="searchError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ searchError }}</span></p>
       <p class="wk-empty" *ngIf="found && !found.length && !searching">{{ 'ar.lookupNone' | t: { query: searched } }}</p>
       <ul class="wk-passages" *ngIf="found?.length" data-found>
-        <li *ngFor="let p of found" [attr.data-passage]="p.id">
+        <li *ngFor="let p of found; let i = index" [attr.data-passage]="i">
           <blockquote>{{ p.text }}</blockquote>
-          <cite>{{ p.pack }}<ng-container *ngIf="headingText(p)">{{ ' · ' }}{{ headingText(p) }}</ng-container></cite>
+          <ng-container *ngIf="sourceOf(p) as s">
+            <cite data-passage-source>{{ s.line }}<span class="wk-mark" *ngIf="s.edition" data-passage-edition> · {{ s.edition }}</span></cite>
+            <small class="wk-passage-open" *ngIf="s.open && (s.licence || s.attribution)" data-passage-open>
+              <ng-container *ngIf="s.licence">{{ 'lk.licence' | t: { licence: s.licence } }}<ng-container *ngIf="s.licenceUrl"> · <a [href]="s.licenceUrl" target="_blank" rel="noopener noreferrer">{{ s.licenceUrl }}</a></ng-container></ng-container>
+              <ng-container *ngIf="s.attribution"><ng-container *ngIf="s.licence"> · </ng-container>{{ s.attribution }}</ng-container></small>
+          </ng-container>
         </li>
       </ul>
     </section>

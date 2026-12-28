@@ -26,6 +26,7 @@ import { AttachDialog } from './attach.dialog';
 import { AiSettingsComponent } from './ai-settings.component';
 import { exportFile, ExportKind, save } from './export';
 import { problem } from './strings';
+import { PassageSource, passageSource, ProposalSource, proposalSources } from './passages';
 import { LiveService } from '../live/live.service';
 import { SystemsService } from '../systems.service';
 import { BookLike, summariesOf, templatesIn } from '../sheet-summary';
@@ -166,6 +167,8 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       onLookup: (l) => this.zone.run(() => { this.lookup = l; this.panel = 'lookup'; if (l.state !== 'asking') this.scrollToPanel(); }),
       onBooksScope: (scope) => this.zone.run(() => this.setShowAll(scope === 'all')),
       onSheetOpen: (nodeId) => this.zone.run(() => this.openSheet(nodeId)),
+      lang: () => this.i18n.lang(),
+      bookTitle: (pid) => this.bookTitle(pid),
       t: (k, p) => this.i18n.t(k, p),
     });
     this.findParties();
@@ -230,7 +233,8 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    if (this.readOnly) return;
+    // a GM who only reads the adventure may still open a sheet (read-only there too)
+    if (this.readOnly && !(m.advgraph === 'sheet-open' && !this.playersView)) return;
     this.bridge?.handle(m);
   }
   frameReady = false;
@@ -357,13 +361,15 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     const books = new Map<string, BookLike>();
     await Promise.all(templatesIn(doc).map(async (tpl) => { try { books.set(tpl, await this.liveSvc.book(tpl)); } catch { /* the name alone */ } }));
     const id = this.record?.sheet?.aotm || '';
-    let title = '';
-    if (id && id !== 'essential') { try { title = (await this.systems.get(id))?.name || id; } catch { title = id; } }
+    let systems: { id: string; name: string }[] = [];
+    try { systems = await this.systems.list(); } catch { /* the slugs will do */ }
+    // a sheet's name in words: a system's, or "Essential sheet"
+    const titleOf = (tpl: string) => (tpl === 'essential' ? this.i18n.t('ws.sheetEssential') : systems.find((s) => s.id === tpl)?.name || tpl);
     if (n !== this.sheetsAsked) return; // a newer document is on its way
     this.post({
       advgraph: 'sheets', lang: this.i18n.lang(),
-      ...(id ? { template: { id, title: id === 'essential' ? this.i18n.t('ws.sheetEssential') : title } } : {}),
-      summaries: summariesOf(doc, (tpl) => books.get(tpl)),
+      ...(id ? { template: { id, title: titleOf(id) } } : {}),
+      summaries: summariesOf(doc, (tpl) => books.get(tpl), titleOf),
     });
   }
   private sheetsAsked = 0;
@@ -469,7 +475,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     this.searching = true;
     this.searchError = '';
     try {
-      this.found = await this.gmc.lore(q, { adventureId: this.id, allRulesets: this.searchEvery, k: 6 });
+      this.found = await this.gmc.lore(q, { adventureId: this.id, allRulesets: this.searchEvery, k: 6, lang: this.i18n.lang() });
       this.searched = q;
     } catch (e) {
       this.found = null;
@@ -561,7 +567,8 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     setTimeout(() => document.getElementById('wk-lookup')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0);
   }
 
-  headingText(p: { heading?: string[] }) { return (p.heading || []).join(' › '); }
+  /** Where a passage is from, in words: the book's title, the page, the section (never the pack's id). */
+  sourceOf(p: Passage, book = ''): PassageSource { return passageSource(p, (k, x) => this.i18n.t(k, x as any), book); }
 
   langName(l: string) { return has(`lang.${l}`) ? this.i18n.t(`lang.${l}`) : l.toUpperCase(); }
 
@@ -580,12 +587,9 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     return this.i18n.t(p.licence === 'entitled' ? 'ai.licenceEntitled' : 'ai.licenceOpen');
   }
 
-  sourcesOf(p: Proposal): { name: string; bought: boolean }[] {
-    const pv = p.provenance || {};
-    const bought = new Set(pv.entitledPacks || []);
-    return [
-      ...(pv.packs || []).map((x) => ({ name: x, bought: bought.has(x) })),
-      ...(pv.citations || []).map((c) => ({ name: [c.pack, ...(c.heading || [])].filter(Boolean).join(' › '), bought: true })),
-    ];
+  /** What a suggestion drew on, as a reader names it: open content, the GM's books (never a pack's id). */
+  sourcesOf(p: Proposal): ProposalSource[] { return proposalSources(p, (k, x) => this.i18n.t(k, x as any), (pid) => this.bookTitle(pid)); }
+  private bookTitle(productId: string): string | undefined {
+    return this.books.find((b) => b.productId === productId || b.workId === productId || (b.listings || []).some((l) => l.productId === productId))?.title || undefined;
   }
 }
