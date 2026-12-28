@@ -167,6 +167,55 @@ describe('the viewer bridge', () => {
   });
 });
 
+describe('NPC and ready-made sheets', () => {
+  it('opens a node’s sheet only after the edits on their way are saved', async () => {
+    const g = fakeGmc();
+    const { h, host: x } = host();
+    const opened: any[] = [];
+    const b = new ViewerBridge(g, 'a', { ...x, onSheetOpen: (nodeId: string, kind: string, has: boolean) => opened.push({ nodeId, kind, has, posts: h.posts.length }) });
+    const edit = b.handle({ advgraph: 'edit', clientId: 'c-1', ops: [{ op: 'add_node' }], label: 'a new NPC' });
+    const open = b.handle({ advgraph: 'sheet-open', nodeId: 'npc-ilse', kind: 'npc', has: false });
+    expect(opened).toEqual([]);
+    await Promise.all([edit, open]);
+    // the new NPC was applied first: the page that opens finds its node
+    expect(opened).toEqual([{ nodeId: 'npc-ilse', kind: 'npc', has: false, posts: 1 }]);
+    await b.handle({ advgraph: 'sheet-open', nodeId: 'pre-1', kind: 'pregen', has: true });
+    await b.handle({ advgraph: 'sheet-open', kind: 'npc' });
+    await b.handle({ advgraph: 'sheet-open', nodeId: 'x', kind: 'something' });
+    expect(opened.slice(1).map((o) => [o.nodeId, o.kind, o.has])).toEqual([['pre-1', 'pregen', true], ['x', 'npc', false]]);
+  });
+
+  it('reads, saves and removes a node’s sheet, and lists the adventure’s', async () => {
+    const seen: { method: string; url: string; body: any }[] = [];
+    const g = new GmCentral(() => 'x', () => ({}), async (url, init) => {
+      seen.push({ method: String(init?.method), url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      return init?.method === 'DELETE' ? new Response(null, { status: 204 }) : json(200, { adventure: 'bell', nodes: [], sheet: null, writable: true });
+    });
+    await g.adventureSheets('the bell');
+    await g.nodeSheet('bell', 'npc ilse');
+    const sheet = { template: 'essential', ruleset: 'gmc:tidewater', visibility: 'gm' as const, public: ['tracks.hp'], data: { name: 'Captain Ilse Varn' } };
+    await g.putNodeSheet('bell', 'npc-ilse', sheet);
+    await g.removeNodeSheet('bell', 'npc-ilse');
+    expect(seen.map((x) => `${x.method} ${x.url}`)).toEqual([
+      'GET x/adventures/the%20bell/sheets', 'GET x/adventures/bell/nodes/npc%20ilse/sheet',
+      'PUT x/adventures/bell/nodes/npc-ilse/sheet', 'DELETE x/adventures/bell/nodes/npc-ilse/sheet',
+    ]);
+    expect(seen[2].body).toEqual(sheet);
+  });
+
+  it('knows the scenes a table is in now, and none when gm-central has no graph for it', async () => {
+    const g = new GmCentral(() => 'x', () => ({}), async () => json(200, { nodes: [
+      { id: 'act-1', type: 'act', status: 'active', label: 'Act one' }, { id: 'quay', type: 'scene', status: 'active', label: 'The quay at night' },
+      { id: 'vault', type: 'scene', status: 'upcoming', label: 'The vault' }, { id: 'inn', type: 'scene', status: 'completed', label: 'The inn' },
+    ] }));
+    expect(await g.currentScenes('p')).toEqual([{ id: 'quay', label: 'The quay at night' }]);
+    const none = new GmCentral(() => 'x', () => ({}), async () => json(409, { detail: { error: 'conflict', detail: 'no adventure' } }));
+    expect(await none.currentScenes('p')).toEqual([]);
+    const down = new GmCentral(() => 'x', () => ({}), async () => { throw new TypeError('Failed to fetch'); });
+    expect(await down.currentScenes('p')).toEqual([]);
+  });
+});
+
 describe('proposals for the viewer', () => {
   it('keeps gm-central’s licence word and marks purchased packs', () => {
     const m = toViewerProposal({ id: 'p', ops: [], licence: 'entitled', provenance: { model: 'llama', modelHost: 'local', packs: ['srd', 'lantern'], entitledPacks: ['lantern'], commercialPassagesSent: true } });

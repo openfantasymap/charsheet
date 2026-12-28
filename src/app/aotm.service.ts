@@ -83,6 +83,42 @@ export class AotmService {
     return this.h.put(this.url('parties/' + encodeURIComponent(partyId) + '/table/seats/' + encodeURIComponent(characterId)), body);
   }
 
+  // NPC instances at a table (the party's master only): copies of the adventure's prep sheets.
+  /** The party's NPC roster: `[{id, name, game, sheet, ref, template, updated}]` (each sheet is `GET characters/{id}`). */
+  getNpcs(partyId: string): Observable<any[]> {
+    return this.h.get<any[]>(this.url('parties/' + encodeURIComponent(partyId) + '/npcs'));
+  }
+
+  /** Brings an NPC in: the API stores a copy of `data` and numbers several of one `ref` ("Goblin 1", "Goblin 2"). */
+  addNpc(partyId: string, body: { ref: string; name: string; template: string; data: any }): Observable<any> {
+    return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/npcs'), body);
+  }
+
+  removeNpc(partyId: string, characterId: string): Observable<any> {
+    return this.h.delete(this.url('parties/' + encodeURIComponent(partyId) + '/npcs/' + encodeURIComponent(characterId)));
+  }
+
+  // Ready-made characters from the adventure: offered by the master, claimed (copied) by a player.
+  /** `[{id, name, game, sheet, ref, taken, mine}]`, for anyone signed in (as the join page is). */
+  getAdventurePregens(partyId: string): Observable<any[]> {
+    return this.h.get<any[]>(this.url('parties/' + encodeURIComponent(partyId) + '/pregens'));
+  }
+
+  /** (Master) Offers a ready-made character; the same `ref` again replaces its sheet. */
+  offerPregen(partyId: string, body: { ref: string; name: string; template: string; data: any }): Observable<any> {
+    return this.h.post(this.url('parties/' + encodeURIComponent(partyId) + '/pregens'), body);
+  }
+
+  /** (Master) Withdraws it; the copies players made stay theirs. */
+  withdrawPregen(partyId: string, characterId: string): Observable<any> {
+    return this.h.delete(this.url('parties/' + encodeURIComponent(partyId) + '/pregens/' + encodeURIComponent(characterId)));
+  }
+
+  /** (Player) Takes a ready-made character: a copy the caller owns, joined to the party: `{character, party}`. */
+  claimPregen(partyId: string, characterId: string): Observable<{ character: string; party: any }> {
+    return this.h.post<{ character: string; party: any }>(this.url('parties/' + encodeURIComponent(partyId) + '/pregens/' + encodeURIComponent(characterId) + '/claim'), {});
+  }
+
   /** My ID cards (one per agency I hold, everything on them), what my public card shares, my badges. */
   getMyCards(): Observable<any> {
     return this.h.get(this.url('me/cards'));

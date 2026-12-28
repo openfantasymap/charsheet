@@ -23,9 +23,15 @@
  *
  *   books-scope {scope: all|rulesets}    → the host sends `books` again: every ruleset's books, or
  *                                          only those of the adventure's rulesets (gm-central §7.15)
+ *   sheet-open {nodeId, kind: npc|pregen, has}
+ *                                        → "Give them a sheet" / "Open the sheet" on an NPC or a
+ *                                          ready-made character: the host opens the node's sheet as
+ *                                          a page of its own (never in the iframe)
  *
  * and, the other way, books {books: [{productId, title}], lang} (the GM's books, for the viewer's
- * Source field) whenever the viewer is ready or the library changes.
+ * Source field) whenever the viewer is ready or the library changes; and sheets {lang, template:
+ * {id, title}, summaries: {nodeId: {name, template, portrait, tracks, stats, note}}} (what Details
+ * shows of each node's sheet: sheet-summary.ts) after `load` and whenever the document changes.
  *
  * Plain TypeScript (no Angular): the logic tests drive it with a fake gm-central.
  */
@@ -59,6 +65,8 @@ export interface BridgeHost {
   onLookup?(l: Lookup): void;
   /** The viewer asks for every ruleset's books (`all`), or only the adventure's rulesets' again. */
   onBooksScope?(scope: 'all' | 'rulesets'): void;
+  /** The GM asks for a node's sheet (an NPC's, a ready-made character's): to give it one, or to open it. */
+  onSheetOpen?(nodeId: string, kind: 'npc' | 'pregen', has: boolean): void;
   /** Words for the refusals this side makes (no answer, or a refusal without words). */
   t(key: string, params?: any): string;
 }
@@ -114,6 +122,10 @@ export class ViewerBridge {
       case 'source-lookup': return this.lookup(m);
       // the Source field's "Show books from every ruleset": the host sends `books` again, wider or narrower
       case 'books-scope': return this.host.onBooksScope?.(m.scope === 'all' ? 'all' : 'rulesets');
+      // "Give them a sheet" / "Open the sheet": the host's own page, once the edits on their way are saved
+      case 'sheet-open':
+        if (typeof m.nodeId !== 'string' || !m.nodeId) return;
+        return this.settled().then(() => this.host.onSheetOpen?.(m.nodeId, m.kind === 'pregen' ? 'pregen' : 'npc', !!m.has));
     }
   }
 
@@ -180,6 +192,9 @@ export class ViewerBridge {
       this.host.onLookup?.({ ...base, state: 'error', error: err && err.status === 403 ? this.host.t('lk.noIndex') : err ? (err.status === 0 ? this.host.t('ws.refusedOffline') : err.message) : String(e) });
     }
   }
+
+  /** Every edit sent so far has been answered (applied or refused). */
+  settled(): Promise<void> { return this.queue.then(() => undefined); }
 
   /** Runs `job` after every earlier one: the viewer keeps its pending edits in order, so must we. */
   private serial<T>(job: () => Promise<T>): Promise<T> {

@@ -48,9 +48,29 @@ export interface AdventureRecord extends Omit<AdventureItem, 'access' | 'updated
   licenceNote?: string | null;
   /**
    * Which AOTM sheet this adventure's characters (NPCs, pregens) use: its main ruleset's template
-   * slug, or `essential` (no dedicated sheet, or no ruleset). A hook for NPC sheets; nothing uses it yet.
+   * slug, or `essential` (no dedicated sheet, or no ruleset): the template of its NPCs' and ready-made
+   * characters' sheets.
    */
-  sheet?: { ruleset: string | null; aotm: string; edition?: string | null } | null;
+  sheet?: SheetTemplate | null;
+}
+
+/** The sheet template of an adventure: its ruleset (a gm-central id) and the AOTM sheet (a template slug, or `essential`). */
+export interface SheetTemplate { ruleset: string | null; aotm: string; edition?: string | null }
+/**
+ * The sheet an `npc` or `pregen` node carries (ofm-adventure/1 revision 1.3): prep, kept in the graph.
+ * `public`: the fields players may see on a card (live-table slot ids, plus `portrait`); `data`:
+ * the raw AOTM character JSON of that template, without an `aotm` id.
+ */
+export interface NodeSheet { ruleset?: string | null; template: string; visibility?: 'gm' | 'players'; public?: string[]; data: any }
+/** An npc or pregen node as `GET /adventures/{id}/sheets` lists it (no sheet data). */
+export interface SheetNode {
+  id: string; kind: 'npc' | 'pregen'; name: string; nodeVisibility?: string; role?: string | null; appearsIn?: string[]; hasSheet: boolean;
+  sheet?: { ruleset?: string | null; template: string; visibility?: 'gm' | 'players'; public?: string[]; bytes?: number } | null;
+}
+export interface AdventureSheets { adventure: string; template: SheetTemplate; writable: boolean; nodes: SheetNode[] }
+export interface NodeSheetAnswer {
+  adventure: string; node: { id: string; kind: 'npc' | 'pregen'; name: string; nodeVisibility?: string; role?: string | null; text?: string | null };
+  sheet: NodeSheet | null; template: SheetTemplate; writable: boolean; edit?: string;
 }
 /** One of an adventure's sources; a book is `derived` (its text is in the adventure) or a `reference` (only cited). */
 export interface SourceRef {
@@ -224,6 +244,15 @@ export class GmCentral {
   revert(id: string, editId: string) { return this.call<any>('POST', `/adventures/${this.id(id)}/edits/${this.id(editId)}/revert`); }
   check(id: string) { return this.call<any>('POST', `/adventures/${this.id(id)}/check`); }
 
+  // ------------------------------------------------------------ NPC and ready-made sheets (prep, in the graph)
+  /** Every npc and pregen node of an adventure, with what its sheet is (never its data). */
+  adventureSheets(id: string) { return this.call<AdventureSheets>('GET', `/adventures/${this.id(id)}/sheets`); }
+  /** One node's sheet (null when it has none yet), the adventure's template, and whether the caller may write it. */
+  nodeSheet(id: string, node: string) { return this.call<NodeSheetAnswer>('GET', `/adventures/${this.id(id)}/nodes/${this.id(node)}/sheet`); }
+  /** Saves a node's sheet whole, as a checked edit: 422 when the template does not fit the ruleset, 403, 409. */
+  putNodeSheet(id: string, node: string, body: NodeSheet) { return this.call<NodeSheetAnswer>('PUT', `/adventures/${this.id(id)}/nodes/${this.id(node)}/sheet`, body); }
+  removeNodeSheet(id: string, node: string) { return this.call<void>('DELETE', `/adventures/${this.id(id)}/nodes/${this.id(node)}/sheet`); }
+
   // ------------------------------------------------------------ parties
   /**
    * The party's attached adventure, or null when none is (or the party has no live table yet).
@@ -250,6 +279,19 @@ export class GmCentral {
   }
   /** Attaches a catalogue or own adventure (or makes one from a template) for the party. */
   attach(pid: string, presetId: string) { return this.call<{ id: string; title?: string; rulesetMismatch?: RulesetMismatch | null }>('PUT', `/parties/${this.id(pid)}/adventure`, { presetId }); }
+  /**
+   * The scenes the party is in now: the nodes of its adventure's graph whose play state (folded from
+   * the party's log) is `active`. None when there is no adventure, no live table, or no scene yet.
+   */
+  async currentScenes(pid: string): Promise<{ id: string; label: string }[]> {
+    try {
+      const g = await this.call<{ nodes?: { id: string; type?: string; label?: string; status?: string }[] }>('GET', `/parties/${this.id(pid)}/adventure/graph`);
+      return (g?.nodes || []).filter((n) => n.type === 'scene' && n.status === 'active').map((n) => ({ id: n.id, label: n.label || n.id }));
+    } catch (e) {
+      if (e instanceof GmcError) return [];
+      throw e;
+    }
+  }
   /** Before attaching: the party's ruleset, the adventure's, and the notice attaching would give (or null). */
   adventureFit(pid: string, adventureId: string) { return this.call<AdventureFit>('GET', `/parties/${this.id(pid)}/adventure-fit`, undefined, { adventureId }); }
   handouts(pid: string, nodes: string[], lang?: string) { return this.call<any>('POST', `/parties/${this.id(pid)}/handouts`, { nodes, lang }); }
