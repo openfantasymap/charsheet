@@ -26,6 +26,9 @@ import { AttachDialog } from './attach.dialog';
 import { AiSettingsComponent } from './ai-settings.component';
 import { exportFile, ExportKind, save } from './export';
 import { problem } from './strings';
+import { LiveService } from '../live/live.service';
+import { SystemsService } from '../systems.service';
+import { BookLike, summariesOf, templatesIn } from '../sheet-summary';
 
 type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup' | 'search';
 
@@ -40,6 +43,11 @@ type Panel = '' | 'export' | 'ai' | 'sources' | 'lookup' | 'search';
  * than one ruleset"; the books offered (the Sources panel, the viewer's Source field) are those of
  * its rulesets, with "Show books from every ruleset"; lookups and AI help say which rulesets they
  * read. Nothing is refused because of a ruleset: a book from another one only adds a note.
+ *
+ * NPC and ready-made character sheets: the viewer's "Give them a sheet" / "Open the sheet" opens
+ * the sheet as a page of its own (`adventures/:id/sheets/:node`, npcs/prep-sheet.component); the
+ * way back is `?node=`, which selects that node again. The viewer gets each sheet's summary
+ * (`sheets`, sheet-summary.ts) after `load` and whenever the document changes.
  */
 @Component({
   selector: 'app-workshop',
@@ -56,6 +64,8 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   playersView = false;
   /** The party the GM came from (?party=). */
   fromParty = '';
+  /** The node to show selected (?node=): the GM comes back from its sheet. */
+  private selectNode = '';
   fromPartyName = '';
   /** The GM's parties this adventure is attached to: suggestions use one of their tables. */
   attachedTo: { id: string; name: string }[] = [];
@@ -120,10 +130,13 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private snack: MatSnackBar,
     private router: Router,
+    private liveSvc: LiveService,
+    private systems: SystemsService,
     route: ActivatedRoute,
   ) {
     this.id = route.snapshot.paramMap.get('id') || '';
     this.fromParty = route.snapshot.queryParamMap.get('party') || '';
+    this.selectNode = route.snapshot.queryParamMap.get('node') || '';
     this.playersView = route.snapshot.queryParamMap.get('view') === 'players' && !!this.fromParty;
     effect(() => {
       const dark = this.theme.appDark();
@@ -145,13 +158,14 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       party: () => this.aiParty,
       model: () => this.ai?.defaultModel,
       onSave: (s) => this.zone.run(() => { this.save = s; if (s.kind !== 'saving') this.refusalSeen = false; }),
-      onDoc: (d) => this.zone.run(() => { this.doc = d; this.issues = Array.isArray(d?.issues) ? d.issues : []; }),
+      onDoc: (d) => this.zone.run(() => { this.doc = d; this.issues = Array.isArray(d?.issues) ? d.issues : []; this.postSheets(); }),
       onProposal: (p, err) => this.zone.run(() => { this.proposal = p; this.aiError = err || ''; if (p || err) this.panel = 'ai'; }),
       onAsking: (a) => this.zone.run(() => { this.asking = a; if (a) { this.aiError = ''; this.needParty = false; } }),
       onNeedParty: () => this.zone.run(() => { this.needParty = true; this.panel = 'ai'; }),
       onRecord: (rec) => this.zone.run(() => { this.record = rec; }),
       onLookup: (l) => this.zone.run(() => { this.lookup = l; this.panel = 'lookup'; if (l.state !== 'asking') this.scrollToPanel(); }),
       onBooksScope: (scope) => this.zone.run(() => this.setShowAll(scope === 'all')),
+      onSheetOpen: (nodeId) => this.zone.run(() => this.openSheet(nodeId)),
       t: (k, p) => this.i18n.t(k, p),
     });
     this.findParties();
@@ -210,6 +224,9 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       } else if (this.loaded) {
         this.zone.run(() => (this.frameReady = true));
         this.postBooks();
+        this.postSheets();
+        // back from a node's sheet: that node again
+        if (this.selectNode) { this.post({ advgraph: 'select', id: this.selectNode }); this.selectNode = ''; }
       }
       return;
     }
@@ -321,6 +338,35 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   private postBooks() {
     if (this.ready && !this.readOnly) this.post({ advgraph: 'books', ...viewerBooksFor(this.offered, this.bookScope, this.record), lang: this.i18n.lang() });
   }
+
+  // --------------------------------------------------------------- NPC and ready-made sheets
+  /** The node's sheet as a page of its own, in the app's chrome; it comes back here with `?node=`. */
+  private openSheet(nodeId: string) {
+    this.router.navigate(['/adventures', this.id, 'sheets', nodeId], { queryParams: this.fromParty ? { party: this.fromParty } : {} });
+  }
+
+  /**
+   * What the viewer's Details shows of each node's sheet: the summaries, made here from the
+   * document (`nodes[].sheet`), in the app's language, with the adventure's sheet template in words.
+   * A dedicated sheet is read through its system's slot table (loaded once per template).
+   */
+  private async postSheets() {
+    if (!this.ready || !this.loaded || this.playersView || !this.doc) return;
+    const doc = this.doc;
+    const n = ++this.sheetsAsked;
+    const books = new Map<string, BookLike>();
+    await Promise.all(templatesIn(doc).map(async (tpl) => { try { books.set(tpl, await this.liveSvc.book(tpl)); } catch { /* the name alone */ } }));
+    const id = this.record?.sheet?.aotm || '';
+    let title = '';
+    if (id && id !== 'essential') { try { title = (await this.systems.get(id))?.name || id; } catch { title = id; } }
+    if (n !== this.sheetsAsked) return; // a newer document is on its way
+    this.post({
+      advgraph: 'sheets', lang: this.i18n.lang(),
+      ...(id ? { template: { id, title: id === 'essential' ? this.i18n.t('ws.sheetEssential') : title } } : {}),
+      summaries: summariesOf(doc, (tpl) => books.get(tpl)),
+    });
+  }
+  private sheetsAsked = 0;
 
   // --------------------------------------------------------------- rulesets
   get ownRs() { return ownRulesets(this.record); }

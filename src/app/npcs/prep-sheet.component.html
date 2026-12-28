@@ -1,0 +1,120 @@
+<div class="sheet-page prep-page">
+  <div class="page" *ngIf="!enabled">
+    <div class="state">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <h1>{{ 'gmc.offTitle' | t }}</h1>
+      <p>{{ 'gmc.offText' | t }}</p>
+    </div>
+  </div>
+
+  <ng-container *ngIf="enabled">
+    <header class="sheet-chrome">
+      <a class="back-link" [routerLink]="['/adventures', advId]" [queryParams]="backParams" [attr.aria-label]="'prep.back' | t" data-sheet-back><mat-icon aria-hidden="true">arrow_back</mat-icon>
+        <span class="back-text">{{ 'prep.back' | t }}</span></a>
+      <h1 class="visually-hidden" *ngIf="!node">{{ 'title.prepSheet' | t }}</h1>
+      <div class="sheet-id" *ngIf="node as n">
+        <span class="eyebrow">{{ 'prep.eyebrow' | t: { kind: kind } }}<ng-container *ngIf="templateTitle"> · {{ templateTitle }}</ng-container></span>
+        <h1 data-sheet-node>{{ n.name }}</h1>
+      </div>
+      <span class="spacer"></span>
+      <span *ngIf="data" class="save-chip" role="status" aria-live="polite" [class.error]="saveState === 'error' && writable" [class.ro]="!writable" [attr.data-sheet-save]="writable ? saveState : 'readonly'">
+        <mat-icon aria-hidden="true">{{ !writable ? 'lock' : saveState === 'saving' ? 'sync' : saveState === 'error' ? 'error' : 'cloud_done' }}</mat-icon><span class="chip-text">{{ saveLabel }}</span>
+      </span>
+    </header>
+
+    <div class="page" *ngIf="error">
+      <div class="state error" role="alert">
+        <mat-icon aria-hidden="true">report</mat-icon>
+        <h2>{{ 'prep.loadFailed' | t }}</h2>
+        <p>{{ error }}</p>
+        <div class="state-actions">
+          <button mat-flat-button color="primary" type="button" (click)="load()"><mat-icon>refresh</mat-icon> {{ 'action.retry' | t }}</button>
+          <a mat-stroked-button [routerLink]="['/adventures', advId]" [queryParams]="backParams">{{ 'prep.back' | t }}</a>
+        </div>
+      </div>
+    </div>
+    <p class="loading prep-wait" *ngIf="!error && !answer" role="status">{{ 'state.loading' | t }}</p>
+
+    <ng-container *ngIf="answer && node as n">
+      <div class="prep-intro">
+        <p class="hint" data-sheet-intro>{{ 'prep.intro' | t: { kind: kind, name: n.name, title: advTitle || ('prep.theAdventure' | t) } }}</p>
+        <p class="notice ro-notice" *ngIf="!writable" role="note" data-sheet-readonly><mat-icon aria-hidden="true">lock</mat-icon><span>{{ 'prep.readOnly' | t }}</span></p>
+        <div class="notice error" *ngIf="problem" role="alert" data-sheet-problem>
+          <mat-icon aria-hidden="true">report</mat-icon>
+          <p><b>{{ 'prep.notSavedTitle' | t }}</b> {{ problem }} {{ 'prep.notSavedKept' | t }}
+            <button mat-stroked-button type="button" (click)="retry()" [disabled]="saveState === 'saving'" data-sheet-retry>{{ 'prep.tryAgain' | t }}</button></p>
+        </div>
+      </div>
+
+      <!-- No sheet yet: the two ways to start one. -->
+      <section class="prep-start" *ngIf="!data" aria-labelledby="prep-start-h" data-sheet-starts>
+        <h2 id="prep-start-h">{{ 'prep.startTitle' | t: { name: n.name } }}</h2>
+        <p class="hint">{{ 'prep.startHelp' | t: { template: templateTitle } }}</p>
+        <p class="notice error" *ngIf="startError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ startError }}</span></p>
+        <p class="muted" *ngIf="!writable">{{ 'prep.noSheetReadOnly' | t }}</p>
+        <div class="wk-cards" *ngIf="writable">
+          <div class="card wk-card">
+            <mat-icon class="wk-card-icon" aria-hidden="true">note_add</mat-icon>
+            <h3>{{ 'prep.blankTitle' | t }}</h3>
+            <p>{{ 'prep.blankText' | t: { template: templateTitle, name: n.name } }}</p>
+            <button mat-flat-button color="primary" type="button" (click)="startBlank()" [disabled]="!!starting" data-sheet-start="blank">
+              <mat-icon>note_add</mat-icon> {{ (starting === 'blank' ? 'prep.making' : 'prep.blankGo') | t }}</button>
+          </div>
+          <div class="card wk-card">
+            <mat-icon class="wk-card-icon" aria-hidden="true">menu_book</mat-icon>
+            <h3>{{ 'prep.cmpTitle' | t }}</h3>
+            <p *ngIf="cmpOn">{{ 'prep.cmpText' | t: { ruleset: rulesetTitle || cmpRuleset } }}</p>
+            <p *ngIf="!cmpOn">{{ 'prep.cmpNone' | t }}</p>
+            <button mat-stroked-button type="button" (click)="startFromCompendium()" [disabled]="!!starting || !cmpOn" data-sheet-start="compendium">
+              <mat-icon>search</mat-icon> {{ (starting === 'compendium' ? 'prep.making' : 'prep.cmpGo') | t }}</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- The sheet: the same one the archive shows for this template. -->
+      <ng-container *ngIf="data">
+        <app-sheet-stage [data]="data" [template]="template" [editable]="writable" [systemName]="templateTitle" sheetId="prep-sheet"
+          (known)="onKnown($event)" (rulesLoaded)="rules = $event"></app-sheet-stage>
+
+        <p class="hint prep-from" *ngIf="startedFrom as r" data-sheet-from>
+          <mat-icon inline aria-hidden="true">menu_book</mat-icon> {{ 'prep.from' | t: { entry: r.name, from: cite(r) || r.ruleset } }}
+          <button type="button" class="linklike" *ngIf="cmp" (click)="cmp.read(r)" data-sheet-from-read>{{ 'cmp.read' | t }}</button>
+        </p>
+
+        <app-sheet-compendium *ngIf="rules && cmpOn" [rules]="rules" [ruleset]="cmpRuleset" [rulesetTitle]="rulesetTitle"
+          [partyId]="null" [editable]="writable" [listsHidden]="essential" (changed)="changed()"></app-sheet-compendium>
+
+        <div class="prep-panels">
+          <section class="card" aria-labelledby="prep-vis-h" data-sheet-visibility>
+            <h2 id="prep-vis-h">{{ 'prep.visTitle' | t }}</h2>
+            <p class="hint">{{ 'prep.visHelp' | t: { kind: kind } }}</p>
+            <div role="radiogroup" aria-labelledby="prep-vis-h" class="prep-choices">
+              <label class="wk-switch"><input type="radio" name="prepvis" value="gm" [checked]="visibility === 'gm'" (change)="setVisibility('gm')" [disabled]="!writable" data-sheet-vis="gm">
+                <span><b>{{ 'prep.visGm' | t }}</b><small>{{ 'prep.visGmHelp' | t }}</small></span></label>
+              <label class="wk-switch"><input type="radio" name="prepvis" value="players" [checked]="visibility === 'players'" (change)="setVisibility('players')" [disabled]="!writable" data-sheet-vis="players">
+                <span><b>{{ 'prep.visPlayers' | t }}</b><small>{{ 'prep.visPlayersHelp' | t: { kind: kind } }}</small></span></label>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="prep-pub-h" data-sheet-public>
+            <h2 id="prep-pub-h">{{ 'prep.pubTitle' | t }}</h2>
+            <p class="hint">{{ (visibility === 'players' ? 'prep.pubHelpPlayers' : 'prep.pubHelp') | t }}</p>
+            <p class="muted" *ngIf="!fields.length">{{ 'prep.pubNone' | t }}</p>
+            <div class="prep-choices" role="group" aria-labelledby="prep-pub-h" *ngIf="fields.length">
+              <label class="wk-switch" *ngFor="let f of fields">
+                <input type="checkbox" [checked]="isPublic(f.key)" (change)="togglePublic(f.key, $any($event.target).checked)" [disabled]="!writable" [attr.data-sheet-public-key]="f.key">
+                <span><b>{{ f.kind === 'portrait' ? ('prep.pubPortrait' | t) : f.label }}</b><small>{{ f.kind === 'portrait' ? ('prep.pubPortraitHelp' | t) : f.value }}</small></span></label>
+            </div>
+          </section>
+
+          <section class="card" *ngIf="writable" aria-labelledby="prep-rm-h">
+            <h2 id="prep-rm-h">{{ 'prep.removeTitleShort' | t }}</h2>
+            <p class="hint">{{ 'prep.removeHelp' | t: { name: n.name } }}</p>
+            <p class="notice error" *ngIf="removeError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ removeError }}</span></p>
+            <button mat-stroked-button type="button" class="danger-btn" (click)="remove()" [disabled]="removing" data-sheet-remove><mat-icon>delete</mat-icon> {{ 'prep.remove' | t }}</button>
+          </section>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</div>

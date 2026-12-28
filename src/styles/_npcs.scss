@@ -1,0 +1,57 @@
+/* The sheets of an adventure's NPCs and ready-made characters (src/app/npcs/): the prep sheet's
+   page (prep-), the master's roster on the live view (npc-) and the card shown to the players.
+   Global, like the live table's, so the components stay under the style budget. Mobile first:
+   390 px works. Colours are the Bureau tokens (light and dark). */
+
+/* ------------------------------------------------------------ the prep sheet's page */
+.prep-intro, .prep-start, .prep-panels, .prep-from, .prep-wait { max-width: min(1400px, calc(100vw - 16px)); margin: 12px auto 0; box-sizing: border-box; padding: 0 8px; }
+.prep-intro .hint { margin: 0 0 8px; max-width: 80ch; }
+.prep-intro .notice { margin: 8px 0 0; }
+.prep-intro .notice p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.prep-start h2 { margin: 8px 0 4px; }
+.prep-start .hint { margin: 0 0 4px; max-width: 80ch; }
+.prep-from { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.prep-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 20px; align-items: start; }
+.prep-panels .card h2 { font-size: 19px; margin: 0 0 4px; }
+.prep-panels .card .hint { margin: 0 0 10px; }
+.prep-choices { display: flex; flex-direction: column; gap: 10px; }
+.prep-choices small { overflow-wrap: anywhere; }
+.prep-page .cmp-sheet { max-width: min(1400px, calc(100vw - 16px)); margin-left: auto; margin-right: auto; padding: 0 8px; box-sizing: border-box; }
+
+/* ------------------------------------------------------------ the master's roster */
+.npc-section { margin-top: 20px; }
+.npc-section h3 { font-size: 15px; margin: 0 0 4px; }
+.npc-box { margin-top: 10px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }
+.npc-box .live-hint { margin: 4px 0; }
+.npc-note { color: var(--live-ok); font-weight: 600; }
+.npc-list, .npc-rows { list-style: none; margin: 8px 0 0; padding: 0; }
+.npc-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-top: 1px solid var(--live-line); }
+.npc-who { min-width: 0; overflow-wrap: anywhere; }
+.npc-who small { color: var(--live-muted); }
+.npc-row { padding: 10px 0; border-top: 1px solid var(--live-line); }
+.npc-row-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.npc-name { font-family: var(--font-head); font-size: 18px; overflow-wrap: anywhere; }
+.npc-state { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--warn-wash); color: var(--live-warn); }
+.npc-state.bad { background: var(--stamp-wash); color: var(--live-bad); }
+.npc-tracks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+.npc-track { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.npc-track-label { font-size: 13px; font-weight: 600; color: var(--live-muted); min-width: 3ch; }
+.npc-track .live-stepper input { font: inherit; font-size: 15px; width: 64px; text-align: center; color: var(--live-ink); background: var(--paper-raised); border: 1px solid var(--live-line); border-left: 0; border-right: 0; padding: 0 4px; box-sizing: border-box; }
+.npc-track .live-stepper button { color: var(--live-ink); }
+.npc-track .live-stepper button:disabled, .npc-track .live-stepper input:disabled { opacity: .5; cursor: not-allowed; }
+.npc-max { font-size: 14px; color: var(--live-muted); }
+.npc-flags { margin-top: 8px; }
+.npc-flags summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--live-muted); padding: 6px 0; }
+.npc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.npc-chips .live-target { min-height: 36px; }
+.npc-chips .live-target:disabled { opacity: .5; cursor: not-allowed; }
+.npc-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+
+/* ------------------------------------------------------------ the card shown to the players */
+.npc-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line-strong); border-left: 6px solid var(--gold); border-radius: var(--radius); background: var(--paper-raised); }
+.npc-card-img, .live-media { display: block; max-width: min(100%, 220px); max-height: 220px; border-radius: var(--radius); border: 1px solid var(--line); object-fit: contain; background: var(--paper-sunk); }
+.live-media { margin-top: 6px; }
+.npc-card-title { font-family: var(--font-head); font-size: 20px; overflow-wrap: anywhere; }
+.npc-card-text { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.npc-to { display: flex; align-items: center; gap: 6px; margin: 10px 0; color: var(--ink-2); }
+.npc-reveal .notice { margin: 8px 0; }
