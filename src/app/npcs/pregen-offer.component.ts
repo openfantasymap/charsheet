@@ -60,9 +60,9 @@ interface Item {
         <span class="row-actions">
           <button mat-flat-button color="primary" type="button" *ngIf="i.state === 'free'" (click)="offer(i)" [disabled]="!!busy" [attr.data-pregen-offer]="i.node?.id"
             [attr.aria-label]="'pre.offerNamed' | t: { name: i.name }">{{ (busy === i.ref ? 'pre.offering' : 'pre.offer') | t }}</button>
-          <button mat-button type="button" *ngIf="i.state === 'offered'" (click)="offer(i)" [disabled]="!!busy" [attr.data-pregen-update]="i.node?.id"
+          <button mat-button type="button" *ngIf="i.state === 'offered' && !i.offer.taken" (click)="offer(i)" [disabled]="!!busy" [attr.data-pregen-update]="i.node?.id"
             [title]="'pre.updateHelp' | t">{{ 'pre.update' | t }}</button>
-          <button mat-stroked-button type="button" *ngIf="i.offer" (click)="withdraw(i)" [disabled]="!!busy" [attr.data-pregen-withdraw]="i.node?.id || i.offer.id"
+          <button mat-button type="button" *ngIf="i.offer" (click)="withdraw(i)" [disabled]="!!busy" [attr.data-pregen-withdraw]="i.node?.id || i.offer.id"
             [attr.aria-label]="'pre.withdrawNamed' | t: { name: i.name }">{{ 'pre.withdraw' | t }}</button>
           <a mat-button *ngIf="adventure && i.node && (i.state === 'gmOnly' || i.state === 'noSheet')" [routerLink]="['/adventures', adventure.id, 'sheets', i.node.id]" [queryParams]="{ party: partyId }"
             data-pregen-sheet>{{ 'pre.openSheet' | t }}</a>

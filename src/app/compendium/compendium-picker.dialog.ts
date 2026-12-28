@@ -10,7 +10,8 @@ import { I18nService } from '../i18n/i18n.service';
 import { CompendiumList, Entry } from './compendium';
 import './compendium-strings';
 
-export interface PickerData { ruleset: string; party?: string; list: CompendiumList; rulesetTitle?: string }
+/** `title` and `action`: the dialog's own words when it is not adding to a list (a sheet started from an entry). */
+export interface PickerData { ruleset: string; party?: string; list: CompendiumList; rulesetTitle?: string; title?: string; action?: string }
 
 /** "Add to Spells": the compendium searched for the list's kinds; Add gives back the entry. */
 @Component({
@@ -18,7 +19,7 @@ export interface PickerData { ruleset: string; party?: string; list: CompendiumL
   standalone: true,
   imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, TranslatePipe],
   template: `
-  <h2 mat-dialog-title>{{ 'cmp.addTo' | t: { list: data.list.label } }}</h2>
+  <h2 mat-dialog-title>{{ data.title || ('cmp.addTo' | t: { list: data.list.label }) }}</h2>
   <mat-dialog-content class="cmp-picker">
     <form class="cmp-search" role="search" (ngSubmit)="run()">
       <label class="cmp-search-field"><span class="visually-hidden">{{ 'cmp.searchLabel' | t }}</span>
@@ -36,7 +37,7 @@ export interface PickerData { ruleset: string; party?: string; list: CompendiumL
           <div class="row-sub cmp-also" *ngIf="e.alsoIn?.length" data-cmp-also>{{ 'cmp.alsoIn' | t: { titles: alsoIn(e) } }}</div>
           <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div>
           <div class="row-sub" *ngIf="e.access === 'stub'">{{ 'cmp.addStub' | t }}</div></div></div>
-        <div class="row-actions"><button mat-flat-button color="primary" type="button" (click)="ref.close(e)" data-cmp-pick-add>{{ 'cmp.addOne' | t }}</button></div>
+        <div class="row-actions"><button mat-flat-button color="primary" type="button" (click)="ref.close(e)" data-cmp-pick-add>{{ data.action || ('cmp.addOne' | t) }}</button></div>
       </li>
     </ul>
   </mat-dialog-content>

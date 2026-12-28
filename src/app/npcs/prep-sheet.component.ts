@@ -309,7 +309,10 @@ export class PrepSheetComponent implements OnInit, OnDestroy {
     if (!this.writable || this.starting || !this.cmpOn) return;
     this.startError = '';
     const entry: Entry | undefined = await firstValueFrom(this.dialog.open(CompendiumPickerDialog, {
-      data: { ruleset: this.cmpRuleset, rulesetTitle: this.rulesetTitle, list: { id: 'sheet', label: this.node?.name || '', kinds: ['monster', 'character'], array: 'items', type: 'npc' } },
+      data: {
+        ruleset: this.cmpRuleset, rulesetTitle: this.rulesetTitle, list: { id: 'sheet', label: this.node?.name || '', kinds: ['monster', 'character'], array: 'items', type: 'npc' },
+        title: this.i18n.t('prep.pickTitle', { name: this.node?.name || '' }), action: this.i18n.t('prep.pickUse'),
+      },
       width: '640px', maxWidth: '95vw',
     }).afterClosed());
     if (!entry) return;

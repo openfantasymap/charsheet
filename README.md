@@ -164,8 +164,8 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
   the route's `canDeactivate`; `CharacterService.store` is where a sheet that is not an archive character is saved).
   A refused or failed save is said in words with "Try again"; the sheet stays on the page. Around
   the sheet: "Add from the compendium", "Who can see this sheet" (the GM, or the players too; an NPC starts as the GM's, a
-  ready-made character as the players'), "On a card you show the players" (the `public` list: the portrait, each track,
-  each stat) and "Remove the sheet". The workshop sends the viewer each sheet's summary (`sheets`) after `load` and
+  ready-made character as the players'), on an NPC "On a card you show the players" (the `public` list: the portrait,
+  each track, each stat) and "Remove the sheet". The workshop sends the viewer each sheet's summary (`sheets`) after `load` and
   after every change.
 - **The summary** (`src/app/sheet-summary.ts`, pure): the name, the portrait, a few tracks and stats and the conditions
   of a raw sheet, each under its live-table slot id (`tracks.hp`, `values.ac`, `conditions.prone`; `portrait`). The

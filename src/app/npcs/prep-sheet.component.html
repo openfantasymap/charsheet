@@ -37,7 +37,7 @@
 
     <ng-container *ngIf="answer && node as n">
       <div class="prep-intro">
-        <p class="hint" data-sheet-intro>{{ 'prep.intro' | t: { kind: kind, name: n.name, title: advTitle || ('prep.theAdventure' | t) } }}</p>
+        <p class="hint" data-sheet-intro>{{ 'prep.intro' | t: { kind: kind, name: n.name, title: advTitle || ('prep.theAdventure' | t) } }}<ng-container *ngIf="data"> {{ 'prep.introSee' | t }}</ng-container></p>
         <p class="notice ro-notice" *ngIf="!writable" role="note" data-sheet-readonly><mat-icon aria-hidden="true">lock</mat-icon><span>{{ 'prep.readOnly' | t }}</span></p>
         <div class="notice error" *ngIf="problem" role="alert" data-sheet-problem>
           <mat-icon aria-hidden="true">report</mat-icon>
@@ -56,7 +56,7 @@
           <div class="card wk-card">
             <mat-icon class="wk-card-icon" aria-hidden="true">note_add</mat-icon>
             <h3>{{ 'prep.blankTitle' | t }}</h3>
-            <p>{{ 'prep.blankText' | t: { template: templateTitle, name: n.name } }}</p>
+            <p>{{ 'prep.blankText' | t: { name: n.name } }}</p>
             <button mat-flat-button color="primary" type="button" (click)="startBlank()" [disabled]="!!starting" data-sheet-start="blank">
               <mat-icon>note_add</mat-icon> {{ (starting === 'blank' ? 'prep.making' : 'prep.blankGo') | t }}</button>
           </div>
@@ -96,13 +96,13 @@
             </div>
           </section>
 
-          <section class="card" aria-labelledby="prep-pub-h" data-sheet-public>
+          <section class="card" *ngIf="kind === 'npc'" aria-labelledby="prep-pub-h" data-sheet-public>
             <h2 id="prep-pub-h">{{ 'prep.pubTitle' | t }}</h2>
             <p class="hint">{{ (visibility === 'players' ? 'prep.pubHelpPlayers' : 'prep.pubHelp') | t }}</p>
             <p class="muted" *ngIf="!fields.length">{{ 'prep.pubNone' | t }}</p>
             <div class="prep-choices" role="group" aria-labelledby="prep-pub-h" *ngIf="fields.length">
               <label class="wk-switch" *ngFor="let f of fields">
-                <input type="checkbox" [checked]="isPublic(f.key)" (change)="togglePublic(f.key, $any($event.target).checked)" [disabled]="!writable" [attr.data-sheet-public-key]="f.key">
+                <input type="checkbox" [checked]="isPublic(f.key)" (change)="togglePublic(f.key, $any($event.target).checked)" [disabled]="!writable || visibility === 'players'" [attr.data-sheet-public-key]="f.key">
                 <span><b>{{ f.kind === 'portrait' ? ('prep.pubPortrait' | t) : f.label }}</b><small>{{ f.kind === 'portrait' ? ('prep.pubPortraitHelp' | t) : f.value }}</small></span></label>
             </div>
           </section>

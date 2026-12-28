@@ -329,7 +329,7 @@ export const EN: Record<string, string> = {
   'join.pregens': 'Ready-made characters',
   'join.pregensText': 'The master prepared these: take one and play.',
   'join.offered': 'Choose a ready-made character',
-  'join.offeredText': 'They come with the adventure this table plays. You get your own copy; you can change it.',
+  'join.offeredText': 'They come with the adventure played at this table. You get your own copy; you can change it.',
   'join.playAs': 'Play {name}',
   'join.yours': 'Your characters',
   'join.noneForGame': 'You have no {game} characters yet.',

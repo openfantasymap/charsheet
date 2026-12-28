@@ -317,7 +317,7 @@ export const IT: Record<string, string> = {
   'join.pregens': 'Personaggi pronti',
   'join.pregensText': 'Li ha preparati il master: prendine uno e gioca.',
   'join.offered': 'Scegli un personaggio pronto',
-  'join.offeredText': 'Vengono dall’avventura che gioca questo tavolo. Ricevi una copia tutta tua; puoi cambiarla.',
+  'join.offeredText': 'Vengono dall’avventura giocata a questo tavolo. Ricevi una copia tutta tua; puoi cambiarla.',
   'join.playAs': 'Gioca {name}',
   'join.yours': 'I tuoi personaggi',
   'join.noneForGame': 'Non hai ancora personaggi di {game}.',
