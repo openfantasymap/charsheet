@@ -99,7 +99,7 @@ export class LivePlayerComponent implements OnDestroy {
       if (Array.isArray(saved)) this.dismissed = new Set(saved.slice(-500));
     } catch { /* none kept */ }
     try {
-      this.book = await this.liveSvc.book(game);
+      this.book = await this.liveSvc.book(game, [this.char.getData()]);
       const sheet = this.char.getData();
       const seat = await this.liveSvc.sit(this.link, this.charId, { format: this.book.formatIdOf(sheet), name: sheet?.name || '' });
       if (!seat) { this.status = t('live.noSeat'); return; }
@@ -119,6 +119,13 @@ export class LivePlayerComponent implements OnDestroy {
         this.retryTimer = setTimeout(() => this.retry(), 15000);
       } else this.status = t('live.couldNotJoin', { why: e?.body?.why || e?.message || String(e) });
     }
+  }
+
+  /** The sheet's tracks or stats changed (the essential sheet): its generic slots, read again. */
+  async rebook() {
+    if (!this.game || !this.book) return;
+    this.book = await this.liveSvc.book(this.game, [this.char.getData()]);
+    if (this.live) this.buildCards();
   }
 
   /** Tries the live table again (the Retry button, or every 15 s while offline). */

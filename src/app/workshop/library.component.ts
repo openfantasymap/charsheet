@@ -19,6 +19,8 @@ import './books-strings';
 import { bookState, joinWords, libraryTree, listedBooks, ownedOn, storeName, storeUrl, STORE_NAMES } from './books';
 import { ALL, UNASSIGNED, filterByRuleset, groupByRuleset, placementOf, rulesetChoices, MyRulesets, Suggestion } from '../compendium/rulesets';
 import { AssignRulesetDialog } from '../compendium/assign-ruleset.dialog';
+import { SuggestRulesetDialog } from '../compendium/suggest-ruleset.dialog';
+import { proposalOutcome } from '../compendium/rulesets';
 import '../compendium/rulesets-strings';
 
 const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
@@ -110,7 +112,7 @@ export class LibraryComponent implements OnInit {
     const picked = await firstValueFrom(this.dialog.open(AssignRulesetDialog, {
       data: { title, workId: b.workId, productId: b.productId, current: this.placement(b)?.rulesetId || null,
               rulesets: this.my.rulesets, suggestion: this.suggestions.get(key) || null },
-      width: '560px', maxWidth: '94vw',
+      width: '640px', maxWidth: '94vw', maxHeight: '92vh',
     }).afterClosed());
     if (!picked) return;
     this.suggestions = null;
@@ -118,6 +120,42 @@ export class LibraryComponent implements OnInit {
     const r = this.my?.rulesets.find((x) => x.id === picked);
     this.say('ok', this.i18n.t('rsb.assignDone', { title, ruleset: r?.title || picked }));
   }
+  /** The GM's "Suggest a ruleset" proposals and their outcomes (gm-central). */
+  proposals: any[] = [];
+  /** An open proposal for this book, if the GM sent one. */
+  proposalFor(b: Book) { return this.proposals.find((p) => p.state === 'open' && (p.key === (b.workId || b.productId))); }
+  outcome(p: any) { const o = proposalOutcome(p); return this.i18n.t(o.key, o.v); }
+
+  /** Any GM: "Suggest a ruleset" for a book with none, or with the wrong one. */
+  async suggest(b: Book) {
+    if (!this.my) return;
+    const title = this.titleOf(b);
+    const pl = this.placement(b);
+    const sent = await firstValueFrom(this.dialog.open(SuggestRulesetDialog, {
+      data: { title, workId: b.workId, productId: b.productId, current: pl?.rulesetId || null, currentTitle: pl?.title || null, rulesets: this.my.rulesets },
+      width: '560px', maxWidth: '94vw',
+    }).afterClosed());
+    if (!sent) return;
+    await this.loadProposals();
+    this.say('ok', this.i18n.t('rsp.sent', { title }));
+  }
+
+  async loadProposals() {
+    try { this.proposals = (await this.gmc.myRulesetProposals(this.i18n.lang())).proposals || []; } catch { this.proposals = []; }
+  }
+
+  /** The decided proposals the GM has read: gm-central stops counting them as news. */
+  async seenProposals() {
+    const ids = this.proposals.filter((p) => p.state !== 'open' && !p.seen).map((p) => p.id);
+    if (!ids.length) return;
+    try { await this.gmc.rulesetProposalsSeen(ids); } catch { /* still news next time */ }
+    for (const p of this.proposals) if (ids.includes(p.id)) p.seen = true;
+  }
+
+  get unseenProposals() { return this.proposals.filter((p) => p.state !== 'open' && !p.seen).length; }
+  /** The books this one includes that the GM owns ("<Core> includes the <Quickstart> you own"). */
+  ownedIncluded(b: Book) { return (b.includes || []).filter((r) => r.owned); }
+
   /** One of the platform's editors (gm-central's GMC_EDITORS). */
   get editor() { return !!this.shelf?.editor; }
   platformAdventures(b: Book) { return b.adventures.filter((a) => a.platform); }
@@ -157,6 +195,7 @@ export class LibraryComponent implements OnInit {
       this.accounts = t.accounts || [];
       this.shelf = b;
       this.my = my;
+      if (my) this.loadProposals();
     } catch (e) {
       this.error = problem(e);
       this.accounts = this.accounts || [];

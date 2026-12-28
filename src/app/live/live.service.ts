@@ -5,7 +5,9 @@ import { AotmService } from '../aotm.service';
 import { AuthenticationService } from '../auth.service';
 import { ConfigService } from '../config.service';
 import { LiveTable } from './live-table';
-import { SlotBook } from './slots';
+import { SlotBook, tabulaRuleset } from './slots';
+import { SystemsService } from '../systems.service';
+import { ESSENTIAL, essentialRules, freeSignature } from '../essential';
 import { createParty, deviceFromJwk, invite, makeDeviceKeys, partyOf, takeSeat } from './tabula/index.js';
 
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -42,10 +44,30 @@ export class LiveService {
     private aotm: AotmService,
     private auth: AuthenticationService,
     private config: ConfigService,
+    private systems: SystemsService,
   ) {}
 
-  /** The slot table of a system, with its Tabula model (or the model the slots derive). */
-  book(game: string): Promise<SlotBook> {
+  private rulesOf(tpl: string): Promise<any> {
+    return firstValueFrom(this.h.get<any>(`/assets/templates/${encodeURIComponent(tpl)}/rules.json`)).catch(() => ({}));
+  }
+
+  /**
+   * The slot table of a system, with its Tabula model (or the model the slots derive). A game
+   * whose characters use the essential sheet (essential.ts) plays with the essential template's
+   * slots and the generic slots of `sheets` (the ones at the table): a track "HP" on any of them is
+   * the slot `tracks.hp`, the same for the master and every player.
+   */
+  async book(game: string, sheets: any[] = []): Promise<SlotBook> {
+    if ((await this.systems.templateOf(game)) === ESSENTIAL) {
+      const key = `${ESSENTIAL}|${game}|${freeSignature(sheets)}`;
+      if (!this.books.has(key)) {
+        this.books.set(key, (async () => {
+          const [ess, own] = await Promise.all([this.rulesOf(ESSENTIAL), this.rulesOf(game)]);
+          return SlotBook.fromRules(game, essentialRules(ess, own, sheets), null);
+        })());
+      }
+      return this.books.get(key)!;
+    }
     if (!this.books.has(game)) {
       this.books.set(game, (async () => {
         let rules: any = {};
@@ -127,7 +149,7 @@ export class LiveService {
    */
   async link(party: any, book: SlotBook): Promise<TableLinkInfo> {
     const http = { url: this.server, token: () => this.token() };
-    const created = await createParty({ ...http, name: String(party.name || 'A table').slice(0, 200), model: book.model.id, ruleset: party.game });
+    const created = await createParty({ ...http, name: String(party.name || 'A table').slice(0, 200), model: book.model.id, ruleset: tabulaRuleset(party.game) });
     await firstValueFrom(this.aotm.putTable(party.id, { transport: 'tabula', server: this.server, party: created.id }));
     return this.inviteSeats(party);
   }

@@ -19,6 +19,8 @@ import { errorText } from '../ui/state.component';
 import { GmCentralService } from '../workshop/gm-central.service';
 import { countsLine } from '../compendium/rulesets';
 import '../compendium/rulesets-strings';
+import '../essential/essential-strings';
+import { ESSENTIAL, templateOf } from '../essential';
 
 /** "New party": name, system, who gets in (anyone with the link, or the master accepts), seats, pregens. */
 @Component({
@@ -30,6 +32,11 @@ import '../compendium/rulesets-strings';
 export class CreatePartyComponent implements OnInit {
   withSheet: GameSystem[] = [];
   withoutSheet: GameSystem[] = [];
+  private all: GameSystem[] = [];
+  /** gm-central's rulesets AOTM has no system of: their parties use the essential sheet. */
+  otherRulesets: { id: string; title: string; edition?: string | null }[] = [];
+  /** gm-central's rulesets an AOTM sheet plays (D&D 2014 on the D&D 5e sheet): the sheet, then the edition. */
+  editionRulesets: { id: string; title: string; sheet: string; sheetName: string }[] = [];
   myCharacters: any[] = [];
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
   readonly tags = signal<string[]>([]);
@@ -61,8 +68,28 @@ export class CreatePartyComponent implements OnInit {
 
   async ngOnInit() {
     const all = await this.systems.list();
+    this.all = all;
     this.withSheet = all.filter((s) => s.sheets.length);
     this.withoutSheet = all.filter((s) => !s.sheets.length);
+    if (!this.gmc.enabled) return;
+    try {
+      const rs: any[] = await this.gmc.compendiumRulesets(this.i18n.lang());
+      const known = new Set(all.map((s) => s.id));
+      const free = rs.filter((r) => !(r.aotm || []).some((a: string) => known.has(a)));
+      this.editionRulesets = free.filter((r) => (r.sheets || []).some((x: string) => known.has(x))).map((r) => {
+        const sheet = r.sheets.find((x: string) => known.has(x));
+        return { id: r.id, title: r.title, sheet, sheetName: all.find((s) => s.id === sheet)?.name || sheet };
+      });
+      this.otherRulesets = free.filter((r) => !(r.sheets || []).some((x: string) => known.has(x)))
+        .map((r) => ({ id: r.id, title: r.title, edition: r.edition })).sort((a, b) => a.title.localeCompare(b.title));
+    } catch { /* AOTM's own systems only */ }
+  }
+
+  /** The chosen game's characters use the essential sheet (no dedicated sheet for its ruleset). */
+  get essential(): boolean {
+    const g = this.party.game;
+    if (!g || this.editionRulesets.some((r) => r.id === g)) return false;
+    return templateOf(g, this.all) === ESSENTIAL;
   }
 
   gameChanged() {
@@ -101,9 +128,11 @@ export class CreatePartyComponent implements OnInit {
     const p = this.party;
     this.saving = true;
     this.error = '';
+    // a ruleset an AOTM sheet plays: the party is that sheet's, playing that edition (gm-central's sharing record)
+    const edition = this.editionRulesets.find((r) => r.id === p.game);
     this.p.create({
       name: p.name.trim(),
-      game: p.game,
+      game: edition ? edition.sheet : p.game,
       description: p.description || '',
       game_type: p.open ? 'opentable' : 'private',
       schedule: p.open && p.schedule ? new Date(p.schedule).toISOString() : null,
@@ -115,7 +144,10 @@ export class CreatePartyComponent implements OnInit {
       hard_max_players: p.hard_max_players,
       pregens: p.pregens,
     }).subscribe({
-      next: (created: any) => this.r.navigate(['/parties', created.id]),
+      next: async (created: any) => {
+        if (edition) { try { await this.gmc.setPartyRuleset(created.id, edition.id, this.i18n.lang()); } catch { /* the master picks it on the party page */ } }
+        this.r.navigate(['/parties', created.id]);
+      },
       error: (e) => {
         this.saving = false;
         this.error = errorText(e, (k, x) => this.i18n.t(k, x));

@@ -10,6 +10,9 @@ import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText } from '../ui/state.component';
+import { blankEssential, ESSENTIAL, templateOf } from '../essential';
+import { GmCentralService } from '../workshop/gm-central.service';
+import '../essential/essential-strings';
 
 /**
  * "New character": one screen, only the systems that have a sheet, each with the ways it
@@ -28,6 +31,8 @@ export class AddDialogComponent implements OnInit {
   game = '';
   party = '';
   creating = '';
+  /** ?game= names a ruleset with no sheet of its own: its characters use the essential sheet. */
+  essentialFor: { id: string; name: string } | null = null;
 
   constructor(
     private sys: SystemsService,
@@ -35,6 +40,7 @@ export class AddDialogComponent implements OnInit {
     private router: Router,
     private sb: MatSnackBar,
     private i18n: I18nService,
+    private gmc: GmCentralService,
     ar: ActivatedRoute,
   ) {
     this.game = ar.snapshot.queryParamMap.get('game') || '';
@@ -47,6 +53,27 @@ export class AddDialogComponent implements OnInit {
     withSheet.sort((a, b) => (a.id === this.game ? -1 : b.id === this.game ? 1 : a.name.localeCompare(b.name)));
     this.systems = withSheet;
     this.others = all.filter((s) => !s.sheets.length);
+    if (this.game && templateOf(this.game, all) === ESSENTIAL) {
+      let name = all.find((s) => s.id === this.game)?.name || '';
+      if (!name && this.gmc.enabled) {
+        try { name = (await this.gmc.ruleset(this.game, this.i18n.lang()))?.title || ''; } catch { /* the id will do */ }
+      }
+      this.essentialFor = { id: this.game, name: name || this.game };
+    }
+  }
+
+  /** A blank essential sheet for a ruleset without one of its own. */
+  async blankEssential() {
+    const e = this.essentialFor;
+    if (!e) return;
+    this.creating = ESSENTIAL;
+    try {
+      const saved: any = await firstValueFrom(this.aotm.createCharacter(blankEssential(this.i18n.t('newChar.untitled', { game: e.name }), e.id)));
+      this.router.navigate(['/sheets', saved.aotm], { queryParams: this.party ? { party: this.party } : {} });
+    } catch (err) {
+      this.creating = '';
+      this.sb.open(errorText(err, (k, p) => this.i18n.t(k, p)), this.i18n.t('action.ok'), { duration: 6000 });
+    }
   }
 
   othersNames(): string {

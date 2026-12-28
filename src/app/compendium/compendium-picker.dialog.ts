@@ -33,6 +33,7 @@ export interface PickerData { ruleset: string; party?: string; list: CompendiumL
       <li class="row" *ngFor="let e of entries" [attr.data-cmp-pick]="e.name">
         <div class="row-main"><div><span class="row-title">{{ e.name }}</span>
           <div class="row-sub">{{ 'cmp.kind.' + e.kind | t }} · {{ e.source.title }} · <span [class.cmp-warn]="e.access === 'stub'">{{ (e.access === 'stub' ? 'cmp.access.stub' : 'cmp.access.' + (e.via || 'open')) | t }}</span></div>
+          <div class="row-sub cmp-also" *ngIf="e.alsoIn?.length" data-cmp-also>{{ 'cmp.alsoIn' | t: { titles: alsoIn(e) } }}</div>
           <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div>
           <div class="row-sub" *ngIf="e.access === 'stub'">{{ 'cmp.addStub' | t }}</div></div></div>
         <div class="row-actions"><button mat-flat-button color="primary" type="button" (click)="ref.close(e)" data-cmp-pick-add>{{ 'cmp.addOne' | t }}</button></div>
@@ -71,4 +72,7 @@ export class CompendiumPickerDialog implements OnInit, OnDestroy {
       if (n === this.seq) this.status = this.i18n.t('cmp.unavailable');
     }
   }
+
+  /** An entry the including book has too (a quickstart's): "also in: Quickstart". */
+  alsoIn(e: any): string { return (e.alsoIn || []).map((x: any) => x.title).join(', '); }
 }

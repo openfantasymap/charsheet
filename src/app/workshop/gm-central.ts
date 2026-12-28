@@ -79,11 +79,13 @@ export interface Book extends Product {
   owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[];
   workId?: string | null; titles?: { en?: string; it?: string } | null; kind?: string | null; publisher?: string | null; listings?: WorkListing[];
   requires?: WorkRelation[]; supplements?: WorkRelation[];
+  /** What this book already contains (a core book's quickstart), and the books that contain it. */
+  includes?: WorkRelation[]; includedIn?: WorkRelation[];
 }
 export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
 export interface Work {
   workId: string; title: { en?: string; it?: string }; publisher?: string | null; kind: string; listings: WorkListing[];
-  requires: WorkRelation[]; supplements: WorkRelation[]; index: ProductIndex | null; active?: boolean; hiddenReason?: string | null; adventureCount?: number;
+  requires: WorkRelation[]; supplements: WorkRelation[]; includes?: WorkRelation[]; includedIn?: WorkRelation[]; index: ProductIndex | null; active?: boolean; hiddenReason?: string | null; adventureCount?: number;
 }
 export interface WorkDetail extends Work { adventures: BookAdventure[]; audit: AuditEvent[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 export interface WorkSuggestion { title?: string | null; publisher?: string | null; action: 'create' | 'attach' | 'merge'; workIds: string[]; listings: WorkListing[] }
@@ -292,10 +294,10 @@ export class GmCentral {
   // works: the book itself, above its store listings
   edWorks(q = '') { return this.call<{ works: Work[]; kinds: string[] }>('GET', '/editorial/works', undefined, { q }); }
   edWork(workId: string) { return this.call<WorkDetail>('GET', `/editorial/works/${this.id(workId)}`); }
-  edCreateWork(body: { title: { en?: string; it?: string }; publisher?: string; kind?: string; listings?: string[]; requires?: string[]; supplements?: string[] }) {
+  edCreateWork(body: { title: { en?: string; it?: string }; publisher?: string; kind?: string; listings?: string[]; requires?: string[]; supplements?: string[]; includes?: string[] }) {
     return this.call<WorkDetail>('POST', '/editorial/works', body);
   }
-  edPatchWork(workId: string, body: { title?: { en?: string; it?: string }; publisher?: string | null; kind?: string; requires?: string[]; supplements?: string[]; active?: boolean; reason?: string }) {
+  edPatchWork(workId: string, body: { title?: { en?: string; it?: string }; publisher?: string | null; kind?: string; requires?: string[]; supplements?: string[]; includes?: string[]; active?: boolean; reason?: string }) {
     return this.call<WorkDetail>('PATCH', `/editorial/works/${this.id(workId)}`, body);
   }
   edDeleteWork(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}`); }
@@ -347,6 +349,29 @@ export class GmCentral {
   edPutWorkRuleset(workId: string, rulesetId: string | null, role?: 'core' | 'supplement') {
     return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/ruleset`, { rulesetId, role: role || undefined });
   }
+  // ------------------------------------------------------------ rulesets that don't exist yet (docs/ECOSYSTEM.md §7.14)
+  /** One ruleset, for anyone signed in. */
+  ruleset(id: string, lang?: string) { return this.call<any>('GET', `/rulesets/${this.id(id)}`, undefined, { lang }); }
+  /** A new ruleset (gmc:<slug>); with `from`, the book it is made from is placed in it at once. */
+  edCreateRuleset(body: any, lang?: string) { return this.call<any>('POST', '/editorial/rulesets', body, { lang }); }
+  /** A new ruleset drafted from a book (its system when a suggestion names one). */
+  edRulesetDraft(key: string, lang?: string) { return this.call<any>('GET', '/editorial/ruleset-draft', undefined, { key, lang }); }
+  /** A missing-ruleset suggestion accepted: the ruleset and its books. */
+  edCreateFromMissing(body: { system?: string; ruleset: any; items: any[] }) { return this.call<any>('POST', '/editorial/ruleset-suggestions/create', body); }
+  edDismissSystem(key: string, undo = false) { return this.call<any>('POST', '/editorial/ruleset-suggestions/dismiss-system', { key, undo }); }
+  edKnownSystems() { return this.call<any>('GET', '/editorial/known-systems'); }
+  edPutKnownSystems(body: { systems?: any[]; classes?: any[]; reset?: boolean }) { return this.call<any>('PUT', '/editorial/known-systems', body); }
+  /** "Suggest a ruleset" (a GM, for a book they own); and the outcomes. */
+  proposeRuleset(body: { workId?: string; productId?: string; rulesetId?: string; new?: { name: string; wikidata?: string; note?: string }; note?: string; displayName?: string }) {
+    return this.call<any>('POST', '/me/ruleset-proposals', body);
+  }
+  myRulesetProposals(lang?: string) { return this.call<any>('GET', '/me/ruleset-proposals', undefined, { lang }); }
+  rulesetProposalsSeen(ids?: string[]) { return this.call<any>('POST', '/me/ruleset-proposals/seen', { ids }); }
+  edRulesetProposals(o: { lang?: string; includeDecided?: boolean } = {}) {
+    return this.call<any>('GET', '/editorial/ruleset-proposals', undefined, { lang: o.lang, includeDecided: o.includeDecided ? 'true' : undefined });
+  }
+  edAcceptProposal(id: string, body: { rulesetId?: string; new?: any; role?: string; note?: string } = {}) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/accept`, body); }
+  edDeclineProposal(id: string, note: string) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/decline`, { note }); }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. */
   lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number } = {}) {
     return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs });

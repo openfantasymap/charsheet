@@ -1,0 +1,21 @@
+{
+  "id": "essential",
+  "name": "Essential sheet",
+  "generic": true,
+  "_about": "The essential sheet: any ruleset's without a sheet of its own (src/app/essential.ts). Not a system: gen-systems.mjs and gm-central's aotm_systems.py skip it (generic). Its free tracks, stats and conditions become the live table's generic slots at run time (essential.ts freeSlots); the slots below are the ones every essential sheet has.",
+  "sheetDark": "tuned",
+  "tabula": {},
+  "compendium": {
+    "_about": "The essential sheet's lists that take compendium entries, as the D&D 5e sheet's (src/app/compendium/compendium.ts).",
+    "lists": [
+      { "id": "spells", "label": "Spells and powers", "kinds": ["spell"], "at": { "array": "items", "type": "spell" } },
+      { "id": "inventory", "slot": "inventory", "label": "Items", "kinds": ["item"], "at": { "array": "items", "type": "loot" } },
+      { "id": "features", "label": "Features and talents", "kinds": ["feat", "class", "species", "background"], "at": { "array": "items", "type": "feat" } }
+    ]
+  },
+  "slots": [
+    { "id": "experience", "label": "Experience", "kind": "counter", "group": "Experience", "min": 0, "control": "master", "at": { "aotm": "system.xp" } },
+    { "id": "inventory", "label": "Items", "kind": "list", "group": "Items", "control": "master", "at": { "aotm": { "array": "items", "type": "loot", "name": "name" } } }
+  ],
+  "slotsChecked": "essential: the slots every essential sheet has; its free tracks, stats and conditions are added per sheet (src/app/essential.ts freeSlots)"
+}

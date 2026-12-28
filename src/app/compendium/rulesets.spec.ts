@@ -1,3 +1,4 @@
+import { draftToForm, emptyForm, formProblem, missingBody, previewId, proposalOutcome, rulesetBody, slugOf, MissingSystem } from './rulesets';
 import { ALL, UNASSIGNED, acceptBody, changedFields, countsLine, editionMark, filterByRuleset, formatWeighted, groupByRuleset, keysAtLeast, parseWeighted, percent, reasonWords, rulesetChoices, MyRulesets, Suggestion } from './rulesets';
 
 const my: MyRulesets = {
@@ -92,5 +93,50 @@ describe('the editors’ ruleset form', () => {
     expect(changedFields({ title: { en: 'A' }, own: false }, { title: { en: 'A' }, own: true })).toEqual({ own: true });
     expect(changedFields({ keywords: [] }, { keywords: [] })).toEqual({});
     expect(changedFields({}, { edition: null })).toEqual({});
+  });
+
+  it('the new ruleset form: the id gm-central will mint, the body, what is wrong', () => {
+    const f = emptyForm();
+    expect(formProblem(f)).toBe('nrs.needTitle');
+    f.en = 'Savage Worlds: Adventure Édition';
+    expect(slugOf(f.en)).toBe('savage-worlds-adventure-edition');
+    expect(previewId(f)).toBe('gmc:savage-worlds-adventure-edition');
+    f.wikidata = 'Q916623\nnope';
+    expect(formProblem(f)).toBe('nrs.badQid');
+    f.wikidata = 'q916623';
+    f.id = 'Savage';
+    expect(formProblem(f)).toBe('nrs.badId');
+    f.id = '';
+    f.keywords = 'Savage Worlds\nSWADE: 0.85';
+    f.publishers = 'Fictive Press';
+    f.edEn = 'Adventure Edition';
+    f.compatible = [{ id: 'blades', both: true }];
+    expect(rulesetBody(f)).toEqual({
+      title: { en: 'Savage Worlds: Adventure Édition' }, edition: { en: 'Adventure Edition' },
+      publishers: [{ name: 'Fictive Press', weight: 0.35 }], wikidata: [{ qid: 'Q916623', weight: 0.9 }],
+      keywords: [{ text: 'Savage Worlds', weight: 0.8 }, { text: 'SWADE', weight: 0.85 }], compatible: [{ id: 'blades', both: true }],
+    });
+    const d = draftToForm({ title: { en: 'Savage Worlds', it: 'Savage Worlds' }, keywords: [{ text: 'SWADE', weight: 0.85 }], wikidata: [{ qid: 'Q916623', weight: 0.9 }], publishers: [] });
+    expect([d.en, d.it, d.keywords, d.wikidata]).toEqual(['Savage Worlds', '', 'SWADE: 0.85', 'Q916623']);
+  });
+
+  it('a missing ruleset accepted: the ruleset and the chosen books', () => {
+    const g: MissingSystem = { key: 'known:savage-worlds', title: 'Savage Worlds', qid: 'Q916623', known: true, count: 2, confidence: 0.9, level: 'high', draft: {},
+      books: [{ key: 'work:a', type: 'work', workId: 'work:a', title: 'A', confidence: 0.9, level: 'high', reasons: [{ source: 'keyword', weight: 0.9, text: 'Savage Worlds' }], role: 'core' },
+              { key: 'itchio:1', type: 'listing', productId: 'itchio:1', title: 'B', confidence: 0.6, level: 'medium', reasons: [] }] };
+    const f = draftToForm({ title: { en: 'Savage Worlds' } });
+    const b = missingBody(g, ['work:a', 'itchio:1'], f);
+    expect(b.system).toBe('known:savage-worlds');
+    expect(b.ruleset['title']).toEqual({ en: 'Savage Worlds' });
+    expect(b.items).toEqual([{ workId: 'work:a', title: 'A', role: 'core', confidence: 0.9, reasons: [{ source: 'keyword', weight: 0.9, text: 'Savage Worlds' }] },
+                             { productId: 'itchio:1', title: 'B', confidence: 0.6, reasons: [] }]);
+    expect(missingBody(g, ['itchio:1'], f).items.length).toBe(1);
+  });
+
+  it('a GM’s proposal, as its outcome reads', () => {
+    expect(proposalOutcome({ state: 'accepted', placedInTitle: 'Savage Worlds' })).toEqual({ key: 'rsp.outAccepted', v: { ruleset: 'Savage Worlds', note: '' } });
+    expect(proposalOutcome({ state: 'accepted', placedIn: 'gmc:x', decisionNote: 'Thanks' }).key).toBe('rsp.outAcceptedNote');
+    expect(proposalOutcome({ state: 'declined', decisionNote: 'It is Blades' })).toEqual({ key: 'rsp.outDeclined', v: { note: 'It is Blades' } });
+    expect(proposalOutcome({ state: 'open' }).key).toBe('rsp.outOpen');
   });
 });

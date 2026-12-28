@@ -154,12 +154,13 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   private async load() {
-    this.book = await this.liveSvc.book(this.party.game);
     this.seats = [];
     for (const cid of this.party.players || []) {
       const sheet = await new Promise<any>((res) => this.c.peekCharacter(cid).subscribe({ next: res, error: () => res(null) }));
       this.seats.push({ cid, name: sheet?.name || t('master.aCharacter'), player: '', seat: null, sheet, online: false });
     }
+    // the seated sheets name the generic slots of an essential-sheet game (essential.ts)
+    this.book = await this.liveSvc.book(this.party.game, this.seats.map((s) => s.sheet));
     this.pickDefaults();
     this.buildColumns();
     this.link = await this.liveSvc.table(this.partyId);

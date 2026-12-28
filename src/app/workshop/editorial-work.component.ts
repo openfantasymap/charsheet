@@ -23,7 +23,7 @@ interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; ch
 /**
  * One work in the editors' area: the book itself, above its store listings. Its title (EN/IT),
  * publisher and kind; its listings (attach a productId of any store, detach one); its relations
- * (requires, supplements: shown to GMs, never access); shown to GMs or hidden; its index; the
+ * (requires, supplements, includes: shown to GMs, never access); shown to GMs or hidden; its index; the
  * platform adventures made from it; the audit trail.
  */
 @Component({
@@ -43,8 +43,8 @@ export class EditorialWorkComponent implements OnInit {
   edit = { en: '', it: '', publisher: '', kind: 'core' };
   attachId = '';
   attachError = '';
-  relRequires = '';
-  relSupplements = '';
+  /** The work picked for each relation's "add" (requires, supplements, includes). */
+  relPick: Record<string, string> = { requires: '', supplements: '', includes: '' };
   hideReason = '';
   form: IndexForm | null = null;
   /** The compendium: the ruleset this book belongs to (one at most), and the choices. */
@@ -142,14 +142,14 @@ export class EditorialWorkComponent implements OnInit {
     try { this.set(await this.gmc.edDetach(this.w.workId, pid)); } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }
 
-  async relate(kind: 'requires' | 'supplements', add: string | null, remove: string | null = null) {
+  async relate(kind: 'requires' | 'supplements' | 'includes', add: string | null, remove: string | null = null) {
     if (!this.w) return;
-    const cur = this.w[kind].map((r) => r.workId);
+    const cur = (this.w[kind] || []).map((r) => r.workId);
     const next = [...new Set([...cur.filter((x) => x !== remove), ...(add ? [add] : [])])];
     this.busy = 'rel';
     try {
       this.set(await this.gmc.edPatchWork(this.w.workId, { [kind]: next }));
-      this.relRequires = ''; this.relSupplements = '';
+      this.relPick = { requires: '', supplements: '', includes: '' };
     } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }
 

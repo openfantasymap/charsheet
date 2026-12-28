@@ -8,7 +8,9 @@ import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { KINDS } from './compendium';
-import { changedFields, formatWeighted, parseWeighted } from './rulesets';
+import { changedFields, emptyForm, formatWeighted, parseWeighted, rulesetBody, RulesetForm } from './rulesets';
+import { NewRulesetFormComponent } from './new-ruleset-form.component';
+import { RulesetProposalsComponent } from './ruleset-proposals.component';
 import { RulesetSuggestionsComponent } from './ruleset-suggestions.component';
 import '../workshop/books-strings';
 import './compendium-strings';
@@ -23,7 +25,7 @@ import './rulesets-strings';
 @Component({
   selector: 'app-editorial-rulesets',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent, RulesetProposalsComponent, NewRulesetFormComponent],
   template: `
   <div class="page page-narrow ed-page">
     <header class="page-head"><div>
@@ -41,6 +43,14 @@ import './rulesets-strings';
       <p><a [routerLink]="id ? ['/editorial', 'rulesets'] : ['/editorial']" class="wk-back"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ id ? ('rs.list' | t) : ('ed.back' | t) }}</a></p>
 
       <ng-container *ngIf="!id">
+        <div class="rs-new-bar"><button mat-flat-button color="primary" type="button" (click)="showNew = !showNew" [attr.aria-expanded]="showNew" data-rs-new><mat-icon>add</mat-icon> {{ 'nrs.button' | t }}</button></div>
+        <section class="section card ed-block" *ngIf="showNew" aria-labelledby="rs-new-h" data-rs-new-section>
+          <h3 id="rs-new-h">{{ 'nrs.title' | t }}</h3>
+          <p class="hint">{{ 'nrs.lede' | t }}</p>
+          <app-new-ruleset-form [form]="newForm" [busy]="busy" [error]="newError" (submitted)="create($event)">
+            <button mat-button type="button" (click)="showNew = false">{{ 'action.cancel' | t }}</button></app-new-ruleset-form>
+        </section>
+        <app-ruleset-proposals (changed)="load()"></app-ruleset-proposals>
         <app-ruleset-suggestions (changed)="load()"></app-ruleset-suggestions>
         <ul class="rows" data-rs-list>
           <li class="row" *ngFor="let r of list" [attr.data-rs]="r.id">
@@ -54,14 +64,6 @@ import './rulesets-strings';
                   <ng-container *ngIf="r.compatible?.length"> · ⇄ {{ titlesOf(r.compatible) }}</ng-container></div></div></div>
           </li>
         </ul>
-        <section class="section card ed-block" aria-labelledby="rs-new-h">
-          <h3 id="rs-new-h">{{ 'rs.new' | t }}</h3>
-          <form class="lib-add-row ed-byid" (ngSubmit)="create()" autocomplete="off">
-            <label class="wk-field"><span>{{ 'rs.id' | t }}</span><input name="nid" [(ngModel)]="newId" maxlength="40" spellcheck="false" autocapitalize="off" data-rs-new-id></label>
-            <label class="wk-field"><span>{{ 'rs.titleEn' | t }}</span><input name="nt" [(ngModel)]="newTitle" maxlength="200" data-rs-new-title></label>
-            <button mat-stroked-button type="submit" [disabled]="!newId.trim() || !newTitle.trim() || busy"><mat-icon>add</mat-icon> {{ 'rs.new' | t }}</button>
-          </form>
-        </section>
       </ng-container>
 
       <ng-container *ngIf="id && d">
@@ -175,8 +177,9 @@ export class EditorialRulesetsComponent implements OnInit {
   forbidden = false;
   busy = false;
   note?: { tone: 'ok' | 'error'; text: string };
-  newId = '';
-  newTitle = '';
+  showNew = false;
+  newForm: RulesetForm = emptyForm();
+  newError = '';
 
   constructor(private gmc: GmCentralService, private i18n: I18nService, private ar: ActivatedRoute, private router: Router) {}
 
@@ -186,7 +189,7 @@ export class EditorialRulesetsComponent implements OnInit {
     this.note = undefined;
     try {
       if (this.id) this.set(await this.gmc.edRuleset(this.id, this.i18n.lang()));
-      else this.list = await this.gmc.edRulesets(this.i18n.lang());
+      else this.list = [...(await this.gmc.edRulesets(this.i18n.lang()))].sort((a: any, b: any) => String(a.title).localeCompare(String(b.title)));
     } catch (e: any) {
       if (e?.status === 403) this.forbidden = true;
       else this.note = { tone: 'error', text: e?.message || String(e) };
@@ -266,14 +269,17 @@ export class EditorialRulesetsComponent implements OnInit {
 
   saveKinds() { return this.put({ kinds: this.edits }); }
 
-  async create() {
-    const id = this.newId.trim();
+  /** A new ruleset: gm-central mints its id (gmc:<slug>) unless the editor chose one. */
+  async create(f: RulesetForm) {
     this.busy = true;
+    this.newError = '';
     try {
-      await this.gmc.edPutRuleset(id, { title: { en: this.newTitle.trim() } }, this.i18n.lang());
-      this.router.navigate(['/editorial', 'rulesets', id]);
+      const out = await this.gmc.edCreateRuleset(rulesetBody(f), this.i18n.lang());
+      this.newForm = emptyForm();
+      this.showNew = false;
+      this.router.navigate(['/editorial', 'rulesets', out.id]);
     } catch (e: any) {
-      this.note = { tone: 'error', text: e?.message || String(e) };
+      this.newError = e?.message || String(e);
     } finally { this.busy = false; }
   }
 

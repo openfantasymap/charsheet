@@ -26,6 +26,9 @@ import { SHEET_THEMES, SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeServic
 import { NightLens } from '../sheet-night';
 import { SheetCompendiumComponent, LiveAsk } from '../compendium/sheet-compendium.component';
 import { liveItemId } from '../compendium/compendium';
+import { EssentialHost } from '../essential/essential-sheet.component';
+import { ESSENTIAL } from '../essential';
+import '../essential/essential-strings';
 
 const PING_MS = 5000;
 
@@ -62,6 +65,9 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
   @ViewChild(LivePlayerComponent) livePlayer?: LivePlayerComponent;
+  @ViewChild(SheetCompendiumComponent) cmp?: SheetCompendiumComponent;
+  /** The character uses the essential sheet (its ruleset has no sheet of its own). */
+  essential = false;
   @ViewChild('sheet') sheetEl?: ElementRef<HTMLElement>;
   @ViewChild('lens') lensEl?: ElementRef<HTMLElement>;
   /** The generic dark pass's lens (sheet-night.ts), while the sheet takes it. */
@@ -96,6 +102,7 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     private i18n: I18nService,
     private cd: ChangeDetectorRef,
     public theme: ThemeService,
+    private host: EssentialHost,
     injector: Injector,
     @Inject(DOCUMENT) private document: Document,
   ) {
@@ -128,25 +135,48 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId);
         this.char.readOnly = !this.editable;
         this.i18n.setTitle('title.sheet', undefined, data.name);
-        this.systems.get(data.game).then((s) => (this.systemName = s?.name || data.game_label || data.game));
-        this.gr.loaded.pipe(take(1)).subscribe((rules) => {
-          this.rules = rules;
-          this.char.useRules(rules);
-          this.darkMode = sheetDarkMode(rules);
-          // A tuned palette lives in the sheet's @scope'd CSS: without @scope, the generic pass.
-          if (this.darkMode === 'tuned' && !('CSSScopeRule' in window)) this.darkMode = 'auto';
-          // A page that binds no character data (sheetBound: false) is no sheet: show the data instead.
-          if (rules?.sheetBound === false) this.noSheet();
-          else this.loadTemplate(data.game, data.type || 'character');
+        this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
+        this.systems.essential(data.game, data).then((essential) => {
+          this.essential = essential;
+          this.hostUp();
+          this.gr.loaded.pipe(take(1)).subscribe((rules) => {
+            this.rules = rules;
+            this.char.useRules(rules);
+            this.darkMode = sheetDarkMode(rules);
+            // A tuned palette lives in the sheet's @scope'd CSS: without @scope, the generic pass.
+            if (this.darkMode === 'tuned' && !('CSSScopeRule' in window)) this.darkMode = 'auto';
+            // A page that binds no character data (sheetBound: false) is no sheet: show the data instead.
+            if (rules?.sheetBound === false && !essential) this.noSheet();
+            else this.loadTemplate(essential ? ESSENTIAL : data.game, essential ? 'character' : data.type || 'character');
+          });
+          this.gr.loadFor(essential ? ESSENTIAL : data.game);
+          this.startTable();
         });
-        this.gr.loadFor(data.game);
-        this.startTable();
       },
       error: (e) => {
         this.errorIcon = e?.status === 403 ? 'lock' : 'report';
         this.error = e?.status === 403 ? this.i18n.t('sheet.noAccess') : errorText(e, (k, p) => this.i18n.t(k, p));
       },
     });
+  }
+
+  /**
+   * What the essential sheet may ask of this page: the compendium's picker and reader (in a
+   * party), an item typed into its items list as a request to the master at a live table, and a
+   * word when its tracks or stats change, so the live table reads its generic slots again.
+   */
+  private hostUp() {
+    if (!this.essential) return;
+    const inParty = !!this.party;
+    this.host.compendium = inParty ? (id) => { this.cmp?.addById(id); } : undefined;
+    this.host.read = inParty ? (ref) => { this.cmp?.read(ref); } : undefined;
+    this.host.structureChanged = () => { this.livePlayer?.rebook(); };
+    this.host.liveAdd = async (name) => {
+      const lp = this.livePlayer; const book = lp?.book; const slot = book?.inventory;
+      if (!lp || !book || !slot || slot.control !== 'master' || !this.charId || !book.canWrite(this.char.getData(), slot)) return false;
+      await lp.ask([book.effect(slot, { op: 'give', item: { name, qty: 1 } }, this.charId)], name);
+      return true;
+    };
   }
 
   /** It's play time: the party's live table, or the old channel (MQTT), only for a seat. */
@@ -361,6 +391,7 @@ export class CharViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   ngOnDestroy(): void {
+    this.host.compendium = this.host.read = this.host.structureChanged = this.host.liveAdd = undefined;
     this.lens?.stop();
     this.char.flush();
     this.char.readOnly = false;

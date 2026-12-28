@@ -55,6 +55,7 @@ import './compendium-strings';
             <div><a class="row-title" [routerLink]="['/parties', partyId, 'compendium', e.id]">{{ e.name }}</a>
               <div class="row-sub">{{ 'cmp.kind.' + e.kind | t }} · {{ e.source.title }}
                 <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ e.source.edition }}</span></div>
+              <div class="row-sub cmp-also" *ngIf="e.alsoIn?.length" data-cmp-also>{{ 'cmp.alsoIn' | t: { titles: alsoIn(e) } }}</div>
               <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div></div></div>
           <div class="row-actions">
             <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'">{{ accessKey(e) | t }}</span>
@@ -195,4 +196,7 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
   track(_: number, e: Entry) { return e.id; }
   links(e: Entry) { return storeLinks(e.missingWorks); }
   store(s: string) { return storeName(s); }
+
+  /** An entry the including book has too (a quickstart's): "also in: Quickstart". */
+  alsoIn(e: any): string { return (e.alsoIn || []).map((x: any) => x.title).join(', '); }
 }

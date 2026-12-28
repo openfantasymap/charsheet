@@ -145,6 +145,7 @@ export const COMPENDIUM_EN: Record<string, string> = {
   'rs.roleAuto': 'From its kind',
   'rs.toRulesets': 'Rulesets',
   'rs.entries': '{n} entries',
+  'cmp.alsoIn': 'Also in: {titles}',
 };
 
 export const COMPENDIUM_IT: Record<string, string> = {
@@ -286,6 +287,7 @@ export const COMPENDIUM_IT: Record<string, string> = {
   'rs.roleAuto': 'Dal suo tipo',
   'rs.toRulesets': 'Regolamenti',
   'rs.entries': '{n} voci',
+  'cmp.alsoIn': 'Anche in: {titles}',
 };
 
 addStrings({ en: COMPENDIUM_EN, it: COMPENDIUM_IT });

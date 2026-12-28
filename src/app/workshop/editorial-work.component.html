@@ -88,19 +88,23 @@
       <section class="section card ed-block" aria-labelledby="wk-rel" data-wk-relations>
         <h3 id="wk-rel">{{ 'wrk.relations' | t }}</h3>
         <p class="hint">{{ 'wrk.relationsHelp' | t }}</p>
-        <ng-container *ngFor="let kind of ['requires', 'supplements']">
-          <h4>{{ 'wrk.rel.' + kind | t }}</h4><p class="hint" *ngIf="!$any(d)[kind].length">{{ 'wrk.relNone' | t }}</p>
-          <ul class="rows" *ngIf="$any(d)[kind].length">
+        <dl class="wk-rel-help" data-wk-rel-help>
+          <dt>{{ 'wrk.rel.requires' | t }}</dt><dd>{{ 'wrk.relHelp.requires' | t }}</dd>
+          <dt>{{ 'wrk.rel.supplements' | t }}</dt><dd>{{ 'wrk.relHelp.supplements' | t }}</dd>
+          <dt>{{ 'wrk.rel.includes' | t }}</dt><dd>{{ 'wrk.relHelp.includes' | t }}</dd>
+        </dl>
+        <ng-container *ngFor="let kind of ['requires', 'supplements', 'includes']">
+          <h4>{{ 'wrk.rel.' + kind | t }}</h4><p class="hint" *ngIf="!($any(d)[kind] || []).length">{{ 'wrk.relNone' | t }}</p>
+          <ul class="rows" *ngIf="($any(d)[kind] || []).length">
             <li class="row" *ngFor="let r of $any(d)[kind]" [attr.data-wk-rel]="kind + ':' + r.workId">
               <div class="row-main"><mat-icon aria-hidden="true">link</mat-icon><a class="row-title" [routerLink]="['/editorial', 'works', r.workId]">{{ r.title || r.workId }}</a></div>
               <div class="row-actions"><button mat-button type="button" class="wk-danger" (click)="relate($any(kind), null, r.workId)" [disabled]="!!busy">{{ 'src.remove' | t }}</button></div>
             </li>
           </ul>
-          <form class="lib-add-row ed-byid" (ngSubmit)="relate($any(kind), kind === 'requires' ? relRequires : relSupplements)" autocomplete="off">
+          <form class="lib-add-row ed-byid" (ngSubmit)="relate($any(kind), relPick[kind])" autocomplete="off">
             <label class="wk-field"><span>{{ 'wrk.relAdd' | t }}</span>
-              <select [name]="'rel' + kind" *ngIf="kind === 'requires'" [(ngModel)]="relRequires" data-wk-rel-requires><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select>
-              <select [name]="'rel' + kind" *ngIf="kind === 'supplements'" [(ngModel)]="relSupplements"><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
-            <button mat-stroked-button type="submit" [disabled]="!(kind === 'requires' ? relRequires : relSupplements) || !!busy" [attr.data-wk-rel-add]="kind"><mat-icon>add</mat-icon> {{ 'wrk.relAddGo' | t }}</button>
+              <select [name]="'rel' + kind" [(ngModel)]="relPick[kind]" [attr.data-wk-rel-pick]="kind"><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
+            <button mat-stroked-button type="submit" [disabled]="!relPick[kind] || !!busy" [attr.data-wk-rel-add]="kind"><mat-icon>add</mat-icon> {{ 'wrk.relAddGo' | t }}</button>
           </form>
         </ng-container>
       </section>

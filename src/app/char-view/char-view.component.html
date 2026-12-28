@@ -50,6 +50,8 @@
     </div>
   </section>
 
+  <p class="notice ess-notice" *ngIf="essential && charData" role="note" data-essential-note><mat-icon aria-hidden="true">description</mat-icon><span>{{ 'ess.about' | t }}</span></p>
+
   <div class="folder" *ngIf="!missing && charData" [class.sheet-readonly]="!editable" [class.folder-dark]="folderDark">
     <div class="sheet-stage" #stage [class.sheet-night]="nightLens">
       <div class="{{ charId }}" id="rollcontainer" #sheet [class.sheet-dark]="sheetClass === 'sheet-dark'" [class.sheet-auto-dark]="sheetClass === 'sheet-auto-dark'" [innerHtml]="content"></div>
@@ -58,7 +60,7 @@
   </div>
 
   <app-sheet-compendium *ngIf="party && charData && rules" [rules]="rules" [ruleset]="party.game" [rulesetTitle]="systemName"
-    [partyId]="partyId" [editable]="editable" [liveAsk]="liveAsk" (changed)="rerender()"></app-sheet-compendium>
+    [partyId]="partyId" [editable]="editable" [liveAsk]="liveAsk" [listsHidden]="essential" (changed)="rerender()"></app-sheet-compendium>
 
   <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">
     <div *ngFor="let m of messages.slice(0, 5)">

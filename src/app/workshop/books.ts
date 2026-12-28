@@ -176,11 +176,12 @@ export function buyLinks(works: MissingWork[] | undefined): { store: string; url
 
 /**
  * The library as a tree: one entry per work; an expansion sits under its core book when the GM
- * owns the core (otherwise it stands alone and says the core is missing). Display only.
+ * owns the core (otherwise it stands alone and says the core is missing), and a quickstart under
+ * the core book that includes it, when the GM owns both. Display only.
  */
-export function libraryTree<T extends { workId?: string | null; productId: string; requires?: { workId: string; owned: boolean }[] }>(books: T[]): { book: T; children: T[] }[] {
+export function libraryTree<T extends { workId?: string | null; productId: string; requires?: { workId: string; owned: boolean }[]; includedIn?: { workId: string; owned: boolean }[] }>(books: T[]): { book: T; children: T[] }[] {
   const byWork = new Map(books.filter((b) => b.workId).map((b) => [b.workId as string, b]));
-  const parentOf = (b: T) => (b.requires || []).map((r) => r.workId).find((w) => w !== b.workId && byWork.has(w));
+  const parentOf = (b: T) => [...(b.requires || []), ...(b.includedIn || [])].map((r) => r.workId).find((w) => w !== b.workId && byWork.has(w));
   const top = books.filter((b) => !parentOf(b));
   return top.map((b) => ({ book: b, children: books.filter((c) => b.workId && parentOf(c) === b.workId) }));
 }

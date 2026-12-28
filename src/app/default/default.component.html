@@ -14,7 +14,7 @@
     <section class="notice award-notices" *ngIf="notices().length" role="status" aria-labelledby="notices-title">
       <mat-icon aria-hidden="true">campaign</mat-icon>
       <div>
-        <h2 id="notices-title" class="notices-title">{{ 'agent.noticesTitle' | t }}</h2>
+        <h2 id="notices-title" class="notices-title">{{ (onlyAwards ? 'agent.noticesTitle' : 'rsp.noticesTitle') | t }}</h2>
         <ul class="plain-list notice-list">
           <li *ngFor="let n of notices()">
             <span>{{ noticeText(n) }} <span class="notice-why">· {{ n.created | ldate }}</span></span>

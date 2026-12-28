@@ -31,6 +31,8 @@ export interface Entry {
   id: string; name: string; kind: Kind; iri?: string; rpgClass?: string | null; extClass?: string | null; class?: string | null;
   tags?: string[]; source: EntrySource; access: 'full' | 'stub'; via?: 'open' | 'yours' | 'master' | null;
   summary?: string; missingWorks?: MissingWork[];
+  /** The same entry in a book this one includes (a core book's quickstart), merged into this one. */
+  alsoIn?: { title: string; workId: string; entryId: string }[];
 }
 
 export interface Page { label: string; index?: number | null }

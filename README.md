@@ -111,6 +111,28 @@ kept in the browser; a marketplace key typed into the library goes in one reques
   `https://agents.ofthemultiverse.org/account/library` (the site's root works too: it forwards).
 - Strings are in `workshop/strings.ts` (EN, IT), added to the dictionaries when the chunk loads.
 
+## Rulesets that don't exist yet, and the essential sheet
+
+gm-central §7.14. Editors: Editorial → Rulesets has **New ruleset** (`compendium/new-ruleset-form.component.ts`; the id
+`gmc:<slug>` is minted from the title and kept), the GMs' proposals (`ruleset-proposals.component.ts`) and "Games without
+a ruleset yet" (missing-ruleset suggestions, accepted in bulk); the library's **Assign…** has "None of these: create a
+ruleset from this book". GMs: **Suggest a ruleset** on each book (`suggest-ruleset.dialog.ts`), their suggestions and
+outcomes in the library, decided ones as notices on the agent page. The work page edits three relations (Requires /
+Adds to / Includes); the library nests a quickstart under the core book that includes it; compendium entries say
+"Also in: …".
+
+**The essential sheet** (`src/assets/templates/essential/`, `generic: true`, so `gen-systems.mjs` and gm-central's
+`aotm_systems.py` skip it; logic in `src/app/essential.ts`, the `<charsheet-essential>` element in `src/app/essential/`):
+the sheet of any ruleset without its own (a gm-central ruleset, or an AOTM system with no sheet) for AOTM's own
+characters; Foundry and Roll20 imports of a sheetless system keep their readable list. Name, portrait, concept, free
+tracks (current/max, optionally master-controlled), free stats, spells and powers / items / features and talents with
+"Add from the compendium", conditions, notes. At a live table its tracks, stats and conditions are **generic slots**
+(`tracks.<key>`, `values.<key>`, `roll.<key>`, `conditions.<key>`, keyed by the label's slug: the same label on two
+sheets is one column of the master's grid), built from the seated sheets (`LiveService.book(game, sheets)`); the items
+list is the `inventory` slot. Party creation offers every gm-central ruleset ("This ruleset has no dedicated sheet yet:
+characters use the essential sheet"). Tabula's party ruleset is AOTM's slug made a slug (`tabulaRuleset`:
+`gmc:savage-worlds` → `gmc-savage-worlds`, `cyberpunk_red` → `cyberpunk-red`). Specs: `src/app/essential.spec.ts`.
+
 ## Words (glossary, EN · IT)
 
 The app pairs each theme word with a plain one, the same everywhere (menus, titles, messages):

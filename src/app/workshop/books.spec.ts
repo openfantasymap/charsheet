@@ -290,4 +290,12 @@ describe('the viewer bridge: sources and lookups', () => {
     await two.b.handle({ advgraph: 'source-lookup', nodeId: 'n1', sourceId: 'book-tome' });
     expect(two.lookup.buy.map((b: any) => b.store)).toEqual(['DriveThruRPG', 'itch.io']);
   });
+
+  it('nests a quickstart under the core book that includes it', () => {
+    const core: any = { workId: 'work:core', productId: 'p1', requires: [], includes: [{ workId: 'work:quick', owned: true }] };
+    const quick: any = { workId: 'work:quick', productId: 'p2', requires: [], includedIn: [{ workId: 'work:core', owned: true }] };
+    const alone: any = { workId: 'work:q2', productId: 'p3', includedIn: [{ workId: 'work:other', owned: false }] };
+    const t = libraryTree([core, quick, alone]);
+    expect(t.map((n) => [n.book.productId, n.children.map((c) => c.productId)])).toEqual([['p1', ['p2']], ['p3', []]]);
+  });
 });

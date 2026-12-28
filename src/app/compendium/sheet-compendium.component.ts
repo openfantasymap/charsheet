@@ -29,7 +29,7 @@ export type LiveAsk = (list: CompendiumList, entry: Entry, item: any) => Promise
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatDialogModule, MatIconModule, TranslatePipe, EntryViewComponent],
   template: `
-  <section class="section cmp-sheet" *ngIf="enabled && lists.length" aria-labelledby="cmp-sheet-h" data-cmp-sheet>
+  <section class="section cmp-sheet" *ngIf="enabled && lists.length && !listsHidden" aria-labelledby="cmp-sheet-h" data-cmp-sheet>
     <div class="section-head"><h2 id="cmp-sheet-h">{{ 'cmp.sheetTitle' | t }}</h2></div>
     <p class="hint">{{ 'cmp.sheetHelp' | t: { ruleset: rulesetTitle || ruleset } }}</p>
     <div class="cmp-lists">
@@ -72,6 +72,8 @@ export class SheetCompendiumComponent implements OnChanges, OnDestroy {
   @Input() partyId?: string | null;
   @Input() editable = false;
   @Input() liveAsk?: LiveAsk;
+  /** The sheet shows its lists itself (the essential sheet): only the picker and the reader here. */
+  @Input() listsHidden = false;
   /** The sheet changed (rendered again by the page). */
   @Output() changed = new EventEmitter<void>();
 
@@ -111,6 +113,13 @@ export class SheetCompendiumComponent implements OnChanges, OnDestroy {
     await this.char.replace(sheet);
     this.changed.emit();
     this.sb.open(this.i18n.t('cmp.added', { name: entry.name, list: list.label }), this.i18n.t('action.ok'), { duration: 4000 });
+  }
+
+  /** "Add from the compendium" for a list by its id (the essential sheet's own buttons). */
+  addById(id: string) {
+    const l = this.lists.find((x) => x.id === id);
+    if (l) return this.add(l);
+    return undefined;
   }
 
   async remove(list: CompendiumList, ref: CompendiumRef) {

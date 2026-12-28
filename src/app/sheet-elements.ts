@@ -8,6 +8,7 @@ import { ImagefieldComponent } from './imagefield/imagefield.component';
 import { ToggleComponent } from './toggle/toggle.component';
 import { BoxedIndicatorComponent } from './boxed-indicator/boxed-indicator.component';
 import { StepComponent } from './char-creation/step/step.component';
+import { EssentialSheetComponent } from './essential/essential-sheet.component';
 
 /**
  * The <charsheet-*> elements the sheet templates use. Defined once, by the pages that show a
@@ -26,4 +27,5 @@ export function registerSheetElements(injector: Injector) {
   define('charsheet-toggle', ToggleComponent);
   define('charsheet-boxed', BoxedIndicatorComponent);
   define('charsheet-creation-step', StepComponent);
+  define('charsheet-essential', EssentialSheetComponent);
 }

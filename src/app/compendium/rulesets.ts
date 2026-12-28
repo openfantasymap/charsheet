@@ -152,3 +152,92 @@ export function changedFields(before: Record<string, any>, after: Record<string,
 export function editionMark(source: { compatible?: boolean; edition?: string | null } | null | undefined): string {
   return source?.compatible && source.edition ? source.edition : '';
 }
+
+// ----------------------------------------------------------------------------- rulesets that don't exist yet
+/** The "New ruleset" form, as the editors fill it (strings, one item per line or comma). */
+export interface RulesetForm {
+  en: string; it: string; edEn: string; edIt: string; publishers: string; wikidata: string; keywords: string;
+  compatible: { id: string; both: boolean }[]; extension: string; id: string;
+}
+
+export function emptyForm(): RulesetForm {
+  return { en: '', it: '', edEn: '', edIt: '', publishers: '', wikidata: '', keywords: '', compatible: [], extension: '', id: '' };
+}
+
+/** The slug gm-central mints a new ruleset's id from (gm-central's works.slug + "gmc:"). */
+export function slugOf(s: string): string {
+  return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/^-+|-+$/g, '').slice(0, 38).replace(/-+$/, '');
+}
+
+/** What the new ruleset's id will be (gm-central adds -2, -3… when it is taken). */
+export function previewId(form: RulesetForm): string {
+  const want = form.id.trim();
+  return want || `gmc:${slugOf(form.en || form.it) || 'ruleset'}`;
+}
+
+/** A draft from gm-central (`/editorial/ruleset-draft`, a missing-ruleset suggestion's `draft`, a GM's proposal) as the form. */
+export function draftToForm(d: any): RulesetForm {
+  const f = emptyForm();
+  const t = d?.title || {};
+  f.en = (typeof t === 'string' ? t : t.en || t.it) || '';
+  f.it = typeof t === 'string' ? '' : t.it && t.it !== f.en ? t.it : '';
+  // names and items one per line (their weights are gm-central's defaults); keywords keep theirs
+  f.publishers = (d?.publishers || []).map((p: any) => p.name).filter(Boolean).join('\n');
+  f.wikidata = (d?.wikidata || []).map((w: any) => w.qid).filter(Boolean).join('\n');
+  f.keywords = formatWeighted(d?.keywords, 'text', 0.8);
+  if (d?.edition) { f.edEn = typeof d.edition === 'string' ? d.edition : d.edition.en || ''; f.edIt = d.edition?.it || ''; }
+  return f;
+}
+
+/** The body of `POST /editorial/rulesets` (and of the other creations) from the form. */
+export function rulesetBody(f: RulesetForm): Record<string, any> {
+  const title: Record<string, string> = { en: f.en.trim() };
+  if (f.it.trim()) title['it'] = f.it.trim();
+  const ed: Record<string, string> = {};
+  if (f.edEn.trim()) ed['en'] = f.edEn.trim();
+  if (f.edIt.trim()) ed['it'] = f.edIt.trim();
+  const out: Record<string, any> = { title };
+  if (Object.keys(ed).length) out['edition'] = ed;
+  const pubs = parseWeighted(f.publishers, 'name', 0.35);
+  if (pubs.length) out['publishers'] = pubs;
+  const wd = parseWeighted(f.wikidata, 'qid', 0.9);
+  if (wd.length) out['wikidata'] = wd;
+  const kw = parseWeighted(f.keywords, 'text', 0.8);
+  if (kw.length) out['keywords'] = kw;
+  if (f.compatible.length) out['compatible'] = f.compatible.map((c) => ({ id: c.id, ...(c.both ? { both: true } : {}) }));
+  if (f.extension) out['extension'] = f.extension;
+  if (f.id.trim()) out['id'] = f.id.trim();
+  return out;
+}
+
+/** What is wrong with the form, as an i18n key ('' when it can be sent). */
+export function formProblem(f: RulesetForm): string {
+  if (!f.en.trim()) return 'nrs.needTitle';
+  if (f.id.trim() && !/^gmc:[a-z0-9][a-z0-9.-]{0,40}$/.test(f.id.trim())) return 'nrs.badId';
+  if (parseWeighted(f.wikidata, 'qid', 0.9).some((w) => !/^Q[1-9][0-9]{0,11}$/.test(w.qid || ''))) return 'nrs.badQid';
+  return '';
+}
+
+/** A missing-ruleset suggestion: a game system no ruleset plays, and the books that would go there. */
+export interface MissingBook { key: string; type: 'work' | 'listing'; workId?: string | null; productId?: string | null; title: string; publisher?: string | null; confidence: number; level: 'high' | 'medium' | 'low'; reasons: Reason[]; role?: 'core' | 'supplement' }
+export interface MissingSystem { key: string; title: string; qid?: string | null; known: boolean; books: MissingBook[]; count: number; confidence: number; level: 'high' | 'medium' | 'low'; draft: any; dismissed?: boolean }
+
+/** The body of `POST /editorial/ruleset-suggestions/create`: the ruleset (as the form says) and the chosen books. */
+export function missingBody(g: MissingSystem, selected: Set<string> | string[], form: RulesetForm) {
+  const sel = new Set(selected);
+  return {
+    system: g.key, ruleset: rulesetBody(form),
+    items: g.books.filter((b) => sel.has(b.key)).map((b) => ({
+      ...(b.workId ? { workId: b.workId } : { productId: b.productId || b.key }), title: b.title,
+      ...(b.role ? { role: b.role } : {}), confidence: b.confidence, reasons: b.reasons.slice(0, 4),
+    })),
+  };
+}
+
+/** A GM's proposal, as its outcome reads ("accepted: in Savage Worlds", "declined: why"). */
+export function proposalOutcome(p: { state: string; placedInTitle?: string | null; placedIn?: string | null; decisionNote?: string | null }): { key: string; v: Record<string, string> } {
+  if (p.state === 'accepted') return { key: p.decisionNote ? 'rsp.outAcceptedNote' : 'rsp.outAccepted', v: { ruleset: p.placedInTitle || p.placedIn || '', note: p.decisionNote || '' } };
+  if (p.state === 'declined') return { key: 'rsp.outDeclined', v: { note: p.decisionNote || '' } };
+  return { key: 'rsp.outOpen', v: {} };
+}

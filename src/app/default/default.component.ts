@@ -16,6 +16,9 @@ import { defineAgentCard } from '../../agent-card/agent-card';
 import { embedSnippet } from '../../agent-card/embed';
 import { noticeText as tableNoticeText } from '../honours/honours';
 import '../honours/strings';
+import { GmCentralService } from '../workshop/gm-central.service';
+import { proposalOutcome } from '../compendium/rulesets';
+import '../compendium/rulesets-strings';
 
 defineAgentCard();
 
@@ -46,6 +49,7 @@ export class DefaultComponent implements OnInit {
     private sb: MatSnackBar,
     public i18n: I18nService,
     public theme: ThemeService,
+    private gmc: GmCentralService,
   ) {}
 
   ngOnInit() {
@@ -59,6 +63,7 @@ export class DefaultComponent implements OnInit {
         this.data.set(d);
         this.share = { ...d.share };
         this.notices.set(d.notices || []);
+        this.addRulesetNotices();
         const want = new URLSearchParams(location.search).get('agency');
         const i = (d.cards || []).findIndex((c: any) => c.agency.slug === want);
         this.index.set(i >= 0 ? i : 0);
@@ -86,8 +91,29 @@ export class DefaultComponent implements OnInit {
     });
   }
 
+  /**
+   * The editors' decisions on the agent's "Suggest a ruleset" proposals (gm-central keeps them),
+   * as notices next to AOTM's own, until the agent dismisses them.
+   */
+  private async addRulesetNotices() {
+    if (!this.gmc.enabled) return;
+    try {
+      const mine = await this.gmc.myRulesetProposals(this.i18n.lang());
+      const news = (mine.proposals || []).filter((p: any) => p.state !== 'open' && !p.seen)
+        .map((p: any) => ({ id: `gmc:${p.id}`, kind: 'ruleset', proposal: p, created: p.decidedAt || p.at }));
+      if (news.length) this.notices.set([...this.notices(), ...news]);
+    } catch { /* gm-central away: AOTM's notices only */ }
+  }
+
+  /** Only ranks and honours (AOTM's own notices): the heading says so; else it is news in general. */
+  get onlyAwards(): boolean { return !this.notices().some((n) => n.kind === 'ruleset'); }
+
   /** A notice in words: "F.U.S.A. gave you the rank Senior Agent", "… revoked your honour …". */
   noticeText(n: any): string {
+    if (n.kind === 'ruleset') {
+      const o = proposalOutcome(n.proposal);
+      return this.i18n.t('rsp.notice', { title: n.proposal.title, outcome: this.i18n.t(o.key, o.v) });
+    }
     if (n.award_kind === 'table') return tableNoticeText(n, this.i18n.lang(), (k, p) => this.i18n.t(k, p));
     const name = this.i18n.lang() === 'it' ? n.name_it || n.name : n.name;
     const key = `agent.notice_${n.kind === 'revoke' ? 'revoke' : 'award'}_${n.award_kind === 'rank' ? 'rank' : 'honour'}`;
@@ -95,9 +121,11 @@ export class DefaultComponent implements OnInit {
   }
 
   dismissNotices() {
-    const ids = this.notices().map((n) => n.id);
+    const ids = this.notices().filter((n) => n.kind !== 'ruleset').map((n) => n.id);
+    const gmc = this.notices().filter((n) => n.kind === 'ruleset').map((n) => n.proposal.id);
     this.notices.set([]);
-    this.aotm.readNotices(ids).subscribe({ error: () => {} });
+    if (ids.length) this.aotm.readNotices(ids).subscribe({ error: () => {} });
+    if (gmc.length) this.gmc.rulesetProposalsSeen(gmc).catch(() => {});
   }
 
   publicUrl(c: any): string {

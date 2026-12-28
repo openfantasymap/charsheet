@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Pipe, PipeTransform } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { templateOf, usesEssential } from './essential';
 
 /** A game system as scripts/gen-systems.mjs lists it (src/assets/templates/systems.json). */
 export interface GameSystem {
@@ -21,6 +22,7 @@ export class SystemsService {
   private all?: Promise<GameSystem[]>;
   /** id → name, once the list is here (for the `sysname` pipe). */
   static names = new Map<string, string>();
+  static loaded = false;
 
   constructor(private h: HttpClient) {}
 
@@ -28,6 +30,7 @@ export class SystemsService {
     if (!this.all) {
       this.all = firstValueFrom(this.h.get<GameSystem[]>('/assets/templates/systems.json')).then((list) => {
         for (const x of list) SystemsService.names.set(x.id, x.name);
+        SystemsService.loaded = true;
         return list;
       }).catch(() => {
         this.all = undefined;
@@ -43,7 +46,19 @@ export class SystemsService {
 
   /** The tile image of a system ('' when unknown: callers show the generic one). */
   static tile(id: string): string {
-    return id ? `/assets/templates/${encodeURIComponent(id)}/tile.webp` : '/assets/general/system.svg';
+    // a gm-central ruleset AOTM has no template of (gmc:savage-worlds, ars-magica-5): the generic image
+    if (!id || id.includes(':') || (SystemsService.loaded && !SystemsService.names.has(id))) return '/assets/general/system.svg';
+    return `/assets/templates/${encodeURIComponent(id)}/tile.webp`;
+  }
+
+  /** The template a game's characters use (its own, or the essential sheet: essential.ts). */
+  async templateOf(game: string): Promise<string> {
+    return templateOf(game, await this.list());
+  }
+
+  /** Whether this character shows the essential sheet. */
+  async essential(game: string, sheet?: any): Promise<boolean> {
+    return usesEssential(game, await this.list(), sheet);
   }
 }
 

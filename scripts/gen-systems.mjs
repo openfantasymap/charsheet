@@ -15,6 +15,8 @@ for (const id of readdirSync(root).sort()) {
   if (!statSync(dir).isDirectory()) continue;
   let rules = {};
   try { rules = JSON.parse(readFileSync(join(dir, 'rules.json'), 'utf8')); } catch { /* no rules */ }
+  // The essential sheet (generic: true) is any ruleset's without a sheet, not a system of its own.
+  if (rules.generic) continue;
   const types = readdirSync(dir).filter((t) => statSync(join(dir, t)).isDirectory() && existsSync(join(dir, t, 'sheet.html')));
   // A sheet page that binds no character data (sheetBound: false) is not a sheet for the app.
   const sheets = rules.sheetBound === false ? [] : types.sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));

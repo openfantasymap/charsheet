@@ -10,6 +10,15 @@ import {
 import { derivedValues, derivedWins, materialize } from '../derive';
 import { degreeOf, judge2d20, percentileLevel, percentileWith } from '../roll-eval';
 
+/**
+ * The party's ruleset as Tabula's party log names it: a slug (lower-case words with dashes). AOTM's
+ * slug where it is one (`dnd5e`, `bitd`); else made one (`cyberpunk_red` -> `cyberpunk-red`, a
+ * gm-central ruleset `gmc:savage-worlds` -> `gmc-savage-worlds`), as the derived model's id is.
+ */
+export function tabulaRuleset(game: string): string {
+  return String(game || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'unknown';
+}
+
 export type SlotKind = 'counter' | 'track' | 'value' | 'flag' | 'list' | 'rollable';
 
 export interface Slot {

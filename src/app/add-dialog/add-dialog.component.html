@@ -4,11 +4,25 @@
     <div>
       <span class="eyebrow">{{ 'newChar.eyebrow' | t }}</span>
       <h1>{{ 'action.newCharacter' | t }}</h1>
-      <p class="lede">{{ 'newChar.lede' | t }}</p>
+      <p class="lede">{{ (essentialFor ? 'newChar.ledeEssential' : 'newChar.lede') | t }}</p>
     </div>
   </header>
 
   <p class="loading" *ngIf="systems === null" role="status">{{ 'state.loading' | t }}</p>
+
+  <section class="system card preferred ess-new-char" *ngIf="essentialFor" data-essential-new>
+    <div class="system-head">
+      <img src="/assets/general/system.svg" alt="" width="56" height="56">
+      <h2>{{ essentialFor.name }}</h2>
+      <span class="badge badge-player" *ngIf="party">{{ 'newChar.forParty' | t }}</span>
+    </div>
+    <p>{{ 'ess.about' | t }}</p>
+    <div class="system-ways">
+      <button mat-flat-button color="primary" type="button" (click)="blankEssential()" [disabled]="!!creating" data-essential-blank>
+        <mat-icon>note_add</mat-icon> {{ creating === 'essential' ? ('newChar.creating' | t) : ('newChar.essential' | t) }}</button>
+      <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: essentialFor.id, party: party || null }"><mat-icon>upload_file</mat-icon> {{ 'newChar.import' | t }}</a>
+    </div>
+  </section>
 
   <ul class="systems" *ngIf="systems">
     <li class="system card" *ngFor="let s of systems" [class.preferred]="s.id === game">

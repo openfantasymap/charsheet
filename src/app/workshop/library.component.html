@@ -141,11 +141,14 @@
                   <span class="wk-chip" *ngIf="!placement(p)"><mat-icon aria-hidden="true">help_outline</mat-icon>{{ 'rsb.unassignedChip' | t }}</span>
                   <span class="wk-chip" *ngIf="placement(p)?.own">{{ 'rsb.ownGame' | t }}</span>
                 </div>
+                <p class="lib-proposal" *ngIf="!editor && proposalFor(p) as pr" data-book-proposal><mat-icon aria-hidden="true">schedule</mat-icon>{{ 'rsp.waiting' | t: { what: pr.rulesetTitle || pr.new?.name || '' } }}</p>
                 <div class="row-sub">
                   {{ 'bk.ownedOnPrefix' | t }}
                   <ng-container *ngFor="let l of shownListings(p); let i = index; let last = last"><ng-container *ngIf="i > 0">{{ last ? ' ' + ('bk.and' | t) + ' ' : ', ' }}</ng-container><a *ngIf="l.url; else noUrl" [href]="l.url" target="_blank" rel="noopener noreferrer" data-store-link [attr.aria-label]="listingLabel(l)">{{ storeOf(l) }}</a><ng-template #noUrl>{{ storeOf(l) }}</ng-template></ng-container>
                   · {{ 'lib.from' | t: { names: accountsText(p) } }}<ng-container *ngIf="p.purchased === false"> · {{ 'lib.claimed' | t }}</ng-container></div>
                 <p class="lib-hidden-why" *ngIf="p.active === false" data-hidden-why><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'bk.hiddenWhy' | t: { reason: p.hiddenReason || '' } }}</p>
+                <p class="lib-requires lib-includes" *ngFor="let r of ownedIncluded(p)" [attr.data-includes]="r.workId">
+                  <mat-icon aria-hidden="true">inventory_2</mat-icon><span>{{ 'bk.includesOwned' | t: { core: titleOf(p), quick: relTitle(r) } }}</span></p>
                 <p class="lib-requires" *ngFor="let r of p.requires || []" [class.missing]="!r.owned" [attr.data-requires]="r.workId" [attr.data-owned]="r.owned ? '' : null">
                   <mat-icon aria-hidden="true">{{ r.owned ? 'check_circle' : 'info' }}</mat-icon>
                   <span *ngIf="r.owned">{{ 'bk.needsOwned' | t: { title: relTitle(r), stores: joinAnd(storeNames(r.ownedOn)) } }}</span>
@@ -159,6 +162,9 @@
                   <span class="lib-index-where">{{ 'bk.stateHelp.' + state(p) | t }}</span>
                 </div>
               </div>
+            </div>
+            <div class="row-actions" *ngIf="!editor && my">
+              <button mat-stroked-button type="button" (click)="suggest(p)" [attr.aria-label]="'rsp.suggestFor' | t: { title: titleOf(p) }" data-suggest><mat-icon>rate_review</mat-icon> {{ (placement(p) ? 'rsp.suggestOther' : 'rsp.suggest') | t }}</button>
             </div>
             <div class="row-actions" *ngIf="editor">
               <button mat-stroked-button type="button" *ngIf="my" (click)="assign(p)" [attr.aria-label]="'rsb.assignTo' | t: { title: titleOf(p) }" data-assign><mat-icon>rule</mat-icon> {{ 'rsb.assign' | t }}</button>
@@ -174,6 +180,19 @@
               <a *ngFor="let a of ownAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}<small *ngIf="a.derivedFrom"> ({{ 'bk.copy' | t }})</small><small *ngIf="a.locked"> ({{ 'bk.locked' | t }})</small></a>
             </p>
         </ng-template>
+      </section>
+
+      <section class="section" aria-labelledby="lib-proposals" *ngIf="proposals.length" data-my-proposals>
+        <div class="section-head"><h2 id="lib-proposals">{{ 'rsp.mineTitle' | t }}</h2>
+          <button mat-button type="button" *ngIf="unseenProposals" (click)="seenProposals()" data-proposals-seen>{{ 'rsp.markRead' | t }}</button></div>
+        <p class="hint">{{ 'rsp.mineHelp' | t }}</p>
+        <ul class="rows">
+          <li class="row" *ngFor="let pr of proposals" [attr.data-my-proposal]="pr.id" [attr.data-state]="pr.state" [class.lib-news]="pr.state !== 'open' && !pr.seen">
+            <div class="row-main"><mat-icon aria-hidden="true">{{ pr.state === 'accepted' ? 'check_circle' : pr.state === 'declined' ? 'cancel' : 'schedule' }}</mat-icon>
+              <div><span class="row-title">{{ pr.title }}</span>
+                <div class="row-sub">{{ 'rsp.youProposed' | t: { what: pr.rulesetTitle || pr.new?.name || '' } }} · {{ outcome(pr) }}</div></div></div>
+          </li>
+        </ul>
       </section>
 
       <section class="section" aria-labelledby="lib-ai">

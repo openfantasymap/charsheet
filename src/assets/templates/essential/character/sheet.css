@@ -1,0 +1,113 @@
+/* The essential sheet (src/app/essential/essential-sheet.component.ts): any ruleset's without a
+   sheet of its own. A plain dossier page in the Bureau's paper and ink, the seal's gold as the
+   accent. Its own palette (variables below); the dark one at the end of the file. */
+
+:scope {
+  --es-paper: #fffcf5;
+  --es-sunk: #f3ecdc;
+  --es-ink: #1e1a15;
+  --es-ink-2: #4d4538;
+  --es-line: #d8ccb6;
+  --es-gold: #8c6a12;
+  --es-gold-wash: #f3e7c4;
+  --es-on: #6e520c;
+  --es-field: #ffffff;
+  --es-meter: #2d6a39;
+  color: var(--es-ink);
+}
+
+.ess-page { background: var(--es-paper); padding: 16px; border-radius: 6px; }
+.ess { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--es-ink); max-width: 920px; margin: 0 auto; }
+.ess h2 { font: 600 1.05rem/1.3 "Zilla Slab", Georgia, serif; margin: 0 0 6px; color: var(--es-ink); letter-spacing: .01em; }
+.ess-help, .ess-none { color: var(--es-ink-2); font-size: .86rem; margin: 0 0 8px; }
+
+.ess-head { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: start; padding-bottom: 14px; border-bottom: 2px solid var(--es-gold); margin-bottom: 14px; }
+.ess-portrait { margin: 0; width: 112px; height: 140px; border: 1px solid var(--es-line); background: var(--es-sunk); border-radius: 4px; overflow: hidden; }
+.ess-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ess-id { display: grid; gap: 8px; min-width: 0; }
+
+.ess-field { display: grid; gap: 2px; min-width: 0; }
+.ess-field > span { font: 600 .72rem/1.2 "Courier New", Courier, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--es-ink-2); }
+.ess input, .ess select, .ess textarea { font: inherit; color: var(--es-ink); background: var(--es-field); border: 1px solid var(--es-line); border-radius: 4px; padding: 6px 8px; min-height: 36px; box-sizing: border-box; width: 100%; min-width: 0; }
+.ess input:focus-visible, .ess select:focus-visible, .ess textarea:focus-visible, .ess button:focus-visible { outline: 2px solid #1f5fbf; outline-offset: 1px; }
+.ess input:disabled, .ess select:disabled, .ess textarea:disabled { background: transparent; border-color: transparent; color: var(--es-ink); opacity: 1; }
+.ess-name input { font: 600 1.35rem/1.2 "Zilla Slab", Georgia, serif; }
+
+.ess-block { padding: 12px 0 14px; border-bottom: 1px solid var(--es-line); }
+.ess-block:last-child { border-bottom: 0; }
+.ess-block-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+.ess-tracks, .ess-stats, .ess-entries { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+.ess-track { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; grid-template-areas: "label value x" "meter meter meter"; gap: 4px 8px; align-items: center; padding: 8px 10px; background: var(--es-sunk); border-radius: 4px; }
+.ess-track-label { grid-area: label; font-weight: 600; overflow-wrap: anywhere; }
+.ess-track-value { grid-area: value; display: flex; align-items: center; gap: 4px; }
+.ess-track .ess-x { grid-area: x; }
+.ess-meter { grid-area: meter; height: 6px; background: var(--es-field); border: 1px solid var(--es-line); border-radius: 3px; overflow: hidden; }
+.ess-meter span { display: block; height: 100%; background: var(--es-meter); }
+.ess-num { width: 4.2em !important; text-align: center; padding: 6px 4px !important; }
+.ess-of { color: var(--es-ink-2); font-size: .86rem; }
+.ess-master { color: var(--es-on); font-weight: 400; font-size: .8rem; }
+
+.ess-stats { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.ess-stat { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 6px 6px; border: 1px solid var(--es-line); border-top: 3px solid var(--es-gold); border-radius: 4px; background: var(--es-field); }
+.ess-stat-value { text-align: center; font: 600 1.3rem/1.2 "Zilla Slab", Georgia, serif !important; border-color: transparent !important; background: transparent !important; }
+.ess-stat-label { font: 600 .72rem/1.2 "Courier New", Courier, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--es-ink-2); text-align: center; overflow-wrap: anywhere; }
+.ess-stat .ess-x { position: absolute; top: 0; right: 0; }
+.ess-roll { margin-top: 10px; max-width: 420px; }
+
+.ess-entries li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px 10px; background: var(--es-sunk); border-radius: 4px; }
+.ess-entry-name { font-weight: 600; overflow-wrap: anywhere; }
+.ess-entry-note { grid-column: 1; color: var(--es-ink-2); font-size: .88rem; overflow-wrap: anywhere; }
+.ess-entry-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 4px; }
+.ess-ref { color: var(--es-on); font-weight: 400; }
+
+.ess-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ess-chip-wrap { display: inline-flex; align-items: center; }
+.ess-chip { font: inherit; min-height: 36px; padding: 4px 14px; border-radius: 18px; border: 1px solid var(--es-line); background: var(--es-field); color: var(--es-ink); cursor: pointer; }
+.ess-chip.on { background: var(--es-gold-wash); border-color: var(--es-gold); font-weight: 600; }
+.ess-chip.on::before { content: "✓ "; }
+
+.ess-new { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ess-new .ess-field { flex: 1 1 160px; }
+.ess-new .ess-narrow { flex: 0 1 90px; }
+.ess-check { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; font-size: .86rem; color: var(--es-ink-2); }
+.ess-check input { width: auto; min-height: 0; }
+
+.ess-btn { font: 600 .88rem/1.2 inherit; min-height: 36px; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--es-gold); background: var(--es-field); color: var(--es-on); cursor: pointer; }
+.ess-btn:disabled { opacity: .5; cursor: default; }
+.ess-cmp { background: var(--es-gold-wash); }
+.ess-step { font: 600 1.1rem/1 inherit; width: 36px; height: 36px; border-radius: 4px; border: 1px solid var(--es-line); background: var(--es-field); color: var(--es-ink); cursor: pointer; }
+.ess-x { font: 1.2rem/1 inherit; width: 32px; height: 32px; border: 0; background: transparent; color: var(--es-ink-2); cursor: pointer; border-radius: 4px; }
+.ess-x:hover { color: #a3231a; }
+.ess-link { font: 600 .86rem inherit; border: 0; background: transparent; color: var(--es-on); text-decoration: underline; cursor: pointer; min-height: 32px; }
+.ess-notes { min-height: 110px; resize: vertical; }
+.ess-ro .ess-step { display: none; }
+
+@media (max-width: 480px) {
+  .ess-page { padding: 10px; }
+  .ess-head { grid-template-columns: 84px 1fr; gap: 10px; }
+  .ess-portrait { width: 84px; height: 106px; }
+  .ess-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media print {
+  .ess-new, .ess-x, .ess-step, .ess-cmp { display: none !important; }
+}
+
+@media screen {
+  :scope.sheet-dark {
+    --es-paper: #1d1b18;
+    --es-sunk: #2a2722;
+    --es-ink: #ece5d8;
+    --es-ink-2: #c3b9a6;
+    --es-line: #4f483d;
+    --es-gold: #d9b45a;
+    --es-gold-wash: #3d3320;
+    --es-on: #e6c56f;
+    --es-field: #24211d;
+    --es-meter: #6fbf7b;
+    color: var(--es-ink);
+  }
+  :scope.sheet-dark .ess-page { background: var(--es-paper); }
+  :scope.sheet-dark .ess-x:hover { color: #ff8f83; }
+}

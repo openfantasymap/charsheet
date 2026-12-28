@@ -19,12 +19,19 @@
         <mat-optgroup [label]="'createParty.withSheet' | t">
           <mat-option *ngFor="let s of withSheet" [value]="s.id">{{ s.name }}</mat-option>
         </mat-optgroup>
+        <mat-optgroup [label]="'createParty.editions' | t" *ngIf="editionRulesets.length">
+          <mat-option *ngFor="let r of editionRulesets" [value]="r.id">{{ r.title }} · {{ 'createParty.onSheet' | t: { sheet: r.sheetName } }}</mat-option>
+        </mat-optgroup>
         <mat-optgroup [label]="'createParty.withoutSheet' | t">
           <mat-option *ngFor="let s of withoutSheet" [value]="s.id">{{ s.name }}</mat-option>
+        </mat-optgroup>
+        <mat-optgroup [label]="'createParty.otherRulesets' | t" *ngIf="otherRulesets.length">
+          <mat-option *ngFor="let r of otherRulesets" [value]="r.id" [attr.data-ruleset-option]="r.id">{{ r.title }}{{ r.edition ? ' · ' + r.edition : '' }}</mat-option>
         </mat-optgroup>
       </mat-select>
       <mat-hint>{{ 'createParty.systemHint' | t }}</mat-hint>
     </mat-form-field>
+    <p class="notice ess-line" *ngIf="essential" role="note" data-party-essential><mat-icon aria-hidden="true">description</mat-icon><span>{{ 'ess.about' | t }}</span></p>
     <div class="rsb-counts" *ngIf="books" role="status" data-party-books>
       <p class="hint">{{ 'rsb.rulesetLine' | t: { title: books.ruleset?.title } }}</p>
       <p><b>{{ countsKey | t: countsVals }}</b></p>
