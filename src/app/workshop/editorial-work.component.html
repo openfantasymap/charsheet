@@ -165,6 +165,9 @@
         <button mat-flat-button color="primary" type="button" (click)="createAdventure()" [disabled]="!!busy" data-ed-create><mat-icon>auto_stories</mat-icon> {{ busy === 'create' ? ('ed.creating' | t) : ('ed.create' | t) }}</button>
       </section>
 
+      <!-- Several adventures of the book at once, grouped in a collection (gm-central §7.19). -->
+      <app-book-collections [bookKey]="d.workId" [bookTitle]="title(d)" (created)="load()"></app-book-collections>
+
       <section class="section card ed-block" aria-labelledby="wk-audit" data-ed-audit>
         <h3 id="wk-audit">{{ 'ed.audit' | t }}</h3>
         <p class="wk-empty" *ngIf="!d.audit.length">{{ 'ed.auditNone' | t }}</p>

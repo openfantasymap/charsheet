@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../ui/confirm.dialog';
 import { AuditEvent, DatasetPack, Work, WorkDetail, WorkListing } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { problem } from './strings';
+import { BookCollectionsComponent } from './book-collections.component';
 import './books-strings';
 import '../compendium/compendium-strings';
 import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
@@ -29,7 +30,7 @@ interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; ch
 @Component({
   selector: 'app-editorial-work',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, BookCollectionsComponent],
   templateUrl: './editorial-work.component.html',
 })
 export class EditorialWorkComponent implements OnInit {

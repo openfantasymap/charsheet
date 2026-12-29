@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ViewEncapsulation, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -11,7 +11,10 @@ import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfigService } from '../config.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { Book, BookShelf, MarketplaceAccount, SyncResult, WorkListing } from './gm-central';
+import { Book, BookShelf, Collection, MarketplaceAccount, SyncResult, WorkListing } from './gm-central';
+import { collectionsOfBook } from './collections';
+import './collections-strings';
+import { LIB_CSS } from './collections.styles';
 import { GmCentralService } from './gm-central.service';
 import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
@@ -40,6 +43,8 @@ const PLATFORMS = ['drivethrurpg', 'itchio'] as const;
 @Component({
   selector: 'app-library',
   standalone: true,
+  encapsulation: ViewEncapsulation.None,
+  styles: [LIB_CSS],
   imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, AiSettingsComponent],
   templateUrl: './library.component.html',
 })
@@ -161,8 +166,12 @@ export class LibraryComponent implements OnInit {
 
   /** One of the platform's editors (gm-central's GMC_EDITORS). */
   get editor() { return !!this.shelf?.editor; }
-  platformAdventures(b: Book) { return b.adventures.filter((a) => a.platform); }
-  ownAdventures(b: Book) { return b.adventures.filter((a) => !a.platform); }
+  /** The book's platform adventures that are in none of its collections (those show as one line each). */
+  platformAdventures(b: Book) { const inside = new Set(this.bookCollections(b).flatMap((c) => c.adventures.map((m) => m.id))); return b.adventures.filter((a) => a.platform && !inside.has(a.id)); }
+  /** Collections of adventures from this book (gm-central §7.19); none when the server has them off. */
+  collections: Collection[] = [];
+  bookCollections(b: Book) { return collectionsOfBook(this.collections, b as any); }
+  ownAdventures(b: Book) { const inside = new Set(this.bookCollections(b).flatMap((c) => c.adventures.map((m) => m.id))); return b.adventures.filter((a) => !a.platform && !inside.has(a.id)); }
   store(b: Book) { return storeUrl(b.productId, b.url || b.storeUrl); }
   /** One entry per work; expansions under their core when the GM owns it. */
   get tree() { return libraryTree(this.products); }
@@ -199,6 +208,7 @@ export class LibraryComponent implements OnInit {
       this.shelf = b;
       this.my = my;
       if (my) this.loadProposals();
+      this.gmc.collections().then((r) => (this.collections = r.collections), () => (this.collections = []));
     } catch (e) {
       this.error = problem(e);
       this.accounts = this.accounts || [];

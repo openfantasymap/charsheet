@@ -180,6 +180,10 @@
               <a *ngFor="let a of platformAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}</a>
               <small class="hint">{{ 'bk.platformHelp' | t }}</small>
             </div>
+            <p class="lib-book-cols" *ngIf="p.active !== false && bookCollections(p).length" data-book-collections>
+              <span>{{ 'col.bookGroups' | t }}</span>
+              <a *ngFor="let c of bookCollections(p)" routerLink="/adventures" [queryParams]="{ collection: c.id }" [attr.data-book-collection]="c.id">{{ c.title }}<small> ({{ 'col.count' | t: { n: c.adventures.length } }}<ng-container *ngIf="c.rights === 'copy'">, {{ 'bk.copy' | t }}</ng-container>)</small></a>
+            </p>
             <p class="lib-book-advs" *ngIf="ownAdventures(p).length" data-own-adventures>
               <span>{{ 'bk.yourAdventures' | t }}</span>
               <a *ngFor="let a of ownAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}<small *ngIf="a.derivedFrom"> ({{ 'bk.copy' | t }})</small><small *ngIf="a.locked"> ({{ 'bk.locked' | t }})</small></a>
