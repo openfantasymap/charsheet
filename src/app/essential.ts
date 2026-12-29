@@ -11,7 +11,7 @@
  *     system.tracks.<key> {label, value, max, n, control?}   hit points, resources: current/max
  *     system.stats.<key>  {label, value, n}        free stats (a number, a die "d8", a word)
  *     system.conditions.<key> {label, on, n}       conditions, on or off
- *     system.roll                                  how a stat is rolled: "1d20+", "1d100<=", "pool:d6", "2d6+"
+ *     system.roll                                  how a stat is rolled: "1d20+", "1d100<=", "pool:d6", "2d6+", "2d20<="
  *     system.xp                                    experience
  *     items[] {type: spell | loot | feat, name, system.description, compendium?}
  *
@@ -35,6 +35,8 @@ export const ROLL_MODES = [
   { id: '1d100<=', key: 'ess.roll.d100' },
   { id: 'pool:d6', key: 'ess.roll.pool' },
   { id: '2d6+', key: 'ess.roll.2d6' },
+  // 2d20 games: two stats picked for each roll (rollable/roll-2d20.dialog.ts), 2d20 at or under their sum
+  { id: '2d20<=', key: 'ess.roll.2d20' },
 ] as const;
 
 interface SystemLike { id: string; sheets: string[] }
