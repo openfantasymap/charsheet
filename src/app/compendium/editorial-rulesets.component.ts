@@ -10,6 +10,8 @@ import { I18nService } from '../i18n/i18n.service';
 import { KINDS } from './compendium';
 import { changedFields, EssentialForm, essentialLine, essentialToForm, emptyForm, familyGroups, formatWeighted, formToEssential, parseWeighted, rulesetBody, RulesetForm } from './rulesets';
 import { NewRulesetFormComponent } from './new-ruleset-form.component';
+import { SrdReferenceComponent } from './srd-reference.component';
+import { formToSrd, SrdForm, srdProblem, srdToForm } from './srd';
 import { RulesetProposalsComponent } from './ruleset-proposals.component';
 import { RulesetSuggestionsComponent } from './ruleset-suggestions.component';
 import '../workshop/books-strings';
@@ -25,7 +27,7 @@ import './rulesets-strings';
 @Component({
   selector: 'app-editorial-rulesets',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent, RulesetProposalsComponent, NewRulesetFormComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent, RulesetProposalsComponent, NewRulesetFormComponent, SrdReferenceComponent],
   template: `
   <div class="page page-narrow ed-page">
     <header class="page-head"><div>
@@ -152,6 +154,31 @@ import './rulesets-strings';
           </form>
         </section>
 
+        <section class="section card ed-block rsb-form" aria-labelledby="rs-srd" *ngIf="d.features?.srd" data-rs-srd>
+          <h3 id="rs-srd">{{ 'srd.title' | t }}</h3>
+          <p class="hint">{{ 'srd.help' | t }}</p>
+          <app-srd-reference [srd]="d.srd" [linkHint]="true" [showNote]="true"></app-srd-reference>
+          <p class="notice" *ngIf="!d.ownSrd && d.srd?.from" data-rs-srd-inherited><mat-icon aria-hidden="true">account_tree</mat-icon>
+            <span>{{ 'srd.inherited' | t: { title: d.srd.title, base: d.srd.from.title } }}</span></p>
+          <form class="lib-add-row ed-byid" (ngSubmit)="saveSrd()" autocomplete="off">
+            <label class="wk-field"><span>{{ 'srd.type' | t }}</span>
+              <select name="srdtype" [(ngModel)]="srd.type" data-rs-srd-type><option value="srd">{{ 'srd.typeSrd' | t }}</option><option value="licence">{{ 'srd.typeLicence' | t }}</option></select></label>
+            <label class="wk-field"><span>{{ 'srd.titleEn' | t }}</span><input name="srdten" [(ngModel)]="srd.titleEn" maxlength="200" data-rs-srd-title></label>
+            <label class="wk-field"><span>{{ 'srd.titleIt' | t }}</span><input name="srdtit" [(ngModel)]="srd.titleIt" maxlength="200"></label>
+            <label class="wk-field"><span>{{ 'srd.url' | t }}</span><input name="srdurl" type="url" [(ngModel)]="srd.url" maxlength="500" spellcheck="false" placeholder="https://" data-rs-srd-url></label>
+            <label class="wk-field"><span>{{ 'srd.licence' | t }}</span><input name="srdlic" [(ngModel)]="srd.licence" maxlength="80" [placeholder]="'srd.licencePh' | t" data-rs-srd-licence></label>
+            <label class="wk-field"><span>{{ 'srd.licenceUrl' | t }}</span><input name="srdlicu" type="url" [(ngModel)]="srd.licenceUrl" maxlength="500" spellcheck="false" placeholder="https://"></label>
+            <label class="wk-field"><span>{{ 'srd.noteEn' | t }}</span><textarea name="srdnen" [(ngModel)]="srd.noteEn" rows="2" maxlength="500"></textarea></label>
+            <label class="wk-field"><span>{{ 'srd.noteIt' | t }}</span><textarea name="srdnit" [(ngModel)]="srd.noteIt" rows="2" maxlength="500"></textarea></label>
+            <label class="wk-field"><span>{{ 'srd.dataset' | t }}</span>
+              <select name="srdds" [(ngModel)]="srd.dataset" data-rs-srd-dataset><option value="">{{ 'srd.noDataset' | t }}</option>
+                <option *ngFor="let o of d.openDatasets" [value]="o.id">{{ o.title }}</option></select></label>
+            <p class="notice error rs-srd-error" style="grid-column: 1 / -1" *ngIf="srdError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ srdError | t }}</span></p>
+            <button mat-stroked-button type="submit" [disabled]="busy" data-rs-srd-save><mat-icon>save</mat-icon> {{ 'srd.save' | t }}</button>
+            <button mat-button type="button" class="wk-danger" *ngIf="d.ownSrd" (click)="removeSrd()" [disabled]="busy" data-rs-srd-remove>{{ 'srd.remove' | t }}</button>
+          </form>
+        </section>
+
         <section class="section card ed-block rsb-form" aria-labelledby="rs-hints" data-rs-hints>
           <h3 id="rs-hints">{{ 'rsb.hintsTitle' | t }}</h3>
           <p class="hint">{{ 'rsb.hintsHelp' | t }}</p>
@@ -207,6 +234,8 @@ export class EditorialRulesetsComponent implements OnInit {
   f: { en: string; it: string; edEn: string; edIt: string; aotm: string; sheets: string; own: boolean; extension: string; open: Record<string, boolean>; kind: 'game' | 'base'; extends: string } =
     { en: '', it: '', edEn: '', edIt: '', aotm: '', sheets: '', own: false, extension: '', open: {}, kind: 'game', extends: '' };
   ess: EssentialForm = essentialToForm(null);
+  srd: SrdForm = srdToForm(null);
+  srdError = '';
   groups: any[] = [];
   h = { keywords: '', publishers: '', wikidata: '', from: '', to: '' };
   compat: { id: string; note?: Record<string, string> }[] = [];
@@ -252,6 +281,8 @@ export class EditorialRulesetsComponent implements OnInit {
       kind: d.kind === 'base' ? 'base' : 'game', extends: d.extendsRaw || '',
     };
     this.ess = essentialToForm(d.ownEssential);
+    this.srd = srdToForm(d.ownSrd);
+    this.srdError = '';
     this.h = { keywords: formatWeighted(d.keywords, 'text', 0.6), publishers: formatWeighted(d.publishers, 'name', 0.35),
                wikidata: formatWeighted(d.wikidata, 'qid', 0.9), from: d.period?.from || '', to: d.period?.to || '' };
     this.compat = JSON.parse(JSON.stringify(d.compatibleRaw || []));
@@ -333,6 +364,17 @@ export class EditorialRulesetsComponent implements OnInit {
     if (JSON.stringify(e) === JSON.stringify(this.d.ownEssential || null)) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
     return this.put({ essential: e });
   }
+
+  // ---- the official SRD reference (gm-central §7.19)
+  saveSrd() {
+    this.srdError = srdProblem(this.srd) || '';
+    if (this.srdError) return;
+    const r = formToSrd(this.srd);
+    if (JSON.stringify(r) === JSON.stringify(this.d.ownSrd || null)) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
+    return this.put({ srd: r });
+  }
+
+  removeSrd() { return this.put({ srd: null }); }
 
   saveKinds() { return this.put({ kinds: this.edits }); }
 
