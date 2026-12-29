@@ -1,0 +1,151 @@
+/* Daggerheart: an AOTM layout of its own (no art, no logo, no trade dress): warm paper, a
+   verdigris accent, one colour per track (Hit Points rust, Stress wine, Armor slate, Hope gold).
+   The game's field names and numbers only, empty for the player to fill in. 360 px and up.
+   Labels come in English and Italian (span pairs): the page's language picks one. */
+.dh-sheet {
+  --dh-ink: #1f2627; --dh-ink-2: #59615f; --dh-accent: #1f5f5b; --dh-band: #e5efe9; --dh-line: #d3d6cc;
+  --dh-paper: #fbf8f1; --dh-box: #ffffff; --dh-hp: #a5432d; --dh-stress: #84375a; --dh-armor: #4b5d70; --dh-hope: #a87908;
+  --dh-shadow: rgba(30, 40, 35, .14);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--dh-ink); background: var(--dh-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.dh-sheet .l-it:not(:lang(it)) { display: none; }
+.dh-sheet .l-en:lang(it) { display: none; }
+
+.dh-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 4px solid var(--dh-accent); border-radius: 0 6px 6px 0; background: var(--dh-band); color: var(--dh-accent);
+  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
+.dh-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-ink-2); }
+.dh-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--dh-ink-2); letter-spacing: 0; }
+.dh-label { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-ink-2); }
+.dh-small { font: 400 12px/1.3 system-ui, sans-serif; color: var(--dh-ink-2); }
+.dh-big { display: block; font: 800 24px/1.2 system-ui, sans-serif; color: var(--dh-ink); }
+
+/* Head: portrait, name, the six identity lines. */
+.dh-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 2px solid var(--dh-accent); }
+.dh-portrait { margin: 0; padding: 6px; background: var(--dh-box); border: 1px solid var(--dh-line); border-radius: 8px; box-shadow: 0 3px 8px var(--dh-shadow); }
+.dh-portrait charsheet-image, .dh-portrait img { display: block; width: 100%; }
+.dh-portrait img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.dh-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--dh-accent); }
+.dh-name { margin: 2px 0 10px; font: 800 26px/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
+.dh-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.dh-who-item { min-width: 0; border-bottom: 1px solid var(--dh-line); padding-bottom: 4px; }
+.dh-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-ink-2); }
+.dh-who dd { margin: 2px 0 0; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+.dh-level dd { font: 800 20px/1.2 system-ui, sans-serif; color: var(--dh-accent); }
+.dh-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--dh-line); border-radius: 6px; font-size: 13px; color: var(--dh-ink-2); }
+
+/* Traits: six boxes, the modifier big. */
+.dh-traits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.dh-trait, .dh-stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--dh-line); border-radius: 8px; background: var(--dh-box); text-align: center; }
+.dh-trait .dh-big { font-size: 28px; }
+
+/* Defence: five numbers; the tracks, each with its boxes. */
+.dh-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.dh-gold { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dh-tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.dh-track { --dh-c: var(--dh-accent); min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--dh-line); border-top: 3px solid var(--dh-c); border-radius: 8px; background: var(--dh-box); }
+.dh-track-hp { --dh-c: var(--dh-hp); }
+.dh-track-stress { --dh-c: var(--dh-stress); }
+.dh-track-armor { --dh-c: var(--dh-armor); }
+.dh-track-hope { --dh-c: var(--dh-hope); }
+.dh-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+.dh-track-head .dh-label { color: var(--dh-c); font-size: 12px; }
+.dh-max { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; }
+.dh-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+.dh-track .indicators { display: flex; flex-wrap: wrap; gap: 6px; }
+.dh-track .indicator { position: relative; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--dh-c); border-radius: 4px; background: var(--dh-box); cursor: pointer; }
+.dh-track .indicator.full { background: var(--dh-c); box-shadow: inset 0 0 0 3px var(--dh-box); }
+.dh-track-armor .indicator { border-radius: 4px 4px 13px 13px; }
+.dh-track-hope .indicator { width: 22px; height: 22px; margin: 2px 4px; transform: rotate(45deg); border-radius: 3px; }
+.dh-empty { margin: 2px 0 6px; font-size: 13px; color: var(--dh-ink-2); font-style: italic; }
+.dh-track:has(.indicator) .dh-empty { display: none; }
+.dh-track:not(:has(.indicator)) .clear { display: none; }
+.dh-max .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--dh-c); border-radius: 4px; text-align: center; font-weight: 800; color: var(--dh-c); }
+.dh-track .clear { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--dh-line); border-radius: 6px; background: transparent; color: var(--dh-ink-2); font: 600 12px/1.2 system-ui, sans-serif; cursor: pointer; }
+.dh-track .clear:hover { border-color: var(--dh-c); color: var(--dh-c); }
+.dh-track .clear:focus-visible { outline: 2px solid var(--dh-c); outline-offset: 2px; }
+
+/* Empty values: a clearer '…' and a wider target; lines and notes take their whole width. */
+.dh-sheet .cs-edit { min-width: 4ch; min-height: 1.4em; }
+.dh-sheet .cs-edit:empty::before { opacity: .7; }
+.dh-row charsheet-field, .dh-lines charsheet-field, .dh-story charsheet-field, .dh-gear dd charsheet-field,
+.dh-card charsheet-field, .dh-who dd charsheet-field { display: block; }
+.dh-row .cs-edit, .dh-lines .cs-edit, .dh-story .cs-edit, .dh-gear dd .cs-edit, .dh-card .cs-edit, .dh-who dd .cs-edit { display: block; width: 100%; box-sizing: border-box; }
+.dh-num .cs-edit { text-align: center; }
+.dh-story .cs-edit { min-height: 2.8em; }
+
+/* Two columns where there is room. */
+.dh-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 20px; }
+
+/* Experiences: name and bonus. */
+.dh-rows { display: grid; gap: 0; }
+.dh-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--dh-line); min-height: 1.4em; }
+.dh-rowhead { padding-top: 0; border-bottom: 1px solid var(--dh-line); font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-ink-2); }
+.dh-num { text-align: center; font-weight: 800; }
+
+/* Weapons and armor: label above value. */
+.dh-gear { margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--dh-line); border-radius: 8px; background: var(--dh-box); }
+.dh-gear dl, .dh-story { display: grid; gap: 6px; margin: 0; }
+.dh-gear dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+.dh-gear dl > div, .dh-story > div { min-width: 0; }
+.dh-gear dt, .dh-story dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--dh-ink-2); }
+.dh-gear dd, .dh-story dd { margin: 2px 0 0; min-height: 1.3em; overflow-wrap: anywhere; }
+
+/* Domain cards: eight numbered cards, a name and the player's notes. */
+.dh-cards-h { margin: 12px 0 6px !important; }
+.dh-mini { display: block; font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-ink-2); }
+.dh-card-text .dh-mini { margin-top: 2px; }
+.dh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.dh-card { position: relative; min-width: 0; padding: 8px 12px 10px 34px; border: 1px solid var(--dh-line); border-radius: 8px; background: var(--dh-box); box-shadow: 0 2px 5px var(--dh-shadow); }
+.dh-card-n { position: absolute; left: 8px; top: 9px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--dh-band); color: var(--dh-accent); font: 800 11px/1 system-ui, sans-serif; }
+.dh-card-name { font-weight: 800; min-height: 1.3em; overflow-wrap: anywhere; }
+.dh-card-text { margin-top: 4px; font-size: 14px; color: var(--dh-ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
+
+/* Inventory: ten lines, and what the master gave at the live table (shown only when there is any). */
+.dh-lines { margin: 0; padding-left: 26px; }
+.dh-lines li { padding: 5px 0; border-bottom: 1px dashed var(--dh-line); min-height: 1.3em; overflow-wrap: anywhere; }
+.dh-lines li::marker { color: var(--dh-ink-2); font-size: 12px; }
+.dh-given { margin-top: 12px; }
+.dh-given:not(:has(.item)) { display: none; }
+.dh-given .item .name { padding: 4px 0; border-bottom: 1px dashed var(--dh-line); }
+.dh-story dd { white-space: pre-wrap; }
+
+@media (max-width: 760px) {
+  .dh-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dh-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dh-gold { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dh-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .dh-sheet { padding: 10px 10px 32px; font-size: 14px; }
+  .dh-head { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .dh-name { font-size: 22px; }
+  .dh-tracks { grid-template-columns: 1fr; }
+  .dh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dh-gold { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dh-big { font-size: 22px; }
+  .dh-gear dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dh-cards { grid-template-columns: 1fr; }
+}
+/* Touch screens: every box answers a 40px finger. */
+@media (pointer: coarse) {
+  .dh-track .indicators { gap: 10px; }
+  .dh-track .indicator::after { content: ""; position: absolute; inset: -7px; }
+  .dh-track .clear { min-height: 40px; min-width: 40px; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The sheet at night: green-black paper, the verdigris lit, each track's colour lifted so it reads on
+   dark. The light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .dh-sheet {
+    --dh-ink: #e9ede8; --dh-ink-2: #aab5b0; --dh-accent: #7fcfc4; --dh-band: #1d302d; --dh-line: #3a4643;
+    --dh-paper: #121816; --dh-box: #1a2220; --dh-hp: #e98a6f; --dh-stress: #d98bb0; --dh-armor: #9fb4c9; --dh-hope: #e9bf52;
+    --dh-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(233, 237, 232, .4); --cs-edit-focus-bg: rgba(127, 207, 196, .18); --cs-edit-focus-line: #7fcfc4;
+  }
+}
