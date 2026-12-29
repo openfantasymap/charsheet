@@ -249,7 +249,10 @@
    "character"
   ],
   "guided": [],
-  "external": "https://sta.bcholmes.org/"
+  "external": "https://sta.bcholmes.org/",
+  "teams": [
+   "starship"
+  ]
  },
  {
   "id": "sta2e",
@@ -259,7 +262,10 @@
    "character"
   ],
   "guided": [],
-  "external": "https://sta.bcholmes.org/"
+  "external": "https://sta.bcholmes.org/",
+  "teams": [
+   "starship"
+  ]
  },
  {
   "id": "vtm5",

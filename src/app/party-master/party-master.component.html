@@ -206,6 +206,9 @@
     <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
       [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'"></app-npc-roster>
 
+    <!-- The party's own sheets (its starship): their tracks, and a roll with them asked of the table. -->
+    <app-team-panel *ngIf="party?.is_master" [party]="party" [live]="tabula ? live : undefined" [whom]="whomText" (ask)="askTeamRoll($event)"></app-team-panel>
+
     <section class="live-timeline" [attr.aria-label]="'master.sessionLabel' | t">
       <h2>{{ 'master.session' | t }}</h2>
       <p class="live-hint" *ngIf="tabula && !visibleLines.length">{{ 'master.nothingYet' | t }}</p>

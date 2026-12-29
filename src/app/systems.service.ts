@@ -14,6 +14,8 @@ export interface GameSystem {
   guided: string[];
   /** An external character builder, if any. */
   external: string;
+  /** Team sheet kinds with a sheet (a party's starship: rules.json `teams`), never a "New character" choice. */
+  teams?: string[];
 }
 
 /** The game systems the app knows: names, tiles, sheets and ways to make a character. */

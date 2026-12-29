@@ -9,7 +9,7 @@ import { t } from '../i18n/i18n';
 import { DiceTowerService } from '../dice-tower.service';
 import {
   clampComplication, clampDice, clampDifficulty, critOnOf, critThreshold, cryptoD, judgeFaces, MAX_DICE, MAX_DIFFICULTY,
-  MIN_COMPLICATION, MIN_DICE, PickRule, plan2d20, preselect, Rating, reroll, ResolvedGroup, resolveGroups, Result2d20, words, Words,
+  MIN_COMPLICATION, minDiceOf, PickRule, plan2d20, preselect, Rating, reroll, ResolvedGroup, resolveGroups, Result2d20, words, Words,
 } from '../roll-2d20';
 import './roll-2d20-strings';
 
@@ -64,7 +64,7 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
   <h2 mat-dialog-title id="r2d-title">{{ heading }}</h2>
   <mat-dialog-content>
     <ng-container *ngIf="phase !== 'result'">
-      <p class="r2d-intro">{{ data.fixed ? ('r2d.introFixed' | t) : ('r2d.intro' | t: { a: groups[0].label, b: groups[1].label }) }}</p>
+      <p class="r2d-intro">{{ data.fixed ? ('r2d.introFixed' | t) : intro || ('r2d.intro' | t: { a: groups[0].label, b: groups[1].label }) }}</p>
       <ng-container *ngIf="!data.fixed">
         <fieldset class="r2d-group" *ngFor="let g of groups; let gi = index" [attr.data-r2d-group]="g.id">
           <legend>{{ g.label }} <small>{{ g.manual ? ('r2d.typeIt' | t) : ('r2d.pickOne' | t) }}</small></legend>
@@ -112,9 +112,9 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
         <div class="r2d-knob">
           <span class="r2d-knob-label" id="r2d-dice-l">{{ 'r2d.dice' | t }}</span>
           <div class="r2d-step" role="group" aria-labelledby="r2d-dice-l">
-            <button type="button" mat-stroked-button (click)="dice = clampDice(dice - 1, maxDice)" [disabled]="dice <= minDice" [attr.aria-label]="'r2d.less' | t">−</button>
+            <button type="button" mat-stroked-button (click)="dice = clampDice(dice - 1, maxDice, minDice)" [disabled]="dice <= minDice" [attr.aria-label]="'r2d.less' | t">−</button>
             <output data-r2d-dice>{{ dice }}d20</output>
-            <button type="button" mat-stroked-button (click)="dice = clampDice(dice + 1, maxDice)" [disabled]="dice >= maxDice" [attr.aria-label]="'r2d.more' | t">+</button>
+            <button type="button" mat-stroked-button (click)="dice = clampDice(dice + 1, maxDice, minDice)" [disabled]="dice >= maxDice" [attr.aria-label]="'r2d.more' | t">+</button>
           </div>
           <small>{{ pools ? ('r2d.diceFrom' | t: { pools: pools }) : ('r2d.diceHelp' | t) }}</small>
         </div>
@@ -230,9 +230,12 @@ export class Roll2d20Dialog implements AfterViewInit, OnDestroy {
 
   readonly clampDice = clampDice;
   readonly clampDifficulty = clampDifficulty;
-  readonly minDice = MIN_DICE;
+  /** 2, or 1 for a rule that allows a single die (a ship assisting). */
+  readonly minDice = minDiceOf(this.data.pick);
   readonly maxDifficulty = MAX_DIFFICULTY;
-  readonly maxDice = clampDice(this.data.pick?.maxDice ?? MAX_DICE);
+  readonly maxDice = clampDice(this.data.pick?.maxDice ?? MAX_DICE, MAX_DICE, this.minDice);
+  /** The rule's own first line (a ship's roll), in the page's language. */
+  readonly intro = words(this.data.pick?.intro);
   readonly compRanges = Array.from({ length: 20 - MIN_COMPLICATION + 1 }, (_, i) => 20 - i);
   readonly critOn = critOnOf(this.data.pick);
   readonly groups: ResolvedGroup[] = this.data.fixed ? [] : resolveGroups(this.data.pick, this.data.get);
@@ -242,7 +245,7 @@ export class Roll2d20Dialog implements AfterViewInit, OnDestroy {
   focus = false;
   focusTouched = false;
   difficulty = clampDifficulty(this.data.difficulty ?? this.data.pick?.difficulty ?? 1);
-  dice = clampDice(this.data.dice ?? MIN_DICE, this.maxDice);
+  dice = clampDice(this.data.dice ?? this.data.pick?.dice ?? this.minDice, this.maxDice, this.minDice);
   complicationAt = clampComplication(this.data.complicationAt ?? (typeof this.data.pick?.complicationAt === 'number' ? this.data.pick.complicationAt : 20));
   phase: 'setup' | 'rolling' | 'result' = 'setup';
   result?: Result2d20;
@@ -271,6 +274,8 @@ export class Roll2d20Dialog implements AfterViewInit, OnDestroy {
   get heading(): string {
     if (this.data.title) return this.data.title;
     const what = this.data.fixed ? this.data.fixed.label : this.ready && this.groups.every((g) => !g.manual) ? `${this.picked(0)!.label} + ${this.picked(1)!.label}` : '';
+    const own = words(this.data.pick?.name);
+    if (own) return what ? `${own}: ${what}` : own;
     return what ? t('r2d.titleOf', { what }) : t('r2d.title');
   }
 
@@ -369,7 +374,7 @@ export class Roll2d20Dialog implements AfterViewInit, OnDestroy {
   async go() {
     if (!this.ready || this.phase === 'rolling') return;
     for (const g of this.groups) if (!g.manual && this.sel[g.id]) LAST[g.id] = this.sel[g.id];
-    const plan = plan2d20(this.target, 0, { critAt: this.critAt, dice: this.dice, complicationAt: this.complicationAt, difficulty: this.difficulty, maxDice: this.maxDice });
+    const plan = plan2d20(this.target, 0, { critAt: this.critAt, dice: this.dice, complicationAt: this.complicationAt, difficulty: this.difficulty, maxDice: this.maxDice, minDice: this.minDice });
     this.phase = 'rolling';
     this.chosen = new Set();
     const faces = await this.faces(plan.dice);

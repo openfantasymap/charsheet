@@ -115,7 +115,8 @@ export class RollableComponent {
       pick, extra: r2.extra, fixed, fields: this.field ? [this.field] : [],
       get: (p) => this.char.getField(p),
       difficulty: this.sheetNumber(r2.difficultyAt, pick.difficulty ?? 1, 0, 5),
-      dice: this.sheetNumber(r2.diceAt, 2, 2, 5),
+      // the sheet's dice when it keeps them; else the rule's own start (2d20; a ship's 1d20)
+      dice: r2.diceAt ? this.sheetNumber(r2.diceAt, 2, pick.minDice === 1 ? 1 : 2, 5) : undefined,
       complicationAt: this.sheetNumber(r2.complicationAt ?? pick.complicationAt, typeof pick.complicationAt === 'number' ? pick.complicationAt : 20, 2, 20),
       diceSet: this.char.getDice(),
       onRolled: (r) => this.dt.rolled.emit({ field: this.field, result: boxResult(r.result, r.line) }),

@@ -25,7 +25,9 @@
  *       "focus": {"label": …, "list": "items.focus"},       // the per-roll checkbox; the sheet's focuses as a reminder
  *       "pools": ["Momentum", "Threat"],     // where extra dice come from (words only)
  *       "difficulty": 1, "maxDice": 5, "complicationAt": 20 (or a sheet path),
- *       "reroll": {"label": …}               // offer rerolling chosen dice (a talent, a Luck point)
+ *       "reroll": {"label": …},              // offer rerolling chosen dice (a talent, a Luck point)
+ *       "minDice": 1, "dice": 1,             // a ship assisting rolls one die (2 and 2 when not said)
+ *       "intro": {"en": …, "it": …}          // the dialog's first line
  *     }
  *
  * A group without items (`manual: true`) asks for the number. A rule without `pick` keeps the
@@ -56,6 +58,14 @@ export interface PickRule {
   pools?: Words[];
   difficulty?: number;
   maxDice?: number;
+  /** The fewest dice a roll may have (1 for a ship that assists; 2 otherwise). */
+  minDice?: number;
+  /** The dice a roll starts with (the fewest when not said). */
+  dice?: number;
+  /** The dialog's first line, instead of "pick one of each" (a ship's roll says it assists). */
+  intro?: Words;
+  /** The roll's name in the dialog's heading, instead of "2d20 roll" (a ship's: "Ship roll"). */
+  name?: Words;
   complicationAt?: number | string;
   reroll?: boolean | { label?: Words };
 }
@@ -82,8 +92,13 @@ const truthy = (v: any) => (typeof v === 'string' ? !['', '0', 'off', 'false', '
 const num = (v: any): number => { const n = parseInt(String(v ?? ''), 10); return Number.isFinite(n) ? n : 0; };
 
 export const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.trunc(Number(n) || 0)));
-/** How many d20 a roll has: 2 to the template's maximum (5). */
-export const clampDice = (n: number, max = MAX_DICE) => clamp(Number.isFinite(Number(n)) && Number(n) ? n : MIN_DICE, MIN_DICE, clamp(max || MAX_DICE, MIN_DICE, MAX_DICE));
+/** The fewest dice a rule allows: 1 or 2 (2 when it doesn't say). */
+export const minDiceOf = (pick?: { minDice?: number }) => (Number(pick?.minDice) === 1 ? 1 : MIN_DICE);
+/** How many d20 a roll has: the fewest (2, or 1 for a ship) to the template's maximum (5). */
+export const clampDice = (n: number, max = MAX_DICE, min = MIN_DICE) => {
+  const lo = min === 1 ? 1 : MIN_DICE;
+  return clamp(Number.isFinite(Number(n)) && Number(n) ? n : lo, lo, clamp(max || MAX_DICE, lo, MAX_DICE));
+};
 export const clampDifficulty = (n: number) => clamp(n, 0, MAX_DIFFICULTY);
 /** The face complications start from: 20 (just a 20) down to 16 (16–20). */
 export const clampComplication = (n: number) => clamp(n || 20, MIN_COMPLICATION, 20);
@@ -144,11 +159,11 @@ export function critThreshold(critOn: CritOn, skill: { value: number; crit?: num
 export interface Plan2d20 { target: number; critAt: number; dice: number; complicationAt: number; difficulty: number }
 
 /** A roll's settings, each within the 2d20 bounds. */
-export function plan2d20(a: number, b: number, o: { critAt?: number; dice?: number; complicationAt?: number; difficulty?: number; maxDice?: number } = {}): Plan2d20 {
+export function plan2d20(a: number, b: number, o: { critAt?: number; dice?: number; complicationAt?: number; difficulty?: number; maxDice?: number; minDice?: number } = {}): Plan2d20 {
   return {
     target: Math.max(0, num(a) + num(b)),
     critAt: Math.max(1, Math.trunc(o.critAt ?? 1) || 1),
-    dice: clampDice(o.dice ?? MIN_DICE, o.maxDice),
+    dice: clampDice(o.dice ?? o.minDice ?? MIN_DICE, o.maxDice, o.minDice),
     complicationAt: clampComplication(o.complicationAt ?? 20),
     difficulty: clampDifficulty(o.difficulty ?? 1),
   };

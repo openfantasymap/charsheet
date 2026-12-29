@@ -78,7 +78,7 @@
 
       <div class="live-card-buttons" *ngIf="disputing !== c.id">
         <button mat-flat-button color="primary" type="button" *ngIf="c.kind === 'roll' && !c.answered" (click)="roll(c)" [disabled]="busy">
-          <mat-icon>casino</mat-icon> {{ 'msg.roll' | t: { name: c.slot?.label || '' } }}{{ bonusOf(c) }}
+          <mat-icon>casino</mat-icon> {{ 'msg.roll' | t: { name: c.slot?.label || c.checkLabel || '' } }}{{ bonusOf(c) }}
         </button>
         <button mat-stroked-button type="button" *ngIf="c.kind === 'change'" (click)="disputing = c.id; disputeText = ''">{{ 'live.thatsWrong' | t }}</button>
         <button mat-button type="button" (click)="dismiss(c)">{{ c.kind === 'roll' && !c.answered ? ('live.hide' | t) : ('action.ok' | t) }}</button>

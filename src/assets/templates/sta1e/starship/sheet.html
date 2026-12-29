@@ -1,0 +1,149 @@
+<div class="ss-sheet" data-team-kind="starship">
+  <header class="ss-head">
+    <figure class="ss-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="ss-id">
+      <p class="ss-kicker"><span class="l-en">Starship · the party’s sheet</span><span class="l-it">Astronave · scheda del gruppo</span></p>
+      <p class="ss-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="ss-who">
+        <div class="ss-who-item"><dt><span class="l-en">Registry</span><span class="l-it">Registro</span></dt><dd><charsheet-field field="system.designation"></charsheet-field></dd></div>
+        <div class="ss-who-item"><dt><span class="l-en">Class</span><span class="l-it">Classe</span></dt><dd><charsheet-field field="system.spaceframe"></charsheet-field></dd></div>
+        <div class="ss-who-item"><dt><span class="l-en">Service entry</span><span class="l-it">Entrata in servizio</span></dt><dd><charsheet-field field="system.servicedate"></charsheet-field></dd></div>
+        <div class="ss-who-item"><dt><span class="l-en">Mission profile</span><span class="l-it">Profilo di missione</span></dt><dd><charsheet-field field="system.missionprofile"></charsheet-field></dd></div>
+        <div class="ss-who-item"><dt><span class="l-en">Refits</span><span class="l-it">Ammodernamenti</span></dt><dd><charsheet-field field="system.refit"></charsheet-field></dd></div>
+        <div class="ss-who-item ss-num"><dt><span class="l-en">Scale</span><span class="l-it">Scala</span></dt><dd><charsheet-field field="system.scale"></charsheet-field></dd></div>
+        <div class="ss-who-item ss-wide"><dt><span class="l-en">Traits</span><span class="l-it">Tratti</span></dt><dd><charsheet-field field="system.traits"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="ss-how ss-how-edit"><span class="l-en">Tap a value to change it. Tap a System’s or a Department’s roll button to roll for the ship: pick one of each; their sum is the target number. The ship usually adds 1d20.</span><span class="l-it">Tocca un valore per modificarlo. Tocca il pulsante di un Sistema o di un Reparto per tirare per l’astronave: scegline uno per tipo; la loro somma è il numero da non superare. Di solito l’astronave aggiunge 1d20.</span></p>
+  <p class="ss-how ss-how-read"><span class="l-en">Tap a System’s or a Department’s roll button to roll for the ship: pick one of each; their sum is the target number. The ship usually adds 1d20.</span><span class="l-it">Tocca il pulsante di un Sistema o di un Reparto per tirare per l’astronave: scegline uno per tipo; la loro somma è il numero da non superare. Di solito l’astronave aggiunge 1d20.</span></p>
+  <section class="ss-sec" aria-labelledby="ss-sys-h">
+    <h3 id="ss-sys-h"><span class="l-en">Systems</span><span class="l-it">Sistemi</span> <small class="ss-hint"><span class="l-en">breach boxes per system:</span><span class="l-it">caselle di breccia per sistema:</span> <span class="ss-boxes-n"><charsheet-field field="system.breachboxes"></charsheet-field></span></small></h3>
+    <div class="ss-grid">
+      <div class="ss-card ss-system" data-ship-system="communications">
+        <charsheet-rollable roll="2d20" field="system.systems.communications.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Communications</span><span class="l-it">Comunicazioni</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.communications.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.communications.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Communications breaches"></charsheet-boxed>
+      </div>
+      <div class="ss-card ss-system" data-ship-system="computers">
+        <charsheet-rollable roll="2d20" field="system.systems.computers.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Computers</span><span class="l-it">Computer</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.computers.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.computers.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Computers breaches"></charsheet-boxed>
+      </div>
+      <div class="ss-card ss-system" data-ship-system="engines">
+        <charsheet-rollable roll="2d20" field="system.systems.engines.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Engines</span><span class="l-it">Motori</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.engines.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.engines.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Engines breaches"></charsheet-boxed>
+      </div>
+      <div class="ss-card ss-system" data-ship-system="sensors">
+        <charsheet-rollable roll="2d20" field="system.systems.sensors.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Sensors</span><span class="l-it">Sensori</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.sensors.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.sensors.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Sensors breaches"></charsheet-boxed>
+      </div>
+      <div class="ss-card ss-system" data-ship-system="structure">
+        <charsheet-rollable roll="2d20" field="system.systems.structure.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Structure</span><span class="l-it">Struttura</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.structure.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.structure.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Structure breaches"></charsheet-boxed>
+      </div>
+      <div class="ss-card ss-system" data-ship-system="weapons">
+        <charsheet-rollable roll="2d20" field="system.systems.weapons.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Weapons</span><span class="l-it">Armi</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.systems.weapons.value"></charsheet-field></span>
+        <span class="ss-mini"><span class="l-en">Breaches</span><span class="l-it">Brecce</span></span>
+        <charsheet-boxed field="system.systems.weapons.breaches" max="system.breachboxes" maxvalue="5" showtitle="false" title="Weapons breaches"></charsheet-boxed>
+      </div>
+    </div>
+  </section>
+  <section class="ss-sec" aria-labelledby="ss-dep-h">
+    <h3 id="ss-dep-h"><span class="l-en">Departments</span><span class="l-it">Reparti</span></h3>
+    <div class="ss-grid">
+      <div class="ss-card ss-dept" data-ship-department="command">
+        <charsheet-rollable roll="2d20" field="system.departments.command.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Command</span><span class="l-it">Comando</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.command.value"></charsheet-field></span>
+      </div>
+      <div class="ss-card ss-dept" data-ship-department="conn">
+        <charsheet-rollable roll="2d20" field="system.departments.conn.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Conn</span><span class="l-it">Timone</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.conn.value"></charsheet-field></span>
+      </div>
+      <div class="ss-card ss-dept" data-ship-department="engineering">
+        <charsheet-rollable roll="2d20" field="system.departments.engineering.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Engineering</span><span class="l-it">Ingegneria</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.engineering.value"></charsheet-field></span>
+      </div>
+      <div class="ss-card ss-dept" data-ship-department="security">
+        <charsheet-rollable roll="2d20" field="system.departments.security.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Security</span><span class="l-it">Sicurezza</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.security.value"></charsheet-field></span>
+      </div>
+      <div class="ss-card ss-dept" data-ship-department="science">
+        <charsheet-rollable roll="2d20" field="system.departments.science.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Science</span><span class="l-it">Scienze</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.science.value"></charsheet-field></span>
+      </div>
+      <div class="ss-card ss-dept" data-ship-department="medicine">
+        <charsheet-rollable roll="2d20" field="system.departments.medicine.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Medicine</span><span class="l-it">Medicina</span></button></charsheet-rollable>
+        <span class="ss-big"><charsheet-field field="system.departments.medicine.value"></charsheet-field></span>
+      </div>
+    </div>
+  </section>
+  <section class="ss-sec" aria-labelledby="ss-res-h">
+    <h3 id="ss-res-h"><span class="l-en">Shields, power and crew</span><span class="l-it">Scudi, energia ed equipaggio</span></h3>
+    <div class="ss-stats">
+      <div class="ss-stat"><span class="ss-label"><span class="l-en">Resistance</span><span class="l-it">Resistenza</span></span><span class="ss-big"><charsheet-field field="system.resistance"></charsheet-field></span></div>
+      <div class="ss-stat"><span class="ss-label"><span class="l-en">Small craft</span><span class="l-it">Navette e piccoli mezzi</span></span><span class="ss-text"><charsheet-field field="system.smallcraft"></charsheet-field></span></div>
+      <div class="ss-stat ss-flag"><span class="ss-label"><span class="l-en">Reserve power</span><span class="l-it">Energia di riserva</span></span><charsheet-toggle field="system.reservepower" label="Reserve power"></charsheet-toggle></div>
+    </div>
+    <div class="ss-tracks">
+      <div class="ss-track ss-track-shields" data-ship-track="shields">
+        <div class="ss-track-head"><span class="ss-label"><span class="l-en">Shields</span><span class="l-it">Scudi</span></span><span class="ss-max"><span class="ss-small"><span class="l-en">maximum</span><span class="l-it">massimo</span></span> <charsheet-field field="system.shields.max"></charsheet-field></span></div>
+        <p class="ss-empty"><span class="l-en">Type the maximum: the boxes appear. Each marked box is one point now.</span><span class="l-it">Scrivi il massimo: compaiono le caselle. Ogni casella segnata è un punto adesso.</span></p>
+        <charsheet-boxed field="system.shields.value" max="system.shields.max" maxvalue="0" showtitle="false" title="Shields"></charsheet-boxed>
+      </div>
+      <div class="ss-track ss-track-power" data-ship-track="power">
+        <div class="ss-track-head"><span class="ss-label"><span class="l-en">Power</span><span class="l-it">Energia</span></span><span class="ss-max"><span class="ss-small"><span class="l-en">maximum</span><span class="l-it">massimo</span></span> <charsheet-field field="system.power.max"></charsheet-field></span></div>
+        <p class="ss-empty"><span class="l-en">Type the maximum: the boxes appear. Each marked box is one point now.</span><span class="l-it">Scrivi il massimo: compaiono le caselle. Ogni casella segnata è un punto adesso.</span></p>
+        <charsheet-boxed field="system.power.value" max="system.power.max" maxvalue="0" showtitle="false" title="Power"></charsheet-boxed>
+      </div>
+      <div class="ss-track ss-track-crew" data-ship-track="crew">
+        <div class="ss-track-head"><span class="ss-label"><span class="l-en">Crew Support</span><span class="l-it">Supporto dell’equipaggio</span></span><span class="ss-max"><span class="ss-small"><span class="l-en">maximum</span><span class="l-it">massimo</span></span> <charsheet-field field="system.crew.max"></charsheet-field></span></div>
+        <p class="ss-empty"><span class="l-en">Type the maximum: the boxes appear. Each marked box is one point now.</span><span class="l-it">Scrivi il massimo: compaiono le caselle. Ogni casella segnata è un punto adesso.</span></p>
+        <charsheet-boxed field="system.crew.value" max="system.crew.max" maxvalue="0" showtitle="false" title="Crew Support"></charsheet-boxed>
+      </div>
+    </div>
+  </section>
+  <section class="ss-sec" aria-labelledby="ss-wpn-h">
+    <h3 id="ss-wpn-h"><span class="l-en">Weapons</span><span class="l-it">Armi</span> <small class="ss-hint"><span class="l-en">in your own words</span><span class="l-it">descritte con parole tue</span></small></h3>
+    <div class="ss-table ss-weapons" role="table">
+      <div class="ss-tr ss-th" role="row"><span role="columnheader"><span class="l-en">Name</span><span class="l-it">Nome</span></span><span role="columnheader"><span class="l-en">Type</span><span class="l-it">Tipo</span></span><span role="columnheader"><span class="l-en">Damage</span><span class="l-it">Danno</span></span><span role="columnheader"><span class="l-en">Qualities</span><span class="l-it">Qualità</span></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w1.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w1.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w1.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w1.qualities"></charsheet-field></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w2.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w2.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w2.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w2.qualities"></charsheet-field></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w3.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w3.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w3.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w3.qualities"></charsheet-field></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w4.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w4.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w4.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w4.qualities"></charsheet-field></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w5.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w5.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w5.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w5.qualities"></charsheet-field></span></div>
+      <div class="ss-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.shipweapons.w6.name"></charsheet-field></span><span role="cell" data-l="Type"><charsheet-field field="system.shipweapons.w6.type"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.shipweapons.w6.damage"></charsheet-field></span><span role="cell" data-l="Qualities"><charsheet-field field="system.shipweapons.w6.qualities"></charsheet-field></span></div>
+    </div>
+    <div class="ss-given"><h4><span class="l-en">From the imported file</span><span class="l-it">Dal file importato</span></h4><charsheet-table field="items.starshipweapon" namefield="name"></charsheet-table></div>
+  </section>
+  <section class="ss-sec" aria-labelledby="ss-tal-h">
+    <h3 id="ss-tal-h"><span class="l-en">Talents</span><span class="l-it">Talenti</span> <small class="ss-hint"><span class="l-en">the name, and your own notes</span><span class="l-it">il nome, e le tue note</span></small></h3>
+    <div class="ss-talents">
+      <div class="ss-talent"><span class="ss-talent-n">1</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t1.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t1.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">2</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t2.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t2.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">3</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t3.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t3.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">4</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t4.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t4.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">5</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t5.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t5.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">6</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t6.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t6.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">7</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t7.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t7.notes"></charsheet-field></div></div>
+      <div class="ss-talent"><span class="ss-talent-n">8</span><div class="ss-talent-name"><charsheet-field field="system.shiptalents.t8.name"></charsheet-field></div><div class="ss-talent-notes"><charsheet-field field="system.shiptalents.t8.notes"></charsheet-field></div></div>
+    </div>
+    <div class="ss-given"><h4><span class="l-en">From the imported file</span><span class="l-it">Dal file importato</span></h4><charsheet-table field="items.talent" namefield="name"></charsheet-table></div>
+  </section>
+  <section class="ss-sec" aria-labelledby="ss-notes-h">
+    <h3 id="ss-notes-h"><span class="l-en">Cargo and notes</span><span class="l-it">Carico e note</span></h3>
+    <dl class="ss-story">
+      <div><dt><span class="l-en">Cargo</span><span class="l-it">Carico</span></dt><dd><charsheet-field field="system.cargo"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Notes</span><span class="l-it">Note</span></dt><dd><charsheet-field field="system.notes"></charsheet-field></dd></div>
+    </dl>
+  </section>
+</div>

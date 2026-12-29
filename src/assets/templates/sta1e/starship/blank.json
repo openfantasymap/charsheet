@@ -1,0 +1,77 @@
+{
+ "_about": "The party's starship as it starts (core/team_views.py makes it from the party page): field names and numbers only, empty for the party to fill in; five breach boxes per system until the party types another number.",
+ "type": "starship",
+ "system": {
+  "designation": "",
+  "spaceframe": "",
+  "servicedate": "",
+  "missionprofile": "",
+  "refit": "",
+  "scale": "",
+  "traits": "",
+  "breachboxes": 5,
+  "systems": {
+   "communications": {
+    "value": "",
+    "breaches": 0
+   },
+   "computers": {
+    "value": "",
+    "breaches": 0
+   },
+   "engines": {
+    "value": "",
+    "breaches": 0
+   },
+   "sensors": {
+    "value": "",
+    "breaches": 0
+   },
+   "structure": {
+    "value": "",
+    "breaches": 0
+   },
+   "weapons": {
+    "value": "",
+    "breaches": 0
+   }
+  },
+  "departments": {
+   "command": {
+    "value": ""
+   },
+   "conn": {
+    "value": ""
+   },
+   "engineering": {
+    "value": ""
+   },
+   "security": {
+    "value": ""
+   },
+   "science": {
+    "value": ""
+   },
+   "medicine": {
+    "value": ""
+   }
+  },
+  "shields": {
+   "value": 0,
+   "max": ""
+  },
+  "crew": {
+   "value": 0,
+   "max": ""
+  },
+  "resistance": "",
+  "smallcraft": "",
+  "reservepower": false,
+  "cargo": "",
+  "notes": "",
+  "power": {
+   "value": 0,
+   "max": ""
+  }
+ }
+}

@@ -1,0 +1,151 @@
+/* Star Trek Adventures, the party's starship: an AOTM layout of its own (no art, no logo, no
+   trade dress): pale paper, a deep-blue accent, a warm amber for the tracks. The game's field names
+   and numbers only, empty for the party to fill in; weapons and talents in the party's own words.
+   360 px and up. Labels come in English and Italian (span pairs): the page's language picks one. */
+.ss-sheet {
+  --ss-ink: #1b2330; --ss-ink-2: #566070; --ss-accent: #1f4f86; --ss-band: #e6edf6; --ss-line: #cfd6e0;
+  --ss-paper: #f8f9fb; --ss-box: #ffffff; --ss-amber: #a86506; --ss-breach: #a8322d; --ss-crew: #3f6b4d;
+  --ss-shadow: rgba(20, 30, 50, .14);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--ss-ink); background: var(--ss-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.ss-sheet .l-it:not(:lang(it)) { display: none; }
+.ss-sheet .l-en:lang(it) { display: none; }
+
+.ss-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 4px solid var(--ss-accent); border-radius: 0 6px 6px 0; background: var(--ss-band); color: var(--ss-accent);
+  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
+.ss-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ss-ink-2); }
+.ss-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--ss-ink-2); letter-spacing: 0; }
+.ss-label, .ss-mini { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ss-ink-2); }
+.ss-mini { margin-top: 6px; font-size: 10px; }
+.ss-small { font: 400 12px/1.3 system-ui, sans-serif; color: var(--ss-ink-2); }
+.ss-big { display: block; font: 800 26px/1.2 system-ui, sans-serif; color: var(--ss-ink); }
+.ss-text { display: block; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+
+/* Head: picture, name, the registry lines. */
+.ss-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 2px solid var(--ss-accent); }
+.ss-portrait { margin: 0; padding: 6px; background: var(--ss-box); border: 1px solid var(--ss-line); border-radius: 8px; box-shadow: 0 3px 8px var(--ss-shadow); }
+.ss-portrait charsheet-image, .ss-portrait img { display: block; width: 100%; }
+.ss-portrait img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.ss-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--ss-accent); }
+.ss-name { margin: 2px 0 10px; font: 800 26px/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
+.ss-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.ss-who-item { min-width: 0; border-bottom: 1px solid var(--ss-line); padding-bottom: 4px; }
+.ss-who-item.ss-wide { grid-column: 1 / -1; }
+.ss-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ss-ink-2); }
+.ss-who dd { margin: 2px 0 0; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+.ss-who .ss-num dd { font: 800 20px/1.2 system-ui, sans-serif; color: var(--ss-accent); }
+/* read only (no field to type in): no "type it" hint, no Clear buttons */
+.ss-sheet:has(.cs-edit) .ss-how-read, .ss-sheet:not(:has(.cs-edit)) .ss-how-edit, .ss-sheet:not(:has(.cs-edit)) .clear { display: none; }
+.ss-sheet:not(:has(.cs-edit)) .indicator { cursor: default; }
+.ss-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--ss-line); border-radius: 6px; font-size: 13px; color: var(--ss-ink-2); }
+
+/* Systems and Departments: a card each; the name is the roll button, the rating big. */
+.ss-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ss-card { min-width: 0; padding: 6px 8px 10px; border: 1px solid var(--ss-line); border-top: 3px solid var(--ss-accent); border-radius: 8px; background: var(--ss-box); text-align: center; }
+/* the roll button: a chip with a die, plainly a button */
+.ss-roll { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; padding: 4px; border: 1px solid var(--ss-accent); border-radius: 18px; background: var(--ss-band);
+  color: var(--ss-accent); font: 800 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; hyphens: auto; overflow-wrap: anywhere; }
+.ss-roll .material-icons { font-size: 16px; flex: none; }
+.ss-roll:hover { background: var(--ss-accent); color: var(--ss-box); }
+.ss-roll:focus-visible { outline: 2px solid var(--ss-accent); outline-offset: 2px; }
+.ss-card .ss-big { font-size: 28px; }
+.ss-card .cs-edit { text-align: center; }
+.ss-system .charsheet-boxed { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.ss-system .indicators { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.ss-system .indicator { position: relative; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--ss-breach); border-radius: 3px; background: var(--ss-box); cursor: pointer; }
+.ss-system .indicator.full { background: var(--ss-breach); }
+.ss-system .clear, .ss-track .clear { padding: 2px 8px; border: 1px solid var(--ss-line); border-radius: 6px; background: transparent; color: var(--ss-ink-2); font: 600 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+.ss-system .clear:hover, .ss-track .clear:hover { border-color: var(--ss-breach); color: var(--ss-breach); }
+.ss-boxes-n .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--ss-accent); border-radius: 4px; text-align: center; font-weight: 800; color: var(--ss-accent); }
+
+/* Resistance, small craft, reserve power; the tracks with their boxes. */
+.ss-stats { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; }
+.ss-stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--ss-line); border-radius: 8px; background: var(--ss-box); }
+.ss-stat .ss-big { font-size: 24px; }
+.ss-flag .togglable { display: inline-block; margin-top: 4px; }
+.ss-flag .checkmark { display: inline-grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border: 2px solid var(--ss-amber); border-radius: 6px;
+  color: transparent; font-size: 0; cursor: pointer; background: var(--ss-box); }
+.ss-flag .checkmark.checked { background: var(--ss-amber); }
+.ss-flag .checkmark.checked::after { content: "✓"; color: var(--ss-box); font-size: 18px; font-weight: 800; }
+.ss-flag .checkmark:focus-visible { outline: 2px solid var(--ss-accent); outline-offset: 2px; }
+.ss-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-top: 10px; }
+.ss-track { --ss-c: var(--ss-amber); min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--ss-line); border-top: 3px solid var(--ss-c); border-radius: 8px; background: var(--ss-box); }
+.ss-track-shields { --ss-c: var(--ss-accent); }
+.ss-track-crew { --ss-c: var(--ss-crew); }
+.ss-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+.ss-track-head .ss-label { color: var(--ss-c); font-size: 12px; }
+.ss-max { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; }
+.ss-max .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--ss-c); border-radius: 4px; text-align: center; font-weight: 800; color: var(--ss-c); }
+.ss-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-track .indicators { display: flex; flex-wrap: wrap; gap: 5px; }
+.ss-track .indicator { position: relative; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ss-c); border-radius: 50%; background: var(--ss-box); cursor: pointer; }
+.ss-track .indicator.full { background: var(--ss-c); box-shadow: inset 0 0 0 3px var(--ss-box); }
+.ss-empty { margin: 2px 0 6px; font-size: 13px; color: var(--ss-ink-2); font-style: italic; }
+.ss-track:has(.indicator) .ss-empty { display: none; }
+.ss-track:not(:has(.indicator)) .clear { display: none; }
+
+/* Weapons: a row each (name, type, damage, qualities); talents: a name and the party's notes. */
+.ss-sheet .cs-edit { min-width: 4ch; min-height: 1.4em; }
+.ss-who dd charsheet-field, .ss-tr charsheet-field, .ss-talent charsheet-field, .ss-story charsheet-field, .ss-text charsheet-field { display: block; }
+.ss-who dd .cs-edit, .ss-tr .cs-edit, .ss-talent .cs-edit, .ss-story .cs-edit, .ss-text .cs-edit { display: block; width: 100%; box-sizing: border-box; }
+.ss-table { display: grid; gap: 0; }
+.ss-tr { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--ss-line); min-height: 1.4em; }
+.ss-th { padding-top: 0; border-bottom: 1px solid var(--ss-line); font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ss-ink-2); }
+.ss-tr span { min-width: 0; overflow-wrap: anywhere; }
+.ss-talents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.ss-talent { position: relative; min-width: 0; padding: 8px 12px 10px 34px; border: 1px solid var(--ss-line); border-radius: 8px; background: var(--ss-box); box-shadow: 0 2px 5px var(--ss-shadow); }
+.ss-talent-n { position: absolute; left: 8px; top: 9px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--ss-band); color: var(--ss-accent); font: 800 11px/1 system-ui, sans-serif; }
+.ss-talent-name { font-weight: 800; min-height: 1.3em; overflow-wrap: anywhere; }
+.ss-talent-notes { margin-top: 4px; font-size: 14px; color: var(--ss-ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
+.ss-given { margin-top: 12px; }
+.ss-given:not(:has(.item)) { display: none; }
+.ss-given .item .name { padding: 4px 0; border-bottom: 1px dashed var(--ss-line); }
+.ss-story { display: grid; gap: 10px; margin: 0; }
+.ss-story dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--ss-ink-2); }
+.ss-story dd { margin: 2px 0 0; min-height: 2.8em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ss-story .cs-edit { min-height: 2.8em; }
+
+@media (max-width: 760px) {
+  .ss-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ss-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ss-sheet { padding: 10px 10px 32px; font-size: 14px; }
+  .ss-head { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .ss-name { font-size: 22px; }
+  .ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ss-stats { grid-template-columns: 1fr 1fr; }
+  .ss-stats .ss-stat:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  /* weapons: each row a small card, its labels beside the values */
+  .ss-th { display: none; }
+  .ss-tr { grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 0; }
+  .ss-tr span:first-child, .ss-tr span:last-child { grid-column: 1 / -1; }
+  .ss-tr span::before { content: attr(data-l); display: block; font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--ss-ink-2); }
+  .ss-sheet:lang(it) .ss-tr span[data-l="Name"]::before { content: "Nome"; }
+  .ss-sheet:lang(it) .ss-tr span[data-l="Type"]::before { content: "Tipo"; }
+  .ss-sheet:lang(it) .ss-tr span[data-l="Damage"]::before { content: "Danno"; }
+  .ss-sheet:lang(it) .ss-tr span[data-l="Qualities"]::before { content: "Qualità"; }
+}
+/* Touch screens: every box answers a 40px finger. */
+@media (pointer: coarse) {
+  .ss-track .indicators, .ss-system .indicators { gap: 10px; }
+  .ss-track .indicator::after, .ss-system .indicator::after { content: ""; position: absolute; inset: -8px; }
+  .ss-roll { min-height: 44px; }
+  .ss-track .clear, .ss-system .clear { min-height: 40px; min-width: 40px; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The ship at night: blue-black paper, the accent and the tracks lifted so they read on dark. The
+   light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .ss-sheet {
+    --ss-ink: #e7ecf3; --ss-ink-2: #a9b4c4; --ss-accent: #8cb8ec; --ss-band: #1b2840; --ss-line: #36435a;
+    --ss-paper: #11161f; --ss-box: #18202c; --ss-amber: #f0b45a; --ss-breach: #ef8a80; --ss-crew: #8fcb9f;
+    --ss-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(231, 236, 243, .4); --cs-edit-focus-bg: rgba(140, 184, 236, .18); --cs-edit-focus-line: #8cb8ec;
+  }
+}

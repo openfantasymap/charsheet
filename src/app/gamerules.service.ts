@@ -11,6 +11,12 @@ import { evaluate, describe, diceNotation, RollRule } from './roll-eval';
 export class GamerulesService {
   rules: any;
   loaded: EventEmitter<any> = new EventEmitter<any>();
+  /**
+   * The kind of sheet open now (its `type`): a team sheet's kind (`starship`) rolls with its own
+   * rule, rules.json `teams.<type>.roll` (a ship's System + Department); anything else with
+   * `rules.roll.default`.
+   */
+  sheetType = '';
 
   constructor(
     private h: HttpClient,
@@ -49,7 +55,8 @@ export class GamerulesService {
   }
 
   private rule(): RollRule {
-    return this.rules?.rules?.roll?.default ?? {};
+    const team = this.sheetType ? this.rules?.teams?.[this.sheetType]?.roll : undefined;
+    return team ?? this.rules?.rules?.roll?.default ?? {};
   }
 
   /** The game's roll rule (rules.json `rules.roll.default`). */

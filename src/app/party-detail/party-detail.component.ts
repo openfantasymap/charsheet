@@ -21,6 +21,7 @@ import { PartyCollectionComponent } from '../workshop/party-collection.component
 import { CampaignBooksComponent } from '../compendium/campaign-books.component';
 import { PregenOfferComponent } from '../npcs/pregen-offer.component';
 import { PartySafetyComponent } from '../safety/party-safety.component';
+import { TeamSectionComponent } from '../team/team-section.component';
 
 defineAgentCard();
 
@@ -29,11 +30,12 @@ defineAgentCard();
  * character, the requests to join (the master accepts or refuses), invites, and each one's way
  * to the table: the master view, or "Open my sheet"; Leave and Remove. The master also offers
  * the attached adventure's ready-made characters here (`<app-pregen-offer>`, beside the invitation).
+ * The party's own sheets (its starship: `<app-team-section>`) follow who sits at the table.
  */
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent, PartyCollectionComponent, CampaignBooksComponent, PregenOfferComponent, PartySafetyComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent, PartyCollectionComponent, CampaignBooksComponent, PregenOfferComponent, PartySafetyComponent, TeamSectionComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })

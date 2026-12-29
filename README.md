@@ -254,6 +254,42 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
   game when the party plays on the essential sheet, else `essential` (`gameFor`). Strings: `npcs/npc-strings.ts` (EN, IT).
   Specs: `src/app/sheet-summary.spec.ts`, and the bridge's and the client's part in `workshop.spec.ts`.
 
+## Team sheets (the party's starship)
+
+A sheet that belongs to a **party**, not to one player: a starship (Star Trek Adventures 1e and 2e), later a Coriolis
+ship, a Blades crew, a settlement. AOTM keeps it as a character held for the party (`team`, aotm `core/team_views.py`);
+its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A system names its kinds in rules.json
+`teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`); `gen-systems.mjs` lists them as
+`teams` in systems.json and leaves them out of `sheets` (never a "New character" choice). Logic in `src/app/team/team.ts`
+(pure), strings in `team/team-strings.ts` (EN, IT, loaded with the pages that use them).
+
+- **Party page** (`team/team-section.component.ts`): "The party's sheets": everyone seated sees and opens them; the
+  master adds one ("Add the party's ship", starting from `<kind>/blank.json` like a blank character), switches
+  **Players can edit** per sheet, renames it, removes it (delete, or keep it as one of the master's own characters).
+  Each row says who edits it and who changed it last. Leaving the party doesn't touch them.
+- **The sheet page** (`/parties/:party/:sheet`, `team/team-frame.component.ts`): what it is and who edits it; the
+  **crew roster** (the seated characters, each with a station or role kept on the sheet,
+  `system.roster.<character>.station`); the **changes** (who changed what, from the API's trail). Editors save path by
+  path (`PATCH /api/parties/{pid}/team/{cid}`, `PatchQueue` behind `CharacterService.store`), so two editors never undo
+  each other; the page looks for others' changes every 12 s and shows them at once unless something is being typed.
+- **Rolls**: `GamerulesService.sheetType` makes a team sheet roll with its kind's rule (`teams.<kind>.roll`). The
+  starship's is the 2d20 pick of a **System + Department**, one die by default (`pick.minDice`/`dice`: 1, up to 5), the
+  same dialog, crits and complications as the characters' (`critOn: "focus-skill"`: "Criticals up to the Department",
+  ticked by the player when it applies).
+- **At the live table** (`team/team-panel.component.ts` on the master view): each team sheet's tracks (shields, power on
+  1e, crew support, each system's breaches, reserve power) with − / +, saved on the sheet; **Ask … for a roll with
+  Lantern** sends `roll.request` with the check slot `team.<sheet id>` (Tabula's check is a slot and a label only) to the
+  players picked in the action bar; the player's card opens the 2d20 dialog with the ship's ratings
+  (`team/team-roll.ts`) and the result goes to the log as any requested roll. The tracks are not in the Tabula log.
+- **The STA starship sheet** (`sta1e/starship`, `sta2e/starship`): field names and numbers only, no rulebook text:
+  registry, class, service entry, mission profile, refits, scale, traits, the six Systems (each a roll button, a
+  rating and a breach track), the six Departments, resistance, small craft, reserve power, shields, power (1e), crew
+  support, six weapons and eight talents in the party's own words (a Foundry import's items shown read-only), cargo,
+  notes. EN/IT labels, tuned dark palette, no art or logo. Specs: `src/app/team/team.spec.ts`.
+- **More kinds** need a `teams.<kind>` block and a template: a Coriolis ship (hull, energy, crew positions and the
+  ship's modules; Year Zero pool rolls of the position's skill), a Blades crew (tier, hold, heat, wanted, rep, coin,
+  turf, claims, upgrades; the crew sheet is FitD's own), a Fallout settlement, a Mothership ship.
+
 ## Player safety
 
 Around every party, whatever its ruleset (`src/app/safety`, AOTM's `core/safety.py`). Each tool can be
@@ -358,9 +394,8 @@ tiles, which sheet types exist, guided creation, external builders), which "New 
 "New party" and the labels read. A page flagged `"sheetBound": false` in `rules.json` is not
 counted as a sheet: such characters show as a readable list.
 Green Oaks, Coriolis and Drukmahora have no sheet of their own (theirs were stubs or showed one
-hard-coded character), so their characters use the essential sheet; Star Trek Adventures has
-character sheets only (the starship page was a static mock-up): a starship opens as the readable
-list of its data, with Export. `tile.webp` (160 px) is each system's
+hard-coded character), so their characters use the essential sheet; Star Trek Adventures' old
+starship page (a static mock-up) is gone: the party's starship is a team sheet now (see "Team sheets"). `tile.webp` (160 px) is each system's
 small image.
 
 **Daggerheart** (`templates/daggerheart/`, gm-central §7.23): AOTM's own sheet with the game's field names

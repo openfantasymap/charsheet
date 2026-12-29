@@ -90,6 +90,9 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
+    <!-- The party's own sheets (a starship, a crew): everyone seated sees them; the master adds them. -->
+    <app-team-section *ngIf="role === 'master' || role === 'player'" [party]="party"></app-team-section>
+
     <!-- Player safety: the session-zero survey (players), the session prep and the tools at this table (the master). -->
     <app-party-safety *ngIf="role === 'master' || role === 'player'" [party]="party"></app-party-safety>
 

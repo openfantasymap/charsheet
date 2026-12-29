@@ -279,6 +279,431 @@
     "foundry": "sta",
     "roll20": "Star Trek Adventures"
   },
+  "teams": {
+    "starship": {
+      "label": {
+        "en": "Starship",
+        "it": "Astronave"
+      },
+      "add": {
+        "en": "Add the party’s ship",
+        "it": "Aggiungi l’astronave del gruppo"
+      },
+      "about": {
+        "en": "The party’s starship: one sheet the whole crew shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
+        "it": "L’astronave del gruppo: una scheda che tutto l’equipaggio condivide. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
+      },
+      "newName": {
+        "en": "A new starship",
+        "it": "Una nuova astronave"
+      },
+      "icon": "rocket_launch",
+      "roll": {
+        "mode": "2d20",
+        "criteria": "lower",
+        "critical": {
+          "value": 1
+        },
+        "complicationAt": 20,
+        "extra": "Momentum",
+        "pick": {
+          "groups": [
+            {
+              "id": "system",
+              "label": {
+                "en": "System",
+                "it": "Sistema"
+              },
+              "at": "system.systems.{key}.value",
+              "items": [
+                {
+                  "key": "communications",
+                  "label": {
+                    "en": "Communications",
+                    "it": "Comunicazioni"
+                  }
+                },
+                {
+                  "key": "computers",
+                  "label": {
+                    "en": "Computers",
+                    "it": "Computer"
+                  }
+                },
+                {
+                  "key": "engines",
+                  "label": {
+                    "en": "Engines",
+                    "it": "Motori"
+                  }
+                },
+                {
+                  "key": "sensors",
+                  "label": {
+                    "en": "Sensors",
+                    "it": "Sensori"
+                  }
+                },
+                {
+                  "key": "structure",
+                  "label": {
+                    "en": "Structure",
+                    "it": "Struttura"
+                  }
+                },
+                {
+                  "key": "weapons",
+                  "label": {
+                    "en": "Weapons",
+                    "it": "Armi"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "department",
+              "label": {
+                "en": "Department",
+                "it": "Reparto"
+              },
+              "skill": true,
+              "at": "system.departments.{key}.value",
+              "items": [
+                {
+                  "key": "command",
+                  "label": {
+                    "en": "Command",
+                    "it": "Comando"
+                  }
+                },
+                {
+                  "key": "conn",
+                  "label": {
+                    "en": "Conn",
+                    "it": "Timone"
+                  }
+                },
+                {
+                  "key": "engineering",
+                  "label": {
+                    "en": "Engineering",
+                    "it": "Ingegneria"
+                  }
+                },
+                {
+                  "key": "security",
+                  "label": {
+                    "en": "Security",
+                    "it": "Sicurezza"
+                  }
+                },
+                {
+                  "key": "science",
+                  "label": {
+                    "en": "Science",
+                    "it": "Scienze"
+                  }
+                },
+                {
+                  "key": "medicine",
+                  "label": {
+                    "en": "Medicine",
+                    "it": "Medicina"
+                  }
+                }
+              ]
+            }
+          ],
+          "intro": {
+            "en": "The ship’s roll: pick a System and a Department; their sum is the target number. A ship that assists usually rolls 1d20.",
+            "it": "Il tiro dell’astronave: scegli un Sistema e un Reparto; la loro somma è il numero da non superare. Un’astronave che assiste di solito tira 1d20."
+          },
+          "critOn": "focus-skill",
+          "focus": {
+            "label": {
+              "en": "Criticals up to the Department (when it applies)",
+              "it": "Critici fino al Reparto (quando si applica)"
+            }
+          },
+          "minDice": 1,
+          "dice": 1,
+          "maxDice": 5,
+          "difficulty": 1,
+          "pools": [
+            {
+              "en": "Momentum",
+              "it": "Momentum"
+            },
+            {
+              "en": "Threat",
+              "it": "Minaccia"
+            }
+          ],
+          "name": {
+            "en": "Ship roll",
+            "it": "Tiro dell’astronave"
+          }
+        }
+      },
+      "slots": [
+        {
+          "id": "tracks.shields",
+          "label": {
+            "en": "Shields",
+            "it": "Scudi"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.shields.value",
+            "foundry": "system.shields.value"
+          },
+          "maxAt": {
+            "aotm": "system.shields.max",
+            "foundry": "system.shields.max"
+          }
+        },
+        {
+          "id": "tracks.power",
+          "label": {
+            "en": "Power",
+            "it": "Energia"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.power.value",
+            "foundry": "system.power.value"
+          },
+          "maxAt": {
+            "aotm": "system.power.max",
+            "foundry": "system.power.max"
+          }
+        },
+        {
+          "id": "tracks.crew",
+          "label": {
+            "en": "Crew Support",
+            "it": "Supporto dell’equipaggio"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.crew.value",
+            "foundry": "system.crew.value"
+          },
+          "maxAt": {
+            "aotm": "system.crew.max",
+            "foundry": "system.crew.max"
+          }
+        },
+        {
+          "id": "tracks.breaches.communications",
+          "label": {
+            "en": "Breaches: Communications",
+            "it": "Brecce: Comunicazioni"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.communications.breaches",
+            "foundry": "system.systems.communications.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "tracks.breaches.computers",
+          "label": {
+            "en": "Breaches: Computers",
+            "it": "Brecce: Computer"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.computers.breaches",
+            "foundry": "system.systems.computers.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "tracks.breaches.engines",
+          "label": {
+            "en": "Breaches: Engines",
+            "it": "Brecce: Motori"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.engines.breaches",
+            "foundry": "system.systems.engines.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "tracks.breaches.sensors",
+          "label": {
+            "en": "Breaches: Sensors",
+            "it": "Brecce: Sensori"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.sensors.breaches",
+            "foundry": "system.systems.sensors.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "tracks.breaches.structure",
+          "label": {
+            "en": "Breaches: Structure",
+            "it": "Brecce: Struttura"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.structure.breaches",
+            "foundry": "system.systems.structure.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "tracks.breaches.weapons",
+          "label": {
+            "en": "Breaches: Weapons",
+            "it": "Brecce: Armi"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 5,
+          "group": {
+            "en": "Breaches",
+            "it": "Brecce"
+          },
+          "at": {
+            "aotm": "system.systems.weapons.breaches",
+            "foundry": "system.systems.weapons.breaches"
+          },
+          "maxAt": {
+            "aotm": "system.breachboxes"
+          }
+        },
+        {
+          "id": "flags.reservepower",
+          "label": {
+            "en": "Reserve power",
+            "it": "Energia di riserva"
+          },
+          "kind": "flag",
+          "at": {
+            "aotm": "system.reservepower",
+            "foundry": "system.reservepower"
+          }
+        }
+      ],
+      "another": {
+        "en": "Add another ship",
+        "it": "Aggiungi un’altra astronave"
+      },
+      "labels": {
+        "system.designation": {
+          "en": "Registry",
+          "it": "Registro"
+        },
+        "system.spaceframe": {
+          "en": "Class",
+          "it": "Classe"
+        },
+        "system.servicedate": {
+          "en": "Service entry",
+          "it": "Entrata in servizio"
+        },
+        "system.missionprofile": {
+          "en": "Mission profile",
+          "it": "Profilo di missione"
+        },
+        "system.refit": {
+          "en": "Refits",
+          "it": "Ammodernamenti"
+        },
+        "system.scale": {
+          "en": "Scale",
+          "it": "Scala"
+        },
+        "system.traits": {
+          "en": "Traits",
+          "it": "Tratti"
+        },
+        "system.breachboxes": {
+          "en": "Breach boxes",
+          "it": "Caselle di breccia"
+        },
+        "system.resistance": {
+          "en": "Resistance",
+          "it": "Resistenza"
+        },
+        "system.smallcraft": {
+          "en": "Small craft",
+          "it": "Navette e piccoli mezzi"
+        },
+        "system.cargo": {
+          "en": "Cargo",
+          "it": "Carico"
+        },
+        "system.notes": {
+          "en": "Notes",
+          "it": "Note"
+        },
+        "system.shipweapons": {
+          "en": "Weapons",
+          "it": "Armi"
+        },
+        "system.shiptalents": {
+          "en": "Talents",
+          "it": "Talenti"
+        },
+        "img": {
+          "en": "Picture",
+          "it": "Immagine"
+        }
+      }
+    }
+  },
   "slots": [
     {
       "id": "tracks.stress",

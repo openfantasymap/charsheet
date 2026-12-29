@@ -33,6 +33,8 @@ import { NpcRosterComponent } from '../npcs/npc-roster.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 import '../honours/strings';
 import { MasterSignalsComponent } from '../safety/master-signals.component';
+import { TeamPanelComponent } from '../team/team-panel.component';
+import { teamCheck, TeamRow } from '../team/team';
 
 type Action = BarAction;
 
@@ -65,7 +67,8 @@ function loadGridStyles() {
  * hit points...), an action bar to change them, ask rolls, give and take items, send handouts
  * and messages, the players' requests to accept or refuse, and the session's timeline with each
  * message's state per player (sent, seen, applied, refused, disputed). Below the grid, the NPCs
- * of the attached adventure brought to this table (`<app-npc-roster>`: copies, the master's alone).
+ * of the attached adventure brought to this table (`<app-npc-roster>`: copies, the master's alone),
+ * and the party's own sheets (its starship: `<app-team-panel>`), their tracks and "Ask for a roll".
  *
  * On a Tabula table (a party log on a Lilienstern server) everything is kept and signed in; on
  * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
@@ -73,7 +76,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
@@ -474,6 +477,31 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   private whom(): string {
     return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : t('msg.everyone');
+  }
+
+  /** Who the action bar's targets are, in words (the team panel's "Ask … for a roll"). */
+  get whomText(): string { return this.whom(); }
+
+  /**
+   * (Live table) Asks the players picked in the bar (or everyone) for a roll with one of the
+   * party's team sheets: its check's slot names the sheet (`team.<id>`), so each player's page rolls
+   * the ship's System + Department in the 2d20 dialog and sends the result to the log.
+   */
+  async askTeamRoll(ev: { row: TeamRow; label: string }) {
+    if (!this.tabula || !this.live) return;
+    const seated = this.chosen.filter((s) => s.seat);
+    if (!seated.length) { this.sb.open(t('live.notSent', { why: t('master.noSeatTaken') }), t('action.ok'), { duration: 8000 }); return; }
+    this.busy = t('master.sending');
+    try {
+      const seats = this.targets.size ? seated.map((s) => s.seat!) : undefined;
+      await this.live.send('roll.request', { check: teamCheck(ev.row, ev.label), ...(seats ? { seats } : {}) }, { to: ['table'] });
+      this.sb.open(t('team.asked', { what: `${ev.label} → ${this.whom()}` }), t('action.ok'), { duration: 3000 });
+    } catch (e) {
+      this.sb.open(t('live.notSent', { why: this.why(e) }), t('action.ok'), { duration: 8000 });
+    } finally {
+      this.busy = '';
+      this.rebuildTimeline();
+    }
   }
 
   private hasDc(): boolean {

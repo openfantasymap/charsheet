@@ -127,6 +127,8 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.essential = ess;
       this.known.emit(ess);
       const game = ess ? ESSENTIAL : this.template || data.game;
+      // a team sheet's kind (a starship) rolls with its own rule (rules.json `teams`)
+      this.gr.sheetType = ess ? '' : String(data.type || '');
       this.gr.loaded.pipe(take(1)).subscribe((rules) => {
         if (this.gone) return;
         this.rules = rules;
@@ -266,6 +268,7 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngOnDestroy(): void {
     this.gone = true;
+    this.gr.sheetType = '';
     this.lens?.stop();
     this.scriptElement?.remove();
     this.styleElement?.remove();

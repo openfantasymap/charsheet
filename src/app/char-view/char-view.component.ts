@@ -24,6 +24,8 @@ import { liveItemId } from '../compendium/compendium';
 import { EssentialHost } from '../essential/essential-sheet.component';
 import { SheetStageComponent } from './sheet-stage.component';
 import { PlayerSignalsComponent } from '../safety/player-signals.component';
+import { TeamCrewComponent, TeamFrameComponent } from '../team/team-frame.component';
+import { kindLabel, kindOf, TeamRow } from '../team/team';
 import '../essential/essential-strings';
 
 const PING_MS = 5000;
@@ -36,12 +38,14 @@ const PING_MS = 5000;
  * itself (template, skin, dark pass, readable list) is `<app-sheet-stage>`.
  *
  * In a party, the master also opens here the NPCs they brought to the table (copies of the
- * adventure's prep sheets, held for the party): theirs to edit, and never a seat.
+ * adventure's prep sheets, held for the party): theirs to edit, and never a seat. And everyone
+ * seated opens the party's team sheets (its starship: `party.team`), with who edits them, the crew
+ * roster and the changes around them (`<app-team-frame>`, `<app-team-crew>`).
  */
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {
@@ -57,6 +61,9 @@ export class CharViewComponent implements OnInit, OnDestroy {
   editable = false;
   /** An NPC the master brought to this table (a copy held for the party, not a seat). */
   npc = false;
+  /** One of the party's team sheets (its starship): the party's, not one player's. */
+  team?: TeamRow;
+  @ViewChild(TeamCrewComponent) crew?: TeamCrewComponent;
   readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
@@ -115,15 +122,17 @@ export class CharViewComponent implements OnInit, OnDestroy {
       switchMap((r) => {
         const mine = (r.mine as any[]).some((c) => c.id === charId);
         const seated = [...(r.party?.players || []), ...(r.party?.my_seats || [])].includes(charId);
-        if (!this.partyId || !r.party?.is_master || mine || seated) return of({ ...r, npc: false });
+        const team = (r.party?.team || []).some((x: any) => x.id === charId);
+        if (!this.partyId || !r.party?.is_master || mine || seated || team) return of({ ...r, npc: false });
         return this.aotm.getNpcs(this.partyId).pipe(catchError(() => of([])), map((npcs) => ({ ...r, npc: (npcs || []).some((n: any) => n.id === charId) })));
       }),
     ).subscribe({
       next: ({ data, mine, party, npc }) => {
         this.party = party;
         this.npc = npc;
-        // Yours, a pregen you sit with, or (the master) an NPC of this table: editable. Anything else (the master looking): read only.
-        this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId) || npc;
+        this.team = (party?.team || []).find((x: any) => x.id === charId);
+        // Yours, a pregen you sit with, (the master) an NPC of this table, a team sheet you may edit: editable. Anything else (the master looking): read only.
+        this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId) || npc || !!this.team?.can_edit;
         this.char.readOnly = !this.editable;
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
@@ -195,6 +204,18 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.stage?.rerender();
   }
 
+  /** Someone else changed the team sheet: its new version is the service's now. */
+  onTeamRefreshed() {
+    this.charData = this.char.getData();
+    this.rerender();
+    this.crew?.build();
+  }
+
+  /** "The party's Starship" (a team sheet's kind, in the page's language). */
+  get teamKind(): string {
+    return this.team ? kindLabel(kindOf(this.rules, this.team.type), this.team.type, this.i18n.lang()) : '';
+  }
+
   /** The old channel (MQTT): presence pings, GM commands, table chat. */
   private startLegacy() {
     if (!this.partyId || !this.charId) return;
@@ -241,6 +262,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
 
   get backLink(): any[] {
     if (this.partyId && this.npc) return ['/parties', this.partyId, 'master'];
+    if (this.partyId && this.team) return ['/parties', this.partyId];
     return this.partyId ? ['/parties', this.partyId] : ['/sheets'];
   }
 

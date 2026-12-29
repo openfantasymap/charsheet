@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes src/assets/templates/systems.json: every system with its name (rules.json), its tile
-// image, the sheet types it has (<type>/sheet.html), guided creation (<type>/creation.json) and
-// an external builder (rules.characterCreation.mode "external"). Pages flagged
+// image, the sheet types it has (<type>/sheet.html), guided creation (<type>/creation.json), an
+// external builder (rules.characterCreation.mode "external") and the party's team sheets (`teams`). Pages flagged
 // `sheetBound: false` (they show no character data) don't count as sheets. The app's "New character",
 // "New party" and system labels read it. Run after adding or moving a template:
 //   node scripts/gen-systems.mjs
@@ -18,8 +18,12 @@ for (const id of readdirSync(root).sort()) {
   // The essential sheet (generic: true) is any ruleset's without a sheet, not a system of its own.
   if (rules.generic) continue;
   const types = readdirSync(dir).filter((t) => statSync(join(dir, t)).isDirectory() && existsSync(join(dir, t, 'sheet.html')));
+  // Team sheets (rules.json `teams`: a starship, a crew) belong to a party, not to one player: the
+  // party page makes them, so they are listed apart and are never a "New character" choice.
+  const teamKinds = Object.keys(rules.teams || {});
+  const teams = types.filter((t) => teamKinds.includes(t)).sort();
   // A sheet page that binds no character data (sheetBound: false) is not a sheet for the app.
-  const sheets = rules.sheetBound === false ? [] : types.sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));
+  const sheets = rules.sheetBound === false ? [] : types.filter((t) => !teams.includes(t)).sort((a, b) => (a === 'character' ? -1 : b === 'character' ? 1 : a.localeCompare(b)));
   const guided = sheets.filter((t) => existsSync(join(dir, t, 'creation.json')) && existsSync(join(dir, t, 'template.json')));
   const cc = rules.characterCreation || {};
   out.push({
@@ -29,6 +33,7 @@ for (const id of readdirSync(root).sort()) {
     sheets,
     guided,
     external: cc.mode === 'external' && cc.url ? cc.url : '',
+    ...(teams.length ? { teams } : {}),
   });
 }
 writeFileSync(join(root, 'systems.json'), JSON.stringify(out, null, 1) + '\n');

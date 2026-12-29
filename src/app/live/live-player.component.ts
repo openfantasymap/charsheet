@@ -21,6 +21,8 @@ import { isHttpUrl } from '../sheet-summary';
 import { MatDialog } from '@angular/material/dialog';
 import { liveOutcome, pickFor } from '../roll-2d20';
 import { open2d20 } from '../rollable/roll-2d20.dialog';
+import { teamOf } from '../team/team';
+import { TeamApiService } from '../team/team-api.service';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -29,6 +31,8 @@ interface Card extends Line {
   slot?: Slot;
   dc?: number;
   answered?: any;
+  /** A roll request's own label (a roll with the party's ship has no slot on this sheet). */
+  checkLabel?: string;
   sealed?: boolean;
   opened?: string;
   /** A public handout's picture (an http(s) address). */
@@ -92,6 +96,7 @@ export class LivePlayerComponent implements OnDestroy {
     private sb: MatSnackBar,
     private zone: NgZone,
     private dialog: MatDialog,
+    private team: TeamApiService,
   ) {}
 
   private get dismissKey() { return `aotm:live-dismissed:${this.partyId}:${this.charId}`; }
@@ -258,6 +263,7 @@ export class LivePlayerComponent implements OnDestroy {
       } else if (e.type === 'roll.request') {
         c.kind = 'roll';
         c.slot = this.book?.slot(e.body.check?.slot);
+        c.checkLabel = e.body.check?.label;
         c.dc = e.body.dc;
         c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === this.seat);
         c.text = t('msg.roll', { name: e.body.check?.label || c.slot?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
@@ -329,6 +335,15 @@ export class LivePlayerComponent implements OnDestroy {
   async roll(c: Card) {
     const e = this.live?.byId.get(c.id);
     if (!e || !this.book) return;
+    // A roll with one of the party's team sheets (its starship): the sheet's own roll, in the same dialog.
+    const team = teamOf(e.body.check);
+    if (team) {
+      const title = e.body.check?.label || t('master.aRoll');
+      import('../team/team-roll').then(({ openTeamRoll }) => openTeamRoll(this.dialog, this.team, team, {
+        title, difficulty: e.body.difficulty, onRolled: (x) => { void this.sendRoll(e, liveOutcome(x.result)); },
+      })).catch((x: any) => this.sb.open(t('team.cantRead', { name: title, why: x?.error?.detail || x?.message || '' }), t('action.ok'), { duration: 6000 }));
+      return;
+    }
     const sheet = this.char.getData();
     const slot = c.slot;
     // A 2d20 game with the pick dialog: the player picks the second rating, the dice, the complication range.
@@ -354,7 +369,9 @@ export class LivePlayerComponent implements OnDestroy {
       await this.live!.send('roll.result', {
         request: e.id, seat: this.seat, character: this.charId,
         check: { slot: e.body.check.slot, ...(e.body.check.label ? { label: e.body.check.label } : {}) },
-        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}), ...(r.complications ? { complications: r.complications } : {}) },
+        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
+        // Tabula's roll has no field for complications (its schema refuses any other key): they go in words
+        ...(r.complications ? { text: `⚠ ${t('r2d.complications', { n: r.complications })}` } : {}),
         total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
       }, { to: ['table'], causes: [e.id] });
     } catch (x: any) {
