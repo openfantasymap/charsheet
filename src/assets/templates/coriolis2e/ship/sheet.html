@@ -1,0 +1,120 @@
+<div class="cr-sheet" data-team-kind="ship">
+  <header class="cr-head">
+    <figure class="cr-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="cr-id">
+      <p class="cr-kicker"><span class="l-en">Ship · the party’s sheet</span><span class="l-it">Nave · scheda del gruppo</span></p>
+      <p class="cr-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="cr-who">
+        <div class="cr-who-item cr-wide"><dt><span class="l-en">Class</span><span class="l-it">Classe</span></dt><dd><charsheet-field field="system.shipclass"></charsheet-field></dd></div>
+        <div class="cr-who-item cr-num"><dt><span class="l-en">Armour</span><span class="l-it">Corazza</span></dt><dd><charsheet-field field="system.armor"></charsheet-field></dd></div>
+        <div class="cr-who-item cr-num"><dt><span class="l-en">Signature</span><span class="l-it">Firma del segnale</span></dt><dd><charsheet-field field="system.signature"></charsheet-field></dd></div>
+        <div class="cr-who-item cr-num"><dt><span class="l-en">Maneuverability</span><span class="l-it">Manovrabilità</span></dt><dd><charsheet-field field="system.maneuverability"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="cr-how cr-how-edit"><span class="l-en">Tap a value to change it. To roll, tap a post’s name (the button with the die): it rolls the post’s dice (the crew member’s attribute + skill) plus the ship’s bonus, in six-sided dice; every 6 is a success.</span><span class="l-it">Tocca un valore per modificarlo. Per tirare, tocca il nome di una postazione (il pulsante con il dado): tira i suoi dadi (caratteristica + abilità del membro dell’equipaggio) più il bonus della nave, in dadi a sei facce; ogni 6 è un successo.</span></p>
+  <p class="cr-how cr-how-read"><span class="l-en">To roll, tap a post’s name (the button with the die): it rolls the post’s dice (the crew member’s attribute + skill) plus the ship’s bonus, in six-sided dice; every 6 is a success.</span><span class="l-it">Per tirare, tocca il nome di una postazione (il pulsante con il dado): tira i suoi dadi (caratteristica + abilità del membro dell’equipaggio) più il bonus della nave, in dadi a sei facce; ogni 6 è un successo.</span></p>
+  <section class="cr-sec" aria-labelledby="cr-hull-h">
+    <h3 id="cr-hull-h"><span class="l-en">Hull and energy</span><span class="l-it">Scafo ed energia</span></h3>
+    <div class="cr-tracks">
+      <div class="cr-track cr-track-hull" data-ship-track="hull">
+        <div class="cr-track-head"><span class="cr-label"><span class="l-en">Hull</span><span class="l-it">Scafo</span> <span class="cr-small"><span class="l-en">· marked boxes: points left</span><span class="l-it">· caselle segnate: punti rimasti</span></span></span><span class="cr-max"><span class="cr-small"><span class="l-en">maximum</span><span class="l-it">massimo</span></span> <charsheet-field field="system.hull.max"></charsheet-field></span></div>
+        <p class="cr-empty"><span class="l-en">Type the maximum: the boxes appear. Each marked box is one point now.</span><span class="l-it">Scrivi il massimo: compaiono le caselle. Ogni casella segnata è un punto adesso.</span></p>
+        <charsheet-boxed field="system.hull.value" max="system.hull.max" maxvalue="0" showtitle="false" title="Hull"></charsheet-boxed>
+      </div>
+      <div class="cr-track cr-track-energy" data-ship-track="energy">
+        <div class="cr-track-head"><span class="cr-label"><span class="l-en">Energy points</span><span class="l-it">Punti energia</span> <span class="cr-small"><span class="l-en">· marked boxes: points left</span><span class="l-it">· caselle segnate: punti rimasti</span></span></span><span class="cr-max"><span class="cr-small"><span class="l-en">maximum</span><span class="l-it">massimo</span></span> <charsheet-field field="system.energy.max"></charsheet-field></span></div>
+        <p class="cr-empty"><span class="l-en">Type the maximum: the boxes appear. Each marked box is one point now.</span><span class="l-it">Scrivi il massimo: compaiono le caselle. Ogni casella segnata è un punto adesso.</span></p>
+        <charsheet-boxed field="system.energy.value" max="system.energy.max" maxvalue="0" showtitle="false" title="Energy points"></charsheet-boxed>
+      </div>
+    </div>
+  </section>
+  <section class="cr-sec" aria-labelledby="cr-pos-h">
+    <h3 id="cr-pos-h"><span class="l-en">Crew positions</span><span class="l-it">Postazioni dell’equipaggio</span> <small class="cr-hint"><span class="l-en">give each post to a character in the crew roster, below the sheet</span><span class="l-it">assegnate le postazioni nell’elenco dell’equipaggio, sotto la scheda</span></small></h3>
+    <p class="cr-legend"><b><span class="l-en">Dice</span><span class="l-it">Dadi</span></b> <span class="l-en">the crew member’s attribute + skill for this post</span><span class="l-it">caratteristica + abilità del membro dell’equipaggio per questa postazione</span> · <b><span class="l-en">Bonus</span><span class="l-it">Bonus</span></b> <span class="l-en">what the ship adds or takes away (+2, -1)</span><span class="l-it">quello che la nave aggiunge o toglie (+2, -1)</span> · <b><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></b> <span class="l-en">the energy points this post has this turn</span><span class="l-it">i punti energia di questa postazione in questo turno</span></p>
+    <div class="cr-grid">
+      <div class="cr-card cr-pos" data-ship-position="captain">
+        <charsheet-rollable pool="system.positions.captain.dice + system.positions.captain.mod" dice="d6" field="system.positions.captain.dice"><button type="button" class="cr-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Captain</span><span class="l-it">Capitano</span></button></charsheet-rollable>
+        <div class="cr-pos-nums">
+          <div><span class="cr-mini"><span class="l-en">Dice</span><span class="l-it">Dadi</span></span><span class="cr-big"><charsheet-field field="system.positions.captain.dice"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span class="cr-big"><charsheet-field field="system.positions.captain.mod"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></span><span class="cr-big"><charsheet-field field="system.positions.captain.ep"></charsheet-field></span></div>
+        </div>
+        <div class="cr-pos-notes"><span class="cr-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><span class="cr-text"><charsheet-field field="system.positions.captain.notes"></charsheet-field></span></div>
+      </div>
+      <div class="cr-card cr-pos" data-ship-position="engineer">
+        <charsheet-rollable pool="system.positions.engineer.dice + system.positions.engineer.mod" dice="d6" field="system.positions.engineer.dice"><button type="button" class="cr-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Engineer</span><span class="l-it">Ingegnere</span></button></charsheet-rollable>
+        <div class="cr-pos-nums">
+          <div><span class="cr-mini"><span class="l-en">Dice</span><span class="l-it">Dadi</span></span><span class="cr-big"><charsheet-field field="system.positions.engineer.dice"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span class="cr-big"><charsheet-field field="system.positions.engineer.mod"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></span><span class="cr-big"><charsheet-field field="system.positions.engineer.ep"></charsheet-field></span></div>
+        </div>
+        <div class="cr-pos-notes"><span class="cr-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><span class="cr-text"><charsheet-field field="system.positions.engineer.notes"></charsheet-field></span></div>
+      </div>
+      <div class="cr-card cr-pos" data-ship-position="pilot">
+        <charsheet-rollable pool="system.positions.pilot.dice + system.positions.pilot.mod" dice="d6" field="system.positions.pilot.dice"><button type="button" class="cr-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Pilot</span><span class="l-it">Pilota</span></button></charsheet-rollable>
+        <div class="cr-pos-nums">
+          <div><span class="cr-mini"><span class="l-en">Dice</span><span class="l-it">Dadi</span></span><span class="cr-big"><charsheet-field field="system.positions.pilot.dice"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span class="cr-big"><charsheet-field field="system.positions.pilot.mod"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></span><span class="cr-big"><charsheet-field field="system.positions.pilot.ep"></charsheet-field></span></div>
+        </div>
+        <div class="cr-pos-notes"><span class="cr-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><span class="cr-text"><charsheet-field field="system.positions.pilot.notes"></charsheet-field></span></div>
+      </div>
+      <div class="cr-card cr-pos" data-ship-position="sensors">
+        <charsheet-rollable pool="system.positions.sensors.dice + system.positions.sensors.mod" dice="d6" field="system.positions.sensors.dice"><button type="button" class="cr-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Sensor Operator</span><span class="l-it">Operatore ai sensori</span></button></charsheet-rollable>
+        <div class="cr-pos-nums">
+          <div><span class="cr-mini"><span class="l-en">Dice</span><span class="l-it">Dadi</span></span><span class="cr-big"><charsheet-field field="system.positions.sensors.dice"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span class="cr-big"><charsheet-field field="system.positions.sensors.mod"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></span><span class="cr-big"><charsheet-field field="system.positions.sensors.ep"></charsheet-field></span></div>
+        </div>
+        <div class="cr-pos-notes"><span class="cr-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><span class="cr-text"><charsheet-field field="system.positions.sensors.notes"></charsheet-field></span></div>
+      </div>
+      <div class="cr-card cr-pos" data-ship-position="gunner">
+        <charsheet-rollable pool="system.positions.gunner.dice + system.positions.gunner.mod" dice="d6" field="system.positions.gunner.dice"><button type="button" class="cr-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Gunner</span><span class="l-it">Artigliere</span></button></charsheet-rollable>
+        <div class="cr-pos-nums">
+          <div><span class="cr-mini"><span class="l-en">Dice</span><span class="l-it">Dadi</span></span><span class="cr-big"><charsheet-field field="system.positions.gunner.dice"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span class="cr-big"><charsheet-field field="system.positions.gunner.mod"></charsheet-field></span></div>
+          <div><span class="cr-mini"><span class="l-en">Energy given</span><span class="l-it">Energia assegnata</span></span><span class="cr-big"><charsheet-field field="system.positions.gunner.ep"></charsheet-field></span></div>
+        </div>
+        <div class="cr-pos-notes"><span class="cr-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><span class="cr-text"><charsheet-field field="system.positions.gunner.notes"></charsheet-field></span></div>
+      </div>
+    </div>
+  </section>
+  <section class="cr-sec" aria-labelledby="cr-mod-h">
+    <h3 id="cr-mod-h"><span class="l-en">Modules</span><span class="l-it">Moduli</span> <small class="cr-hint"><span class="l-en">the name, its energy cost, your own notes</span><span class="l-it">il nome, il suo costo in energia, le vostre note</span></small></h3>
+    <div class="cr-table cr-modules" role="table">
+      <div class="cr-tr cr-th" role="row"><span role="columnheader"><span class="l-en">Module</span><span class="l-it">Modulo</span></span><span role="columnheader"><span class="l-en">Energy cost</span><span class="l-it">Costo in energia</span></span><span role="columnheader"><span class="l-en">Notes</span><span class="l-it">Note</span></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m1.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m1.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m1.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m2.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m2.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m2.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m3.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m3.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m3.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m4.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m4.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m4.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m5.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m5.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m5.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m6.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m6.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m6.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m7.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m7.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m7.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Module"><charsheet-field field="system.modules.m8.name"></charsheet-field></span><span role="cell" data-l="Energy"><charsheet-field field="system.modules.m8.energy"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.modules.m8.notes"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="cr-sec" aria-labelledby="cr-wpn-h">
+    <h3 id="cr-wpn-h"><span class="l-en">Weapons</span><span class="l-it">Armi</span> <small class="cr-hint"><span class="l-en">in your own words</span><span class="l-it">con parole vostre</span></small></h3>
+    <div class="cr-table cr-weapons" role="table">
+      <div class="cr-tr cr-th" role="row"><span role="columnheader"><span class="l-en">Name</span><span class="l-it">Nome</span></span><span role="columnheader"><span class="l-en">Damage</span><span class="l-it">Danno</span></span><span role="columnheader"><span class="l-en">Crit</span><span class="l-it">Critico</span></span><span role="columnheader"><span class="l-en">Range</span><span class="l-it">Gittata</span></span><span role="columnheader"><span class="l-en">Notes</span><span class="l-it">Note</span></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.weapons.w1.name"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.weapons.w1.damage"></charsheet-field></span><span role="cell" data-l="Crit"><charsheet-field field="system.weapons.w1.crit"></charsheet-field></span><span role="cell" data-l="Range"><charsheet-field field="system.weapons.w1.range"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.weapons.w1.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.weapons.w2.name"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.weapons.w2.damage"></charsheet-field></span><span role="cell" data-l="Crit"><charsheet-field field="system.weapons.w2.crit"></charsheet-field></span><span role="cell" data-l="Range"><charsheet-field field="system.weapons.w2.range"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.weapons.w2.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.weapons.w3.name"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.weapons.w3.damage"></charsheet-field></span><span role="cell" data-l="Crit"><charsheet-field field="system.weapons.w3.crit"></charsheet-field></span><span role="cell" data-l="Range"><charsheet-field field="system.weapons.w3.range"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.weapons.w3.notes"></charsheet-field></span></div>
+      <div class="cr-tr" role="row"><span role="cell" data-l="Name"><charsheet-field field="system.weapons.w4.name"></charsheet-field></span><span role="cell" data-l="Damage"><charsheet-field field="system.weapons.w4.damage"></charsheet-field></span><span role="cell" data-l="Crit"><charsheet-field field="system.weapons.w4.crit"></charsheet-field></span><span role="cell" data-l="Range"><charsheet-field field="system.weapons.w4.range"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.weapons.w4.notes"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="cr-sec" aria-labelledby="cr-story-h">
+    <h3 id="cr-story-h"><span class="l-en">The ship’s story</span><span class="l-it">La storia della nave</span> <small class="cr-hint"><span class="l-en">in your own words</span><span class="l-it">con parole vostre</span></small></h3>
+    <div class="cr-money">
+      <div class="cr-stat"><span class="cr-label"><span class="l-en">Birr</span><span class="l-it">Birr</span></span><span class="cr-big"><charsheet-field field="system.birr"></charsheet-field></span></div>
+      <div class="cr-stat"><span class="cr-label"><span class="l-en">Debts</span><span class="l-it">Debiti</span></span><span class="cr-text"><charsheet-field field="system.debts"></charsheet-field></span></div>
+    </div>
+    <dl class="cr-story">
+      <div><dt><span class="l-en">Features</span><span class="l-it">Caratteristiche</span></dt><dd><charsheet-field field="system.features"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Problems</span><span class="l-it">Problemi</span></dt><dd><charsheet-field field="system.problems"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Cargo</span><span class="l-it">Carico</span></dt><dd><charsheet-field field="system.cargo"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Notes</span><span class="l-it">Note</span></dt><dd><charsheet-field field="system.notes"></charsheet-field></dd></div>
+    </dl>
+  </section>
+</div>

@@ -46,5 +46,6 @@
       <button *ngIf="!last" mat-flat-button color="primary" type="button" (click)="goTo(currentIndex + 1)">{{ 'action.next' | t }} <mat-icon iconPositionEnd>arrow_forward</mat-icon></button>
       <button *ngIf="last" mat-flat-button color="accent" type="button" (click)="done()" [disabled]="saving || missing.length > 0"><mat-icon>check</mat-icon> {{ (saving ? 'wizard.saving' : 'wizard.done') | t }}</button>
     </footer>
+    <p class="wizard-credit" *ngIf="credit.length" lang="en" data-srd-credit><ng-container *ngFor="let c of credit"><a *ngIf="c.href; else plain" [href]="c.href" target="_blank" rel="noopener">{{ c.text }}</a><ng-template #plain>{{ c.text }}</ng-template></ng-container></p>
   </ng-container>
 </div>

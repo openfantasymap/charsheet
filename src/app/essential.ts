@@ -39,7 +39,7 @@ export const ROLL_MODES = [
   { id: '2d20<=', key: 'ess.roll.2d20' },
 ] as const;
 
-interface SystemLike { id: string; sheets: string[] }
+interface SystemLike { id: string; sheets: string[]; teams?: string[] }
 
 /** The template a game's characters use: its own when it has a sheet, else the essential one. */
 export function templateOf(game: string, systems: SystemLike[]): string {
@@ -48,8 +48,10 @@ export function templateOf(game: string, systems: SystemLike[]): string {
 }
 
 /** Whether a character shows the essential sheet: its game has no sheet and it is AOTM's own JSON
- * (a Foundry or Roll20 import of a sheetless system keeps its readable list). */
+ * (a Foundry or Roll20 import of a sheetless system keeps its readable list); never a team sheet. */
 export function usesEssential(game: string, systems: SystemLike[], sheet?: any): boolean {
+  // a team sheet (a Coriolis ship) has its kind's own template, even where characters have none
+  if (sheet && systems.find((x) => x.id === game)?.teams?.includes(sheet.type)) return false;
   if (templateOf(game, systems) !== ESSENTIAL) return false;
   if (!sheet) return true;
   if (sheet.sheet === ESSENTIAL) return true;

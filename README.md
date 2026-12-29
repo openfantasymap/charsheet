@@ -254,12 +254,13 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
   game when the party plays on the essential sheet, else `essential` (`gameFor`). Strings: `npcs/npc-strings.ts` (EN, IT).
   Specs: `src/app/sheet-summary.spec.ts`, and the bridge's and the client's part in `workshop.spec.ts`.
 
-## Team sheets (the party's starship)
+## Team sheets (the party's starship, ship, crew)
 
-A sheet that belongs to a **party**, not to one player: a starship (Star Trek Adventures 1e and 2e), later a Coriolis
-ship, a Blades crew, a settlement. AOTM keeps it as a character held for the party (`team`, aotm `core/team_views.py`);
+A sheet that belongs to a **party**, not to one player: a starship (Star Trek Adventures 1e and 2e), a Coriolis ship,
+a Forged in the Dark crew (Blades in the Dark, Nocturne), later a settlement. AOTM keeps it as a character held for the party (`team`, aotm `core/team_views.py`);
 its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A system names its kinds in rules.json
-`teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`); `gen-systems.mjs` lists them as
+`teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`; optionally `stations`, the posts the
+crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lists them as
 `teams` in systems.json and leaves them out of `sheets` (never a "New character" choice). Logic in `src/app/team/team.ts`
 (pure), strings in `team/team-strings.ts` (EN, IT, loaded with the pages that use them).
 
@@ -275,20 +276,55 @@ its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A 
 - **Rolls**: `GamerulesService.sheetType` makes a team sheet roll with its kind's rule (`teams.<kind>.roll`). The
   starship's is the 2d20 pick of a **System + Department**, one die by default (`pick.minDice`/`dice`: 1, up to 5), the
   same dialog, crits and complications as the characters' (`critOn: "focus-skill"`: "Criticals up to the Department",
-  ticked by the player when it applies).
+  ticked by the player when it applies). The Coriolis ship's (`mode: "pool"`, a 6 is a success) and the crew's
+  (`mode: "highest"`, Forged in the Dark: 6 success, 4–5 partial, two 6s critical, 0 dice roll two and keep the lowest)
+  are the sheet's roll buttons with a `pool` expression (`system.positions.pilot.dice + system.positions.pilot.mod`,
+  `system.tier`), the same rules the characters' one-click rolls use. Missing: Year Zero's push (praying to the Icons,
+  rerolling the dice that aren't 6s) and its Darkness points; no dialog of its own for a Year Zero roll yet.
 - **At the live table** (`team/team-panel.component.ts` on the master view): each team sheet's tracks (shields, power on
   1e, crew support, each system's breaches, reserve power) with − / +, saved on the sheet; **Ask … for a roll with
   Lantern** sends `roll.request` with the check slot `team.<sheet id>` (Tabula's check is a slot and a label only) to the
   players picked in the action bar; the player's card opens the 2d20 dialog with the ship's ratings
-  (`team/team-roll.ts`) and the result goes to the log as any requested roll. The tracks are not in the Tabula log.
+  (`team/team-roll.ts`), or, for a pool kind, the dice-pool dialog (`team/team-pool.dialog.ts`, logic in
+  `team-pool.ts`): pick one of the kind's `roll.choose` (a post's dice + the ship's bonus; the crew's tier, wanted
+  level or a cohort's quality), the post the player's character holds in the roster picked first, add or take dice,
+  roll and send. The result goes to the log as any requested roll. The tracks are not in the Tabula log.
 - **The STA starship sheet** (`sta1e/starship`, `sta2e/starship`): field names and numbers only, no rulebook text:
   registry, class, service entry, mission profile, refits, scale, traits, the six Systems (each a roll button, a
   rating and a breach track), the six Departments, resistance, small craft, reserve power, shields, power (1e), crew
   support, six weapons and eight talents in the party's own words (a Foundry import's items shown read-only), cargo,
   notes. EN/IT labels, tuned dark palette, no art or logo. Specs: `src/app/team/team.spec.ts`.
-- **More kinds** need a `teams.<kind>` block and a template: a Coriolis ship (hull, energy, crew positions and the
-  ship's modules; Year Zero pool rolls of the position's skill), a Blades crew (tier, hold, heat, wanted, rep, coin,
-  turf, claims, upgrades; the crew sheet is FitD's own), a Fallout settlement, a Mothership ship.
+- **The Coriolis ship** (`coriolis2e/ship`; Coriolis: The Third Horizon, AOTM's only Coriolis): class, armour,
+  signature, maneuverability, hull and energy points (boxes that follow their maximum), five crew posts (Captain,
+  Engineer, Pilot, Sensor Operator, Gunner: each a roll button, its dice, the ship's bonus and the energy it has this
+  turn, notes; the roster's post is a choice of these), eight modules (name, energy cost, notes), four weapons
+  (name, damage, crit, range, notes), birr, debts, features, problems, cargo, notes. The characters keep the essential
+  sheet (`usesEssential` never gives it to a team sheet). Tracks at the table: hull, energy, birr.
+- **The crew** (`bitd/crew`, `nocturne/crew`): crew type, reputation, lair, tier (a fortune roll), hold (strong or
+  weak), wanted level (an entanglement roll), rep, heat, coin (room for 4 until another number is typed), fifteen
+  named claims to tick, six crew abilities (name, notes), upgrades (Blades: its upgrade names to tick, and four of the
+  party's own; Nocturne: twelve named by the party), six contacts with the favourite, four cohorts (name, type,
+  quality with its roll, edges, flaws), notes; the Blades one ends with the SRD credit. Tracks at the table: tier, rep,
+  heat, wanted, coin. Scum and Villainy has none: its crew is a ship (systems, gambits, its own upgrades), not a
+  Blades crew, so it needs a sheet of its own.
+- **More kinds** need a `teams.<kind>` block and a template: a Scum and Villainy ship, a Fallout settlement, a
+  Mothership ship.
+
+## Licences and credits
+
+Each template folder that carries a game's open-licence text says so in its `LICENSE.md` (coc7, daggerheart,
+fallout, pf1e, pf2e, bitd). **Blades in the Dark** (`templates/bitd/`): `character/template.json` and
+`creation.json` carry text from its SRD and the crew sheet its upgrade names, under CC BY 3.0. The credit its
+licence page (bladesinthedark.com/licensing) asks for, shown under the character sheet, the creation wizard
+(`creation.json` `credit`, rendered by `char-creation`) and the crew sheet:
+
+> This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design,
+> developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0
+> Unported license (http://creativecommons.org/licenses/by/3.0/). Blades in the Dark™ is a trademark of One Seven
+> Design.
+
+Scum and Villainy's and Nocturne's sheets carry field names only (no SRD text), so no credit is shown there. The
+old sample sheets in `src/assets/character/` are left as they are for now.
 
 ## Player safety
 

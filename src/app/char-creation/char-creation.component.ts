@@ -22,6 +22,8 @@ import { errorText, StateComponent } from '../ui/state.component';
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule, StepComponent, TranslatePipe, StateComponent],
   templateUrl: './char-creation.component.html',
+  styles: [`.wizard-credit { max-width: 900px; margin: 18px auto 0; padding: 8px 16px 0; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--ink-3); }
+    .wizard-credit a { color: inherit; }`],
 })
 export class CharCreationComponent implements OnInit, OnDestroy {
   game = '';
@@ -74,6 +76,13 @@ export class CharCreationComponent implements OnInit, OnDestroy {
       },
       error: (e) => (this.error = e?.status === 404 ? this.i18n.t('wizard.none') : errorText(e, (k, p) => this.i18n.t(k, p))),
     });
+  }
+
+  /** The credit a licence asks for (creation.json `credit`: words, some of them links), e.g. the Blades SRD's CC BY 3.0. */
+  get credit(): { text: string; href?: string }[] {
+    const c = this.ccData?.credit;
+    return Array.isArray(c) ? c.filter((x: any) => x && typeof x.text === 'string')
+      .map((x: any) => ({ text: x.text, ...(typeof x.href === 'string' && /^https?:\/\//.test(x.href) ? { href: x.href } : {}) })) : [];
   }
 
   get current(): any {

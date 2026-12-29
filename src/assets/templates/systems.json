@@ -59,7 +59,10 @@
   "guided": [
    "character"
   ],
-  "external": ""
+  "external": "",
+  "teams": [
+   "crew"
+  ]
  },
  {
   "id": "cbrpnk",
@@ -87,7 +90,10 @@
   "tile": "/assets/templates/coriolis2e/tile.webp",
   "sheets": [],
   "guided": [],
-  "external": ""
+  "external": "",
+  "teams": [
+   "ship"
+  ]
  },
  {
   "id": "cyberpunk_red",
@@ -207,7 +213,10 @@
    "character"
   ],
   "guided": [],
-  "external": ""
+  "external": "",
+  "teams": [
+   "crew"
+  ]
  },
  {
   "id": "pf1e",

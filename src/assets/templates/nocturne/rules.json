@@ -151,6 +151,240 @@
     }
   },
   "tabula": {},
+  "teams": {
+    "crew": {
+      "label": {
+        "en": "Crew",
+        "it": "Banda"
+      },
+      "add": {
+        "en": "Add the party’s crew",
+        "it": "Aggiungi la banda del gruppo"
+      },
+      "another": {
+        "en": "Add another crew",
+        "it": "Aggiungi un’altra banda"
+      },
+      "about": {
+        "en": "The party’s crew: one sheet the whole crew shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
+        "it": "La banda del gruppo: una scheda che tutti i suoi membri condividono. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
+      },
+      "newName": {
+        "en": "A new crew",
+        "it": "Una nuova banda"
+      },
+      "icon": "groups",
+      "roster": {
+        "title": {
+          "en": "Members",
+          "it": "I membri"
+        },
+        "lede": {
+          "en": "The party’s characters in the crew, each with a role.",
+          "it": "I personaggi del gruppo nella banda, ognuno con un ruolo."
+        },
+        "station": {
+          "en": "Role",
+          "it": "Ruolo"
+        },
+        "none": {
+          "en": "no role yet",
+          "it": "ancora nessun ruolo"
+        }
+      },
+      "roll": {
+        "mode": "highest",
+        "criteria": "value",
+        "notable": [
+          "success"
+        ],
+        "success": {
+          "value": 6,
+          "mode": "count"
+        },
+        "name": {
+          "en": "Crew roll",
+          "it": "Tiro della banda"
+        },
+        "intro": {
+          "en": "Pick what you roll: as many six-sided dice as its number, the highest counts (6: success, 4–5: partial, 1–3: bad; two 6s: critical). With 0 dice: two, the lowest counts.",
+          "it": "Scegli cosa tiri: tanti dadi a sei facce quanto il suo numero, conta il più alto (6: successo, 4–5: parziale, 1–3: male; due 6: critico). Con 0 dadi: due, conta il più basso."
+        },
+        "choose": [
+          {
+            "key": "tier",
+            "label": {
+              "en": "Tier (fortune roll)",
+              "it": "Livello (tiro di fortuna)"
+            },
+            "pool": "system.tier"
+          },
+          {
+            "key": "wanted",
+            "label": {
+              "en": "Wanted level (entanglements)",
+              "it": "Livello di ricercati (complicazione)"
+            },
+            "pool": "system.wanted"
+          },
+          {
+            "key": "h1",
+            "label": {
+              "en": "Cohort 1: quality",
+              "it": "Coorte 1: qualità"
+            },
+            "nameAt": "system.cohorts.h1.name",
+            "pool": "system.cohorts.h1.quality"
+          },
+          {
+            "key": "h2",
+            "label": {
+              "en": "Cohort 2: quality",
+              "it": "Coorte 2: qualità"
+            },
+            "nameAt": "system.cohorts.h2.name",
+            "pool": "system.cohorts.h2.quality"
+          },
+          {
+            "key": "h3",
+            "label": {
+              "en": "Cohort 3: quality",
+              "it": "Coorte 3: qualità"
+            },
+            "nameAt": "system.cohorts.h3.name",
+            "pool": "system.cohorts.h3.quality"
+          },
+          {
+            "key": "h4",
+            "label": {
+              "en": "Cohort 4: quality",
+              "it": "Coorte 4: qualità"
+            },
+            "nameAt": "system.cohorts.h4.name",
+            "pool": "system.cohorts.h4.quality"
+          }
+        ]
+      },
+      "labels": {
+        "system.crewtype": {
+          "en": "Crew type",
+          "it": "Tipo di banda"
+        },
+        "system.reputation": {
+          "en": "Reputation",
+          "it": "Reputazione"
+        },
+        "system.lair": {
+          "en": "Lair",
+          "it": "Covo"
+        },
+        "system.hold": {
+          "en": "Hold",
+          "it": "Presa sul territorio"
+        },
+        "system.claims": {
+          "en": "Claims",
+          "it": "Conquiste"
+        },
+        "system.abilities": {
+          "en": "Crew abilities",
+          "it": "Capacità della banda"
+        },
+        "system.upgrades": {
+          "en": "Upgrades",
+          "it": "Migliorie"
+        },
+        "system.contacts": {
+          "en": "Contacts",
+          "it": "Contatti"
+        },
+        "system.cohorts": {
+          "en": "Cohorts",
+          "it": "Coorti"
+        },
+        "system.coinmax": {
+          "en": "Room for coin",
+          "it": "Spazio per le monete"
+        },
+        "system.notes": {
+          "en": "Notes",
+          "it": "Note"
+        },
+        "img": {
+          "en": "Picture",
+          "it": "Immagine"
+        }
+      },
+      "slots": [
+        {
+          "id": "crew.tier",
+          "label": {
+            "en": "Tier",
+            "it": "Livello"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.tier"
+          }
+        },
+        {
+          "id": "crew.rep",
+          "label": {
+            "en": "Rep",
+            "it": "Reputazione"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 12,
+          "at": {
+            "aotm": "system.rep"
+          }
+        },
+        {
+          "id": "crew.heat",
+          "label": {
+            "en": "Heat",
+            "it": "Calore"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 9,
+          "at": {
+            "aotm": "system.heat"
+          }
+        },
+        {
+          "id": "crew.wanted",
+          "label": {
+            "en": "Wanted level",
+            "it": "Livello di ricercati"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 4,
+          "at": {
+            "aotm": "system.wanted"
+          }
+        },
+        {
+          "id": "crew.coin",
+          "label": {
+            "en": "Coin",
+            "it": "Monete"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.coin"
+          },
+          "maxAt": {
+            "aotm": "system.coinmax"
+          }
+        }
+      ]
+    }
+  },
   "slots": [
     {
       "id": "currencies.coin",

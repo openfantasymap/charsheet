@@ -2,6 +2,7 @@
   "version": "1.0",
   "name": "Coriolis: The Third Horizon",
   "base": "Year Zero d6 pool",
+  "sheetDark": "tuned",
   "rules": {
     "roll": {
       "default": {
@@ -11,6 +12,250 @@
     }
   },
   "tabula": {},
+  "teams": {
+    "ship": {
+      "label": {
+        "en": "Ship",
+        "it": "Nave"
+      },
+      "add": {
+        "en": "Add the party’s ship",
+        "it": "Aggiungi la nave del gruppo"
+      },
+      "another": {
+        "en": "Add another ship",
+        "it": "Aggiungi un’altra nave"
+      },
+      "about": {
+        "en": "The party’s ship: one sheet the whole crew shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
+        "it": "La nave del gruppo: una scheda che tutto l’equipaggio condivide. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
+      },
+      "newName": {
+        "en": "A new ship",
+        "it": "Una nuova nave"
+      },
+      "icon": "rocket",
+      "stations": [
+        {
+          "key": "captain",
+          "label": {
+            "en": "Captain",
+            "it": "Capitano"
+          }
+        },
+        {
+          "key": "engineer",
+          "label": {
+            "en": "Engineer",
+            "it": "Ingegnere"
+          }
+        },
+        {
+          "key": "pilot",
+          "label": {
+            "en": "Pilot",
+            "it": "Pilota"
+          }
+        },
+        {
+          "key": "sensors",
+          "label": {
+            "en": "Sensor Operator",
+            "it": "Operatore ai sensori"
+          }
+        },
+        {
+          "key": "gunner",
+          "label": {
+            "en": "Gunner",
+            "it": "Artigliere"
+          }
+        }
+      ],
+      "roster": {
+        "lede": {
+          "en": "The party’s characters aboard, each at a post (or none).",
+          "it": "I personaggi del gruppo a bordo, ognuno a una postazione (o a nessuna)."
+        },
+        "station": {
+          "en": "Post",
+          "it": "Postazione"
+        },
+        "none": {
+          "en": "no post yet",
+          "it": "ancora nessuna postazione"
+        }
+      },
+      "roll": {
+        "mode": "pool",
+        "threshold": 6,
+        "name": {
+          "en": "Ship roll",
+          "it": "Tiro della nave"
+        },
+        "intro": {
+          "en": "Pick the post you roll for: its dice (attribute + skill) plus the ship’s bonus, in six-sided dice. Every 6 is a success.",
+          "it": "Scegli la postazione per cui tiri: i suoi dadi (caratteristica + abilità) più il bonus della nave, in dadi a sei facce. Ogni 6 è un successo."
+        },
+        "choose": [
+          {
+            "key": "captain",
+            "label": {
+              "en": "Captain",
+              "it": "Capitano"
+            },
+            "pool": "system.positions.captain.dice + system.positions.captain.mod"
+          },
+          {
+            "key": "engineer",
+            "label": {
+              "en": "Engineer",
+              "it": "Ingegnere"
+            },
+            "pool": "system.positions.engineer.dice + system.positions.engineer.mod"
+          },
+          {
+            "key": "pilot",
+            "label": {
+              "en": "Pilot",
+              "it": "Pilota"
+            },
+            "pool": "system.positions.pilot.dice + system.positions.pilot.mod"
+          },
+          {
+            "key": "sensors",
+            "label": {
+              "en": "Sensor Operator",
+              "it": "Operatore ai sensori"
+            },
+            "pool": "system.positions.sensors.dice + system.positions.sensors.mod"
+          },
+          {
+            "key": "gunner",
+            "label": {
+              "en": "Gunner",
+              "it": "Artigliere"
+            },
+            "pool": "system.positions.gunner.dice + system.positions.gunner.mod"
+          }
+        ]
+      },
+      "labels": {
+        "system.shipclass": {
+          "en": "Class",
+          "it": "Classe"
+        },
+        "system.armor": {
+          "en": "Armour",
+          "it": "Corazza"
+        },
+        "system.signature": {
+          "en": "Signature",
+          "it": "Firma del segnale"
+        },
+        "system.maneuverability": {
+          "en": "Maneuverability",
+          "it": "Manovrabilità"
+        },
+        "system.positions.captain": {
+          "en": "Post: Captain",
+          "it": "Postazione: Capitano"
+        },
+        "system.positions.engineer": {
+          "en": "Post: Engineer",
+          "it": "Postazione: Ingegnere"
+        },
+        "system.positions.pilot": {
+          "en": "Post: Pilot",
+          "it": "Postazione: Pilota"
+        },
+        "system.positions.sensors": {
+          "en": "Post: Sensor Operator",
+          "it": "Postazione: Operatore ai sensori"
+        },
+        "system.positions.gunner": {
+          "en": "Post: Gunner",
+          "it": "Postazione: Artigliere"
+        },
+        "system.modules": {
+          "en": "Modules",
+          "it": "Moduli"
+        },
+        "system.weapons": {
+          "en": "Weapons",
+          "it": "Armi"
+        },
+        "system.features": {
+          "en": "Features",
+          "it": "Caratteristiche"
+        },
+        "system.problems": {
+          "en": "Problems",
+          "it": "Problemi"
+        },
+        "system.cargo": {
+          "en": "Cargo",
+          "it": "Carico"
+        },
+        "system.debts": {
+          "en": "Debts",
+          "it": "Debiti"
+        },
+        "system.notes": {
+          "en": "Notes",
+          "it": "Note"
+        },
+        "img": {
+          "en": "Picture",
+          "it": "Immagine"
+        }
+      },
+      "slots": [
+        {
+          "id": "tracks.hull",
+          "label": {
+            "en": "Hull",
+            "it": "Scafo"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.hull.value"
+          },
+          "maxAt": {
+            "aotm": "system.hull.max"
+          }
+        },
+        {
+          "id": "tracks.energy",
+          "label": {
+            "en": "Energy points",
+            "it": "Punti energia"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.energy.value"
+          },
+          "maxAt": {
+            "aotm": "system.energy.max"
+          }
+        },
+        {
+          "id": "currencies.birr",
+          "label": {
+            "en": "Birr",
+            "it": "Birr"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.birr"
+          }
+        }
+      ]
+    }
+  },
   "slots": [],
   "slotsGenerated": "scripts/gen-slots.mjs"
 }

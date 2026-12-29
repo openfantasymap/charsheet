@@ -42,7 +42,12 @@ export interface TeamKind {
   labels?: Record<string, Words>;
   newName?: Words;
   icon?: string;
-  roll?: { mode?: string; pick?: PickRule; extra?: string; [k: string]: any };
+  /** The posts a crew member may hold (a Coriolis ship's Pilot...): the crew roster offers them. */
+  stations?: { key: string; label: Words }[];
+  /** The crew roster's own words (a gang has members with roles, not a crew aboard). */
+  roster?: { title?: Words; lede?: Words; station?: Words; none?: Words };
+  /** `pick`: a 2d20 System + Department; `choose` (modes pool and highest): what the table may roll with (team-pool.ts). */
+  roll?: { mode?: string; pick?: PickRule; extra?: string; name?: Words; choose?: { key: string; label: Words; pool: string; nameAt?: string }[]; [k: string]: any };
   slots: TeamSlot[];
 }
 

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { setLang } from '../i18n/i18n';
 import { formatMessage } from '../i18n/format';
-import { clampDice, minDiceOf, plan2d20, preselect, resolveGroups } from '../roll-2d20';
+import { clampDice, minDiceOf, plan2d20, preselect, resolveGroups, words } from '../roll-2d20';
 import { getPath } from '../field-path';
 import { blankFrom } from '../essential';
 import {
@@ -9,6 +9,9 @@ import {
   teamKinds, teamOf, tracksOf,
 } from './team';
 import { TEAM_EN, TEAM_IT } from './team-strings';
+import { clampPool, diceThrown, isPoolRoll, judgePool, poolOptions, stationKey } from './team-pool';
+import { evaluate } from '../roll-eval';
+import { usesEssential } from '../essential';
 
 const T = 'src/assets/templates/';
 const rulesOf = (s: string) => JSON.parse(readFileSync(`${T}${s}/rules.json`, 'utf8'));
@@ -171,7 +174,7 @@ describe('team sheets: words', () => {
     expect(Object.keys(TEAM_IT).filter((k) => !(k in TEAM_EN))).toEqual([]);
     for (const [l, d] of Object.entries({ en: TEAM_EN, it: TEAM_IT })) {
       for (const [k, m] of Object.entries(d)) {
-        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z' }, l);
+        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z', roll: 'R' }, l);
         expect(`${k}: ${/[{}]/.test(out) ? out : 'ok'}`).toBe(`${k}: ok`);
         if (l === 'it') expect(m).withContext(k).not.toMatch(/'/);
       }
@@ -208,5 +211,157 @@ describe('team sheets: the crew and the table', () => {
     expect(plan2d20(1, 1, {}).dice).toBe(2);
     expect(plan2d20(1, 1, { minDice: 1 }).dice).toBe(1);
     expect(minDiceOf({})).toBe(2);
+  });
+});
+
+// ------------------------------------------------------------------ the Coriolis ship and the FitD crew
+
+const kindHtml = (s: string, k: string) => readFileSync(`${T}${s}/${k}/sheet.html`, 'utf8');
+const kindCss = (s: string, k: string) => readFileSync(`${T}${s}/${k}/sheet.css`, 'utf8');
+const blankOf = (s: string, k: string) => JSON.parse(readFileSync(`${T}${s}/${k}/blank.json`, 'utf8'));
+const leavesOf = (o: any, pre = ''): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? leavesOf(v, `${pre}${k}.`) : [`${pre}${k}`]));
+const rollablesOf = (page: string) => [...page.matchAll(/<charsheet-rollable[^>]*pool="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+
+/** What every team sheet promises: its blank's fields on the page, its tracks too, EN/IT pairs, no trade dress. */
+function sheetPromises(sys: string, k: string, banned: RegExp) {
+  const kind = kindOf(rulesOf(sys), k)!;
+  const page = kindHtml(sys, k);
+  const css = kindCss(sys, k);
+  const s = blankFrom(blankOf(sys, k), 'Test', sys, k);
+  expect([s.name, s.game, s.type, '_about' in s]).toEqual(['Test', sys, k, false]);
+  for (const f of leavesOf(s.system, 'system.')) expect(page).withContext(`${sys}/${k} ${f}`).toContain(`field="${f}"`);
+  for (const sl of kind.slots) expect(page).withContext(`${sys}/${k} ${sl.id}`).toContain(`field="${sl.at['aotm']}"`);
+  expect((page.match(/class="l-en"/g) || []).length).toBe((page.match(/class="l-it"/g) || []).length);
+  expect(page).not.toMatch(/<img|<svg|url\(/i);
+  expect(page).not.toMatch(banned);
+  expect(page + css).not.toMatch(/class="[^"]*\b(ad|ads|banner|sponsor)\b|[.-]ad[-\s{.]|\bads?-|banner|sponsor/);
+  expect(css).not.toMatch(/url\(/);
+  expect(css).toMatch(/@media screen \{\s*\n\s*:scope\.sheet-dark/);
+  expect(rulesOf(sys).sheetDark).toBe('tuned');
+  // every pool the sheet rolls is a sum of the blank's own fields
+  for (const pool of rollablesOf(page)) for (const term of pool.split(/\s+[+-]\s+/)) expect(leavesOf(s.system, 'system.')).withContext(pool).toContain(term);
+  return { kind, page, sheet: s };
+}
+
+describe('team sheets: the Coriolis ship', () => {
+  const rules = rulesOf('coriolis2e');
+  const kind = kindOf(rules, 'ship')!;
+
+  it('is the only Coriolis, names its ship kind, and its characters keep the essential sheet', () => {
+    expect(systems.filter((s: any) => /coriolis/i.test(s.id + s.name)).map((s: any) => s.id)).toEqual(['coriolis2e']);
+    const sys = systems.find((s: any) => s.id === 'coriolis2e');
+    expect(sys.sheets).toEqual([]);
+    expect(sys.teams).toEqual(['ship']);
+    expect(kindLabel(kind, 'ship', 'it')).toBe('Nave');
+    // the ship has its own template; a character of the same game the essential sheet
+    expect(usesEssential('coriolis2e', systems, { type: 'ship', system: {} })).toBeFalse();
+    expect(usesEssential('coriolis2e', systems, { type: 'character', system: {} })).toBeTrue();
+    expect(usesEssential('sta2e', systems, { type: 'starship' })).toBeFalse();
+  });
+
+  it('keeps its promises: fields, tracks, both languages, no rulebook text or trade dress', () => {
+    const { page } = sheetPromises('coriolis2e', 'ship', /Free League|Fria Ligan|Third Horizon|\bIcons\b|Kuan|Zenith|Firstcome|Coriolis/);
+    expect(rollablesOf(page).length).toBe(5);
+  });
+
+  it('rolls a post’s dice plus the ship’s bonus, counting sixes', () => {
+    const r = kind.roll!;
+    expect(r.mode).toBe('pool');
+    expect(r['threshold']).toBe(6);
+    expect(isPoolRoll(r)).toBeTrue();
+    expect(r.choose!.map((c) => c.key)).toEqual(kind.stations!.map((s) => s.key));
+    const sheet = { system: { positions: { pilot: { dice: '4', mod: '+2' }, gunner: { dice: '3', mod: '-1' }, captain: { dice: '', mod: '' } } } };
+    const opts = poolOptions(r, sheet, 'it');
+    expect(opts.find((o) => o.key === 'pilot')).toEqual({ key: 'pilot', label: 'Pilota', dice: 6, parts: '4 + 2' });
+    expect(opts.find((o) => o.key === 'gunner')!.parts).toBe('3 − 1');
+    expect(opts.find((o) => o.key === 'gunner')!.dice).toBe(2);
+    expect(opts.find((o) => o.key === 'captain')!.dice).toBe(0);
+    const j = judgePool(r as any, [6, 2, 6, 5], 4);
+    expect([j.value, j.read, j.outcome, j.dice]).toEqual([2, 'successes', 'success', '4d6']);
+    expect(judgePool(r as any, [1, 2], 2).outcome).toBe('failure');
+    // the sheet's own roll buttons judge the same way
+    expect(evaluate(r as any, { rolls: [{ value: 6 }, { value: 6 }, { value: 3 }] }, 3).successes).toBe(2);
+    expect(diceThrown(r as any, 0)).toBe(1);
+    expect(clampPool(40)).toBe(12);
+  });
+
+  it('finds a crew member’s post in either language, keeps other words as they are', () => {
+    expect(stationKey(kind, 'Pilot')).toBe('pilot');
+    expect(stationKey(kind, ' operatore ai sensori ')).toBe('sensors');
+    expect(stationKey(kind, 'Cook')).toBe('');
+    expect(stationKey(kind, '')).toBe('');
+    expect(stationKey(undefined, 'Pilot')).toBe('');
+  });
+
+  it('names its changes and tracks', () => {
+    expect(pathLabel('system.modules.m3.energy', kind, 'en')).toBe('Modules');
+    expect(pathLabel('system.positions.pilot.dice', kind, 'it')).toBe('Postazione: Pilota');
+    expect(pathLabel('system.hull.value', kind, 'en')).toBe('Hull');
+    const s = blankFrom(blankOf('coriolis2e', 'ship'), 'Kite', 'coriolis2e', 'ship');
+    s.system.hull.max = '6';
+    s.system.hull.value = 4;
+    const hull = tracksOf(kind, s, 'en').find((x) => x.id === 'tracks.hull')!;
+    expect([hull.value, hull.max]).toEqual([4, 6]);
+    expect(clampTrack(hull, 9)).toBe(6);
+  });
+});
+
+describe('team sheets: the Forged in the Dark crew', () => {
+  for (const sys of ['bitd', 'nocturne']) {
+    const rules = rulesOf(sys);
+    const kind = kindOf(rules, 'crew')!;
+
+    it(`${sys}: names its crew kind, beside its character sheet`, () => {
+      const s = systems.find((x: any) => x.id === sys);
+      expect(s.teams).toEqual(['crew']);
+      expect(s.sheets).toEqual(['character']);
+      expect(kindLabel(kind, 'crew', 'it')).toBe('Banda');
+      expect(words(kind.roster!.station, 'en')).toBe('Role');
+    });
+
+    it(`${sys}: keeps its promises: fields, tracks, both languages, no rulebook text or trade dress`, () => {
+      const { page } = sheetPromises(sys, 'crew', /Duskwall|Doskvol|Evil Hat|<img/i);
+      // tier, wanted and the four cohorts roll
+      expect(rollablesOf(page)).toEqual(['system.tier', 'system.wanted', 'system.cohorts.h1.quality', 'system.cohorts.h2.quality', 'system.cohorts.h3.quality', 'system.cohorts.h4.quality']);
+      // Blades' upgrade names on its own sheet (from its SRD, with the credit), the party's own on Nocturne's
+      expect(page.includes('system.upgrades.carriage')).toBe(sys === 'bitd');
+      expect(page.includes('One Seven Design')).toBe(sys === 'bitd');
+      expect((page.match(/system\.claims\.c\d+\.taken/g) || []).length).toBe(15);
+    });
+
+    it(`${sys}: rolls the highest die, two dice keeping the lowest at 0`, () => {
+      const r = kind.roll! as any;
+      expect(r.mode).toBe('highest');
+      expect(isPoolRoll(r)).toBeTrue();
+      expect(judgePool(r, [2, 6, 4], 3)).toEqual({ dice: '3d6', results: [2, 6, 4], value: 6, total: 6, read: 'fitd', critical: false, outcome: 'success' });
+      expect(judgePool(r, [5, 6, 6], 3).outcome).toBe('critical');
+      expect(judgePool(r, [5, 1], 0)).toEqual(jasmine.objectContaining({ value: 1, outcome: 'failure' }));
+      expect(judgePool(r, [4], 1).outcome).toBe('partial');
+      expect(diceThrown(r, 0)).toBe(2);
+      expect(diceThrown(r, 3)).toBe(3);
+      const opts = poolOptions(r, { system: { tier: 2, wanted: 0, cohorts: { h1: { name: 'The Wharf Rats', quality: '3' } } } }, 'en');
+      // a cohort with no name yet is left out
+      expect(opts).toEqual([
+        { key: 'tier', label: 'Tier (fortune roll)', dice: 2 },
+        { key: 'wanted', label: 'Wanted level (entanglements)', dice: 0 },
+        { key: 'h1', label: 'The Wharf Rats · Cohort 1: quality', dice: 3 },
+      ]);
+      // the same rule as the system's characters
+      expect({ ...r, name: undefined, intro: undefined, choose: undefined }).toEqual({ ...rules.rules.roll.default, name: undefined, intro: undefined, choose: undefined });
+    });
+  }
+
+  it('bitd: credits the SRD as its licence asks, on the sheets and in the wizard', () => {
+    const credit = 'This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).';
+    const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    for (const k of ['character', 'crew']) expect(plain(kindHtml('bitd', k))).withContext(k).toContain(credit);
+    const cc = JSON.parse(readFileSync(`${T}bitd/character/creation.json`, 'utf8'));
+    expect(cc.credit.map((c: any) => c.text).join('')).toContain(credit);
+    expect(cc.credit.filter((c: any) => c.href).map((c: any) => c.href)).toEqual(['http://www.bladesinthedark.com/', 'http://creativecommons.org/licenses/by/3.0/']);
+    expect(readFileSync(`${T}bitd/LICENSE.md`, 'utf8').replace(/\s*\n>?\s*/g, ' ')).toContain(credit);
+  });
+
+  it('snv has no crew sheet (its crew is a ship)', () => {
+    expect(systems.find((x: any) => x.id === 'snv').teams).toBeUndefined();
   });
 });

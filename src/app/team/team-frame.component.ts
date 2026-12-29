@@ -8,7 +8,9 @@ import { CharacterService } from '../character.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText } from '../ui/state.component';
+import { words } from '../roll-2d20';
 import { ago, CrewMember, kindLabel, kindOf, PatchQueue, pathsText, rosterOf, TeamKind, TeamRow } from './team';
+import { stationKey } from './team-pool';
 import { TeamApiService } from './team-api.service';
 import './team-strings';
 
@@ -150,8 +152,8 @@ export class TeamFrameComponent implements OnInit, OnDestroy {
   imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe],
   template: `
   <section class="section team-crew" aria-labelledby="team-crew-h" data-team-crew>
-    <h2 id="team-crew-h">{{ 'team.crew' | t }}</h2>
-    <p class="hint">{{ 'team.crewLede' | t }}</p>
+    <h2 id="team-crew-h">{{ own('title') || ('team.crew' | t) }}</h2>
+    <p class="hint">{{ own('lede') || ('team.crewLede' | t) }}</p>
     <p class="muted" *ngIf="!crew.length">{{ 'team.crewNone' | t }}</p>
     <ul class="rows" *ngIf="crew.length">
       <li class="row" *ngFor="let c of crew; trackBy: track" [attr.data-team-crew-member]="c.cid">
@@ -163,10 +165,16 @@ export class TeamFrameComponent implements OnInit, OnDestroy {
           </span>
         </span>
         <label class="team-station">
-          <span>{{ 'team.station' | t }}</span>
-          <input *ngIf="editable; else ro" type="text" maxlength="80" [value]="c.station" (change)="setStation(c, $any($event.target).value)"
-            [attr.aria-label]="'team.stationOf' | t: { name: c.name }" data-team-station>
-          <ng-template #ro><b data-team-station-ro>{{ c.station || ('team.noStation' | t) }}</b></ng-template>
+          <span>{{ own('station') || ('team.station' | t) }}</span>
+          <ng-container *ngIf="editable; else ro">
+            <select *ngIf="posts.length; else free" (change)="setStation(c, $any($event.target).value)" [attr.aria-label]="(own('station') || ('team.station' | t)) + ' · ' + c.name" data-team-station>
+              <option value="" [selected]="!c.station">{{ own('none') || ('team.noStation' | t) }}</option>
+              <option *ngFor="let p of postsFor(c)" [value]="p.label" [selected]="p.on">{{ p.label }}</option>
+            </select>
+            <ng-template #free><input type="text" maxlength="80" [value]="c.station" (change)="setStation(c, $any($event.target).value)"
+              [attr.aria-label]="'team.stationOf' | t: { name: c.name }" data-team-station></ng-template>
+          </ng-container>
+          <ng-template #ro><b data-team-station-ro>{{ c.station || own('none') || ('team.noStation' | t) }}</b></ng-template>
         </label>
       </li>
     </ul>
@@ -183,7 +191,7 @@ export class TeamFrameComponent implements OnInit, OnDestroy {
     :host { display: block; max-width: 1000px; margin: 16px auto 32px; padding: 0 16px; box-sizing: border-box; }
     .team-crew .row { align-items: center; }
     .team-station { display: flex; flex-direction: column; gap: 2px; flex: 0 1 240px; min-width: 0; font-size: 13px; color: var(--ink-3); }
-    .team-station input { min-height: 40px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper-raised); color: var(--ink); font: inherit; font-size: 15px; }
+    .team-station input, .team-station select { min-height: 40px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper-raised); color: var(--ink); font: inherit; font-size: 15px; }
     .team-station b { color: var(--ink); font-size: 15px; }
     .team-changes { margin-top: 14px; }
     .team-changes summary { display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; font-weight: 600; }
@@ -204,6 +212,18 @@ export class TeamCrewComponent implements OnInit {
   constructor(private char: CharacterService, private api: TeamApiService, private i18n: I18nService) {}
 
   ngOnInit() { this.build(); }
+
+  private get kind(): TeamKind | undefined { return kindOf(this.rules, this.row?.type); }
+  /** The kind's own words for the roster (a gang's "Members", "Role"), else the general ones. */
+  own(k: 'title' | 'lede' | 'station' | 'none'): string { return words(this.kind?.roster?.[k], this.i18n.lang()); }
+  /** The posts the kind names (a ship's Pilot...), in the page's language. */
+  get posts(): string[] { return (this.kind?.stations || []).map((s) => words(s.label, this.i18n.lang()) || s.key); }
+  /** A crew member's choices: the posts, the one they hold picked (in any language), and words of their own kept. */
+  postsFor(c: CrewMember): { label: string; on: boolean }[] {
+    const held = stationKey(this.kind, c.station);
+    const list = (this.kind?.stations || []).map((s) => ({ label: words(s.label, this.i18n.lang()) || s.key, on: s.key === held }));
+    return c.station && !held ? [...list, { label: c.station, on: true }] : list;
+  }
 
   /** The sheet changed under it (someone else's version): read it again. */
   build() {

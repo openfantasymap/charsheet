@@ -809,6 +809,10 @@ table{width:100%}
 /* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
    Doskvol at night: the same grimy paper under soot, bone-white ink, the black bands kept black
    with a hairline so they still read as bands, red for what hurts. */
+/* The Blades SRD credit (CC BY 3.0), under the sheet. */
+.srd-credit { margin: 24px 12px 8px; padding-top: 8px; border-top: 1px solid currentColor; font: 12px/1.45 system-ui, sans-serif; opacity: .85; }
+.srd-credit a { color: inherit; text-decoration: underline; }
+
 @media screen {
   :scope.sheet-dark {
     --bd-paper: linear-gradient(rgba(22, 21, 20, .88), rgba(22, 21, 20, .88)), url('/assets/general/BW_Parchment.jpg');

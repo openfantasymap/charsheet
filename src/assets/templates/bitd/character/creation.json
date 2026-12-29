@@ -1,5 +1,24 @@
 {
   "reference": "https://bladesinthedark.com/character-creation",
+  "credit": [
+    {
+      "text": "This work is based on "
+    },
+    {
+      "text": "Blades in the Dark",
+      "href": "http://www.bladesinthedark.com/"
+    },
+    {
+      "text": " (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the "
+    },
+    {
+      "text": "Creative Commons Attribution 3.0 Unported license",
+      "href": "http://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "text": " (http://creativecommons.org/licenses/by/3.0/). Blades in the Dark™ is a trademark of One Seven Design."
+    }
+  ],
   "steps": {
     "class": {
       "title": "Playbook",

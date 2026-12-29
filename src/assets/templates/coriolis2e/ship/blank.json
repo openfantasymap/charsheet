@@ -1,0 +1,128 @@
+{
+ "_about": "The party's ship as it starts (core/team_views.py makes it from the party page): field names and numbers only, empty for the party to fill in.",
+ "type": "ship",
+ "system": {
+  "shipclass": "",
+  "armor": "",
+  "signature": "",
+  "maneuverability": "",
+  "hull": {
+   "value": 0,
+   "max": ""
+  },
+  "energy": {
+   "value": 0,
+   "max": ""
+  },
+  "positions": {
+   "captain": {
+    "dice": "",
+    "mod": "",
+    "ep": "",
+    "notes": ""
+   },
+   "engineer": {
+    "dice": "",
+    "mod": "",
+    "ep": "",
+    "notes": ""
+   },
+   "pilot": {
+    "dice": "",
+    "mod": "",
+    "ep": "",
+    "notes": ""
+   },
+   "sensors": {
+    "dice": "",
+    "mod": "",
+    "ep": "",
+    "notes": ""
+   },
+   "gunner": {
+    "dice": "",
+    "mod": "",
+    "ep": "",
+    "notes": ""
+   }
+  },
+  "modules": {
+   "m1": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m2": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m3": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m4": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m5": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m6": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m7": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   },
+   "m8": {
+    "name": "",
+    "energy": "",
+    "notes": ""
+   }
+  },
+  "weapons": {
+   "w1": {
+    "name": "",
+    "damage": "",
+    "crit": "",
+    "range": "",
+    "notes": ""
+   },
+   "w2": {
+    "name": "",
+    "damage": "",
+    "crit": "",
+    "range": "",
+    "notes": ""
+   },
+   "w3": {
+    "name": "",
+    "damage": "",
+    "crit": "",
+    "range": "",
+    "notes": ""
+   },
+   "w4": {
+    "name": "",
+    "damage": "",
+    "crit": "",
+    "range": "",
+    "notes": ""
+   }
+  },
+  "features": "",
+  "problems": "",
+  "cargo": "",
+  "birr": "",
+  "debts": "",
+  "notes": ""
+ }
+}

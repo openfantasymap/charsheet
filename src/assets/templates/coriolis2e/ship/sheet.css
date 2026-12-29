@@ -1,0 +1,138 @@
+/* Coriolis, the party's ship: an AOTM layout of its own (no art, no logo, no trade dress): warm
+   sand paper, a deep-teal accent, ochre for energy, rust for the hull. The game's field names and
+   numbers only, empty for the party to fill in; modules, weapons, features and problems in the
+   party's own words. 360 px and up. Labels come in English and Italian (span pairs): the page's
+   language picks one. */
+.cr-sheet {
+  --cr-ink: #25211b; --cr-ink-2: #625a4e; --cr-accent: #12606a; --cr-band: #e2eeec; --cr-line: #d8d0c2;
+  --cr-paper: #f8f5ef; --cr-box: #ffffff; --cr-energy: #9a5a12; --cr-hull: #9b3a2a;
+  --cr-shadow: rgba(40, 30, 20, .14);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--cr-ink); background: var(--cr-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.cr-sheet .l-it:not(:lang(it)) { display: none; }
+.cr-sheet .l-en:lang(it) { display: none; }
+
+.cr-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 4px solid var(--cr-accent); border-radius: 0 6px 6px 0; background: var(--cr-band); color: var(--cr-accent);
+  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
+.cr-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--cr-ink-2); letter-spacing: 0; }
+.cr-label, .cr-mini { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--cr-ink-2); }
+.cr-mini { font-size: 10px; }
+.cr-small { font: 400 12px/1.3 system-ui, sans-serif; color: var(--cr-ink-2); }
+.cr-big { display: block; font: 800 24px/1.2 system-ui, sans-serif; color: var(--cr-ink); }
+.cr-text { display: block; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+
+/* Head: picture, name, class and the three numbers. */
+.cr-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 2px solid var(--cr-accent); }
+.cr-portrait { margin: 0; padding: 6px; background: var(--cr-box); border: 1px solid var(--cr-line); border-radius: 8px; box-shadow: 0 3px 8px var(--cr-shadow); }
+.cr-portrait charsheet-image, .cr-portrait img { display: block; width: 100%; }
+.cr-portrait img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.cr-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--cr-accent); }
+.cr-name { margin: 2px 0 10px; font: 800 26px/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
+.cr-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.cr-who-item { min-width: 0; border-bottom: 1px solid var(--cr-line); padding-bottom: 4px; }
+.cr-who-item.cr-wide { grid-column: 1 / -1; }
+.cr-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--cr-ink-2); }
+.cr-who dd { margin: 2px 0 0; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+.cr-who .cr-num dd { font: 800 20px/1.2 system-ui, sans-serif; color: var(--cr-accent); }
+/* read only (no field to type in): no "type it" hint, no Clear buttons */
+.cr-sheet:has(.cs-edit) .cr-how-read, .cr-sheet:not(:has(.cs-edit)) .cr-how-edit, .cr-sheet:not(:has(.cs-edit)) .clear { display: none; }
+.cr-sheet:not(:has(.cs-edit)) .indicator { cursor: default; }
+.cr-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--cr-line); border-radius: 6px; font-size: 13px; color: var(--cr-ink-2); }
+.cr-legend { margin: -2px 0 10px; font-size: 13px; color: var(--cr-ink-2); }
+.cr-legend b { color: var(--cr-ink); }
+
+/* Hull and energy: boxes that follow their maximum. */
+.cr-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.cr-track { --cr-c: var(--cr-hull); min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--cr-line); border-top: 3px solid var(--cr-c); border-radius: 8px; background: var(--cr-box); }
+.cr-track-energy { --cr-c: var(--cr-energy); }
+.cr-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+.cr-track-head .cr-label { color: var(--cr-c); font-size: 12px; }
+.cr-max { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; }
+.cr-max .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--cr-c); border-radius: 4px; text-align: center; font-weight: 800; color: var(--cr-c); }
+.cr-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+.cr-track .indicators { display: flex; flex-wrap: wrap; gap: 5px; }
+.cr-track .indicator { position: relative; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--cr-c); border-radius: 4px; background: var(--cr-box); cursor: pointer; }
+.cr-track .indicator.full { background: var(--cr-c); box-shadow: inset 0 0 0 3px var(--cr-box); }
+.cr-track .clear { padding: 2px 8px; border: 1px solid var(--cr-line); border-radius: 6px; background: transparent; color: var(--cr-ink-2); font: 600 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+.cr-track .clear:hover { border-color: var(--cr-c); color: var(--cr-c); }
+.cr-empty { margin: 2px 0 6px; font-size: 13px; color: var(--cr-ink-2); font-style: italic; }
+.cr-track:has(.indicator) .cr-empty { display: none; }
+.cr-track:not(:has(.indicator)) .clear { display: none; }
+
+/* Crew positions: a card each; the name is the roll button. */
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+.cr-card { min-width: 0; padding: 6px 8px 10px; border: 1px solid var(--cr-line); border-top: 3px solid var(--cr-accent); border-radius: 8px; background: var(--cr-box); }
+.cr-roll { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; padding: 4px; border: 1px solid var(--cr-accent); border-radius: 18px; background: var(--cr-band);
+  color: var(--cr-accent); font: 800 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; hyphens: auto; overflow-wrap: anywhere; }
+.cr-roll .material-icons { font-size: 16px; flex: none; }
+.cr-roll:hover { background: var(--cr-accent); color: var(--cr-box); }
+.cr-roll:focus-visible { outline: 2px solid var(--cr-accent); outline-offset: 2px; }
+.cr-pos-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px; text-align: center; }
+.cr-pos-nums .cs-edit { text-align: center; }
+.cr-pos-notes { margin-top: 6px; padding-top: 4px; border-top: 1px dashed var(--cr-line); font-size: 14px; }
+
+/* Modules and weapons: a row each. */
+.cr-sheet .cs-edit { min-width: 4ch; min-height: 1.4em; }
+.cr-who dd charsheet-field, .cr-tr charsheet-field, .cr-story charsheet-field, .cr-text charsheet-field { display: block; }
+.cr-who dd .cs-edit, .cr-tr .cs-edit, .cr-story .cs-edit, .cr-text .cs-edit { display: block; width: 100%; box-sizing: border-box; }
+.cr-table { display: grid; gap: 0; }
+.cr-tr { display: grid; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--cr-line); min-height: 1.4em; }
+.cr-modules .cr-tr { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 3fr); }
+.cr-weapons .cr-tr { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
+.cr-th { padding-top: 0; border-bottom: 1px solid var(--cr-line); font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--cr-ink-2); }
+.cr-tr span { min-width: 0; overflow-wrap: anywhere; }
+.cr-money { display: grid; grid-template-columns: 1fr 3fr; gap: 8px; margin-bottom: 10px; }
+.cr-stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--cr-line); border-radius: 8px; background: var(--cr-box); }
+.cr-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.cr-story dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--cr-ink-2); }
+.cr-story dd { margin: 2px 0 0; min-height: 2.8em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cr-story .cs-edit { min-height: 2.8em; }
+
+@media (max-width: 760px) {
+  .cr-who { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cr-story { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .cr-sheet { padding: 10px 10px 32px; font-size: 14px; }
+  .cr-head { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .cr-name { font-size: 22px; }
+  .cr-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-grid { grid-template-columns: 1fr 1fr; }
+  .cr-money { grid-template-columns: 1fr 2fr; }
+  /* modules and weapons: each row a small card, its labels beside the values */
+  .cr-th { display: none; }
+  .cr-modules .cr-tr, .cr-weapons .cr-tr { grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 0; }
+  .cr-tr span:first-child, .cr-tr span:last-child { grid-column: 1 / -1; }
+  .cr-modules .cr-tr span:first-child { grid-column: auto; }
+  .cr-tr span::before { content: attr(data-l); display: block; font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--cr-ink-2); }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Module"]::before { content: "Modulo"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Energy"]::before { content: "Energia"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Notes"]::before { content: "Note"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Name"]::before { content: "Nome"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Damage"]::before { content: "Danno"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Crit"]::before { content: "Critico"; }
+  .cr-sheet:lang(it) .cr-tr span[data-l="Range"]::before { content: "Gittata"; }
+}
+/* Touch screens: every box answers a 40px finger. */
+@media (pointer: coarse) {
+  .cr-track .indicators { gap: 10px; }
+  .cr-track .indicator::after { content: ""; position: absolute; inset: -8px; }
+  .cr-roll { min-height: 44px; }
+  .cr-track .clear { min-height: 40px; min-width: 40px; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The ship at night: a warm near-black, the teal and the tracks lifted so they read on dark. The
+   light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .cr-sheet {
+    --cr-ink: #ece6dc; --cr-ink-2: #b4ab9d; --cr-accent: #7fcbd2; --cr-band: #19302f; --cr-line: #3e4642;
+    --cr-paper: #141412; --cr-box: #1c1d1a; --cr-energy: #e9ad5c; --cr-hull: #ec8f7b;
+    --cr-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(236, 230, 220, .4); --cs-edit-focus-bg: rgba(127, 203, 210, .18); --cs-edit-focus-line: #7fcbd2;
+  }
+}

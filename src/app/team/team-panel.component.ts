@@ -31,8 +31,9 @@ interface PanelRow {
  * On the master's live view: the party's team sheets (its starship) with their tracks (shields,
  * power, crew support, each system's breaches, reserve power), − / + and a number, saved on the
  * sheet at once (the API's PATCH; the players' open sheets pick them up); "Ask for a roll with …"
- * asks the table (the players picked in the action bar, or everyone) for the ship's roll, which
- * each player rolls with the ship's System + Department in the 2d20 dialog.
+ * asks the table (the players picked in the action bar, or everyone) for the sheet's roll, which
+ * each player rolls with the sheet's numbers: a starship's System + Department in the 2d20 dialog,
+ * a Coriolis ship's post or a crew's tier in the pool dialog (team-pool.dialog.ts).
  */
 @Component({
   selector: 'app-team-panel',
@@ -131,7 +132,8 @@ export class TeamPanelComponent implements OnChanges, OnDestroy {
   /** "USS Lantern: System + Department": what the table is asked to roll. */
   rollLabel(r: PanelRow): string {
     const g = r.kind?.roll?.pick?.groups || [];
-    if (g.length < 2) return r.row.name;
+    const one = words(r.kind?.roll?.name, this.i18n.lang());
+    if (g.length < 2) return one ? this.i18n.t('team.rollLabelOne', { name: r.row.name, roll: one }) : r.row.name;
     return this.i18n.t('team.rollLabel', { name: r.row.name, a: words(g[0].label, this.i18n.lang()), b: words(g[1].label, this.i18n.lang()) });
   }
 

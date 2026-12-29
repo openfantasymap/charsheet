@@ -340,7 +340,7 @@ export class LivePlayerComponent implements OnDestroy {
     if (team) {
       const title = e.body.check?.label || t('master.aRoll');
       import('../team/team-roll').then(({ openTeamRoll }) => openTeamRoll(this.dialog, this.team, team, {
-        title, difficulty: e.body.difficulty, onRolled: (x) => { void this.sendRoll(e, liveOutcome(x.result)); },
+        title, difficulty: e.body.difficulty, character: this.charId, onRolled: (x) => { void this.sendRoll(e, x); },
       })).catch((x: any) => this.sb.open(t('team.cantRead', { name: title, why: x?.error?.detail || x?.message || '' }), t('action.ok'), { duration: 6000 }));
       return;
     }
