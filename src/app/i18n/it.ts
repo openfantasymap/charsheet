@@ -29,6 +29,7 @@ export const IT: Record<string, string> = {
   'title.compendiumEntry': 'Voce del compendio',
   'title.rulesets': 'Regolamenti',
   'title.library': 'Libreria',
+  'title.paperVerify': 'Verifica una copia cartacea',
   'title.editor': 'Editor della scheda',
   'title.notFound': 'Pagina non trovata',
 

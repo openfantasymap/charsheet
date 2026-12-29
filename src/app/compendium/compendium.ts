@@ -40,12 +40,16 @@ export interface EntryMember {
   current?: boolean; why?: string; page?: Page | null; section?: string[];
   text?: { heading: string[]; text: string; page?: Page | null }[]; tags?: string[]; rpgClass?: string | null; class?: string | null;
   reference?: CompendiumRef;
+  /** The caller has this source's book on paper (gm-central §7.19): declared (a stub with its page) or verified. */
+  paper?: 'declared' | 'verified' | null;
 }
 
 export interface Entry {
   id: string; name: string; kind: Kind; iri?: string; rpgClass?: string | null; extClass?: string | null; class?: string | null;
   tags?: string[]; source: EntrySource; access: 'full' | 'stub'; via?: 'open' | 'yours' | 'master' | null;
   summary?: string; missingWorks?: MissingWork[];
+  /** The caller has its book on paper (gm-central §7.19): declared (a stub with its page) or verified. */
+  paper?: 'declared' | 'verified' | null;
   /** The same entry in a book this one includes (a core book's quickstart), merged into this one. */
   alsoIn?: { title: string; workId: string; entryId: string }[];
   /** The merged view (§7.18): every source that describes it, this one (the first readable) first. */

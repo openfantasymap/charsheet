@@ -28,6 +28,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { ScribePanelComponent } from '../live/scribe-panel.component';
 import { TavernPanelComponent } from '../live/tavern-panel.component';
 import { AdventureLinkComponent } from '../workshop/adventure-link.component';
+import { PartyCollectionComponent } from '../workshop/party-collection.component';
 import { NpcRosterComponent } from '../npcs/npc-roster.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 import '../honours/strings';
@@ -71,7 +72,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, NpcRosterComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {

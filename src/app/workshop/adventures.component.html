@@ -9,6 +9,9 @@
       <button mat-flat-button color="primary" type="button" (click)="showNew = !showNew" [attr.aria-expanded]="showNew" aria-controls="wk-new">
         <mat-icon>add</mat-icon> {{ 'adv.new' | t }}
       </button>
+      <button mat-stroked-button type="button" *ngIf="collectionsOn" (click)="showNewCol = !showNewCol" [attr.aria-expanded]="showNewCol" aria-controls="col-new" data-col-new>
+        <mat-icon>collections_bookmark</mat-icon> {{ 'col.new' | t }}
+      </button>
       <a mat-stroked-button routerLink="/account/library"><mat-icon>local_library</mat-icon> {{ 'lib.short' | t }}</a>
     </div>
   </header>
@@ -153,7 +156,42 @@
       </select>
     </label>
 
+    <!-- New collection: the GM's own adventures, in the order ticked. -->
+    <section class="section card col-new" id="col-new" *ngIf="showNewCol && list" [attr.aria-label]="'col.newTitle' | t" data-col-new-form>
+      <h2>{{ 'col.newTitle' | t }}</h2>
+      <p class="hint">{{ 'col.newHelp' | t }}</p>
+      <label class="wk-field"><span>{{ 'col.nameLabel' | t }}</span><input name="colTitle" [(ngModel)]="colTitle" maxlength="200" data-col-new-title></label>
+      <fieldset class="col-kinds">
+        <legend class="wk-field"><span>{{ 'col.kindLabel' | t }}</span></legend>
+        <label *ngFor="let k of kinds" [class.on]="colKind === k"><input type="radio" name="colKind" [value]="k" [(ngModel)]="colKind">
+          <span><b>{{ ('col.kind.' + k) | t }}</b><small>{{ ('col.kindHelp.' + k) | t }}</small></span></label>
+      </fieldset>
+      <fieldset class="wk-pick" *ngIf="pickList.length; else nothingToPick">
+        <legend class="wk-field"><span>{{ 'col.pickLabel' | t }}</span></legend>
+        <label *ngFor="let a of pickList" [class.on]="pickOrder(a.id)">
+          <input type="checkbox" [checked]="!!pickOrder(a.id)" (change)="togglePick(a.id, $any($event.target).checked)" [attr.data-col-pick]="a.id">
+          <span><b>{{ a.title }}</b><small *ngIf="pickOrder(a.id)" class="hint"> · {{ pickOrder(a.id) }}</small></span>
+        </label>
+      </fieldset>
+      <ng-template #nothingToPick><p class="wk-empty">{{ 'col.pickNone' | t }}</p></ng-template>
+      <p class="notice error" *ngIf="colError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ colError }}</span></p>
+      <div class="col-actions">
+        <button mat-flat-button color="primary" type="button" (click)="createCollection()" [disabled]="!!busy" data-col-new-create>{{ (busy === 'collection' ? 'col.creating' : 'col.create') | t }}</button>
+        <button mat-button type="button" (click)="showNewCol = false">{{ 'action.cancel' | t }}</button>
+      </div>
+    </section>
+
     <ng-container *ngIf="list">
+      <!-- Collections: one card each, with its adventures (they are not listed again below). -->
+      <section class="section" *ngIf="collections.length" aria-labelledby="wk-g-col" data-collections>
+        <div class="section-head">
+          <h2 id="wk-g-col">{{ 'col.sectionTitle' | t }}</h2>
+          <p class="hint">{{ 'col.sectionHelp' | t }}</p>
+        </div>
+        <div class="col-grid">
+          <app-collection-card *ngFor="let c of collections" [c]="c" [partyId]="partyId" (changed)="load()"></app-collection-card>
+        </div>
+      </section>
 
       <section class="section" *ngFor="let g of ['own', 'entitled', 'public']" [attr.aria-labelledby]="'wk-g-' + g">
         <div class="section-head">
@@ -162,7 +200,8 @@
         </div>
         <p class="hint wk-legend" *ngIf="g === 'own' && group(g).length">{{ 'adv.actionsLegend' | t }}</p>
         <p class="wk-empty" *ngIf="!group(g).length && filter">{{ 'ar.filterNothing' | t }}</p>
-        <p class="wk-empty" *ngIf="!group(g).length && !filter">
+        <p class="hint" *ngIf="inCols(g)" data-in-collections>{{ 'col.inCards' | t: { n: inCols(g) } }}</p>
+        <p class="wk-empty" *ngIf="!group(g).length && !filter && !inCols(g)">
           {{ 'adv.groupEmpty.' + g | t }}
           <a *ngIf="g === 'entitled'" routerLink="/account/library">{{ 'lib.open' | t }}</a>
           <button *ngIf="g === 'own' && !showNew" type="button" class="wk-link" (click)="showNew = true">{{ 'adv.new' | t }}</button>

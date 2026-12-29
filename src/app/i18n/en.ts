@@ -30,6 +30,7 @@ export const EN: Record<string, string> = {
   'title.compendiumEntry': 'Compendium entry',
   'title.rulesets': 'Rulesets',
   'title.library': 'Library',
+  'title.paperVerify': 'Verify a paper copy',
   'title.editor': 'Sheet editor',
   'title.notFound': 'Page not found',
 

@@ -14,7 +14,9 @@ import { I18nService } from '../i18n/i18n.service';
 import { StateComponent } from '../ui/state.component';
 import { addReference, CompendiumList, compendiumLists, Entry, EntryDetail, EntryMember, KINDS, otherSources, provenanceKey, provenanceVals, referenceItem, splitPairs, storeLinks, storeName } from './compendium';
 import { EntryViewComponent } from './entry-view.component';
+import { SrdReferenceComponent } from './srd-reference.component';
 import './compendium-strings';
+import '../workshop/paper-strings';
 
 /**
  * A party's compendium: search its ruleset's entries as this caller may read them at this table
@@ -24,7 +26,7 @@ import './compendium-strings';
 @Component({
   selector: 'app-compendium-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent, EntryViewComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, StateComponent, EntryViewComponent, SrdReferenceComponent],
   template: `
   <div class="page cmp-page">
     <a class="back-link" [routerLink]="['/parties', partyId]"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ party?.name || ('cmp.backToParty' | t) }}</a>
@@ -36,6 +38,7 @@ import './compendium-strings';
           <span class="eyebrow">{{ 'cmp.eyebrow' | t }}</span>
           <h1>{{ ruleset ? ('cmp.pageTitle' | t: { ruleset: ruleset.title }) : ('title.compendium' | t) }}</h1>
           <p class="lede" *ngIf="ruleset">{{ 'cmp.pageHelp' | t: { ruleset: ruleset.title } }}</p>
+          <app-srd-reference *ngIf="ruleset?.srd" [srd]="ruleset.srd"></app-srd-reference>
         </div>
       </header>
       <form class="cmp-search cmp-search-big" role="search" (ngSubmit)="run()">
@@ -216,7 +219,10 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
     this.router.navigate([], { relativeTo: this.ar, queryParams: { q: this.q.trim() || null, kind: this.kind || null }, replaceUrl: true, queryParamsHandling: 'merge' });
   }
 
-  accessKey(e: Entry) { return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`; }
+  accessKey(e: Entry) {
+    if (e.access === 'stub' && e.paper === 'declared') return 'pp.badge.declared';  // on the caller's paper shelf (§7.19)
+    return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
+  }
   icon(k: string) {
     return ({ spell: 'whatshot', item: 'backpack', monster: 'pets', feat: 'military_tech', class: 'school', species: 'diversity_3',
       background: 'history_edu', condition: 'healing', rule: 'gavel', character: 'person' } as Record<string, string>)[k] || 'article';
