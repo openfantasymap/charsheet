@@ -26,6 +26,7 @@ import '../workshop/books-strings';
   imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule, TranslatePipe],
   styles: [`
     .aud-kinds { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(10rem, auto); gap: 6px 12px; align-items: center; margin: 8px 0 16px; }
+    .aud-kinds > * { align-self: center; margin: 0; }
     .aud-kinds select, .aud-outline select, .aud-default select { min-height: 36px; }
     .aud-outline { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
     .aud-outline li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 6px 8px; border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 6px; }
@@ -42,6 +43,7 @@ import '../workshop/books-strings';
     <p class="hint">{{ 'aud.ed.lede' | t }}</p>
     <p class="notice error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ error }}</span></p>
     <p class="notice" *ngIf="saved" role="status" data-aud-saved><mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ 'aud.ed.saved' | t }}</span></p>
+    <p class="hint" *ngIf="busy" role="status" data-aud-saving>{{ 'aud.ed.saving' | t }}</p>
     <ng-container *ngIf="v">
       <p class="notice warn" *ngIf="!v.enabled" role="status"><mat-icon aria-hidden="true">info</mat-icon><span>{{ 'aud.ed.off' | t }}</span></p>
 

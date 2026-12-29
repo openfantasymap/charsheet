@@ -10,7 +10,7 @@ import './rulesets-strings';
 import { t } from '../i18n/i18n';
 import { offerText, StoreOffer } from '../workshop/dtrpg';
 import '../workshop/paper-strings';
-import { isGmOnly } from './audience';
+import { isGmOnly, kindsList } from './audience';
 import './audience-strings';
 
 /**
@@ -26,7 +26,7 @@ import './audience-strings';
   <article class="cmp-entry" *ngIf="entry as e" [attr.data-cmp-entry]="e.id" [attr.data-cmp-access]="e.access">
     <p class="cmp-entry-meta">
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
-      <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
+      <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ accessKey(e) | t }}</span>
       <span class="wk-chip" *ngIf="masterKeeps(e)" [title]="'aud.masterChipHelp' | t: { kind: ('cmp.kind.' + e.kind | t) }" data-cmp-master-keeps><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'aud.masterChip' | t }}</span>
       <span class="wk-chip ok" *ngIf="e.paper === 'verified' && e.access === 'full'" data-cmp-paper-chip><mat-icon aria-hidden="true">verified</mat-icon>{{ 'pp.cmp.verifiedChip' | t }}</span>
       <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ 'rsb.fromEdition' | t: { edition: e.source.edition } }}</span>
@@ -49,10 +49,10 @@ import './audience-strings';
       <mat-icon aria-hidden="true">lock_person</mat-icon>
       <div>
         <p><b>{{ 'aud.gmTitle' | t }}</b></p>
-        <p>{{ 'aud.gmText' | t: { work: e.source.title } }}</p>
+        <p>{{ 'aud.gmText' | t: { work: e.source.title, kinds: gmKinds(e) } }}</p>
         <p data-cmp-where>{{ 'aud.gmWhere' | t: { where: cite(e) } }}</p>
         <p class="hint">{{ 'aud.gmOwn' | t }}</p>
-        <p class="cmp-store-links"><a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
+        <p class="cmp-store-links"><a mat-stroked-button routerLink="/account/library" data-cmp-library>{{ 'aud.gmLibrary' | t }}</a><a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
       </div>
     </div>
 
@@ -136,6 +136,8 @@ export class EntryViewComponent {
   /** Kept for the game master (gm-central §7.23): the master's book has it; a reference only. */
   gmOnly(e: EntryDetail | EntryMember): boolean { return isGmOnly(e as any); }
   /** The master reading their own entry that their players see only by name. */
+  /** What this book keeps for the game master, in words: this entry's kind ("monsters"). */
+  gmKinds(e: EntryDetail): string { return kindsList([e.kind], t); }
   masterKeeps(e: EntryDetail): boolean { return e.access === 'full' && e.audience === 'gm' && e.table?.role === 'master' && e.via === 'yours'; }
   /** A merged entry's other sources (gm-central §7.18), in its order: each with what it says. */
   others(e: EntryDetail): EntryMember[] { return (e.sources || []).filter((m) => !m.current); }
