@@ -13,6 +13,7 @@ export const MISSIONS_CSS = `
 .col-pos { flex: none; min-width: 1.6em; font-weight: 700; color: var(--gold-ink); text-align: right; font-variant-numeric: tabular-nums; }
 .col-m-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .col-m-text a { color: var(--gold-ink); font-weight: 600; }
+.col-m-sec { display: block; color: var(--ink-3); font-size: 12.5px; }
 .col-m-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; flex: none; }
 .col-status { color: var(--ink-3); }
 .col-status.on { color: var(--gold-ink); font-weight: 700; }
@@ -26,7 +27,8 @@ export const MISSIONS_CSS = `
 }
 `;
 export const CARD_CSS = `
-.col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 10px; }
+.col-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 10px; }
+.col-card.col-wide { grid-column: 1 / -1; }
 .col-card { display: flex; flex-direction: column; gap: 10px; }
 .col-head { display: flex; gap: 12px; align-items: flex-start; }
 .col-head > .mat-icon { color: var(--gold-deep); font-size: 30px; width: 30px; height: 30px; flex: none; }
@@ -54,7 +56,7 @@ export const EDIT_CSS = `
 .col-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 10px 12px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); }
 .col-row.off { opacity: .62; background: var(--paper-sunk); }
-.col-row-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 90px; gap: 8px; }
+.col-row-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 90px 100px; gap: 8px; }
 .col-row-fields .wide { grid-column: 1 / -1; }
 .col-row-tools { display: flex; flex-direction: column; gap: 2px; }
 .col-row-from { grid-column: 2 / 3; margin: 0; color: var(--ink-3); font-size: 13px; }

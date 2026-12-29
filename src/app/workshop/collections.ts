@@ -33,10 +33,18 @@ export function collectionsOfBook(collections: Collection[], book: { workId?: st
 
 /** One editable row of "Adventures in this book". */
 export interface EditRow {
+  /**
+   * The row's own key, kept when rows move: the form names its inputs and tracks its rows by it.
+   * (Named by position, as before, an input kept the value of the row that used to be there:
+   * after an arrow the rows showed each other's titles, and typing went into the wrong row.)
+   */
+  key: string;
   include: boolean;
   title: string;
   titleIt: string;
+  /** The page in the file (gm-central's `page`: the PDF's 5th page is 5). */
   page: string;
+  /** The number printed on that page, as a reader cites it ("3"): what GMs are shown. */
   pageLabel: string;
   section: string;
   /** A platform adventure of the book already made: joins the group as it is. */
@@ -49,8 +57,18 @@ export interface EditRow {
   productId?: string;
 }
 
+let rowSeq = 0;
+/** A fresh key for a row (unique in this page's life; never reused when rows move or go). */
+export function rowKey(): string { return `r${++rowSeq}`; }
+
+/** The name of a row's input: by the row's key, never by its position. */
+export function rowControlName(r: Pick<EditRow, 'key'>, field: string): string { return `${field}-${r.key}`; }
+
+/** ngFor's trackBy for the rows: each row is its key, wherever it moves. */
+export function trackRow(_i: number, r: Pick<EditRow, 'key'>): string { return r.key; }
+
 export function blankRow(): EditRow {
-  return { include: true, title: '', titleIt: '', page: '', pageLabel: '', section: '', from: 'hand' };
+  return { key: rowKey(), include: true, title: '', titleIt: '', page: '', pageLabel: '', section: '', from: 'hand' };
 }
 
 /**
@@ -61,14 +79,14 @@ export function blankRow(): EditRow {
 export function draftRows(d: CollectionDraft): EditRow[] {
   const byId = new Map(d.existing.map((e) => [e.id, e]));
   const rows: EditRow[] = d.proposals.map((p) => ({
-    include: true, title: p.title, titleIt: '', page: p.page != null ? String(p.page) : '', pageLabel: p.pageLabel || '',
+    key: rowKey(), include: true, title: p.title, titleIt: '', page: p.page != null ? String(p.page) : '', pageLabel: p.pageLabel || '',
     section: p.section || '', existing: p.existing, existingTitle: p.existing ? byId.get(p.existing)?.title : undefined, from: p.from,
     ...(p.workId ? { workId: p.workId } : {}), ...(p.productId ? { productId: p.productId } : {}),
   }));
   const used = new Set(rows.map((r) => r.existing).filter(Boolean));
   for (const e of d.existing) {
     if (used.has(e.id) || (e.collections || []).length) continue;
-    rows.push({ include: false, title: e.title, titleIt: '', page: e.page != null ? String(e.page) : '', pageLabel: '', section: e.section || '', existing: e.id, existingTitle: e.title, from: 'existing' });
+    rows.push({ key: rowKey(), include: false, title: e.title, titleIt: '', page: e.page != null ? String(e.page) : '', pageLabel: '', section: e.section || '', existing: e.id, existingTitle: e.title, from: 'existing' });
   }
   return rows;
 }
@@ -82,6 +100,7 @@ export function rowProblems(rows: EditRow[]): { key: string; row?: number }[] {
     if (!r.include) return;
     if (!r.existing && !r.title.trim()) out.push({ key: 'col.err.noTitle', row: i + 1 });
     if (r.page.trim() && !/^\d{1,5}$/.test(r.page.trim())) out.push({ key: 'col.err.page', row: i + 1 });
+    if (r.pageLabel.trim().length > 12) out.push({ key: 'col.err.pageLabel', row: i + 1 });
   });
   return out;
 }
@@ -123,15 +142,36 @@ export function move<T>(rows: T[], i: number, by: -1 | 1): T[] {
   return out;
 }
 
-/** "p. 12 · Missions > The Wax Seal" (what is known of where an adventure is in the book). */
-export function placeOf(m: { page?: number | null; pageLabel?: string | null; section?: string | null; title?: string }, pageWord: string): string {
-  const bits: string[] = [];
+/** A heading without the book's own code or numbering: "01.10 The Wax Seal", "Mission 3: The Wax Seal" -> "The Wax Seal". */
+export function bareTitle(s: string): string {
+  const t = (s || '').trim()
+    .replace(/^(missions?|missione|adventures?|avventura|scenarios?|scenario|episodes?|episodio|chapters?|capitolo|part|parte|act|atto)\s*([0-9]+|[ivxlc]+)?\s*[:.\-–—]\s*/i, '')
+    .replace(/^#?\s*(\d+(\.\d+)+|\d+\s*[.:)\-–—])\s*(?=\S)/, '');
+  return t || (s || '').trim();
+}
+
+const foldT = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** "p. 3": the printed page number where the book has one, else the page in the file. */
+export function pageOf(m: { page?: number | null; pageLabel?: string | null }, pageWord: string): string {
   const page = m.pageLabel || (m.page != null ? String(m.page) : '');
-  if (page) bits.push(`${pageWord} ${page}`);
-  // a section that only says the title again ("Missions > The Wax Seal") adds nothing to a list
-  const last = (m.section || '').split('>').pop()!.trim().toLowerCase();
-  if (m.section && !(m.title && last === m.title.trim().toLowerCase())) bits.push(m.section);
-  return bits.join(' · ');
+  return page ? `${pageWord} ${page}` : '';
+}
+
+/**
+ * The section, only when it adds something to the title: "Missions > The Wax Seal" and
+ * "Mission Briefs > 01.10 The Wax Seal" only restate "The Wax Seal", so they say nothing.
+ */
+export function sectionOf(m: { section?: string | null; title?: string }): string {
+  const sec = (m.section || '').trim();
+  if (!sec) return '';
+  const last = sec.split('>').pop()!.trim();
+  return m.title && foldT(bareTitle(last)) === foldT(bareTitle(m.title)) ? '' : sec;
+}
+
+/** "p. 3 · Missions > The Wax Seal" (what is known of where an adventure is in the book). */
+export function placeOf(m: { page?: number | null; pageLabel?: string | null; section?: string | null; title?: string }, pageWord: string): string {
+  return [pageOf(m, pageWord), sectionOf(m)].filter(Boolean).join(' · ');
 }
 
 /** A party's progress in numbers, and what the master is told next. */

@@ -14,7 +14,7 @@ import { AotmService } from '../aotm.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
 import { Collection, CollectionMember } from './gm-central';
 import { GmCentralService } from './gm-central.service';
-import { placeOf } from './collections';
+import { pageOf, sectionOf } from './collections';
 import { ownRulesets, rulesetName } from './adv-rulesets';
 import { problem } from './strings';
 import './collections-strings';
@@ -34,7 +34,7 @@ import './adv-rulesets-strings';
   styles: [MISSIONS_CSS, CARD_CSS],
   imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, MatDialogModule, MatSnackBarModule, TranslatePipe],
   template: `
-  <article class="card col-card" [attr.data-collection]="c.id" [attr.data-kind]="c.kind">
+  <article class="card col-card" [class.col-wide]="c.adventures.length > 3" [attr.data-collection]="c.id" [attr.data-kind]="c.kind">
     <header class="col-head">
       <mat-icon aria-hidden="true">collections_bookmark</mat-icon>
       <div class="col-head-text">
@@ -53,10 +53,11 @@ import './adv-rulesets-strings';
         <span class="col-m-text">
           <a *ngIf="m.access === 'open'; else shut" [routerLink]="['/adventures', m.id]" [queryParams]="partyId ? { party: partyId } : {}" [attr.aria-label]="'col.openNamed' | t: { name: m.title }">{{ m.title }}</a>
           <ng-template #shut><span>{{ m.title }}</span></ng-template>
-          <small class="hint" *ngIf="place(m)"> · {{ place(m) }}</small>
+          <small class="hint" *ngIf="page(m)" data-member-page> · {{ page(m) }}</small>
           <small class="hint" *ngIf="m.stub && m.access === 'open' && c.writable"> · {{ 'col.stub' | t }}</small>
           <small class="wk-mark other" *ngIf="m.access === 'locked'"> · {{ 'col.locked' | t }}</small>
           <small class="wk-mark other" *ngIf="m.access === 'missing'"> · {{ 'col.missing' | t }}</small>
+          <small class="col-m-sec" *ngIf="section(m)" data-member-section>{{ section(m) }}</small>
         </span>
       </li>
     </ol>
@@ -94,7 +95,8 @@ export class CollectionCardComponent {
   /** A platform collection, or someone's open one: yours to copy (each adventure the GM may open). */
   get cloneable() { return !this.c.mine && this.c.counts.locked === 0 && this.c.counts.missing === 0 && this.c.adventures.length > 0; }
   rsName(r: any) { return rulesetName(r); }
-  place(m: CollectionMember) { return placeOf(m, this.i18n.t('col.page')); }
+  page(m: CollectionMember) { return pageOf(m, this.i18n.t('col.page')); }
+  section(m: CollectionMember) { return sectionOf(m); }
 
   async clone() {
     const n = this.c.adventures.length;

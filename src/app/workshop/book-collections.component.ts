@@ -9,7 +9,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { has } from '../i18n/i18n';
 import { Collection, CollectionDraft, CollectionKind } from './gm-central';
 import { GmCentralService } from './gm-central.service';
-import { blankRow, collectionsOff, counts, draftRows, EditRow, groupBody, KINDS, move, rowProblems } from './collections';
+import { blankRow, collectionsOff, counts, draftRows, EditRow, groupBody, KINDS, move, rowControlName, rowProblems, trackRow } from './collections';
 import { CollectionCardComponent } from './collection-card.component';
 import { problem } from './strings';
 import './collections-strings';
@@ -61,17 +61,18 @@ import { EDIT_CSS } from './collections.styles';
       <h4 class="wk-sub2">{{ 'col.ed.rowsTitle' | t }}</h4>
       <p class="hint">{{ 'col.ed.rowsHelp' | t }}</p>
       <ol class="col-rows">
-        <li class="col-row" *ngFor="let r of rows; let i = index; let first = first; let last = last" [class.off]="!r.include" [attr.data-col-row]="i">
-          <input type="checkbox" [name]="'inc' + i" [(ngModel)]="r.include" [attr.aria-label]="'col.ed.include' | t: { name: r.title || '#' + (i + 1) }" (ngModelChange)="dirty()">
+        <li class="col-row" *ngFor="let r of rows; let i = index; let first = first; let last = last; trackBy: trackRow" [class.off]="!r.include" [attr.data-col-row]="i" [attr.data-col-key]="r.key">
+          <input type="checkbox" [name]="name(r, 'inc')" [(ngModel)]="r.include" [attr.aria-label]="'col.ed.include' | t: { name: r.title || '#' + (i + 1) }" (ngModelChange)="dirty()">
           <div>
             <div class="col-row-fields" *ngIf="!r.existing; else made1">
-              <label class="wk-field"><span>{{ 'col.ed.rowTitle' | t }}</span><input [name]="'t' + i" [(ngModel)]="r.title" maxlength="200" (ngModelChange)="dirty()" data-col-row-title></label>
-              <label class="wk-field"><span>{{ 'col.ed.rowTitleIt' | t }}</span><input [name]="'ti' + i" [(ngModel)]="r.titleIt" maxlength="200" (ngModelChange)="dirty()"></label>
-              <label class="wk-field"><span>{{ 'col.ed.rowPage' | t }}</span><input [name]="'p' + i" [(ngModel)]="r.page" inputmode="numeric" maxlength="5" (ngModelChange)="dirty()" data-col-row-page></label>
-              <label class="wk-field wide"><span>{{ 'col.ed.rowSection' | t }}</span><input [name]="'s' + i" [(ngModel)]="r.section" maxlength="300" (ngModelChange)="dirty()"></label>
+              <label class="wk-field"><span>{{ 'col.ed.rowTitle' | t }}</span><input [name]="name(r, 't')" [(ngModel)]="r.title" maxlength="200" (ngModelChange)="dirty()" data-col-row-title></label>
+              <label class="wk-field"><span>{{ 'col.ed.rowTitleIt' | t }}</span><input [name]="name(r, 'ti')" [(ngModel)]="r.titleIt" maxlength="200" (ngModelChange)="dirty()"></label>
+              <label class="wk-field"><span>{{ 'col.ed.rowPage' | t }}</span><input [name]="name(r, 'p')" [(ngModel)]="r.page" inputmode="numeric" maxlength="5" (ngModelChange)="dirty()" [title]="'col.ed.rowPageHelp' | t" data-col-row-page></label>
+              <label class="wk-field"><span>{{ 'col.ed.rowPageLabel' | t }}</span><input [name]="name(r, 'pl')" [(ngModel)]="r.pageLabel" maxlength="12" (ngModelChange)="dirty()" [title]="'col.ed.rowPageLabelHelp' | t" data-col-row-page-label></label>
+              <label class="wk-field wide"><span>{{ 'col.ed.rowSection' | t }}</span><input [name]="name(r, 's')" [(ngModel)]="r.section" data-col-row-section maxlength="300" (ngModelChange)="dirty()"></label>
             </div>
             <ng-template #made1><p><b>{{ r.existingTitle || r.title }}</b></p><p class="hint">{{ 'col.ed.already' | t: { title: r.existingTitle || r.title } }}</p></ng-template>
-            <p class="col-row-from">{{ fromWord(r.from) }}</p>
+            <p class="col-row-from" [attr.data-col-row-from]="r.from">{{ fromWord(r.from) }}</p>
           </div>
           <div class="col-row-tools">
             <button mat-icon-button type="button" (click)="shift(i, -1)" [disabled]="first" [attr.aria-label]="'col.ed.up' | t: { name: r.title || '#' + (i + 1) }"><mat-icon>arrow_upward</mat-icon></button>
@@ -103,6 +104,8 @@ export class BookCollectionsComponent implements OnChanges {
   /** Emitted after a group was made: the page reloads its platform adventures. */
   @Output() created = new EventEmitter<void>();
   readonly kinds = KINDS;
+  readonly trackRow = trackRow;
+  name(r: EditRow, field: string) { return rowControlName(r, field); }
   made: Collection[] = [];
   rows: EditRow[] | null = null;
   title = '';

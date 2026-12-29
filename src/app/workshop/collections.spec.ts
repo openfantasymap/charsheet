@@ -1,4 +1,4 @@
-import { blankRow, collectionsOfBook as collectionsOf, collectionsOff, counts, draftRows, groupBody, missionActions, move, placeOf, progressOf, rowProblems, splitByCollection } from './collections';
+import { bareTitle, blankRow, collectionsOfBook as collectionsOf, collectionsOff, counts, draftRows, EditRow, groupBody, missionActions, move, pageOf, placeOf, progressOf, rowControlName, rowProblems, sectionOf, splitByCollection, trackRow } from './collections';
 import { COLLECTIONS_EN, COLLECTIONS_IT } from './collections-strings';
 import { GmCentral, GmcError } from './gm-central';
 import { formatMessage } from '../i18n/format';
@@ -66,6 +66,65 @@ describe('collections of adventures', () => {
     } as any);
     expect((groupBody(rows, { key: 'drivethrurpg:5001', title: '', kind: 'anthology', lang: 'it' }) as any).productId).toBe('drivethrurpg:5001');
     expect(counts(rows)).toEqual({ made: 1, joined: 1 });
+  });
+
+  // Angular's template-driven form keeps one control per input name: an input whose name it
+  // already knows shows that control's value. This is that registry, for the rows' title inputs.
+  function shownAfterMove(rows: EditRow[], nameOf: (r: EditRow, i: number) => string, from: number, by: -1 | 1): string[] {
+    const controls = new Map<string, string>();
+    rows.forEach((r, i) => controls.set(nameOf(r, i), r.title));        // first render
+    const moved = move(rows, from, by);
+    return moved.map((r, i) => controls.get(nameOf(r, i)) ?? r.title); // the inputs after the move
+  }
+  const briefRows = () => ['The Wax Seal', 'Lamps Over the Canal', 'The Quiet Vault'].map((t) => ({ ...blankRow(), title: t }));
+
+  it('reproduces the reorder bug: inputs named by position show another row’s title after a move', () => {
+    const shown = shownAfterMove(briefRows(), (_r, i) => 't' + i, 2, -1);
+    expect(shown).toEqual(['The Wax Seal', 'Lamps Over the Canal', 'The Quiet Vault']);  // what the old form showed
+    expect(move(briefRows().map((r) => r.title), 2, -1)).toEqual(['The Wax Seal', 'The Quiet Vault', 'Lamps Over the Canal']);  // what it held
+  });
+
+  it('names and tracks each row by its own key, so a moved row keeps its own values', () => {
+    const rows = briefRows();
+    expect(new Set(rows.map((r) => r.key)).size).toBe(3);
+    expect(shownAfterMove(rows, (r) => rowControlName(r, 't'), 2, -1)).toEqual(['The Wax Seal', 'The Quiet Vault', 'Lamps Over the Canal']);
+    const moved = move(rows, 2, -1);
+    expect(moved.map((r, i) => trackRow(i, r))).toEqual([rows[0].key, rows[2].key, rows[1].key]);
+    expect(rowControlName(rows[1], 'p')).toBe('p-' + rows[1].key);
+    // rows from the index get keys too, never the same twice
+    const d = draftRows({ title: 'x', index: { state: 'active' }, kinds: [], collections: [], existing: [],
+      proposals: [{ title: 'A', from: 'heading' }, { title: 'B', from: 'entity' }] });
+    expect(d[0].key).not.toBe(d[1].key);
+    expect(d.map((r) => r.from)).toEqual(['heading', 'entity']);
+  });
+
+  it('keeps the printed page next to the PDF page, and says where each row comes from', () => {
+    const rows = draftRows({ title: 'x', index: { state: 'active' }, kinds: [], collections: [], existing: [],
+      proposals: [{ title: 'The Wax Seal', page: 5, pageLabel: '3', section: 'Briefs > 01.10 The Wax Seal', from: 'heading' }] });
+    expect([rows[0].page, rows[0].pageLabel]).toEqual(['5', '3']);
+    expect(groupBody(rows, { key: 'work:ember-briefings', title: 'E', kind: 'anthology', lang: 'en' }).adventures)
+      .toEqual([{ title: 'The Wax Seal', page: 5, pageLabel: '3', section: 'Briefs > 01.10 The Wax Seal' }] as any);
+    expect(rowProblems([{ ...blankRow(), title: 'Ok', pageLabel: 'thirteen-and-more' }])).toEqual([{ key: 'col.err.pageLabel', row: 1 }]);
+    for (const S of [COLLECTIONS_EN, COLLECTIONS_IT]) {
+      expect(S['col.ed.from.heading']).not.toBe(S['col.ed.from.entity']);
+      expect(S['col.ed.rowPageLabel']).toBeTruthy();
+      expect(S['col.ed.err.pageLabel']).toBeTruthy();
+    }
+    expect(COLLECTIONS_EN['col.ed.from.heading']).toBe('from a heading');
+    expect(COLLECTIONS_EN['col.ed.from.entity']).toBe('from an entity');
+  });
+
+  it('shows GMs the printed page, and the section only when it adds something', () => {
+    expect(pageOf({ page: 5, pageLabel: '3' }, 'p.')).toBe('p. 3');
+    expect(pageOf({ page: 5 }, 'p.')).toBe('p. 5');
+    expect(bareTitle('01.10 The Wax Seal')).toBe('The Wax Seal');
+    expect(bareTitle('01.100 Jaded Lamps')).toBe('Jaded Lamps');
+    expect(bareTitle('Mission 3: The Wax Seal')).toBe('The Wax Seal');
+    expect(bareTitle('7 Samurai of the Canal')).toBe('7 Samurai of the Canal');
+    expect(sectionOf({ title: 'The Wax Seal', section: 'Mission Briefs: Lanterns > 01.10 The Wax Seal' })).toBe('');
+    expect(sectionOf({ title: 'The Wax Seal', section: 'Missions > Mission 1: The Wax Seal' })).toBe('');
+    expect(sectionOf({ title: 'The Wax Seal', section: 'Part Two > The Harbour' })).toBe('Part Two > The Harbour');
+    expect(placeOf({ title: 'The Wax Seal', page: 5, pageLabel: '3', section: 'Briefs > 01.10 The Wax Seal' }, 'p.')).toBe('p. 3');
   });
 
   it('moves rows within bounds', () => {
