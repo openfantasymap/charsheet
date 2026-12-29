@@ -1,0 +1,170 @@
+/* Scum and Villainy, the party's ship: an AOTM layout of its own (no art, no logo, no trade dress):
+   cold hull-grey paper, a deep teal accent, ember for heat and damage, indigo for rep, brass for
+   coin. Field names and numbers only, empty for the party to fill in; upgrades, abilities,
+   contacts and cohorts in the party's own words. 360 px and up. Labels come in English and
+   Italian (span pairs): the page's language picks one. */
+.sv-sheet {
+  --sv-ink: #161b22; --sv-ink-2: #4f5b67; --sv-accent: #0d5c70; --sv-band: #dcebef; --sv-line: #c6d0d8;
+  --sv-paper: #eef2f5; --sv-box: #fbfcfd; --sv-heat: #b0441a; --sv-rep: #3d4a7a; --sv-coin: #7f6210; --sv-held: #2f5d3a;
+  --sv-dmg: #a3262a; --sv-gambit: #6b3c8f; --sv-shadow: rgba(15, 30, 45, .14);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--sv-ink); background: var(--sv-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.sv-sheet .l-it:not(:lang(it)) { display: none; }
+.sv-sheet .l-en:lang(it) { display: none; }
+
+.sv-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 4px solid var(--sv-accent); border-radius: 0 6px 6px 0; background: var(--sv-band); color: var(--sv-accent);
+  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
+.sv-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--sv-ink-2); letter-spacing: 0; }
+.sv-label, .sv-mini { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+.sv-mini { font-size: 10px; }
+.sv-small { font: 400 12px/1.3 system-ui, sans-serif; color: var(--sv-ink-2); }
+.sv-big { display: block; font: 800 26px/1.2 system-ui, sans-serif; color: var(--sv-ink); }
+
+/* Head: picture, name, crew type, reputation. */
+.sv-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 2px solid var(--sv-accent); }
+.sv-portrait { margin: 0; padding: 6px; background: var(--sv-box); border: 1px solid var(--sv-line); border-radius: 8px; box-shadow: 0 3px 8px var(--sv-shadow); }
+.sv-portrait charsheet-image, .sv-portrait img { display: block; width: 100%; }
+.sv-portrait img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.sv-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--sv-accent); }
+.sv-name { margin: 2px 0 10px; font: 800 26px/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
+.sv-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.sv-who-item { min-width: 0; border-bottom: 1px solid var(--sv-line); padding-bottom: 4px; }
+.sv-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+.sv-who dd { margin: 2px 0 0; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
+/* read only (no field to type in): no "type it" hint, no Clear buttons */
+.sv-sheet:has(.cs-edit) .sv-how-read, .sv-sheet:not(:has(.cs-edit)) .sv-how-edit, .sv-sheet:not(:has(.cs-edit)) .clear { display: none; }
+.sv-sheet:not(:has(.cs-edit)) .indicator, .sv-sheet:not(:has(.cs-edit)) .checkmark { cursor: default; }
+.sv-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--sv-line); border-radius: 6px; font-size: 13px; color: var(--sv-ink-2); }
+
+/* the roll button: a chip with a die, plainly a button */
+.sv-roll { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; margin-top: 6px; padding: 4px 8px; border: 1px solid var(--sv-accent); border-radius: 18px; background: var(--sv-band);
+  color: var(--sv-accent); font: 800 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; overflow-wrap: anywhere; }
+.sv-roll .material-icons { font-size: 16px; flex: none; }
+.sv-roll:hover { background: var(--sv-accent); color: var(--sv-box); }
+.sv-roll:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
+
+/* Checkboxes (charsheet-toggle): a square the finger finds; the words beside it. */
+.sv-sheet .togglable { display: inline-flex; }
+.sv-sheet .checkmark { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--sv-accent); border-radius: 5px;
+  color: transparent; font-size: 0; cursor: pointer; background: var(--sv-box); flex: none; }
+.sv-sheet .checkmark.checked { background: var(--sv-accent); }
+.sv-sheet .checkmark.checked::after { content: "✓"; color: var(--sv-box); font-size: 16px; font-weight: 800; }
+.sv-sheet .checkmark:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
+.sv-sheet [role="radio"].checkmark { border-radius: 50%; }
+
+/* Boxes (charsheet-boxed): squares for tracks, dots for a system's rating. */
+.sv-sheet .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
+.sv-sheet .indicators { display: flex; flex-wrap: wrap; gap: 5px; }
+.sv-sheet .indicator { --sv-c: var(--sv-accent); position: relative; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--sv-c); border-radius: 4px; background: var(--sv-box); cursor: pointer; }
+.sv-sheet .indicator.full { background: var(--sv-c); box-shadow: inset 0 0 0 3px var(--sv-box); }
+.sv-rating .indicator { border-radius: 50%; width: 24px; height: 24px; }
+.sv-damage .indicator { --sv-c: var(--sv-dmg); }
+.sv-track-rep .indicator { --sv-c: var(--sv-rep); }
+.sv-track-heat .indicator { --sv-c: var(--sv-heat); }
+.sv-track-gambits .indicator { --sv-c: var(--sv-gambit); transform: rotate(45deg) scale(.86); }
+.sv-track-coin .indicator { --sv-c: var(--sv-coin); border-radius: 50%; }
+.sv-sheet .clear { padding: 2px 8px; border: 1px solid var(--sv-line); border-radius: 6px; background: transparent; color: var(--sv-ink-2); font: 600 11px/1.2 system-ui, sans-serif; cursor: pointer; }
+.sv-sheet .clear:hover { border-color: var(--sv-accent); color: var(--sv-accent); }
+
+/* Ship systems: a card each, the rating in dots, damage in boxes, the roll. */
+.sv-systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.sv-system { min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--sv-line); border-top: 3px solid var(--sv-accent); border-radius: 8px; background: var(--sv-box); box-shadow: 0 2px 5px var(--sv-shadow); }
+.sv-system-top { display: grid; gap: 2px; }
+.sv-system-name { font: 800 18px/1.2 system-ui, sans-serif; color: var(--sv-ink); }
+.sv-row { margin-top: 8px; }
+.sv-row .sv-mini { margin-bottom: 4px; }
+.sv-damage .sv-mini { color: var(--sv-dmg); }
+.sv-system-notes { margin-top: 8px; font-size: 14px; }
+
+/* Standing: tier, hold, wanted; then rep, heat, gambits, coin. */
+.sv-standing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sv-stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--sv-line); border-top: 3px solid var(--sv-accent); border-radius: 8px; background: var(--sv-box); }
+.sv-tier .cs-edit { min-width: 2ch; }
+.sv-choice { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 600; }
+.sv-stat .charsheet-boxed { margin-top: 6px; }
+.sv-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-top: 10px; }
+.sv-track { --sv-t: var(--sv-accent); min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--sv-line); border-top: 3px solid var(--sv-t); border-radius: 8px; background: var(--sv-box); }
+.sv-track-rep { --sv-t: var(--sv-rep); }
+.sv-track-heat { --sv-t: var(--sv-heat); }
+.sv-track-gambits { --sv-t: var(--sv-gambit); }
+.sv-track-coin { --sv-t: var(--sv-coin); }
+.sv-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+.sv-track-head .sv-label { color: var(--sv-t); font-size: 12px; }
+.sv-max { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; }
+.sv-max .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--sv-t); border-radius: 4px; text-align: center; font-weight: 800; color: var(--sv-t); }
+
+/* Abilities: a name and notes; upgrades: the party's names, ticked. */
+.sv-sheet .cs-edit { min-width: 4ch; min-height: 1.4em; }
+.sv-who dd charsheet-field, .sv-card charsheet-field, .sv-tr charsheet-field, .sv-up-name charsheet-field, .sv-system-notes charsheet-field,
+.sv-cohort charsheet-field, .sv-story charsheet-field { display: block; }
+.sv-who dd .cs-edit, .sv-card .cs-edit, .sv-tr .cs-edit, .sv-up-name .cs-edit, .sv-system-notes .cs-edit, .sv-cohort .cs-edit, .sv-story .cs-edit { display: block; width: 100%; box-sizing: border-box; }
+.sv-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.sv-card { min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--sv-line); border-radius: 8px; background: var(--sv-box); box-shadow: 0 2px 5px var(--sv-shadow); }
+.sv-card-name { font-weight: 800; min-height: 1.3em; overflow-wrap: anywhere; }
+.sv-card .sv-mini { margin-top: 6px; }
+.sv-card .sv-mini:first-child { margin-top: 0; }
+.sv-card-notes { margin-top: 2px; font-size: 14px; color: var(--sv-ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
+.sv-upgrades { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 6px 14px; padding: 8px 12px; border: 1px solid var(--sv-line); border-radius: 8px; background: var(--sv-box); }
+.sv-up { display: flex; align-items: center; gap: 8px; min-height: 38px; font-weight: 600; border-bottom: 1px dashed var(--sv-line); }
+.sv-up-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Contacts: a row each, the favourite a radio. Cohorts: a card each. */
+.sv-table { display: grid; gap: 0; }
+.sv-tr { display: grid; grid-template-columns: 90px minmax(0, 2fr) minmax(0, 3fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--sv-line); min-height: 1.4em; }
+.sv-th { padding-top: 0; border-bottom: 1px solid var(--sv-line); font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+.sv-tr span { min-width: 0; overflow-wrap: anywhere; }
+.sv-cohorts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.sv-cohort { min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--sv-line); border-top: 3px solid var(--sv-accent); border-radius: 8px; background: var(--sv-box); }
+.sv-cohort-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
+.sv-cohort-name .cs-edit { font-weight: 800; }
+.sv-cohort-q { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 10px; margin-top: 6px; }
+.sv-cohort-q .sv-mini { grid-column: 1 / -1; }
+.sv-cohort-q .sv-big { min-width: 2.5ch; }
+.sv-cohort-words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
+.sv-cohort-words dt { font: 700 10px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+.sv-cohort-words dd { margin: 2px 0 0; font-size: 14px; min-height: 1.3em; overflow-wrap: anywhere; }
+.sv-story { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin: 0; }
+.sv-story > div { min-width: 0; padding: 8px 12px; border: 1px solid var(--sv-line); border-radius: 8px; background: var(--sv-box); }
+.sv-story dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+.sv-story dd { margin: 4px 0 0; min-height: 3em; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .sv-sheet { padding: 10px 10px 32px; font-size: 14px; }
+  .sv-head { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .sv-name { font-size: 22px; }
+  .sv-who { grid-template-columns: 1fr; }
+  .sv-systems { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sv-system { padding: 8px 8px 10px; }
+  .sv-sheet .sv-system .charsheet-boxed { flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+  .sv-standing { grid-template-columns: 1fr 1fr; }
+  .sv-standing .sv-wanted { grid-column: 1 / -1; }
+  .sv-th { display: none; }
+  .sv-tr { grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; padding: 8px 0; }
+  .sv-tr .sv-fav { grid-row: span 2; }
+  .sv-tr span[data-l]::before { content: attr(data-l); display: block; font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--sv-ink-2); }
+  .sv-sheet:lang(it) .sv-tr span[data-l="Name"]::before { content: "Nome"; }
+  .sv-sheet:lang(it) .sv-tr span[data-l="Notes"]::before { content: "Note"; }
+}
+/* Touch screens: every box answers a 40px finger. */
+@media (pointer: coarse) {
+  .sv-sheet .indicators { gap: 10px; }
+  .sv-sheet .indicator::after, .sv-sheet .checkmark::before { content: ""; position: absolute; inset: -8px; }
+  .sv-roll { min-height: 44px; }
+  .sv-sheet .clear { min-height: 40px; min-width: 40px; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The ship at night: a black hull, the teal lifted to a readable cyan, the tracks brightened. The
+   light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .sv-sheet {
+    --sv-ink: #e3eaf0; --sv-ink-2: #a5b3bf; --sv-accent: #63c6db; --sv-band: #12303a; --sv-line: #2f3c46;
+    --sv-paper: #0f1317; --sv-box: #171d23; --sv-heat: #f0a060; --sv-rep: #aab7e8; --sv-coin: #e2c26a; --sv-held: #8fcb9f;
+    --sv-dmg: #ff8a80; --sv-gambit: #cfa6f0; --sv-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(227, 234, 240, .4); --cs-edit-focus-bg: rgba(99, 198, 219, .16); --cs-edit-focus-line: #63c6db;
+  }
+}

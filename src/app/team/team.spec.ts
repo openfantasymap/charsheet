@@ -9,7 +9,9 @@ import {
   teamKinds, teamOf, tracksOf,
 } from './team';
 import { TEAM_EN, TEAM_IT } from './team-strings';
-import { clampPool, diceThrown, isPoolRoll, judgePool, poolOptions, stationKey } from './team-pool';
+import { canPush, clampPool, diceThrown, GENERIC_PUSH, isPoolRoll, judgePool, onesOf, poolOptions, pushCost, pushedLine, pushFaces, pushLabel, pushOf, stationKey } from './team-pool';
+import { rollSlot, YZE_DICE } from '../live/slots';
+import { blankEssential, essentialRules, ROLL_MODES, freeSlots } from '../essential';
 import { evaluate } from '../roll-eval';
 import { usesEssential } from '../essential';
 
@@ -174,7 +176,7 @@ describe('team sheets: words', () => {
     expect(Object.keys(TEAM_IT).filter((k) => !(k in TEAM_EN))).toEqual([]);
     for (const [l, d] of Object.entries({ en: TEAM_EN, it: TEAM_IT })) {
       for (const [k, m] of Object.entries(d)) {
-        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z', roll: 'R' }, l);
+        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z', roll: 'R', label: 'Q', before: '1, 2', after: '6, 3', ones: 1 }, l);
         expect(`${k}: ${/[{}]/.test(out) ? out : 'ok'}`).toBe(`${k}: ok`);
         if (l === 'it') expect(m).withContext(k).not.toMatch(/'/);
       }
@@ -361,7 +363,146 @@ describe('team sheets: the Forged in the Dark crew', () => {
     expect(readFileSync(`${T}bitd/LICENSE.md`, 'utf8').replace(/\s*\n>?\s*/g, ' ')).toContain(credit);
   });
 
-  it('snv has no crew sheet (its crew is a ship)', () => {
-    expect(systems.find((x: any) => x.id === 'snv').teams).toBeUndefined();
+});
+
+describe('team sheets: the Scum and Villainy ship', () => {
+  const rules = rulesOf('snv');
+  const kind = kindOf(rules, 'ship')!;
+
+  it('names its ship kind beside its character sheet; its crew is the roster, with the playbooks’ names as roles', () => {
+    const s = systems.find((x: any) => x.id === 'snv');
+    expect(s.teams).toEqual(['ship']);
+    expect(s.sheets).toEqual(['character']);
+    expect(kindLabel(kind, 'ship', 'it')).toBe('Nave');
+    expect(kindLabel(kind, 'ship', 'en')).toBe('Ship');
+    expect(words(kind.roster!.title, 'en')).toBe('Crew');
+    expect(words(kind.roster!.station, 'it')).toBe('Ruolo');
+    expect(kind.stations!.map((x) => words(x.label, 'en'))).toEqual(['Pilot', 'Mechanic', 'Muscle', 'Mystic', 'Scoundrel', 'Speaker', 'Stitch']);
+    expect(stationKey(kind, 'Medico')).toBe('stitch');
+    expect(kind.icon).toBe('rocket');
+    expect(usesEssential('snv', systems, { type: 'ship', system: {} })).toBeFalse();
+  });
+
+  it('keeps its promises: fields, tracks, both languages, no rulebook text, no credit it would not owe', () => {
+    const { page } = sheetPromises('snv', 'ship', /Evil Hat|Off Guard|Procyon|Hegemon|Ashtari|Brightstone|Warren|One Seven Design|<img/i);
+    // the four systems, the tier, the wanted level and the four cohorts roll
+    expect(rollablesOf(page)).toEqual(['system.systems.engines.rating', 'system.systems.hull.rating', 'system.systems.comms.rating', 'system.systems.weapons.rating',
+      'system.tier', 'system.wanted', 'system.cohorts.h1.quality', 'system.cohorts.h2.quality', 'system.cohorts.h3.quality', 'system.cohorts.h4.quality']);
+    // upgrades are the party's own names (none of the book's list)
+    expect((page.match(/system\.upgrades\.u\d+\.name/g) || []).length).toBe(12);
+    expect(page).not.toMatch(/system\.upgrades\.(?!u\d)/);
+    for (const f of ['system.gambits.value', 'system.gambits.max', 'system.systems.hull.damage', 'system.cargo', 'system.contacts.k6.fav', 'system.abilities.a6.notes']) expect(page).toContain(`field="${f}"`);
+  });
+
+  it('rolls the highest die (Forged in the Dark): a system’s rating, the tier, a cohort; never pushed', () => {
+    const r = kind.roll! as any;
+    expect(r.mode).toBe('highest');
+    expect(isPoolRoll(r)).toBeTrue();
+    expect(pushOf(r)).toBeNull();
+    expect({ ...r, name: undefined, intro: undefined, choose: undefined }).toEqual({ ...rules.rules.roll.default, name: undefined, intro: undefined, choose: undefined });
+    const sheet = blankFrom(blankOf('snv', 'ship'), 'Firedrake', 'snv', 'ship');
+    sheet.system.systems.engines.rating = 3;
+    sheet.system.tier = 1;
+    sheet.system.cohorts.h2.name = 'Dock crew';
+    sheet.system.cohorts.h2.quality = 2;
+    const opts = poolOptions(r, sheet, 'it');
+    expect(opts.map((o) => o.key)).toEqual(['engines', 'hull', 'comms', 'weapons', 'tier', 'wanted', 'h2']);
+    expect(opts[0]).toEqual({ key: 'engines', label: 'Motori', dice: 3 });
+    expect(opts[6].label).toBe('Dock crew · coorte 2, qualità');
+    expect(judgePool(r, [3, 6, 2], 3).outcome).toBe('success');
+    expect(judgePool(r, [6, 6, 1], 3).outcome).toBe('critical');
+    expect(diceThrown(r, sheet.system.systems.hull.rating)).toBe(2);
+  });
+
+  it('names its changes and tracks (gambits up to the number typed)', () => {
+    expect(pathLabel('system.systems.comms.damage', kind, 'en')).toBe('System: Comms');
+    expect(pathLabel('system.upgrades.u3.on', kind, 'it')).toBe('Migliorie');
+    const s = blankFrom(blankOf('snv', 'ship'), 'Firedrake', 'snv', 'ship');
+    expect(tracksOf(kind, s, 'en').map((x) => x.id)).toEqual(['crew.tier', 'crew.rep', 'crew.heat', 'crew.wanted', 'ship.gambits', 'crew.coin']);
+    s.system.gambits.max = '2';
+    const g = tracksOf(kind, s, 'en').find((x) => x.id === 'ship.gambits')!;
+    expect(clampTrack(g, 5)).toBe(2);
+    const coin = tracksOf(kind, s, 'en').find((x) => x.id === 'crew.coin')!;
+    expect(coin.max).toBe(4);
+  });
+});
+
+describe('Year Zero: the push', () => {
+  const cor = rulesOf('coriolis2e');
+  const seq = (...xs: number[]) => { let i = 0; return () => xs[i++]; };
+
+  it('is a pool roll’s, where a 6 succeeds, when the rule says so; Coriolis prays to the Icons', () => {
+    const p = pushOf(cor.rules.roll.default)!;
+    expect(pushLabel(p, 'en')).toBe('Pray to the Icons');
+    expect(pushLabel(p, 'it')).toBe('Prega le Icone');
+    expect(p.onPush).toBe('darkness');
+    // the ship's posts push the same way
+    expect(pushOf(kindOf(cor, 'ship')!.roll as any)).toEqual(p);
+    expect(pushOf({ mode: 'pool', threshold: 6, push: true })).toEqual(GENERIC_PUSH);
+    expect(pushOf({ mode: 'pool', push: { onPush: 'whatever' } as any })!.onPush).toBe('none');
+    // no push: Forged in the Dark, a pool with another threshold, a pool with no `push`
+    expect(pushOf(rulesOf('bitd').rules.roll.default)).toBeNull();
+    expect(pushOf({ mode: 'pool', threshold: 5, push: true })).toBeNull();
+    expect(pushOf({ mode: 'pool', threshold: 6 })).toBeNull();
+    expect(pushOf(undefined)).toBeNull();
+    setLang('en', false);
+    expect(pushLabel(GENERIC_PUSH)).toBe('Push the roll');
+  });
+
+  it('rerolls every die that isn’t a 6, once, and counts the 1s (seeded dice)', () => {
+    const first = [6, 2, 1, 6, 4];
+    expect(canPush(first)).toBeTrue();
+    expect(canPush([6, 6])).toBeFalse();
+    const p = pushFaces(first, seq(6, 1, 3));
+    expect(p).toEqual({ faces: [6, 6, 1, 6, 3], rerolled: [1, 2, 4] });
+    expect(onesOf(p.faces)).toBe(1);
+    const rule = cor.rules.roll.default;
+    expect(judgePool(rule, first, 5).value).toBe(2);
+    const after = judgePool(rule, p.faces, 5);
+    expect([after.value, after.outcome, after.read, after.dice]).toEqual([3, 'success', 'successes', '5d6']);
+    // a failed roll pushed to a success; the dice stay as many
+    const q = pushFaces([1, 3], seq(2, 6));
+    expect(judgePool(rule, [1, 3], 2).outcome).toBe('failure');
+    expect(judgePool(rule, q.faces, 2).outcome).toBe('success');
+    expect(q.faces.length).toBe(2);
+  });
+
+  it('says what the push costs, and the line the table’s log gets', () => {
+    setLang('en', false);
+    const cp = pushOf(cor.rules.roll.default);
+    expect(pushCost(cp, 2)).toBe('+1 Darkness point for the GM');
+    expect(pushCost({ onPush: 'stress' }, 2)).toBe('2 1s: mark them as your game says (stress or damage)');
+    expect(pushCost({ onPush: 'stress' }, 0)).toBe('No 1s: nothing to mark');
+    expect(pushCost({ onPush: 'none' }, 3)).toBe('');
+    expect(pushCost(null, 3)).toBe('');
+    expect(pushedLine(cp, [6, 2, 1], [6, 6, 1])).toBe('Pushed (Pray to the Icons), replacing the roll before: 6, 2, 1 → 6, 6, 1; one die shows 1 · +1 Darkness point for the GM');
+    setLang('it', false);
+    expect(pushedLine(cp, [6, 2], [6, 5])).toBe('Forzato (Prega le Icone), al posto del tiro di prima: 6, 2 → 6, 5; nessun dado mostra 1 · +1 punto Oscurità per il master');
+    expect(pushCost({ onPush: 'stress' }, 1)).toBe('Un 1: segnalo come dice il tuo gioco (stress o danni)');
+    setLang('en', false);
+  });
+
+  it('keeps a Darkness counter on the Coriolis ship, at the table too', () => {
+    const k = kindOf(cor, 'ship')!;
+    const s = blankFrom(blankOf('coriolis2e', 'ship'), 'Kite', 'coriolis2e', 'ship');
+    expect(s.system.darkness).toBe(0);
+    expect(tracksOf(k, s, 'en').map((x) => x.id)).toContain('tracks.darkness');
+  });
+
+  it('the essential sheet: Year Zero dice as a roll mode, rolled at the table counting 6s, the game’s push words carried', () => {
+    expect(ROLL_MODES.map((m) => m.id)).toContain(YZE_DICE as any);
+    const c = blankEssential('Mira', 'gmc:symbaroum', { roll: YZE_DICE, stats: [{ label: 'Agility', value: '3' }] });
+    expect(c.system.roll).toBe('pool:d6>=6');
+    const slot = freeSlots([c]).find((x) => x.id === 'roll.agility')!;
+    expect(slot.dice).toBe('pool:d6>=6');
+    const die = seq(6, 2, 6);
+    expect(rollSlot(3, YZE_DICE, undefined, die)).toEqual({ dice: '3d6', results: [6, 2, 6], value: 2, total: 2, read: 'successes', outcome: 'success' });
+    expect(rollSlot(0, YZE_DICE, undefined, () => 4)).toEqual(jasmine.objectContaining({ dice: '1d6', value: 0, outcome: 'failure' }));
+    expect(rollSlot(2, YZE_DICE, 2, seq(6, 5)).outcome).toBe('failure');
+    // Forged in the Dark's pool keeps reading the highest
+    expect(rollSlot(2, 'pool:d6', undefined, seq(6, 5)).read).toBe('fitd');
+    const ess = { id: 'essential', slots: [] };
+    expect(essentialRules(ess, cor, [c]).rules.roll.default.push.onPush).toBe('darkness');
+    expect(essentialRules(ess, rulesOf('bitd'), [c]).rules).toBeUndefined();
   });
 });

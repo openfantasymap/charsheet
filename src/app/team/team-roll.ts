@@ -17,10 +17,11 @@ export type TeamRolled = { dice: string; results: number[]; value: number; total
  * is read now (everyone seated may), and its kind's roll (rules.json `teams.<kind>.roll`) opens:
  * a starship's System + Department (1d20 by default) in the same 2d20 dialog as the player's own
  * rolls; a Coriolis ship's post or a crew's tier in the dice-pool dialog (team-pool.dialog.ts),
- * with the post the player's character holds (`character`) picked. `onRolled` sends the result.
+ * with the post the player's character holds (`character`) picked. `onRolled` sends the result,
+ * and again after a Year Zero push (`info.what`: the post or tier rolled; `info.line`: the push, for the log).
  */
 export async function openTeamRoll(dialog: MatDialog, api: TeamApiService, sheetId: string,
-                                   o: { title: string; difficulty?: number; character?: string; onRolled: (r: TeamRolled) => void }): Promise<void> {
+                                   o: { title: string; difficulty?: number; character?: string; onRolled: (r: TeamRolled, info?: { what?: string; line?: string }) => void }): Promise<void> {
   const sheet = await firstValueFrom(api.sheet(sheetId));
   const rules = await firstValueFrom(api.rules(String(sheet?.game || ''))).catch(() => ({}));
   const kind = kindOf(rules, String(sheet?.type || ''));

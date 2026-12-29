@@ -7,7 +7,14 @@
     "roll": {
       "default": {
         "mode": "pool",
-        "threshold": 6
+        "threshold": 6,
+        "push": {
+          "label": {
+            "en": "Pray to the Icons",
+            "it": "Prega le Icone"
+          },
+          "onPush": "darkness"
+        }
       }
     }
   },
@@ -138,7 +145,14 @@
             },
             "pool": "system.positions.gunner.dice + system.positions.gunner.mod"
           }
-        ]
+        ],
+        "push": {
+          "label": {
+            "en": "Pray to the Icons",
+            "it": "Prega le Icone"
+          },
+          "onPush": "darkness"
+        }
       },
       "labels": {
         "system.shipclass": {
@@ -208,6 +222,10 @@
         "img": {
           "en": "Picture",
           "it": "Immagine"
+        },
+        "system.darkness": {
+          "en": "The GM’s Darkness points",
+          "it": "Punti Oscurità del master"
         }
       },
       "slots": [
@@ -251,6 +269,18 @@
           "min": 0,
           "at": {
             "aotm": "system.birr"
+          }
+        },
+        {
+          "id": "tracks.darkness",
+          "label": {
+            "en": "Darkness points (the GM’s)",
+            "it": "Punti Oscurità (del master)"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.darkness"
           }
         }
       ]

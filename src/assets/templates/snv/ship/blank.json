@@ -1,0 +1,184 @@
+{
+ "_about": "The party's ship (Scum and Villainy) as it starts (core/team_views.py makes it from the party page): field names and numbers only, empty for the party to fill in; upgrades, abilities, contacts and cohorts in the party's own words; room for 4 coin and 4 gambits until the party types another number.",
+ "type": "ship",
+ "system": {
+  "shiptype": "",
+  "reputation": "",
+  "systems": {
+   "engines": {
+    "rating": 0,
+    "damage": 0,
+    "notes": ""
+   },
+   "hull": {
+    "rating": 0,
+    "damage": 0,
+    "notes": ""
+   },
+   "comms": {
+    "rating": 0,
+    "damage": 0,
+    "notes": ""
+   },
+   "weapons": {
+    "rating": 0,
+    "damage": 0,
+    "notes": ""
+   }
+  },
+  "tier": 0,
+  "hold": {
+   "strong": false,
+   "weak": false
+  },
+  "rep": 0,
+  "heat": 0,
+  "wanted": 0,
+  "gambits": {
+   "value": 0,
+   "max": ""
+  },
+  "coin": 0,
+  "coinmax": 4,
+  "abilities": {
+   "a1": {
+    "name": "",
+    "notes": ""
+   },
+   "a2": {
+    "name": "",
+    "notes": ""
+   },
+   "a3": {
+    "name": "",
+    "notes": ""
+   },
+   "a4": {
+    "name": "",
+    "notes": ""
+   },
+   "a5": {
+    "name": "",
+    "notes": ""
+   },
+   "a6": {
+    "name": "",
+    "notes": ""
+   }
+  },
+  "upgrades": {
+   "u1": {
+    "name": "",
+    "on": false
+   },
+   "u2": {
+    "name": "",
+    "on": false
+   },
+   "u3": {
+    "name": "",
+    "on": false
+   },
+   "u4": {
+    "name": "",
+    "on": false
+   },
+   "u5": {
+    "name": "",
+    "on": false
+   },
+   "u6": {
+    "name": "",
+    "on": false
+   },
+   "u7": {
+    "name": "",
+    "on": false
+   },
+   "u8": {
+    "name": "",
+    "on": false
+   },
+   "u9": {
+    "name": "",
+    "on": false
+   },
+   "u10": {
+    "name": "",
+    "on": false
+   },
+   "u11": {
+    "name": "",
+    "on": false
+   },
+   "u12": {
+    "name": "",
+    "on": false
+   }
+  },
+  "contacts": {
+   "k1": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   },
+   "k2": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   },
+   "k3": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   },
+   "k4": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   },
+   "k5": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   },
+   "k6": {
+    "name": "",
+    "notes": "",
+    "fav": false
+   }
+  },
+  "cohorts": {
+   "h1": {
+    "name": "",
+    "type": "",
+    "quality": 0,
+    "edges": "",
+    "flaws": ""
+   },
+   "h2": {
+    "name": "",
+    "type": "",
+    "quality": 0,
+    "edges": "",
+    "flaws": ""
+   },
+   "h3": {
+    "name": "",
+    "type": "",
+    "quality": 0,
+    "edges": "",
+    "flaws": ""
+   },
+   "h4": {
+    "name": "",
+    "type": "",
+    "quality": 0,
+    "edges": "",
+    "flaws": ""
+   }
+  },
+  "cargo": "",
+  "notes": ""
+ }
+}

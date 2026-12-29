@@ -268,9 +268,12 @@ export interface RollOutcome {
   outcome: string;
 }
 
+/** Year Zero dice on a slot (the essential sheet's roll `pool:d6>=6`): count the 6s; the player may push. */
+export const YZE_DICE = 'pool:d6>=6';
+
 /**
  * Rolls a slot as its table says (`dice`): `pool:d6` (as many dice as the rating, Forged in the
- * Dark: the highest; none is two keeping the lowest), `1d20+` (a d20 plus the number; with
+ * Dark: the highest; none is two keeping the lowest), `pool:d6>=6` (Year Zero: each 6 a success), `1d20+` (a d20 plus the number; with
  * `degrees: 'pf2e'`, PF2e's four degrees against the DC), `2d20<=` (successes at or under the
  * number, two at or under `opts.critAt` (1), complications from `opts.complicationAt` (20); the
  * DC is the difficulty), `1d100<=` (roll under: critical, extreme, hard, success, failure, fumble; bonus or
@@ -279,6 +282,14 @@ export interface RollOutcome {
 export function rollSlot(number: number, dice: string | undefined, dc: number | undefined, die: (n: number) => number = cryptoDie, opts: RollOptions = {}): RollOutcome {
   const d = dice || '1d20+';
   let m: RegExpExecArray | null;
+  if (d === YZE_DICE) {
+    // Year Zero: as many d6 as the rating (one at least), each 6 a success; a DC is the successes needed
+    const n = Math.max(1, Math.min(Math.trunc(number) || 0, 12));
+    const results = Array.from({ length: n }, () => die(6));
+    const value = results.filter((x) => x === 6).length;
+    const outcome = value >= (dc ?? 1) && value > 0 ? 'success' : 'failure';
+    return { dice: `${n}d6`, results, value, total: value, read: 'successes', outcome };
+  }
   if ((m = /^pool:d(\d+)$/.exec(d))) {
     const sides = Number(m[1]);
     const zero = number <= 0;

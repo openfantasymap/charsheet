@@ -10,6 +10,7 @@
 import { evalTarget, getPath } from '../field-path';
 import { diceNotation, evaluate, RollRule } from '../roll-eval';
 import { Words, words } from '../roll-2d20';
+import { lang, t } from '../i18n/i18n';
 import { TeamKind } from './team';
 
 /** One thing the roll may be made with (rules.json `roll.choose`). */
@@ -70,4 +71,60 @@ export function judgePool(rule: RollRule, faces: number[], n: number) {
     return { dice: `${faces.length}d6`, results: [...faces], value: res.highest, total: res.highest, read: 'fitd' as const, critical: !!res.critical, outcome: String(res.outcome) };
   }
   return { dice: `${faces.length}d6`, results: [...faces], value: res.successes, total: res.successes, read: 'successes' as const, critical: !!res.critical, outcome: String(res.outcome) };
+}
+
+// ------------------------------------------------------------------ Year Zero: the push
+
+/**
+ * Year Zero's push, on a pool roll where a 6 succeeds: after the roll, the player may reroll every
+ * die that isn't a 6, once. What it costs is the game's: rules.json `push` on the roll rule
+ * (`rules.roll.default`, `teams.<kind>.roll`): `{label, onPush}`, `label` the game's word for it
+ * (Coriolis: praying to the Icons), `onPush` what the table is told: `darkness` (the GM gains a
+ * Darkness point), `stress` (each 1 after the push costs stress or damage, as the game says), or
+ * `none`. `true` is the generic push.
+ */
+export interface PushRule { label?: Words; onPush?: 'darkness' | 'stress' | 'none' }
+
+/** The generic push (an essential sheet that rolls Year Zero dice, a game with no word of its own). */
+export const GENERIC_PUSH: PushRule = { onPush: 'stress' };
+
+/** A roll rule's push, or null when its rolls can't be pushed (not a pool with 6 a success, no `push`). */
+export function pushOf(rule: { mode?: string; threshold?: number; push?: unknown } | undefined | null): PushRule | null {
+  if (!rule || rule.mode !== 'pool' || (rule.threshold ?? 6) !== 6 || !rule.push) return null;
+  if (rule.push === true) return { ...GENERIC_PUSH };
+  if (typeof rule.push !== 'object') return null;
+  const p = rule.push as PushRule;
+  const onPush = p.onPush === 'darkness' || p.onPush === 'stress' || p.onPush === 'none' ? p.onPush : 'none';
+  return { ...(p.label ? { label: p.label } : {}), onPush };
+}
+
+/** Whether a roll may still be pushed: some die isn't a 6. */
+export function canPush(faces: number[], threshold = 6): boolean {
+  return faces.some((f) => f < threshold);
+}
+
+/** The push: every die that isn't a success rerolled with `fresh` (in order); the 6s stay. */
+export function pushFaces(faces: number[], fresh: () => number, threshold = 6): { faces: number[]; rerolled: number[] } {
+  const rerolled: number[] = [];
+  const out = faces.map((f, i) => (f >= threshold ? f : (rerolled.push(i), fresh())));
+  return { faces: out, rerolled };
+}
+
+export const onesOf = (faces: number[]): number => faces.filter((f) => f === 1).length;
+
+/** What the push costs, in words for the player and the table ('' when the game says nothing). */
+export function pushCost(p: PushRule | null, ones: number): string {
+  if (!p || p.onPush === 'none' || !p.onPush) return '';
+  return p.onPush === 'darkness' ? t('yze.darkness') : t('yze.stress', { n: ones });
+}
+
+/** The push's name: the game's own word, else "Push the roll". */
+export function pushLabel(p: PushRule | null, l: string = lang()): string {
+  return words(p?.label, l) || t('yze.push');
+}
+
+/** The line the table's log gets with a pushed roll (roll.result `text`). */
+export function pushedLine(p: PushRule | null, before: number[], after: number[], l: string = lang()): string {
+  const cost = pushCost(p, onesOf(after));
+  return t('yze.logPushed', { label: pushLabel(p, l), before: before.join(', '), after: after.join(', '), ones: onesOf(after) }) + (cost ? ` · ${cost}` : '');
 }

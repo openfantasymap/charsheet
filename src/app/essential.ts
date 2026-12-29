@@ -11,7 +11,7 @@
  *     system.tracks.<key> {label, value, max, n, control?}   hit points, resources: current/max
  *     system.stats.<key>  {label, value, n}        free stats (a number, a die "d8", a word)
  *     system.conditions.<key> {label, on, n}       conditions, on or off
- *     system.roll                                  how a stat is rolled: "1d20+", "1d100<=", "pool:d6", "2d6+", "2d20<="
+ *     system.roll                                  how a stat is rolled: "1d20+", "1d100<=", "pool:d6", "pool:d6>=6", "2d6+", "2d20<="
  *     system.xp                                    experience
  *     items[] {type: spell | loot | feat, name, system.description, compendium?}
  *
@@ -34,6 +34,8 @@ export const ROLL_MODES = [
   { id: '1d20+', key: 'ess.roll.d20' },
   { id: '1d100<=', key: 'ess.roll.d100' },
   { id: 'pool:d6', key: 'ess.roll.pool' },
+  // Year Zero games: each 6 a success, and the roll may be pushed once (team/team-pool.ts)
+  { id: 'pool:d6>=6', key: 'ess.roll.yze' },
   { id: '2d6+', key: 'ess.roll.2d6' },
   // 2d20 games: two stats picked for each roll (rollable/roll-2d20.dialog.ts), 2d20 at or under their sum
   { id: '2d20<=', key: 'ess.roll.2d20' },
@@ -226,8 +228,11 @@ export function essentialRules(essential: any, systemRules: any, sheets: any[]):
     if (i < 0) slots.push(s);
     else slots[i] = { ...slots[i], ...s, at: { ...slots[i].at, ...s.at } };
   }
+  // a Year Zero game's push in its own words (Coriolis: rules.json `rules.roll.default.push`)
+  const push = systemRules?.rules?.roll?.default?.push;
   return {
     ...essential,
+    ...(push ? { rules: { ...(essential?.rules || {}), roll: { ...(essential?.rules?.roll || {}), default: { ...(essential?.rules?.roll?.default || {}), push } } } } : {}),
     id: ESSENTIAL,
     name: systemRules?.name || essential?.name,
     tabula: { ...(systemRules?.tabula?.foundry ? { foundry: systemRules.tabula.foundry } : {}), ...(systemRules?.tabula?.roll20 ? { roll20: systemRules.tabula.roll20 } : {}) },

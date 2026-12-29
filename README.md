@@ -257,7 +257,7 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
 ## Team sheets (the party's starship, ship, crew)
 
 A sheet that belongs to a **party**, not to one player: a starship (Star Trek Adventures 1e and 2e), a Coriolis ship,
-a Forged in the Dark crew (Blades in the Dark, Nocturne), later a settlement. AOTM keeps it as a character held for the party (`team`, aotm `core/team_views.py`);
+a Forged in the Dark crew (Blades in the Dark, Nocturne), a Scum and Villainy ship, later a settlement. AOTM keeps it as a character held for the party (`team`, aotm `core/team_views.py`);
 its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A system names its kinds in rules.json
 `teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`; optionally `stations`, the posts the
 crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lists them as
@@ -279,8 +279,26 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   ticked by the player when it applies). The Coriolis ship's (`mode: "pool"`, a 6 is a success) and the crew's
   (`mode: "highest"`, Forged in the Dark: 6 success, 4–5 partial, two 6s critical, 0 dice roll two and keep the lowest)
   are the sheet's roll buttons with a `pool` expression (`system.positions.pilot.dice + system.positions.pilot.mod`,
-  `system.tier`), the same rules the characters' one-click rolls use. Missing: Year Zero's push (praying to the Icons,
-  rerolling the dice that aren't 6s) and its Darkness points; no dialog of its own for a Year Zero roll yet.
+  `system.tier`), the same rules the characters' one-click rolls use.
+- **Year Zero's push** (`team/team-pool.ts` `pushOf`, `pushFaces`, `pushCost`; the dialog `team-pool.dialog.ts`): a pool
+  rule where a 6 succeeds and that has `push` (rules.json `rules.roll.default.push`, `teams.<kind>.roll.push`:
+  `{label, onPush}`, `onPush` `darkness` | `stress` | `none`; `true` the generic push) may be pushed once after the
+  roll: every die that isn't a 6 is rolled again, both rolls shown, the 1s counted, the game's cost said (Coriolis:
+  "Pray to the Icons", "+1 Darkness point for the GM"; generic: each 1 costs stress or damage, as the game says).
+  Where: the pool dialog at the live table (a ship's roll asked by the master), a Year Zero roll button on a sheet
+  (`charsheet-rollable`: the 3D dice, then the result in the dialog instead of the snackbar, the push on the 3D dice
+  too), and the essential sheet (below). At the live table the pushed roll is a second `roll.result` for the same
+  request, the push in its `text` ("Pray to the Icons: 2, 5, 1 → 6, 5, 1 (one 1) · +1 Darkness point for the GM");
+  Tabula's state keeps the latest, the player's card shows it. Forged in the Dark (`highest`) is never pushed. The
+  Coriolis ship keeps **the GM's Darkness points** (`system.darkness`, a counter on the master's panel), moved by
+  hand: a push tells the table, it doesn't change the sheet.
+- **The essential sheet's Year Zero dice**: the roll `pool:d6>=6` ("as many d6 as the stat, each 6 a success";
+  `pool:d6` stays Forged in the Dark's highest die). The sheet gets a **Roll a stat** button (pick a number stat, add
+  dice for a skill or gear, roll, push); at the live table a stat's slot (`dice: "pool:d6>=6"`, `live/slots.ts`
+  `YZE_DICE`) opens the same dialog. The push's words are the game's when AOTM has its rules (a Coriolis character:
+  `coriolis2e/rules.json`; at the table `essentialRules` carries `rules.roll.default.push`), else the generic push
+  (an editor's game such as `gmc:symbaroum`). gm-central's `gmc:yze` preset rolls `pool:d6>=6` (ECOSYSTEM §7.27);
+  characters made before keep the roll they have until the player switches it.
 - **At the live table** (`team/team-panel.component.ts` on the master view): each team sheet's tracks (shields, power on
   1e, crew support, each system's breaches, reserve power) with − / +, saved on the sheet; **Ask … for a roll with
   Lantern** sends `roll.request` with the check slot `team.<sheet id>` (Tabula's check is a slot and a label only) to the
@@ -305,10 +323,17 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   named claims to tick, six crew abilities (name, notes), upgrades (Blades: its upgrade names to tick, and four of the
   party's own; Nocturne: twelve named by the party), six contacts with the favourite, four cohorts (name, type,
   quality with its roll, edges, flaws), notes; the Blades one ends with the SRD credit. Tracks at the table: tier, rep,
-  heat, wanted, coin. Scum and Villainy has none: its crew is a ship (systems, gambits, its own upgrades), not a
-  Blades crew, so it needs a sheet of its own.
-- **More kinds** need a `teams.<kind>` block and a template: a Scum and Villainy ship, a Fallout settlement, a
-  Mothership ship.
+  heat, wanted, coin. Scum and Villainy has its own (a ship, below).
+- **The Scum and Villainy ship** (`snv/ship`): ship name, crew type (the ship), reputation, the four ship systems
+  (Engines, Hull, Comms, Weapons: a rating in dots that is the roll's dice, damage boxes, notes), tier (a fortune
+  roll), hold, wanted level (an entanglement roll), rep, heat, gambits (current, and a maximum typed in: 4 boxes until
+  then), coin (room for 4 until another number), six crew abilities (name, notes), twelve upgrades named by the party
+  (none of the book's list), six contacts with the favourite, four cohorts (name, type, quality with its roll, edges,
+  flaws), cargo, notes. Rolls: Forged in the Dark's highest die, the same rule as the characters'. The crew roster is
+  "Crew", each with a role (the playbooks' names, or the party's own word). Tracks at the table: tier, rep, heat,
+  wanted, gambits, coin. Field names and numbers only: no text of the book, so no credit (Scum and Villainy is Evil
+  Hat's, under no open licence that we know of; the Blades SRD credit is for reused SRD text, and this sheet reuses none).
+- **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship.
 
 ## Licences and credits
 

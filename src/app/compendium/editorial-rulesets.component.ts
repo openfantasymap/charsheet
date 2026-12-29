@@ -144,7 +144,7 @@ import './rulesets-strings';
             <label class="wk-field"><span>{{ 'bas.essRoll' | t }}</span>
               <select name="roll" [(ngModel)]="ess.roll" data-rs-ess-roll><option value="">{{ 'bas.essRollNone' | t }}</option>
                 <option value="1d20+">{{ 'ess.roll.d20' | t }}</option><option value="1d100<=">{{ 'ess.roll.d100' | t }}</option>
-                <option value="pool:d6">{{ 'ess.roll.pool' | t }}</option><option value="2d6+">{{ 'ess.roll.2d6' | t }}</option>
+                <option value="pool:d6">{{ 'ess.roll.pool' | t }}</option><option value="pool:d6>=6">{{ 'ess.roll.yze' | t }}</option><option value="2d6+">{{ 'ess.roll.2d6' | t }}</option>
                 <option value="2d20<=">{{ 'ess.roll.2d20' | t }}</option></select></label>
             <label class="wk-field"><span>{{ 'bas.essTracks' | t }}</span><textarea name="tracks" [(ngModel)]="ess.tracks" rows="4" data-rs-ess-tracks></textarea>
               <small class="hint">{{ 'bas.essTracksHelp' | t }}</small></label>

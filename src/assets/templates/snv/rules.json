@@ -203,6 +203,354 @@
     "foundry": "scum-and-villainy",
     "roll20": "Scum and Villainy"
   },
+  "teams": {
+    "ship": {
+      "label": {
+        "en": "Ship",
+        "it": "Nave"
+      },
+      "add": {
+        "en": "Add the party’s ship",
+        "it": "Aggiungi la nave del gruppo"
+      },
+      "another": {
+        "en": "Add another ship",
+        "it": "Aggiungi un’altra nave"
+      },
+      "about": {
+        "en": "The party’s ship and its crew: one sheet everyone aboard shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
+        "it": "La nave del gruppo e il suo equipaggio: una scheda che tutti a bordo condividono. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
+      },
+      "newName": {
+        "en": "A new ship",
+        "it": "Una nuova nave"
+      },
+      "icon": "rocket",
+      "stations": [
+        {
+          "key": "pilot",
+          "label": {
+            "en": "Pilot",
+            "it": "Pilota"
+          }
+        },
+        {
+          "key": "mechanic",
+          "label": {
+            "en": "Mechanic",
+            "it": "Meccanico"
+          }
+        },
+        {
+          "key": "muscle",
+          "label": {
+            "en": "Muscle",
+            "it": "Picchiatore"
+          }
+        },
+        {
+          "key": "mystic",
+          "label": {
+            "en": "Mystic",
+            "it": "Mistico"
+          }
+        },
+        {
+          "key": "scoundrel",
+          "label": {
+            "en": "Scoundrel",
+            "it": "Canaglia"
+          }
+        },
+        {
+          "key": "speaker",
+          "label": {
+            "en": "Speaker",
+            "it": "Oratore"
+          }
+        },
+        {
+          "key": "stitch",
+          "label": {
+            "en": "Stitch",
+            "it": "Medico"
+          }
+        }
+      ],
+      "roster": {
+        "title": {
+          "en": "Crew",
+          "it": "Equipaggio"
+        },
+        "lede": {
+          "en": "The party’s characters aboard, each with a role (a playbook’s name, or your own word).",
+          "it": "I personaggi del gruppo a bordo, ognuno con un ruolo (il nome di un libretto, o una parola vostra)."
+        },
+        "station": {
+          "en": "Role",
+          "it": "Ruolo"
+        },
+        "none": {
+          "en": "no role yet",
+          "it": "ancora nessun ruolo"
+        }
+      },
+      "roll": {
+        "mode": "highest",
+        "criteria": "value",
+        "notable": [
+          "success"
+        ],
+        "success": {
+          "value": 6,
+          "mode": "count"
+        },
+        "name": {
+          "en": "Ship roll",
+          "it": "Tiro della nave"
+        },
+        "intro": {
+          "en": "Pick what you roll: a ship system’s rating, the tier, the wanted level or a cohort’s quality, in six-sided dice; the highest counts (6: success, 4–5: partial, 1–3: bad; two 6s: critical). With 0 dice: two, the lowest counts.",
+          "it": "Scegli cosa tiri: il livello di un sistema della nave, il livello dell’equipaggio, quello di ricercati o la qualità di una coorte, in dadi a sei facce; conta il più alto (6: successo, 4–5: parziale, 1–3: male; due 6: critico). Con 0 dadi: due, conta il più basso."
+        },
+        "choose": [
+          {
+            "key": "engines",
+            "label": {
+              "en": "Engines",
+              "it": "Motori"
+            },
+            "pool": "system.systems.engines.rating"
+          },
+          {
+            "key": "hull",
+            "label": {
+              "en": "Hull",
+              "it": "Scafo"
+            },
+            "pool": "system.systems.hull.rating"
+          },
+          {
+            "key": "comms",
+            "label": {
+              "en": "Comms",
+              "it": "Comunicazioni"
+            },
+            "pool": "system.systems.comms.rating"
+          },
+          {
+            "key": "weapons",
+            "label": {
+              "en": "Weapons",
+              "it": "Armi"
+            },
+            "pool": "system.systems.weapons.rating"
+          },
+          {
+            "key": "tier",
+            "label": {
+              "en": "Tier (fortune roll)",
+              "it": "Livello (tiro di fortuna)"
+            },
+            "pool": "system.tier"
+          },
+          {
+            "key": "wanted",
+            "label": {
+              "en": "Wanted level (entanglements)",
+              "it": "Livello di ricercati (complicazione)"
+            },
+            "pool": "system.wanted"
+          },
+          {
+            "key": "h1",
+            "label": {
+              "en": "cohort 1, quality",
+              "it": "coorte 1, qualità"
+            },
+            "nameAt": "system.cohorts.h1.name",
+            "pool": "system.cohorts.h1.quality"
+          },
+          {
+            "key": "h2",
+            "label": {
+              "en": "cohort 2, quality",
+              "it": "coorte 2, qualità"
+            },
+            "nameAt": "system.cohorts.h2.name",
+            "pool": "system.cohorts.h2.quality"
+          },
+          {
+            "key": "h3",
+            "label": {
+              "en": "cohort 3, quality",
+              "it": "coorte 3, qualità"
+            },
+            "nameAt": "system.cohorts.h3.name",
+            "pool": "system.cohorts.h3.quality"
+          },
+          {
+            "key": "h4",
+            "label": {
+              "en": "cohort 4, quality",
+              "it": "coorte 4, qualità"
+            },
+            "nameAt": "system.cohorts.h4.name",
+            "pool": "system.cohorts.h4.quality"
+          }
+        ]
+      },
+      "labels": {
+        "system.shiptype": {
+          "en": "Crew type (the ship)",
+          "it": "Tipo di equipaggio (la nave)"
+        },
+        "system.reputation": {
+          "en": "Reputation",
+          "it": "Reputazione"
+        },
+        "system.systems.engines": {
+          "en": "System: Engines",
+          "it": "Sistema: Motori"
+        },
+        "system.systems.hull": {
+          "en": "System: Hull",
+          "it": "Sistema: Scafo"
+        },
+        "system.systems.comms": {
+          "en": "System: Comms",
+          "it": "Sistema: Comunicazioni"
+        },
+        "system.systems.weapons": {
+          "en": "System: Weapons",
+          "it": "Sistema: Armi"
+        },
+        "system.hold": {
+          "en": "Hold",
+          "it": "Presa"
+        },
+        "system.gambits": {
+          "en": "Gambits",
+          "it": "Azzardi"
+        },
+        "system.coinmax": {
+          "en": "Room for coin",
+          "it": "Spazio per le monete"
+        },
+        "system.abilities": {
+          "en": "Crew abilities",
+          "it": "Capacità dell’equipaggio"
+        },
+        "system.upgrades": {
+          "en": "Upgrades",
+          "it": "Migliorie"
+        },
+        "system.contacts": {
+          "en": "Contacts",
+          "it": "Contatti"
+        },
+        "system.cohorts": {
+          "en": "Cohorts",
+          "it": "Coorti"
+        },
+        "system.cargo": {
+          "en": "Cargo",
+          "it": "Carico"
+        },
+        "system.notes": {
+          "en": "Notes",
+          "it": "Note"
+        },
+        "img": {
+          "en": "Picture",
+          "it": "Immagine"
+        }
+      },
+      "slots": [
+        {
+          "id": "crew.tier",
+          "label": {
+            "en": "Tier",
+            "it": "Livello"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.tier"
+          }
+        },
+        {
+          "id": "crew.rep",
+          "label": {
+            "en": "Rep",
+            "it": "Reputazione"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 12,
+          "at": {
+            "aotm": "system.rep"
+          }
+        },
+        {
+          "id": "crew.heat",
+          "label": {
+            "en": "Heat",
+            "it": "Calore"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 9,
+          "at": {
+            "aotm": "system.heat"
+          }
+        },
+        {
+          "id": "crew.wanted",
+          "label": {
+            "en": "Wanted level",
+            "it": "Livello di ricercati"
+          },
+          "kind": "counter",
+          "min": 0,
+          "max": 4,
+          "at": {
+            "aotm": "system.wanted"
+          }
+        },
+        {
+          "id": "ship.gambits",
+          "label": {
+            "en": "Gambits",
+            "it": "Azzardi"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.gambits.value"
+          },
+          "maxAt": {
+            "aotm": "system.gambits.max"
+          }
+        },
+        {
+          "id": "crew.coin",
+          "label": {
+            "en": "Coin",
+            "it": "Monete"
+          },
+          "kind": "counter",
+          "min": 0,
+          "at": {
+            "aotm": "system.coin"
+          },
+          "maxAt": {
+            "aotm": "system.coinmax"
+          }
+        }
+      ]
+    }
+  },
   "slots": [
     {
       "id": "currencies.coin",

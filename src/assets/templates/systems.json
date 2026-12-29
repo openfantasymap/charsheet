@@ -248,7 +248,10 @@
    "character"
   ],
   "guided": [],
-  "external": ""
+  "external": "",
+  "teams": [
+   "ship"
+  ]
  },
  {
   "id": "sta1e",

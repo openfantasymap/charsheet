@@ -1,0 +1,136 @@
+<div class="sv-sheet" data-team-kind="ship">
+  <header class="sv-head">
+    <figure class="sv-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="sv-id">
+      <p class="sv-kicker"><span class="l-en">Ship · the party’s sheet</span><span class="l-it">Nave · scheda del gruppo</span></p>
+      <p class="sv-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="sv-who">
+        <div class="sv-who-item"><dt><span class="l-en">Crew type (the ship)</span><span class="l-it">Tipo di equipaggio (la nave)</span></dt><dd><charsheet-field field="system.shiptype"></charsheet-field></dd></div>
+        <div class="sv-who-item"><dt><span class="l-en">Reputation</span><span class="l-it">Reputazione</span></dt><dd><charsheet-field field="system.reputation"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="sv-how sv-how-edit"><span class="l-en">Tap a value to change it, a box or a dot to mark it. A button with a die rolls as many six-sided dice as the dots or the number beside it and keeps the highest (6: success, 4–5: partial, 1–3: bad; two 6s: critical); with 0 it rolls two and keeps the lowest.</span><span class="l-it">Tocca un valore per modificarlo, una casella o un pallino per segnarlo. Un pulsante con il dado tira tanti dadi a sei facce quanti i pallini o il numero accanto e tiene il più alto (6: successo, 4–5: parziale, 1–3: male; due 6: critico); con 0 ne tira due e tiene il più basso.</span></p>
+  <p class="sv-how sv-how-read"><span class="l-en">A button with a die rolls as many six-sided dice as the dots or the number beside it and keeps the highest (6: success, 4–5: partial, 1–3: bad; two 6s: critical); with 0 it rolls two and keeps the lowest.</span><span class="l-it">Un pulsante con il dado tira tanti dadi a sei facce quanti i pallini o il numero accanto e tiene il più alto (6: successo, 4–5: parziale, 1–3: male; due 6: critico); con 0 ne tira due e tiene il più basso.</span></p>
+  <section class="sv-sec" aria-labelledby="sv-sys-h">
+    <h3 id="sv-sys-h"><span class="l-en">Ship systems</span><span class="l-it">Sistemi della nave</span> <small class="sv-hint"><span class="l-en">each system’s rating in dots; its roll uses that many dice</span><span class="l-it">il livello di ogni sistema in pallini; il suo tiro usa altrettanti dadi</span></small></h3>
+    <div class="sv-systems">
+      <div class="sv-system" data-ship-system="engines">
+        <div class="sv-system-top"><span class="sv-system-name"><span class="l-en">Engines</span><span class="l-it">Motori</span></span><charsheet-rollable pool="system.systems.engines.rating" dice="d6" field="system.systems.engines.rating"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll Engines</span><span class="l-it">Tira Motori</span></button></charsheet-rollable></div>
+        <div class="sv-row sv-rating"><span class="sv-mini"><span class="l-en">Rating</span><span class="l-it">Valore</span></span><charsheet-boxed field="system.systems.engines.rating" maxvalue="4" showtitle="false" title="Engines: rating"></charsheet-boxed></div>
+        <div class="sv-row sv-damage"><span class="sv-mini"><span class="l-en">Damage</span><span class="l-it">Danni</span></span><charsheet-boxed field="system.systems.engines.damage" maxvalue="4" showtitle="false" title="Engines: damage"></charsheet-boxed></div>
+        <div class="sv-system-notes"><span class="sv-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.systems.engines.notes"></charsheet-field></div>
+      </div>
+      <div class="sv-system" data-ship-system="hull">
+        <div class="sv-system-top"><span class="sv-system-name"><span class="l-en">Hull</span><span class="l-it">Scafo</span></span><charsheet-rollable pool="system.systems.hull.rating" dice="d6" field="system.systems.hull.rating"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll Hull</span><span class="l-it">Tira Scafo</span></button></charsheet-rollable></div>
+        <div class="sv-row sv-rating"><span class="sv-mini"><span class="l-en">Rating</span><span class="l-it">Valore</span></span><charsheet-boxed field="system.systems.hull.rating" maxvalue="4" showtitle="false" title="Hull: rating"></charsheet-boxed></div>
+        <div class="sv-row sv-damage"><span class="sv-mini"><span class="l-en">Damage</span><span class="l-it">Danni</span></span><charsheet-boxed field="system.systems.hull.damage" maxvalue="4" showtitle="false" title="Hull: damage"></charsheet-boxed></div>
+        <div class="sv-system-notes"><span class="sv-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.systems.hull.notes"></charsheet-field></div>
+      </div>
+      <div class="sv-system" data-ship-system="comms">
+        <div class="sv-system-top"><span class="sv-system-name"><span class="l-en">Comms</span><span class="l-it">Comunicazioni</span></span><charsheet-rollable pool="system.systems.comms.rating" dice="d6" field="system.systems.comms.rating"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll Comms</span><span class="l-it">Tira Comunicazioni</span></button></charsheet-rollable></div>
+        <div class="sv-row sv-rating"><span class="sv-mini"><span class="l-en">Rating</span><span class="l-it">Valore</span></span><charsheet-boxed field="system.systems.comms.rating" maxvalue="4" showtitle="false" title="Comms: rating"></charsheet-boxed></div>
+        <div class="sv-row sv-damage"><span class="sv-mini"><span class="l-en">Damage</span><span class="l-it">Danni</span></span><charsheet-boxed field="system.systems.comms.damage" maxvalue="4" showtitle="false" title="Comms: damage"></charsheet-boxed></div>
+        <div class="sv-system-notes"><span class="sv-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.systems.comms.notes"></charsheet-field></div>
+      </div>
+      <div class="sv-system" data-ship-system="weapons">
+        <div class="sv-system-top"><span class="sv-system-name"><span class="l-en">Weapons</span><span class="l-it">Armi</span></span><charsheet-rollable pool="system.systems.weapons.rating" dice="d6" field="system.systems.weapons.rating"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll Weapons</span><span class="l-it">Tira Armi</span></button></charsheet-rollable></div>
+        <div class="sv-row sv-rating"><span class="sv-mini"><span class="l-en">Rating</span><span class="l-it">Valore</span></span><charsheet-boxed field="system.systems.weapons.rating" maxvalue="4" showtitle="false" title="Weapons: rating"></charsheet-boxed></div>
+        <div class="sv-row sv-damage"><span class="sv-mini"><span class="l-en">Damage</span><span class="l-it">Danni</span></span><charsheet-boxed field="system.systems.weapons.damage" maxvalue="4" showtitle="false" title="Weapons: damage"></charsheet-boxed></div>
+        <div class="sv-system-notes"><span class="sv-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.systems.weapons.notes"></charsheet-field></div>
+      </div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-standing-h">
+    <h3 id="sv-standing-h"><span class="l-en">The crew’s standing</span><span class="l-it">Stato dell’equipaggio</span></h3>
+    <div class="sv-standing">
+      <div class="sv-stat sv-tier" data-ship-stat="tier"><span class="sv-label"><span class="l-en">Tier</span><span class="l-it">Livello</span></span><span class="sv-big"><charsheet-field field="system.tier"></charsheet-field></span><charsheet-rollable pool="system.tier" dice="d6" field="system.tier"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Fortune roll (Tier)</span><span class="l-it">Tiro di fortuna (Livello)</span></button></charsheet-rollable></div>
+      <div class="sv-stat sv-hold" data-ship-stat="hold"><span class="sv-label"><span class="l-en">Hold</span><span class="l-it">Presa</span></span>
+        <div class="sv-choice"><charsheet-toggle field="system.hold.strong" label="Strong" group="ship-hold"></charsheet-toggle><span><span class="l-en">Strong</span><span class="l-it">Forte</span></span></div>
+        <div class="sv-choice"><charsheet-toggle field="system.hold.weak" label="Weak" group="ship-hold"></charsheet-toggle><span><span class="l-en">Weak</span><span class="l-it">Debole</span></span></div>
+      </div>
+      <div class="sv-stat sv-wanted" data-ship-stat="wanted"><span class="sv-label"><span class="l-en">Wanted level</span><span class="l-it">Livello di ricercati</span></span>
+        <charsheet-boxed field="system.wanted" maxvalue="4" showtitle="false" title="Wanted level"></charsheet-boxed>
+        <charsheet-rollable pool="system.wanted" dice="d6" field="system.wanted"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Entanglement roll (Wanted)</span><span class="l-it">Tiro di complicazione (Ricercati)</span></button></charsheet-rollable>
+      </div>
+    </div>
+    <div class="sv-tracks">
+      <div class="sv-track sv-track-rep" data-ship-track="rep"><div class="sv-track-head"><span class="sv-label"><span class="l-en">Rep</span><span class="l-it">Reputazione</span></span></div><charsheet-boxed field="system.rep" maxvalue="12" showtitle="false" title="Rep"></charsheet-boxed></div>
+      <div class="sv-track sv-track-heat" data-ship-track="heat"><div class="sv-track-head"><span class="sv-label"><span class="l-en">Heat</span><span class="l-it">Calore</span></span></div><charsheet-boxed field="system.heat" maxvalue="9" showtitle="false" title="Heat"></charsheet-boxed></div>
+      <div class="sv-track sv-track-gambits" data-ship-track="gambits"><div class="sv-track-head"><span class="sv-label"><span class="l-en">Gambits</span><span class="l-it">Azzardi</span></span><span class="sv-max"><span class="sv-small"><span class="l-en">max</span><span class="l-it">massimo</span></span> <charsheet-field field="system.gambits.max"></charsheet-field></span></div><charsheet-boxed field="system.gambits.value" max="system.gambits.max" maxvalue="4" showtitle="false" title="Gambits"></charsheet-boxed></div>
+      <div class="sv-track sv-track-coin" data-ship-track="coin"><div class="sv-track-head"><span class="sv-label"><span class="l-en">Coin</span><span class="l-it">Monete</span></span><span class="sv-max"><span class="sv-small"><span class="l-en">room for</span><span class="l-it">spazio per</span></span> <charsheet-field field="system.coinmax"></charsheet-field></span></div><charsheet-boxed field="system.coin" max="system.coinmax" maxvalue="4" showtitle="false" title="Coin"></charsheet-boxed></div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-ab-h">
+    <h3 id="sv-ab-h"><span class="l-en">Crew abilities</span><span class="l-it">Capacità dell’equipaggio</span> <small class="sv-hint"><span class="l-en">the name, and your own notes</span><span class="l-it">il nome, e le vostre note</span></small></h3>
+    <div class="sv-cards">
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a1.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a1.notes"></charsheet-field></div></div>
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a2.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a2.notes"></charsheet-field></div></div>
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a3.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a3.notes"></charsheet-field></div></div>
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a4.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a4.notes"></charsheet-field></div></div>
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a5.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a5.notes"></charsheet-field></div></div>
+      <div class="sv-card"><span class="sv-mini"><span class="l-en">Ability</span><span class="l-it">Capacità</span></span><div class="sv-card-name"><charsheet-field field="system.abilities.a6.name"></charsheet-field></div><span class="sv-mini"><span class="l-en">Your notes</span><span class="l-it">Le vostre note</span></span><div class="sv-card-notes"><charsheet-field field="system.abilities.a6.notes"></charsheet-field></div></div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-up-h">
+    <h3 id="sv-up-h"><span class="l-en">Upgrades</span><span class="l-it">Migliorie</span> <small class="sv-hint"><span class="l-en">name each upgrade in your own words; tick the ones the ship has</span><span class="l-it">date un nome a ogni miglioria con parole vostre; spuntate quelle che la nave ha</span></small></h3>
+    <div class="sv-upgrades">
+      <div class="sv-up" data-ship-upgrade="u1"><charsheet-toggle field="system.upgrades.u1.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u1.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u2"><charsheet-toggle field="system.upgrades.u2.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u2.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u3"><charsheet-toggle field="system.upgrades.u3.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u3.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u4"><charsheet-toggle field="system.upgrades.u4.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u4.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u5"><charsheet-toggle field="system.upgrades.u5.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u5.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u6"><charsheet-toggle field="system.upgrades.u6.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u6.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u7"><charsheet-toggle field="system.upgrades.u7.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u7.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u8"><charsheet-toggle field="system.upgrades.u8.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u8.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u9"><charsheet-toggle field="system.upgrades.u9.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u9.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u10"><charsheet-toggle field="system.upgrades.u10.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u10.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u11"><charsheet-toggle field="system.upgrades.u11.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u11.name"></charsheet-field></span></div>
+      <div class="sv-up" data-ship-upgrade="u12"><charsheet-toggle field="system.upgrades.u12.on" label="Has it"></charsheet-toggle><span class="sv-up-name"><charsheet-field field="system.upgrades.u12.name"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-contacts-h">
+    <h3 id="sv-contacts-h"><span class="l-en">Contacts</span><span class="l-it">Contatti</span> <small class="sv-hint"><span class="l-en">tick the crew’s favourite</span><span class="l-it">spuntate il preferito dell’equipaggio</span></small></h3>
+    <div class="sv-table" role="table">
+      <div class="sv-tr sv-th" role="row"><span role="columnheader"><span class="l-en">Favourite</span><span class="l-it">Preferito</span></span><span role="columnheader"><span class="l-en">Name</span><span class="l-it">Nome</span></span><span role="columnheader"><span class="l-en">Notes</span><span class="l-it">Note</span></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k1.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k1.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k1.notes"></charsheet-field></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k2.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k2.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k2.notes"></charsheet-field></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k3.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k3.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k3.notes"></charsheet-field></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k4.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k4.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k4.notes"></charsheet-field></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k5.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k5.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k5.notes"></charsheet-field></span></div>
+      <div class="sv-tr" role="row"><span role="cell" class="sv-fav"><charsheet-toggle field="system.contacts.k6.fav" label="Favourite" group="ship-favourite"></charsheet-toggle></span><span role="cell" data-l="Name"><charsheet-field field="system.contacts.k6.name"></charsheet-field></span><span role="cell" data-l="Notes"><charsheet-field field="system.contacts.k6.notes"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-cohorts-h">
+    <h3 id="sv-cohorts-h"><span class="l-en">Cohorts</span><span class="l-it">Coorti</span> <small class="sv-hint"><span class="l-en">gangs, experts, crew on call; edges and flaws in your own words</span><span class="l-it">bande, esperti, gente a disposizione; pregi e difetti con parole vostre</span></small></h3>
+    <div class="sv-cohorts">
+      <div class="sv-cohort" data-ship-cohort="h1">
+        <div class="sv-cohort-top"><div class="sv-cohort-name"><span class="sv-mini"><span class="l-en">Name</span><span class="l-it">Nome</span></span><charsheet-field field="system.cohorts.h1.name"></charsheet-field></div><div class="sv-cohort-type"><span class="sv-mini"><span class="l-en">Type</span><span class="l-it">Tipo</span></span><charsheet-field field="system.cohorts.h1.type"></charsheet-field></div></div>
+        <div class="sv-cohort-q"><span class="sv-mini"><span class="l-en">Quality</span><span class="l-it">Qualità</span></span><span class="sv-big"><charsheet-field field="system.cohorts.h1.quality"></charsheet-field></span><charsheet-rollable pool="system.cohorts.h1.quality" dice="d6" field="system.cohorts.h1.quality"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll its quality</span><span class="l-it">Tira la sua qualità</span></button></charsheet-rollable></div>
+        <dl class="sv-cohort-words"><div><dt><span class="l-en">Edges</span><span class="l-it">Pregi</span></dt><dd><charsheet-field field="system.cohorts.h1.edges"></charsheet-field></dd></div><div><dt><span class="l-en">Flaws</span><span class="l-it">Difetti</span></dt><dd><charsheet-field field="system.cohorts.h1.flaws"></charsheet-field></dd></div></dl>
+      </div>
+      <div class="sv-cohort" data-ship-cohort="h2">
+        <div class="sv-cohort-top"><div class="sv-cohort-name"><span class="sv-mini"><span class="l-en">Name</span><span class="l-it">Nome</span></span><charsheet-field field="system.cohorts.h2.name"></charsheet-field></div><div class="sv-cohort-type"><span class="sv-mini"><span class="l-en">Type</span><span class="l-it">Tipo</span></span><charsheet-field field="system.cohorts.h2.type"></charsheet-field></div></div>
+        <div class="sv-cohort-q"><span class="sv-mini"><span class="l-en">Quality</span><span class="l-it">Qualità</span></span><span class="sv-big"><charsheet-field field="system.cohorts.h2.quality"></charsheet-field></span><charsheet-rollable pool="system.cohorts.h2.quality" dice="d6" field="system.cohorts.h2.quality"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll its quality</span><span class="l-it">Tira la sua qualità</span></button></charsheet-rollable></div>
+        <dl class="sv-cohort-words"><div><dt><span class="l-en">Edges</span><span class="l-it">Pregi</span></dt><dd><charsheet-field field="system.cohorts.h2.edges"></charsheet-field></dd></div><div><dt><span class="l-en">Flaws</span><span class="l-it">Difetti</span></dt><dd><charsheet-field field="system.cohorts.h2.flaws"></charsheet-field></dd></div></dl>
+      </div>
+      <div class="sv-cohort" data-ship-cohort="h3">
+        <div class="sv-cohort-top"><div class="sv-cohort-name"><span class="sv-mini"><span class="l-en">Name</span><span class="l-it">Nome</span></span><charsheet-field field="system.cohorts.h3.name"></charsheet-field></div><div class="sv-cohort-type"><span class="sv-mini"><span class="l-en">Type</span><span class="l-it">Tipo</span></span><charsheet-field field="system.cohorts.h3.type"></charsheet-field></div></div>
+        <div class="sv-cohort-q"><span class="sv-mini"><span class="l-en">Quality</span><span class="l-it">Qualità</span></span><span class="sv-big"><charsheet-field field="system.cohorts.h3.quality"></charsheet-field></span><charsheet-rollable pool="system.cohorts.h3.quality" dice="d6" field="system.cohorts.h3.quality"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll its quality</span><span class="l-it">Tira la sua qualità</span></button></charsheet-rollable></div>
+        <dl class="sv-cohort-words"><div><dt><span class="l-en">Edges</span><span class="l-it">Pregi</span></dt><dd><charsheet-field field="system.cohorts.h3.edges"></charsheet-field></dd></div><div><dt><span class="l-en">Flaws</span><span class="l-it">Difetti</span></dt><dd><charsheet-field field="system.cohorts.h3.flaws"></charsheet-field></dd></div></dl>
+      </div>
+      <div class="sv-cohort" data-ship-cohort="h4">
+        <div class="sv-cohort-top"><div class="sv-cohort-name"><span class="sv-mini"><span class="l-en">Name</span><span class="l-it">Nome</span></span><charsheet-field field="system.cohorts.h4.name"></charsheet-field></div><div class="sv-cohort-type"><span class="sv-mini"><span class="l-en">Type</span><span class="l-it">Tipo</span></span><charsheet-field field="system.cohorts.h4.type"></charsheet-field></div></div>
+        <div class="sv-cohort-q"><span class="sv-mini"><span class="l-en">Quality</span><span class="l-it">Qualità</span></span><span class="sv-big"><charsheet-field field="system.cohorts.h4.quality"></charsheet-field></span><charsheet-rollable pool="system.cohorts.h4.quality" dice="d6" field="system.cohorts.h4.quality"><button type="button" class="sv-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Roll its quality</span><span class="l-it">Tira la sua qualità</span></button></charsheet-rollable></div>
+        <dl class="sv-cohort-words"><div><dt><span class="l-en">Edges</span><span class="l-it">Pregi</span></dt><dd><charsheet-field field="system.cohorts.h4.edges"></charsheet-field></dd></div><div><dt><span class="l-en">Flaws</span><span class="l-it">Difetti</span></dt><dd><charsheet-field field="system.cohorts.h4.flaws"></charsheet-field></dd></div></dl>
+      </div>
+    </div>
+  </section>
+  <section class="sv-sec" aria-labelledby="sv-cargo-h">
+    <h3 id="sv-cargo-h"><span class="l-en">Cargo and notes</span><span class="l-it">Carico e note</span></h3>
+    <dl class="sv-story">
+      <div><dt><span class="l-en">Cargo</span><span class="l-it">Carico</span></dt><dd><charsheet-field field="system.cargo"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Notes</span><span class="l-it">Note</span></dt><dd><charsheet-field field="system.notes"></charsheet-field></dd></div>
+    </dl>
+  </section>
+</div>

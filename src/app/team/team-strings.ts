@@ -104,6 +104,26 @@ export const TEAM_EN: Record<string, string> = {
   'team.pool.close': 'Close',
   'team.pool.cancel': 'Cancel',
   'team.pool.none': 'Nothing to roll with on this sheet yet.',
+  'team.pool.rollOnly': 'Roll {n, plural, one {# die} other {# dice}}',
+  'team.pool.result': 'The roll',
+
+  // ------------------------------------------------------------ Year Zero: the push (team-pool.ts)
+  'yze.push': 'Push the roll',
+  'yze.pushHelp': 'Not enough? Push: every die that isn’t a 6 is rolled again, once. The 6s stay.',
+  'yze.pushCost.darkness': 'Pushing gives the GM a Darkness point.',
+  'yze.pushCost.stress': 'After a push, each 1 costs something (stress or damage, as your game says).',
+  'yze.pushBtn': '{label}: roll {n, plural, one {# die} other {# dice}} again',
+  'yze.first': 'First roll',
+  'yze.pushed': 'Pushed',
+  'yze.rerolled': 'rolled again',
+  'yze.ones': '{n, plural, =0 {no die shows 1} one {one die shows 1} other {# dice show 1}}',
+  'yze.kept': 'kept',
+  'yze.darkness': '+1 Darkness point for the GM',
+  'yze.stress': '{n, plural, =0 {No 1s: nothing to mark} one {One 1: mark it as your game says (stress or damage)} other {# 1s: mark them as your game says (stress or damage)}}',
+  'yze.logPushed': 'Pushed ({label}), replacing the roll before: {before} → {after}; {ones, plural, =0 {no die shows 1} one {one die shows 1} other {# dice show 1}}',
+  'yze.sentAgain': 'The pushed roll was sent to the table: it replaces the first.',
+  'yze.allSixes': 'Every die is a 6: nothing to push.',
+  'team.pool.sentPushable': 'Sent to the table. You may still push it: the pushed roll replaces this one.',
 };
 
 export const TEAM_IT: Record<string, string> = {
@@ -200,6 +220,25 @@ export const TEAM_IT: Record<string, string> = {
   'team.pool.close': 'Chiudi',
   'team.pool.cancel': 'Annulla',
   'team.pool.none': 'Su questa scheda non c’è ancora niente con cui tirare.',
+  'team.pool.rollOnly': 'Tira {n, plural, one {# dado} other {# dadi}}',
+  'team.pool.result': 'Il tiro',
+
+  'yze.push': 'Forza il tiro',
+  'yze.pushHelp': 'Non basta? Forza il tiro: ogni dado che non è un 6 si tira di nuovo, una volta. I 6 restano.',
+  'yze.pushCost.darkness': 'Forzare il tiro dà al master un punto Oscurità.',
+  'yze.pushCost.stress': 'Dopo aver forzato, ogni 1 costa qualcosa (stress o danni, come dice il tuo gioco).',
+  'yze.pushBtn': '{label}: ritira {n, plural, one {# dado} other {# dadi}}',
+  'yze.first': 'Primo tiro',
+  'yze.pushed': 'Tiro forzato',
+  'yze.rerolled': 'ritirato',
+  'yze.ones': '{n, plural, =0 {nessun dado mostra 1} one {un dado mostra 1} other {# dadi mostrano 1}}',
+  'yze.kept': 'tenuto',
+  'yze.darkness': '+1 punto Oscurità per il master',
+  'yze.stress': '{n, plural, =0 {Nessun 1: niente da segnare} one {Un 1: segnalo come dice il tuo gioco (stress o danni)} other {# volte 1: segnali come dice il tuo gioco (stress o danni)}}',
+  'yze.logPushed': 'Forzato ({label}), al posto del tiro di prima: {before} → {after}; {ones, plural, =0 {nessun dado mostra 1} one {un dado mostra 1} other {# dadi mostrano 1}}',
+  'yze.sentAgain': 'Il tiro forzato è stato inviato al tavolo: sostituisce il primo.',
+  'yze.allSixes': 'Tutti i dadi sono 6: niente da forzare.',
+  'team.pool.sentPushable': 'Inviato al tavolo. Puoi ancora forzarlo: il tiro forzato sostituisce questo.',
 };
 
 addStrings({ en: TEAM_EN, it: TEAM_IT });

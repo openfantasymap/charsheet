@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CharacterService } from '../character.service';
 import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
-import { rollSlot, Slot, SlotBook } from './slots';
+import { rollSlot, Slot, SlotBook, YZE_DICE } from './slots';
 import { applyEntries, effectsOn } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 import { listenOffer } from './scribe';
@@ -265,7 +265,9 @@ export class LivePlayerComponent implements OnDestroy {
         c.slot = this.book?.slot(e.body.check?.slot);
         c.checkLabel = e.body.check?.label;
         c.dc = e.body.dc;
-        c.answered = live.entries.find((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === this.seat);
+        // the latest answer (a pushed Year Zero roll replaces the first, as in the table's state)
+        c.answered = live.entries.filter((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === this.seat)
+          .reduce((a: any, x: any) => (!a || (x.seq ?? 0) >= (a.seq ?? 0) ? x : a), undefined);
         c.text = t('msg.roll', { name: e.body.check?.label || c.slot?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
       } else if (e.type === 'roll.result') {
         if (e.body.request) continue; // shown on its request's card
@@ -340,7 +342,7 @@ export class LivePlayerComponent implements OnDestroy {
     if (team) {
       const title = e.body.check?.label || t('master.aRoll');
       import('../team/team-roll').then(({ openTeamRoll }) => openTeamRoll(this.dialog, this.team, team, {
-        title, difficulty: e.body.difficulty, character: this.charId, onRolled: (x) => { void this.sendRoll(e, x); },
+        title, difficulty: e.body.difficulty, character: this.charId, onRolled: (x, info) => { void this.sendRoll(e, x, [info?.what, info?.line].filter(Boolean).join(' · ')); },
       })).catch((x: any) => this.sb.open(t('team.cantRead', { name: title, why: x?.error?.detail || x?.message || '' }), t('action.ok'), { duration: 6000 }));
       return;
     }
@@ -359,11 +361,22 @@ export class LivePlayerComponent implements OnDestroy {
       return;
     }
     const n = slot ? this.book.rollNumber(sheet, slot) : 0;
+    // Year Zero dice (an essential sheet's `pool:d6>=6`): the pool dialog, to add dice and to push
+    if (slot?.dice === YZE_DICE) {
+      const title = e.body.check?.label || slot.label;
+      const push = this.book.table.roll?.['push'] || true;
+      import('../team/team-pool.dialog').then(({ openTeamPool }) => openTeamPool(this.dialog, {
+        title, rule: { mode: 'pool', threshold: 6, push }, options: [{ key: slot.id, label: slot.label, dice: Math.max(0, n) }],
+        onRolled: (x, p) => { void this.sendRoll(e, x, p.line); },
+      }));
+      return;
+    }
     await this.sendRoll(e, rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptionsFor(sheet, slot)));
   }
 
   /** Tells the table a requested roll's result. */
-  private async sendRoll(e: any, r: { dice: string; results: number[]; value: number; total: number; read: string; target?: number; critical?: boolean; complications?: number; outcome: string }) {
+  private async sendRoll(e: any, r: { dice: string; results: number[]; value: number; total: number; read: string; target?: number; critical?: boolean; complications?: number; outcome: string }, pushed?: string) {
+    const words = [r.complications ? `⚠ ${t('r2d.complications', { n: r.complications })}` : '', pushed || ''].filter(Boolean).join(' · ');
     this.busy = true;
     try {
       await this.live!.send('roll.result', {
@@ -371,7 +384,8 @@ export class LivePlayerComponent implements OnDestroy {
         check: { slot: e.body.check.slot, ...(e.body.check.label ? { label: e.body.check.label } : {}) },
         roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
         // Tabula's roll has no field for complications (its schema refuses any other key): they go in words
-        ...(r.complications ? { text: `⚠ ${t('r2d.complications', { n: r.complications })}` } : {}),
+        // (a Year Zero push too: the pushed roll is sent again, with its line, and replaces the first)
+        ...(words ? { text: words.slice(0, 2000) } : {}),
         total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
       }, { to: ['table'], causes: [e.id] });
     } catch (x: any) {
@@ -391,7 +405,10 @@ export class LivePlayerComponent implements OnDestroy {
   resultOf(c: Card): string {
     const b = c.answered?.body;
     if (!b) return '';
-    return `${b.total ?? b.roll?.value}${b.outcome ? ` — ${b.outcome}` : ''} (${b.roll?.dice}: ${(b.roll?.results || []).join(', ')})`;
+    const v = b.total ?? b.roll?.value;
+    // a pool's successes ("1 success"), not a face ("1 — success"); a 2d20 roll keeps its target
+    const head = b.roll?.read === 'successes' && b.roll?.target === undefined ? t('team.pool.successes', { n: Number(v) || 0 }).replace(/^\p{Lu}/u, (c) => c.toLowerCase()) : `${v}${b.outcome ? ` — ${b.outcome}` : ''}`;
+    return `${head} (${b.roll?.dice}: ${(b.roll?.results || []).join(', ')})`;
   }
 
   // ------------------------------------------------------------------ requests and chat

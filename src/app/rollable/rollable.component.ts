@@ -109,7 +109,7 @@ export class RollableComponent {
   private open2d20(pick: PickRule): void {
     const r2 = this.gr.rollRule;
     const fixed = this.target
-      ? { target: this.evalNow(this.target), crit: this.crit ? this.evalNow(this.crit) : undefined, label: (this.el.nativeElement.textContent || '').trim().slice(0, 80) }
+      ? { target: this.evalNow(this.target), crit: this.crit ? this.evalNow(this.crit) : undefined, label: this.shownLabel() }
       : undefined;
     this.zone.run(() => open2d20(this.dialog, {
       pick, extra: r2.extra, fixed, fields: this.field ? [this.field] : [],
@@ -137,6 +137,29 @@ export class RollableComponent {
         const { boxResultV5 } = await import('../roll-v5');
         this.dt.rolled.emit({ field: this.field || this.pool, result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
       },
+    }));
+  }
+
+  /** The button's words as shown: the page's language only, no icon name ("Pilot", not "casinoPilotPilota"). */
+  private shownLabel(): string {
+    const w = document.createTreeWalker(this.el.nativeElement, NodeFilter.SHOW_TEXT);
+    let out = '';
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const p = n.parentElement;
+      if (!p || p.closest('[aria-hidden="true"], .material-icons') || (p.checkVisibility && !p.checkVisibility())) continue;
+      out += n.textContent;
+    }
+    return out.replace(/\s+/g, ' ').trim().slice(0, 80);
+  }
+
+  /** A Year Zero roll's result (team/team-pool.dialog.ts, its own chunk): both rolls after a push, which is sent as a roll too. */
+  private async openPush(result: any, dice: number): Promise<void> {
+    const { openTeamPool } = await import('../team/team-pool.dialog');
+    this.zone.run(() => openTeamPool(this.dialog, {
+      title: this.shownLabel(), rule: this.gr.rollRule, send: false, options: [{ key: 'roll', label: '', dice }],
+      faces: (result.rolls ?? []).map((r: any) => Number(r.value)),
+      throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
+      onRolled: (r, p) => this.dt.rolled.emit({ field: this.field, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } }),
     }));
   }
 
@@ -178,7 +201,9 @@ export class RollableComponent {
         result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];
       }
       this.gr.evaluateRoll(result, target);
-      this.gr.display(result);
+      // Year Zero (a pool rule with `push`): the result in the pool dialog, to push it
+      if (rule.mode === 'pool' && rule['push'] && result) this.openPush(result, poolSize ?? value);
+      else this.gr.display(result);
       this.dt.rolled.emit({ field: this.field, result: result });
     });
     this.dt.roll(notation, this.char.getDice());

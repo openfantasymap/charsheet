@@ -110,6 +110,9 @@ const LISTS = [
       <div class="ess-field ess-roll" *ngIf="sys.roll === '2d20<='">
         <button type="button" class="ess-btn" (click)="roll2d20()" data-ess-roll-2d20>{{ w('r2d.ess.roll') }}</button>
         <small class="ess-help">{{ w('r2d.ess.rollHelp') }}</small></div>
+      <div class="ess-field ess-roll" *ngIf="sys.roll === 'pool:d6>=6'">
+        <button type="button" class="ess-btn" (click)="rollYze()" data-ess-roll-yze>{{ w('ess.yze.roll') }}</button>
+        <small class="ess-help">{{ w('ess.yze.rollHelp') }}</small></div>
     </section>
 
     <section class="ess-block" *ngFor="let l of lists" [attr.aria-labelledby]="'ess-l-' + l.id" [attr.data-ess-list]="l.id">
@@ -174,6 +177,27 @@ export class EssentialSheetComponent implements OnInit, OnDestroy {
     this.zone.run(() => open2d20(this.dialog, {
       pick: essentialPick(this.data, t('r2d.first'), t('r2d.second')), get: (p) => this.char.getField(p), diceSet: this.char.getDice(),
       onRolled: (r) => this.dt.rolled.emit({ field: '', result: boxResult(r.result, r.line) }),
+    }));
+  }
+
+  /**
+   * A Year Zero game's roll (`system.roll` "pool:d6>=6"): a number stat's dice, more for a skill or
+   * gear, each 6 a success, then the push (the pool dialog, its own chunk). The push's words are the
+   * game's when AOTM has its rules (Coriolis: rules.json `rules.roll.default.push`), else generic.
+   */
+  async rollYze() {
+    const options = this.stats.filter(([, e]) => typeof normalValue(e.value) === 'number')
+      .map(([k, e]) => ({ key: k, label: e.label || k, dice: Math.max(0, Math.min(12, Math.trunc(Number(e.value)) || 0)) }));
+    const game = String(this.data?.game || '');
+    const own = /^[a-z0-9_]{1,40}$/.test(game) ? await fetch(`/assets/templates/${game}/rules.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+    const push = own?.rules?.roll?.default?.push || true;
+    const { openTeamPool } = await import('../team/team-pool.dialog');
+    const line = (r: any, p: { what?: string; line?: string }) => `${p.what || t('ess.yze.roll')}: ${r.value} (${r.results.join(', ')})${p.line ? ` · ${p.line}` : ''}`;
+    this.zone.run(() => openTeamPool(this.dialog, {
+      title: t('ess.yze.roll'), rule: { mode: 'pool', threshold: 6, push }, options, send: false,
+      throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
+      onRolled: (r, p) => this.dt.rolled.emit({ field: '', result: { notation: r.dice, value: r.value, line: line(r, p), rolls: r.results.map((value: number) => ({ value, sides: 6 })),
+        results: { successes: r.value, outcome: r.outcome, ...(p.line ? { pushed: true, ones: p.ones } : {}) } } }),
     }));
   }
 
