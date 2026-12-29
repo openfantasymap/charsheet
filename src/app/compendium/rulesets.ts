@@ -96,7 +96,7 @@ export function reasonWords(r: Reason): { key: string; v: Record<string, string 
     case 'keyword': return { key: 'rsb.why.keyword', v: { text: r.text || '' } };
     case 'publisher': return { key: 'rsb.why.publisher', v: { publisher: r.publisher || '' } };
     case 'catalogue': return { key: 'rsb.why.catalogue', v: { publisher: r.publisher || '', n: r.count || 0, of: r.of || 0 } };
-    // DriveThruRPG's catalogue (gm-central §7.19): the publisher by its store id, credited authors
+    // DriveThruRPG's catalogue (gm-central §7.22): the publisher by its store id, credited authors
     case 'dtrpg-publisher': return { key: 'rsb.why.dtrpgPublisher', v: { publisher: r.publisher || `#${r.publisherId ?? ''}`, n: r.count || 0, of: r.of || 0 } };
     case 'dtrpg-authors': return { key: 'rsb.why.dtrpgAuthors', v: { authors: (r.authors || []).join(', ') } };
     default: {

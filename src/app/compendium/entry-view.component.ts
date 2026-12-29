@@ -123,7 +123,7 @@ export class EntryViewComponent {
   }
   cite(e: EntryDetail | EntryMember) { return citation(e as any); }
   links(e: EntryDetail | EntryMember) { return storeLinks(e.missingWorks); }
-  /** The links that know a price (DriveThruRPG's catalogue, gm-central §7.19): read from its cache, dated. */
+  /** The links that know a price (DriveThruRPG's catalogue, gm-central §7.22): read from its cache, dated. */
   priced(e: EntryDetail | EntryMember) { return this.links(e).filter((l) => !!this.offer(l)); }
   offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t, (d) => formatDate(d), lang() === 'it' ? 'it-IT' : 'en-US'); }
   store(s: string) { return storeName(s); }

@@ -18,7 +18,7 @@ import { actionFor, dtrpg, DtrpgProduct, flags, formatChips, money, searchInput,
 interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; publisher: string; kind: string; pick: string; workId: string; error: string; conflict: { workId: string; title: string } | null }
 
 /**
- * The editors' search of DriveThruRPG's catalogue (gm-central §7.19): find a book by title (or paste
+ * The editors' search of DriveThruRPG's catalogue (gm-central §7.22): find a book by title (or paste
  * its page), see its publisher, formats, prices and date, and either make it a new book of the
  * platform (a work with this product as its DriveThruRPG listing) or add it to a book already here
  * (another edition, PDF and print, a bundle). With `?work=<workId>` it adds to that book only.

@@ -74,7 +74,7 @@ export class EditorialWorkComponent implements OnInit {
       this.all = (all.works || []).filter((x) => x.workId !== w.workId);
       this.kinds = all.kinds || [];
       this.gmc.edWorkRuleset(w.workId, this.i18n.lang()).then((r) => this.setRs(r), () => (this.rs = null));
-      // DriveThruRPG's catalogue (gm-central §7.19): cache only, never in the page's way
+      // DriveThruRPG's catalogue (gm-central §7.22): cache only, never in the page's way
       dtrpg.work(this.gmc, w.workId).then((r) => (this.dtr = r), () => (this.dtr = null));
     } catch (e) { this.fail(e); }
   }

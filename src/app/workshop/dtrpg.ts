@@ -1,5 +1,5 @@
 /**
- * DriveThruRPG's public catalogue as the editors' area uses it (gm-central §7.19,
+ * DriveThruRPG's public catalogue as the editors' area uses it (gm-central §7.22,
  * companion/dtrpg_catalog.py): search by title, make a work from a product no user owns yet, add a
  * product as a listing of a work, a work's listings as the catalogue sees them; and the "own it on"
  * line every locked book carries (its price and formats, with the date they were read).

@@ -128,7 +128,7 @@ export interface Book extends Product {
   /** What this book already contains (a core book's quickstart), and the books that contain it. */
   includes?: WorkRelation[]; includedIn?: WorkRelation[];
 }
-/** `offer`: a DriveThruRPG listing's price and formats from gm-central's catalogue cache, with the date read (§7.19). */
+/** `offer`: a DriveThruRPG listing's price and formats from gm-central's catalogue cache, with the date read (§7.22). */
 export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[] }
 export interface Work {
   workId: string; title: { en?: string; it?: string }; publisher?: string | null; kind: string; listings: WorkListing[];

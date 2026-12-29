@@ -1,5 +1,5 @@
 /**
- * Words for DriveThruRPG's catalogue (gm-central §7.19): the editors' search, a new book from a
+ * Words for DriveThruRPG's catalogue (gm-central §7.22): the editors' search, a new book from a
  * product, a product added to a book, a book's DriveThruRPG listings, the "own it on" price line,
  * and the catalogue's reasons in "this book is for…". English and Italian.
  */

@@ -11,7 +11,7 @@ const P = (o: Partial<DtrpgProduct> = {}): DtrpgProduct => ({
 const OFFER: StoreOffer = { store: 'drivethrurpg', currency: 'USD', digital: { price: 20, formats: ['PDF'] }, print: { price: 30, formats: ['Softcover, B&W Book'] }, formats: ['pdf', 'print'], fetchedAt: '2026-12-29T10:00:00+00:00', stale: false };
 const tr = (k: string, p?: Record<string, unknown>) => formatMessage(DTRPG_EN[k] ?? k, p);
 
-describe('the DriveThruRPG catalogue (gm-central §7.19)', () => {
+describe('the DriveThruRPG catalogue (gm-central §7.22)', () => {
   it('reads a search box: a page or an id opens that product, else title words', () => {
     expect(searchInput('https://www.drivethrurpg.com/en/product/214552/star-trek')).toEqual({ productId: 'drivethrurpg:214552' });
     expect(searchInput('drivethrurpg:403658')).toEqual({ productId: 'drivethrurpg:403658' });
