@@ -90,6 +90,9 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
+    <!-- Player safety: the session-zero survey (players), the session prep and the tools at this table (the master). -->
+    <app-party-safety *ngIf="role === 'master' || role === 'player'" [party]="party"></app-party-safety>
+
     <!-- The collection of adventures this party plays (the master): played, now, next (gm-central §7.20). -->
     <app-party-collection *ngIf="role === 'master'" [partyId]="partyId"></app-party-collection>
 
@@ -120,5 +123,7 @@
       <p>{{ 'hub.invitesText' | t }}</p>
       <button mat-flat-button color="primary" (click)="invite()"><mat-icon>qr_code_2</mat-icon> {{ 'qr.title' | t }}</button>
     </section>
+
+    <p class="hint" *ngIf="role === 'visitor' && party.safety?.reports"><a [routerLink]="['/safety', partyId, 'report']">{{ 'safety.reportLink' | t }}</a></p>
   </ng-container>
 </div>

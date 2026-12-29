@@ -22,6 +22,7 @@ import { SheetCompendiumComponent, LiveAsk } from '../compendium/sheet-compendiu
 import { liveItemId } from '../compendium/compendium';
 import { EssentialHost } from '../essential/essential-sheet.component';
 import { SheetStageComponent } from './sheet-stage.component';
+import { PlayerSignalsComponent } from '../safety/player-signals.component';
 import '../essential/essential-strings';
 
 const PING_MS = 5000;
@@ -39,7 +40,7 @@ const PING_MS = 5000;
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {

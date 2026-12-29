@@ -26,6 +26,8 @@
       <mat-icon aria-hidden="true">how_to_reg</mat-icon>
       <p>{{ (party.auto_accept ? 'join.policyAuto' : 'join.policyMaster') | t }}</p>
     </div>
+    <p class="hint" *ngIf="party.safety?.audience?.length" data-join-audience>{{ 'safety.joinAudience' | t: { list: audienceList } }}</p>
+    <p class="hint" *ngIf="party.safety?.survey && party.type === 'opentable'" data-join-survey><mat-icon inline aria-hidden="true">checklist</mat-icon> {{ 'safety.joinSurvey' | t }}</p>
 
     <div class="section" [ngSwitch]="status">
       <app-state *ngSwitchCase="'master'" icon="dashboard" [title]="'join.youRun' | t">

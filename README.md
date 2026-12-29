@@ -220,6 +220,32 @@ adventure's template (`AdventureRecord.sheet.aotm`: a system's slug, or `essenti
   game when the party plays on the essential sheet, else `essential` (`gameFor`). Strings: `npcs/npc-strings.ts` (EN, IT).
   Specs: `src/app/sheet-summary.spec.ts`, and the bridge's and the client's part in `workshop.spec.ts`.
 
+## Player safety
+
+Around every party, whatever its ruleset (`src/app/safety`, AOTM's `core/safety.py`). Each tool can be
+switched off for the platform (AOTM's `AOTM_SAFETY_*`) and the first two by the party's master.
+
+- **Session-zero survey** (`/safety/<party>`): each seated player marks themes as fine, veil (off-screen
+  only) or line (not in this game), plus a note. At an open table the player lands here right after
+  sitting (`?then=<their sheet>`); in a group, the party page offers it. The master's **session prep**
+  (party page, and folded on the master view) shows the table's lines and veils, never who: the API
+  releases changes in batches and shows counts only from 3 answers; the survey warns a player at a
+  table of one or two.
+- **Safety buttons** on the player's sheet at a party (skip this, pause, slow down, rewind,
+  fast-forward): to the master over AOTM's API (polled every 10 s on the master view), never through
+  the Tabula log; the master sees "Someone asked to skip this" and marks it seen.
+- **Reports about the master** (`/safety/<party>/report`): to AOTM's moderators and the officers of
+  the agency the table runs under, never to the master; anonymous if the player likes; optionally
+  "don't seat me with this master again" (confidential). **My safety settings** (`/safety`): my
+  reports and the replies, that list, and the limits an agency set on the tables I run.
+- **Moderation** (`/safety/moderation`, for the administration panel to link): the queue, notes,
+  in-app messages to the reporter, limits on a master's tables (classic, by invitation, adults,
+  experienced), an agency's tables, and (admins) the survey's themes.
+- **About** (`/safety/about`): the tools' designers credited; our own words throughout.
+
+All of it is one lazy route (`safety/safety.routes.ts`) and its styles travel with it
+(`safety-styles.component.ts`): the initial bundle has almost no room left (36 bytes after this).
+
 ## Words (glossary, EN · IT)
 
 The app pairs each theme word with a plain one, the same everywhere (menus, titles, messages):

@@ -32,6 +32,7 @@ import { PartyCollectionComponent } from '../workshop/party-collection.component
 import { NpcRosterComponent } from '../npcs/npc-roster.component';
 import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 import '../honours/strings';
+import { MasterSignalsComponent } from '../safety/master-signals.component';
 
 type Action = BarAction;
 
@@ -72,7 +73,7 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent],
   templateUrl: './party-master.component.html',
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {

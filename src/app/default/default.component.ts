@@ -1,4 +1,6 @@
 import { CommonModule } from '@angular/common';
+import { noticeKey as safetyNotice } from '../safety/safety';
+import '../safety/strings';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -106,7 +108,7 @@ export class DefaultComponent implements OnInit {
   }
 
   /** Only ranks and honours (AOTM's own notices): the heading says so; else it is news in general. */
-  get onlyAwards(): boolean { return !this.notices().some((n) => n.kind === 'ruleset'); }
+  get onlyAwards(): boolean { return !this.notices().some((n) => n.kind === 'ruleset' || n.kind === 'safety'); }
 
   /** A notice in words: "F.U.S.A. gave you the rank Senior Agent", "… revoked your honour …". */
   noticeText(n: any): string {
@@ -114,11 +116,15 @@ export class DefaultComponent implements OnInit {
       const o = proposalOutcome(n.proposal);
       return this.i18n.t('rsp.notice', { title: n.proposal.title, outcome: this.i18n.t(o.key, o.v) });
     }
+    if (n.kind === 'safety') { const k = safetyNotice(n); return this.i18n.t(k.key, k.params); }
     if (n.award_kind === 'table') return tableNoticeText(n, this.i18n.lang(), (k, p) => this.i18n.t(k, p));
     const name = this.i18n.lang() === 'it' ? n.name_it || n.name : n.name;
     const key = `agent.notice_${n.kind === 'revoke' ? 'revoke' : 'award'}_${n.award_kind === 'rank' ? 'rank' : 'honour'}`;
     return this.i18n.t(key, { agency: n.agency_short || n.agency_name, name });
   }
+
+  /** Where a safety notice leads (my safety settings, the moderation queue). */
+  noticeLink(n: any): string | null { return n.kind === 'safety' ? safetyNotice(n).link : null; }
 
   dismissNotices() {
     const ids = this.notices().filter((n) => n.kind !== 'ruleset').map((n) => n.id);

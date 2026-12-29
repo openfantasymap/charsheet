@@ -29,6 +29,9 @@
     <a mat-stroked-button [routerLink]="backLink">{{ 'action.back' | t }}</a>
   </app-state>
 
+  <!-- Player safety: the safety buttons, for the player seated with this sheet (never in the table's log). -->
+  <app-player-signals *ngIf="partyId && charId && party?.my_seats?.includes(charId)" [partyId]="partyId" [party]="party"></app-player-signals>
+
   <app-live-player *ngIf="link && partyId && charId" [partyId]="partyId" [charId]="charId" [link]="link" (rerender)="rerender()"></app-live-player>
 
   <div class="notice ro-notice" *ngIf="charData && !editable">
