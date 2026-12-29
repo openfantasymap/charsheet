@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Injector, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,6 +25,7 @@ import { SHEET_THEMES, ThemeService } from './theme.service';
 })
 export class AppComponent implements OnInit {
   dstatus = false;
+  readonly admin = signal(false);
   readonly langs = LANGS;
   readonly themes = [
     { id: 'light', icon: 'light_mode', label: 'theme.light' },
@@ -39,8 +40,14 @@ export class AppComponent implements OnInit {
     public session: SessionService,
     public i18n: I18nService,
     public theme: ThemeService,
+    injector: Injector,
   ) {
     dt.rolling.subscribe((status) => (this.dstatus = status));
+    // the platform's admins get an "Administration" link: gm-central says (loaded on demand)
+    auth.authenticationChanged.subscribe((ok) => {
+      if (!ok) this.admin.set(false);
+      else import('./admin-access.service').then((m) => m.isAdmin(injector)).then((v) => this.admin.set(v), () => {});
+    });
   }
 
   ngOnInit() {

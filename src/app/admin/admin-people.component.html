@@ -1,0 +1,145 @@
+<!-- gm-central's roles -->
+<section class="section" aria-labelledby="h-roles" data-roles>
+  <h2 id="h-roles">{{ 'adm.pp.rolesTitle' | t }}</h2>
+  <p class="hint">{{ 'adm.pp.rolesLede' | t }}</p>
+  <p class="notice error" *ngIf="rolesError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ errorWords(rolesError) }}</span></p>
+  <p class="loading" *ngIf="!roles && !rolesError" role="status">{{ 'state.loading' | t }}</p>
+  <div class="cp-roles" *ngIf="roles">
+    <section class="card cp-role" *ngFor="let r of roleList" [attr.data-role]="r" [attr.aria-labelledby]="'h-role-' + r">
+      <h3 [id]="'h-role-' + r"><mat-icon aria-hidden="true">{{ r === 'admin' ? 'admin_panel_settings' : r === 'editor' ? 'edit_note' : 'rate_review' }}</mat-icon>{{ 'adm.role.' + r + 's' | t }} <span class="cp-chip">{{ holders(r).length }}</span></h3>
+      <p>{{ 'adm.role.' + r + 'What' | t }}</p>
+      <ul class="cp-holders">
+        <li *ngFor="let h of holders(r)" [attr.data-holder]="h.source">
+          <div class="cp-holder-top">
+            <span><span class="cp-who">{{ nameOf(h.user) || ('adm.pp.noAgent' | t) }}</span>&nbsp;
+              <span class="cp-code">{{ login(h.user) }}</span>
+              <button type="button" class="cp-linkbtn" (click)="toggle(h.user)" [attr.aria-pressed]="shown.has(h.user)">{{ (shown.has(h.user) ? 'adm.hide' : 'adm.show') | t }}</button></span>
+            <span *ngIf="h.locked" class="cp-chip" [title]="'adm.pp.lockedHint' | t: { env: h.via }"><mat-icon aria-hidden="true">lock</mat-icon>{{ (h.implied ? 'adm.pp.implied' : 'adm.pp.locked') | t: { env: h.via } }}</span>
+            <button *ngIf="!h.locked" mat-button type="button" class="danger-btn" (click)="start('role-revoke', r + '|' + h.user, { role: r, user: h.user, label: nameOf(h.user) || login(h.user) })"
+                    [disabled]="r === 'admin' && isMe(h.user)" data-revoke>{{ 'adm.pp.revoke' | t }}</button>
+          </div>
+          <span class="cp-why" *ngIf="!h.locked">{{ 'adm.pp.grantedBy' | t: { by: nameOf(h.by) || login(h.by), when: (h.at | ldate) } }}: “{{ h.reason }}”<ng-container *ngIf="h.alsoBootstrap"> · {{ 'adm.pp.alsoLocked' | t }}</ng-container></span>
+          <span class="cp-why" *ngIf="r === 'admin' && isMe(h.user) && !h.locked">{{ 'adm.pp.notYourself' | t }}</span>
+          <form class="cp-form danger" *ngIf="isOpen('role-revoke', r + '|' + h.user)" (ngSubmit)="submit()" data-revoke-form>
+            <b>{{ 'adm.pp.revokeQ' | t: { role: ('adm.role.' + r | t), name: open!.label } }}</b>
+            <label class="cp-field"><span>{{ 'adm.reason' | t }}</span>
+              <input class="cp-input" name="reason" [(ngModel)]="open!.reason" maxlength="500" required [placeholder]="'adm.pp.revokeReasonPh' | t"></label>
+            <p class="notice error" *ngIf="open!.error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ open!.error }}</span></p>
+            <div class="cp-form-actions">
+              <button mat-flat-button color="warn" type="submit" [disabled]="!canSubmit()">{{ 'adm.pp.revokeDo' | t }}</button>
+              <button mat-button type="button" (click)="cancel()">{{ 'adm.cancel' | t }}</button>
+            </div>
+          </form>
+        </li>
+        <li *ngIf="!holders(r).length" class="muted">{{ 'adm.pp.nobody' | t }}</li>
+      </ul>
+      <button mat-stroked-button type="button" *ngIf="!isOpen('role-grant', r)" (click)="start('role-grant', r, { role: r })" data-grant><mat-icon>person_add</mat-icon>{{ 'adm.pp.grant.' + r | t }}</button>
+      <ng-container *ngIf="isOpen('role-grant', r)">
+        <ng-container *ngTemplateOutlet="grantForm; context: { title: ('adm.pp.grant.' + r | t), hint: 'adm.pp.grantHint' }"></ng-container>
+      </ng-container>
+    </section>
+  </div>
+  <details class="cp-trail" *ngIf="roles?.audit?.length">
+    <summary>{{ 'adm.pp.trail' | t: { n: roles.audit.length } }}</summary>
+    <ul class="cp-mini"><li *ngFor="let e of roles.audit.slice(0, 20)"><span>{{ trailWords(e) }}: “{{ e.reason }}”</span><span>{{ e.at | ldate: 'datetime' }}</span></li></ul>
+  </details>
+</section>
+
+<!-- AOTM's agents -->
+<section class="section" aria-labelledby="h-people" data-people>
+  <h2 id="h-people">{{ 'adm.pp.peopleTitle' | t }}</h2>
+  <p class="hint">{{ 'adm.pp.peopleLede' | t }}</p>
+  <div class="cp-search" role="search">
+    <label class="cp-field"><span>{{ 'adm.pp.search' | t }}</span>
+      <input class="cp-input" type="search" name="q" [(ngModel)]="q" (ngModelChange)="onQuery()" autocomplete="off" spellcheck="false" [placeholder]="'adm.pp.searchPh' | t"></label>
+  </div>
+  <p class="notice error" *ngIf="peopleError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ errorWords(peopleError) }}</span></p>
+  <p class="hint" role="status">{{ peopleBusy ? ('state.loading' | t) : ('adm.pp.count' | t: { shown: people.length, n: total }) }}</p>
+  <div class="cp-person" *ngFor="let p of people" data-person>
+    <div class="cp-person-top">
+      <b>{{ p.name }}</b>
+      <span class="cp-code">{{ login(p.login) }}</span>
+      <button type="button" class="cp-linkbtn" (click)="toggle(p.login)" [attr.aria-pressed]="shown.has(p.login)">{{ (shown.has(p.login) ? 'adm.hide' : 'adm.show') | t }}</button>
+    </div>
+    <span class="cp-why">{{ 'adm.pp.code' | t }}: <span class="cp-code">{{ code(p.code) }}</span></span>
+    <ul class="cp-facts">
+      <li>{{ 'adm.pp.characters' | t: { n: p.characters } }}</li>
+      <li>{{ 'adm.pp.running' | t: { n: p.parties.running } }}</li>
+      <li>{{ 'adm.pp.playing' | t: { n: p.parties.playing } }}</li>
+      <li *ngIf="p.linked.foundry">{{ 'adm.pp.foundry' | t: { n: p.linked.foundry } }}</li>
+      <li *ngIf="p.linked.marketplaces.length">{{ 'adm.pp.markets' | t: { list: p.linked.marketplaces.join(', ') } }}</li>
+    </ul>
+    <div class="cp-chips" *ngIf="p.ranks.length || p.offices.length || rolesOf(p.login).length">
+      <span class="cp-chip gold" *ngFor="let x of rolesOf(p.login)"><mat-icon aria-hidden="true">verified_user</mat-icon>{{ 'adm.role.' + x | t }}</span>
+      <span class="cp-chip" *ngFor="let r of p.ranks"><mat-icon aria-hidden="true">military_tech</mat-icon>{{ 'adm.pp.rank' | t: { rank: rank(r), agency: r.agencyName } }}</span>
+      <span class="cp-chip" *ngFor="let o of p.offices"><mat-icon aria-hidden="true">workspace_premium</mat-icon>{{ 'adm.pp.officerOf' | t: { agency: o.agencyName } }}</span>
+    </div>
+  </div>
+  <button mat-stroked-button class="cp-more" type="button" *ngIf="people.length < total" (click)="search(true)" [disabled]="peopleBusy">{{ 'adm.more' | t }}</button>
+</section>
+
+<!-- agency officers (AOTM) -->
+<section class="section" aria-labelledby="h-off" data-officers>
+  <h2 id="h-off">{{ 'adm.pp.officersTitle' | t }}</h2>
+  <p class="hint">{{ 'adm.pp.officersLede' | t }}</p>
+  <p class="notice error" *ngIf="agenciesError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ errorWords(agenciesError) }}</span></p>
+  <div class="cp-roles">
+    <section class="card cp-role" *ngFor="let a of agencies" [attr.data-agency]="a.slug" [attr.aria-labelledby]="'h-ag-' + a.slug">
+      <h3 [id]="'h-ag-' + a.slug">{{ a.short_name }} <span class="cp-chip">{{ a.officers.length }}</span></h3>
+      <p>{{ a.name }}<ng-container *ngIf="!a.public"> · {{ 'adm.pp.notPublic' | t }}</ng-container> · <a [routerLink]="['/agency', a.slug, 'office']">{{ 'adm.pp.openOffice' | t }}</a></p>
+      <ul class="cp-holders">
+        <li *ngFor="let o of a.officers">
+          <div class="cp-holder-top">
+            <span class="cp-who">{{ o.agent?.name || ('adm.pp.djangoUser' | t: { name: o.user }) }}</span>
+            <button mat-button type="button" class="danger-btn" (click)="start('officer-revoke', a.slug + '|' + o.id, { slug: a.slug, officer: o.id, label: o.agent?.name || o.user })">{{ 'adm.pp.revoke' | t }}</button>
+          </div>
+          <span class="cp-why"><span class="cp-code" *ngIf="o.agent">{{ code(o.agent.code) }} · </span>{{ 'adm.pp.since' | t: { when: (o.since | ldate) } }}</span>
+          <form class="cp-form danger" *ngIf="isOpen('officer-revoke', a.slug + '|' + o.id)" (ngSubmit)="submit()">
+            <b>{{ 'adm.pp.officerRevokeQ' | t: { name: open!.label, agency: a.short_name } }}</b>
+            <label class="cp-field"><span>{{ 'adm.reason' | t }}</span>
+              <input class="cp-input" name="reason" [(ngModel)]="open!.reason" maxlength="500" required [placeholder]="'adm.pp.revokeReasonPh' | t"></label>
+            <p class="notice error" *ngIf="open!.error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ open!.error }}</span></p>
+            <div class="cp-form-actions">
+              <button mat-flat-button color="warn" type="submit" [disabled]="!canSubmit()">{{ 'adm.pp.revokeDo' | t }}</button>
+              <button mat-button type="button" (click)="cancel()">{{ 'adm.cancel' | t }}</button>
+            </div>
+          </form>
+        </li>
+        <li *ngIf="!a.officers.length" class="muted">{{ 'adm.pp.noOfficers' | t }}</li>
+      </ul>
+      <button mat-stroked-button type="button" *ngIf="!isOpen('officer-grant', a.slug)" (click)="start('officer-grant', a.slug, { slug: a.slug })"><mat-icon>person_add</mat-icon>{{ 'adm.pp.addOfficer' | t }}</button>
+      <ng-container *ngIf="isOpen('officer-grant', a.slug)">
+        <ng-container *ngTemplateOutlet="grantForm; context: { title: ('adm.pp.addOfficerTo' | t: { agency: a.short_name }), hint: 'adm.pp.officerHint' }"></ng-container>
+      </ng-container>
+    </section>
+  </div>
+  <details class="cp-trail" *ngIf="officerTrail.length">
+    <summary>{{ 'adm.pp.oTrail' | t: { n: officerTrail.length } }}</summary>
+    <ul class="cp-mini"><li *ngFor="let a of officerTrail"><span>{{ officerTrailWords(a) }}: “{{ a.reason }}”</span><span>{{ a.at | ldate: 'datetime' }}</span></li></ul>
+  </details>
+</section>
+
+<!-- the grant form: pick a person (AOTM's agents), say why -->
+<ng-template #grantForm let-title="title" let-hint="hint">
+  <form class="cp-form" (ngSubmit)="submit()" data-grant-form>
+    <b>{{ title }}</b>
+    <span class="hint" *ngIf="!open!.picked">{{ hint | t }}</span>
+    <div class="cp-picked" *ngIf="open!.picked as p">
+      <span><b>{{ p.name }}</b>&nbsp;· <span class="cp-code">{{ code(p.code) }}</span></span>
+      <button mat-button type="button" (click)="open!.picked = null">{{ 'adm.change' | t }}</button>
+    </div>
+    <label class="cp-field" *ngIf="!open!.picked"><span>{{ 'adm.pp.who' | t }}</span>
+      <input class="cp-input" name="pick" [(ngModel)]="open!.q" (ngModelChange)="onPick()" autocomplete="off" spellcheck="false" [placeholder]="'adm.pp.searchPh' | t"></label>
+    <ul class="cp-picks" *ngIf="!open!.picked && open!.found.length">
+      <li *ngFor="let p of open!.found"><button type="button" (click)="choose(p)"><b>{{ p.name }}</b><span class="cp-code">{{ code(p.code) }} · {{ login(p.login) }}</span></button></li>
+    </ul>
+    <p class="hint" *ngIf="!open!.picked && open!.q.trim().length >= 2 && !open!.found.length">{{ 'adm.pp.noMatch' | t }}</p>
+    <label class="cp-field"><span>{{ 'adm.reason' | t }}</span>
+      <input class="cp-input" name="reason" [(ngModel)]="open!.reason" maxlength="500" required [placeholder]="'adm.pp.grantReasonPh' | t"></label>
+    <p class="notice error" *ngIf="open!.error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ open!.error }}</span></p>
+    <div class="cp-form-actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="!canSubmit()">{{ 'adm.pp.grantDo' | t }}</button>
+      <button mat-button type="button" (click)="cancel()">{{ 'adm.cancel' | t }}</button>
+    </div>
+  </form>
+</ng-template>

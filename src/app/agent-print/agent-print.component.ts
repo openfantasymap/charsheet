@@ -12,6 +12,7 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { defineAgentCard } from '../../agent-card/agent-card';
 import { a4Slots, chunk, CR80, PAGE_CSS } from './print-layout';
+import './strings';
 
 defineAgentCard();
 

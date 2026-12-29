@@ -1,5 +1,5 @@
 import { ActivatedRouteSnapshot, Router, Routes } from '@angular/router';
-import { inject } from '@angular/core';
+import { Injector, inject } from '@angular/core';
 import { AuthGuard } from './auth.guard';
 
 /**
@@ -14,6 +14,12 @@ export const itchReturn = (route: ActivatedRouteSnapshot) => {
   const reason = q.get('reason');
   if (reason) queryParams['reason'] = reason;
   return inject(Router).createUrlTree(['/account/library'], { queryParams });
+};
+
+/** /admin's guard, loaded with the admin check (not in the first bundle): admins only. */
+const adminGuard = () => {
+  const injector = inject(Injector);
+  return import('./admin-access.service').then((m) => m.adminGuard(injector));
 };
 
 /** Every page loads on demand; `title` is a translation key (see i18n/title.strategy.ts). */
@@ -57,6 +63,9 @@ export const routes: Routes = [
   { path: 'editorial/dtrpg', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-dtrpg.component').then((m) => m.EditorialDtrpgComponent) },
   { path: 'editorial/works/:workId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-work.component').then((m) => m.EditorialWorkComponent) },
   { path: 'editorial/:productId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
+
+  // The platform's administration (gm-central's admins): ?section=status|people|catalogue. Others are sent home.
+  { path: 'admin', title: 'title.admin', canActivate: [AuthGuard, adminGuard], loadComponent: () => import('./admin/admin.component').then((m) => m.AdminComponent) },
 
   { path: 'agent', title: 'title.agent', canActivate: [AuthGuard], loadComponent: () => import('./default/default.component').then((m) => m.DefaultComponent) },
   { path: 'agent/print', title: 'title.agentPrint', canActivate: [AuthGuard], loadComponent: () => import('./agent-print/agent-print.component').then((m) => m.AgentPrintComponent) },
