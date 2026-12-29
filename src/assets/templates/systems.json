@@ -85,9 +85,7 @@
   "id": "coriolis2e",
   "name": "Coriolis: The Third Horizon",
   "tile": "/assets/templates/coriolis2e/tile.webp",
-  "sheets": [
-   "character"
-  ],
+  "sheets": [],
   "guided": [],
   "external": ""
  },
@@ -155,9 +153,7 @@
   "id": "drukmahora",
   "name": "Drukmahora",
   "tile": "/assets/templates/drukmahora/tile.webp",
-  "sheets": [
-   "character"
-  ],
+  "sheets": [],
   "guided": [],
   "external": ""
  },
@@ -183,9 +179,7 @@
   "id": "greenoaks",
   "name": "Green Oaks",
   "tile": "/assets/templates/greenoaks/tile.webp",
-  "sheets": [
-   "character"
-  ],
+  "sheets": [],
   "guided": [],
   "external": ""
  },
@@ -252,8 +246,7 @@
   "name": "Star Trek Adventures 1e",
   "tile": "/assets/templates/sta1e/tile.webp",
   "sheets": [
-   "character",
-   "starship"
+   "character"
   ],
   "guided": [],
   "external": "https://sta.bcholmes.org/"
@@ -263,8 +256,7 @@
   "name": "Star Trek Adventures 2e",
   "tile": "/assets/templates/sta2e/tile.webp",
   "sheets": [
-   "character",
-   "starship"
+   "character"
   ],
   "guided": [],
   "external": "https://sta.bcholmes.org/"

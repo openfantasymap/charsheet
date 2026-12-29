@@ -231,10 +231,10 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
 .ro-notice { margin: 12px auto 0; max-width: min(1400px, calc(100vw - 16px)); box-sizing: border-box; }
 .sheet-readonly charsheet-toggle, .sheet-readonly charsheet-boxed { pointer-events: none; }
 #rollcontainer { position: relative; }
-.readable { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 16px; }
+.readable { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 16px; }
 .readable h3 { border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
-.readable dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
-.readable dt { color: var(--ink-2); font-weight: 600; }
+.readable dl { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 12px; margin: 0; }
+.readable dt { color: var(--ink-2); font-weight: 600; overflow-wrap: anywhere; }
 .readable dd { margin: 0; overflow-wrap: anywhere; }
 .table-log { position: fixed; left: 16px; bottom: calc(16px + var(--bottom-h)); z-index: 20; max-width: min(420px, calc(100vw - 32px)); padding: 8px 12px;
   border-radius: 8px; background: rgba(30, 26, 21, .85); color: #fff; font-size: 13px; pointer-events: none; }

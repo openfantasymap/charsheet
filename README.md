@@ -311,7 +311,7 @@ Each system says how its sheet goes dark in `rules.json` → `sheetDark`:
 
 - `"tuned"`: `#rollcontainer` gets `.sheet-dark`, and the sheet's own `sheet.css` redefines its
   palette (its variables, textures, accents) under `:scope.sheet-dark` inside `@media screen`
-  (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, drukmahora, fallout, armakitten);
+  (bitd, snv, nocturne, dnd5e, sta1e, sta2e, coc7, pf1e, pf2e, fallout, armakitten);
 - `"auto"`: `.sheet-auto-dark`, the generic pass in `src/styles/_sheet-dark.scss` and
   `src/app/sheet-night.ts`: the sheet itself is not filtered; a lens over it
   (`backdrop-filter: invert(1) hue-rotate(180deg) contrast(.86)`) turns its paper over, with a hole
@@ -319,7 +319,7 @@ Each system says how its sheet goes dark in `rules.json` → `sheetDark`:
   `.keep-colors`, a CSS background sized to cover or contain), whatever its file name, so photos
   and portraits are never filtered. Only line art marked `.sheet-line-art` (and the portrait
   placeholder, which `charsheet-image` marks) turns over with the page. A sheet may add small fixes
-  under `:scope.sheet-auto-dark` (coriolis2e, greenoaks, vtm5). Browsers without
+  under `:scope.sheet-auto-dark` (vtm5). Browsers without
   `backdrop-filter` get the old filter with pictures turned back;
 - `"off"` or nothing: the sheet stays on paper, in its light folder (the ⋮ menu says so).
 
@@ -332,7 +332,11 @@ either.
 **Systems.** `node scripts/gen-systems.mjs` writes `src/assets/templates/systems.json` (names,
 tiles, which sheet types exist, guided creation, external builders), which "New character",
 "New party" and the labels read. A page flagged `"sheetBound": false` in `rules.json` is not
-counted as a sheet: such characters show as a readable list. `tile.webp` (160 px) is each system's
+counted as a sheet: such characters show as a readable list.
+Green Oaks, Coriolis and Drukmahora have no sheet of their own (theirs were stubs or showed one
+hard-coded character), so their characters use the essential sheet; Star Trek Adventures has
+character sheets only (the starship page was a static mock-up): a starship opens as the readable
+list of its data, with Export. `tile.webp` (160 px) is each system's
 small image.
 
 **Daggerheart** (`templates/daggerheart/`, gm-central §7.23): AOTM's own sheet with the game's field names

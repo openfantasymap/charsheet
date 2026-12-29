@@ -1,7 +1,6 @@
 {
   "id": "greenoaks",
   "name": "Green Oaks",
-  "sheetDark": "auto",
   "tabula": {},
   "slots": [],
   "slotsGenerated": "scripts/gen-slots.mjs"
