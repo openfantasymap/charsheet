@@ -12,6 +12,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { ConfirmDialog } from '../ui/confirm.dialog';
 import { SafetyService } from './safety.service';
+import { AotmService } from '../aotm.service';
 import { formLevels, Level, LEVELS, marked, smallTable, Theme, themeHint, themeName } from './safety';
 import { SafetyStylesComponent } from './safety-styles.component';
 import './strings';
@@ -41,16 +42,16 @@ import './strings';
         <p class="notice" *ngIf="data.survey && data.is_master" role="note"><mat-icon aria-hidden="true">info</mat-icon><span>{{ 'safety.notSeated' | t }}</span></p>
 
         <ng-container *ngIf="data.survey && !data.is_master">
+          <ul class="sf-legend">
+            <li>{{ 'safety.veilMeans' | t }}</li>
+            <li>{{ 'safety.lineMeans' | t }}</li>
+          </ul>
           <div class="sf-box" data-what-master-sees>
             <h2>{{ 'safety.whatMasterSees' | t }}</h2>
             <p>{{ 'safety.whatMasterSeesText' | t: { n: data.counts_from || 3 } }}</p>
             <p class="hint">{{ 'safety.batches' | t }}</p>
             <p class="notice warn" *ngIf="small" role="note" data-small-table><mat-icon aria-hidden="true">group</mat-icon><span>{{ 'safety.' + small | t }}</span></p>
           </div>
-          <ul class="sf-legend">
-            <li>{{ 'safety.veilMeans' | t }}</li>
-            <li>{{ 'safety.lineMeans' | t }}</li>
-          </ul>
 
           <form (ngSubmit)="save()">
             <div class="sf-list">
@@ -99,6 +100,7 @@ export class SurveyComponent implements OnInit {
   private sb = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private router = inject(Router);
+  private aotm = inject(AotmService);
 
   constructor(ar: ActivatedRoute) {
     this.pid = ar.snapshot.paramMap.get('party') || '';
@@ -111,7 +113,10 @@ export class SurveyComponent implements OnInit {
   name(t: Theme) { return themeName(t, this.i18n.lang()); }
   hint(t: Theme) { return themeHint(t, this.i18n.lang()); }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+    if (!this.partyName) this.aotm.getParty(this.pid).subscribe({ next: (p) => (this.partyName = p.name), error: () => {} });
+  }
 
   load() {
     this.error = '';

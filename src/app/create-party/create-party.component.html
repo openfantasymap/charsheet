@@ -101,7 +101,7 @@
       <p class="hint">{{ 'safety.createSurveyHint' | t }}<ng-container *ngIf="party.open"> {{ 'safety.createSurveyOpen' | t }}</ng-container></p>
       <mat-slide-toggle name="safetySignals" [(ngModel)]="party.safety_signals">{{ 'safety.signalsOn' | t }}</mat-slide-toggle>
       <p class="hint">{{ 'safety.signalsOnHint' | t }}</p>
-      <p class="field-label">{{ 'safety.audienceTitle' | t }}</p>
+      <p class="field-label">{{ 'safety.audienceTitle' | t }} <span class="hint">· {{ 'safety.audienceHint' | t }}</span></p>
       <div><label *ngFor="let a of audiences" style="margin-right: 14px; display: inline-flex; gap: 6px; align-items: center; min-height: 40px">
         <input type="checkbox" [checked]="party.audience.includes(a)" (change)="toggleAudience(a, $any($event.target).checked)"> {{ 'safety.aud_' + a | t }}</label></div>
       <mat-form-field *ngIf="agencies.length" class="mt">

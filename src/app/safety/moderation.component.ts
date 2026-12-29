@@ -53,7 +53,7 @@ import './strings';
           <p class="muted" *ngIf="queue && !queue.reports.length">{{ 'safety.modNone' | t }}</p>
           <article class="sf-box" *ngFor="let r of queue?.reports" style="margin-bottom: 14px" [attr.data-mod-report]="r.id">
             <h2>{{ r.party_name }} <span class="sf-chip">{{ 'safety.status_' + r.status | t }}</span> <span class="sf-chip" *ngIf="r.agency_name">{{ r.agency_name }}</span></h2>
-            <p class="hint">{{ 'safety.modReported' | t: { date: (r.created | ldate) } }}<ng-container *ngIf="r.happened"> · {{ 'safety.modHappened' | t: { date: (r.happened | ldate) } }}</ng-container> · {{ r.party_type }}</p>
+            <p class="hint">{{ 'safety.modReported' | t: { date: (r.created | ldate) } }}<ng-container *ngIf="r.happened"> · {{ 'safety.modHappened' | t: { date: (r.happened | ldate) } }}</ng-container> · {{ 'safety.type_' + (r.party_type || 'private') | t }}</p>
             <p><b>{{ 'safety.modMaster' | t: { name: r.master_name } }}</b> · {{ (r.anonymous ? 'safety.modAnon' : 'safety.modReporter') | t: { name: r.reporter_name } }}
               <span class="hint">({{ (r.was_seated ? 'safety.modSeated' : 'safety.modNotSeated') | t }})</span></p>
             <p><b>{{ 'safety.about_' + r.about | t }}</b><ng-container *ngIf="r.signal_kind"> · {{ 'safety.sig_' + r.signal_kind | t }}</ng-container></p>
@@ -133,7 +133,7 @@ import './strings';
             <p class="muted" *ngIf="!(tables[a.slug] || []).length">{{ 'safety.modTablesNone' | t }}</p>
             <ul class="rows" *ngIf="(tables[a.slug] || []).length">
               <li class="row" *ngFor="let p of tables[a.slug]"><span class="row-main"><span><span class="row-title">{{ p.name }}</span><br>
-                <span class="row-sub">{{ 'safety.modMaster' | t: { name: p.master_name } }} · {{ p.type }}<ng-container *ngIf="p.schedule"> · {{ p.schedule | ldate: 'datetime' }}</ng-container></span></span></span>
+                <span class="row-sub">{{ 'safety.modMaster' | t: { name: p.master_name } }} · {{ 'safety.type_' + (p.type || 'private') | t }}<ng-container *ngIf="p.schedule"> · {{ p.schedule | ldate: 'datetime' }}</ng-container></span></span></span>
                 <span class="row-actions"><button mat-button type="button" (click)="detach(a, p)" [disabled]="busy">{{ 'safety.modDetach' | t }}</button></span></li>
             </ul>
           </section>

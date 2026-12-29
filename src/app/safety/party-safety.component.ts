@@ -88,6 +88,7 @@ import './strings';
             </div>
             <div>
               <b>{{ 'safety.audienceTitle' | t }}</b>
+              <p class="hint">{{ 'safety.audienceHint' | t }}</p>
               <div><label *ngFor="let a of audiences" class="choice-inline" style="margin-right: 14px">
                 <input type="checkbox" [checked]="data.audience?.includes(a)" (change)="audience(a, $any($event.target).checked)" [disabled]="busy"> {{ 'safety.aud_' + a | t }}</label></div>
             </div>

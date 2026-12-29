@@ -10,9 +10,9 @@
 .sf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .sf-seg button { min-height: 44px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink);
   font: inherit; font-size: 15px; cursor: pointer; }
-.sf-seg button[aria-pressed="true"] { border-width: 2px; font-weight: 700; background: var(--paper-raised); border-color: var(--ink-3); }
+.sf-seg button[aria-pressed="true"] { border-width: 2px; font-weight: 700; background: var(--ok-wash); border-color: var(--ok); }
 .sf-seg button.lv-veil[aria-pressed="true"] { background: var(--warn-wash); border-color: var(--warn); }
-.sf-seg button.lv-line[aria-pressed="true"] { background: var(--paper-sunk); border-color: var(--ink-2); }
+.sf-seg button.lv-line[aria-pressed="true"] { background: var(--stamp-wash); border-color: var(--stamp-border); }
 .sf-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sf-legend { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
 .sf-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }

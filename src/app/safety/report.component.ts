@@ -53,6 +53,12 @@ import './strings';
             <p class="hint">{{ 'safety.reportNoAuto' | t }}</p>
           </div>
           <fieldset>
+            <label style="display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" name="anon" [(ngModel)]="f.anonymous" data-report-anon>
+              <span><b>{{ 'safety.reportAnon' | t }}</b><br><span class="hint">{{ 'safety.reportAnonHint' | t }}</span></span></label>
+            <label *ngIf="avoidOn" style="display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" name="avoid" [(ngModel)]="f.avoid" data-report-avoid>
+              <span><b>{{ 'safety.reportAvoid' | t }}</b><br><span class="hint">{{ 'safety.reportAvoidHint' | t }}</span></span></label>
+          </fieldset>
+          <fieldset>
             <legend>{{ 'safety.reportAbout' | t }}</legend>
             <label class="choice-inline" *ngFor="let a of abouts" style="display: flex; gap: 8px; min-height: 40px; align-items: center">
               <input type="radio" name="about" [value]="a" [(ngModel)]="f.about" [attr.data-about]="a"> {{ 'safety.about_' + a | t }}</label>
@@ -79,12 +85,6 @@ import './strings';
             <label class="field-block"><span class="field-label">{{ 'safety.reportText' | t }}</span>
               <textarea class="sf-textarea" name="text" [(ngModel)]="f.text" rows="6" maxlength="3000"></textarea>
               <span class="hint">{{ 'safety.reportTextHint' | t }}</span></label>
-          </fieldset>
-          <fieldset>
-            <label style="display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" name="anon" [(ngModel)]="f.anonymous" data-report-anon>
-              <span><b>{{ 'safety.reportAnon' | t }}</b><br><span class="hint">{{ 'safety.reportAnonHint' | t }}</span></span></label>
-            <label *ngIf="avoidOn" style="display: flex; gap: 8px; align-items: flex-start"><input type="checkbox" name="avoid" [(ngModel)]="f.avoid" data-report-avoid>
-              <span><b>{{ 'safety.reportAvoid' | t }}</b><br><span class="hint">{{ 'safety.reportAvoidHint' | t }}</span></span></label>
           </fieldset>
           <p class="notice error" *ngIf="sendError" role="alert"><mat-icon aria-hidden="true">report</mat-icon>{{ sendError }}</p>
           <div class="form-actions">
