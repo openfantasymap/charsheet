@@ -1,5 +1,5 @@
 /**
- * Words for collections of adventures (gm-central §7.19): one book, several adventures. The cards
+ * Words for collections of adventures (gm-central §7.20): one book, several adventures. The cards
  * on the Adventures page and the Library (`col.*`), the editors' "Adventures in this book"
  * (`col.ed.*`) and the master's campaign box on the party page (`col.party.*`). English and Italian,
  * the app's glossary (collection · raccolta, adventure · avventura, master · master, party ·

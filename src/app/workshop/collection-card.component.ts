@@ -22,7 +22,7 @@ import { MISSIONS_CSS, CARD_CSS } from './collections.styles';
 import './adv-rulesets-strings';
 
 /**
- * One collection as one card (gm-central §7.19): its name, what kind it is, the book it comes
+ * One collection as one card (gm-central §7.20): its name, what kind it is, the book it comes
  * from, and its adventures in order, each opening in the workshop (or saying it needs a book the
  * GM does not own). "Make your own copy" clones every adventure in it; "Play at a party" sets it
  * as a party's collection.

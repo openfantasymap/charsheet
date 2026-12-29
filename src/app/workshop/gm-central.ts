@@ -177,7 +177,7 @@ export interface Passage {
 
 export interface SyncResult { added?: number; updated?: number; removed?: number; products?: number; errors?: string[]; verifiedAt?: string; transport?: string; accounts?: { platform: string; accountId: string; label?: string; products?: number; error?: string }[] }
 
-// ------------------------------------------------------------ collections (gm-central §7.19)
+// ------------------------------------------------------------ collections (gm-central §7.20)
 /** How a collection's adventures go together: any order, in order, released over time. */
 export type CollectionKind = 'anthology' | 'campaign' | 'series';
 /** One adventure of a collection, as the caller sees it: `access` open, locked (a book they lack) or missing. */
@@ -453,7 +453,7 @@ export class GmCentral {
   }
   edWorkUnlink(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}/dataset`); }
   edSuggestions() { return this.call<{ suggestions: WorkSuggestion[] }>('GET', '/editorial/suggestions'); }
-  // ------------------------------------------------------------ collections (§7.19); 404 feature_off when the server has them off
+  // ------------------------------------------------------------ collections (§7.20); 404 feature_off when the server has them off
   /** The collections the caller may open; `workId` (a work or a listing) and `ruleset` filter. */
   collections(o: { workId?: string; ruleset?: string } = {}) {
     return this.call<{ collections: Collection[]; kinds?: CollectionKind[] }>('GET', '/collections', undefined, { workId: o.workId, ruleset: o.ruleset });

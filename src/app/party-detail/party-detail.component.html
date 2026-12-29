@@ -90,7 +90,7 @@
       <p class="hint" *ngIf="party.pregens?.length">{{ 'hub.pregensFree' | t: { n: party.pregens.length } }}</p>
     </section>
 
-    <!-- The collection of adventures this party plays (the master): played, now, next (gm-central §7.19). -->
+    <!-- The collection of adventures this party plays (the master): played, now, next (gm-central §7.20). -->
     <app-party-collection *ngIf="role === 'master'" [partyId]="partyId"></app-party-collection>
 
     <!-- The ruleset's compendium: what this table may read (open, shared by the master, yours). -->

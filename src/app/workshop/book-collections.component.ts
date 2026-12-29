@@ -16,7 +16,7 @@ import './collections-strings';
 import { EDIT_CSS } from './collections.styles';
 
 /**
- * The editors' "Adventures in this book" (gm-central §7.19), on a work's page: the collections
+ * The editors' "Adventures in this book" (gm-central §7.20), on a work's page: the collections
  * already made from it, and "Make adventures from this book": fill the rows in from the book's
  * index (or type them), tick, rename, reorder, check (a dry run), then create them all in one
  * action, each a platform adventure for the book's owners, grouped in one collection.

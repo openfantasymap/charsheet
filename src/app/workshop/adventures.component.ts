@@ -74,7 +74,7 @@ export class AdventuresComponent implements OnInit {
   private works: Record<string, { rulesetId: string; title?: string | null }> = {};
   blankTitle = '';
   blankLang: string;
-  /** Collections of adventures (gm-central §7.19): each shown as one card; [] when the server has them off. */
+  /** Collections of adventures (gm-central §7.20): each shown as one card; [] when the server has them off. */
   collections: Collection[] = [];
   collectionsOn = true;
   readonly kinds = KINDS;

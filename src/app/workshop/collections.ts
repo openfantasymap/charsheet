@@ -1,5 +1,5 @@
 /**
- * Collections of adventures (gm-central §7.19): one book, several adventures. Plain logic for the
+ * Collections of adventures (gm-central §7.20): one book, several adventures. Plain logic for the
  * pages (no Angular), so it runs in Node's tests: which adventures a collection card holds, the
  * editor's rows made from a book's index, the body that makes them, a party's progress in words.
  */

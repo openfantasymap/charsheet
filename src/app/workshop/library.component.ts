@@ -168,7 +168,7 @@ export class LibraryComponent implements OnInit {
   get editor() { return !!this.shelf?.editor; }
   /** The book's platform adventures that are in none of its collections (those show as one line each). */
   platformAdventures(b: Book) { const inside = new Set(this.bookCollections(b).flatMap((c) => c.adventures.map((m) => m.id))); return b.adventures.filter((a) => a.platform && !inside.has(a.id)); }
-  /** Collections of adventures from this book (gm-central §7.19); none when the server has them off. */
+  /** Collections of adventures from this book (gm-central §7.20); none when the server has them off. */
   collections: Collection[] = [];
   bookCollections(b: Book) { return collectionsOfBook(this.collections, b as any); }
   ownAdventures(b: Book) { const inside = new Set(this.bookCollections(b).flatMap((c) => c.adventures.map((m) => m.id))); return b.adventures.filter((a) => !a.platform && !inside.has(a.id)); }

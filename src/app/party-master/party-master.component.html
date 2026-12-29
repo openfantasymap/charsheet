@@ -29,7 +29,7 @@
 
     <!-- The party's adventure (gm-central): the workshop and the players' view. -->
     <app-adventure-link #advLink [partyId]="partyId"></app-adventure-link>
-    <!-- The collection this party plays: play the next adventure from here (gm-central §7.19). -->
+    <!-- The collection this party plays: play the next adventure from here (gm-central §7.20). -->
     <app-party-collection [partyId]="partyId" (attached)="advLink.refresh()"></app-party-collection>
 
     <!-- End the adventure: honours for the seated players (a badge each, signed by AOTM as given by the master). -->

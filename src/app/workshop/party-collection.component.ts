@@ -17,7 +17,7 @@ import './collections-strings';
 import { MISSIONS_CSS, PARTY_CSS } from './collections.styles';
 
 /**
- * The master's campaign box on the party page (gm-central §7.19): which collection of adventures
+ * The master's campaign box on the party page (gm-central §7.20): which collection of adventures
  * this party plays, what was played, what is being played now and what comes next. "Play this
  * now" makes an adventure the table's (gm-central attaches it, as the Attach dialog does); "Mark
  * as played" keeps the record. In an anthology the master picks any adventure; in a campaign the
