@@ -7,9 +7,11 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { citation, EntryDetail, EntryMember, provenanceKey, provenanceVals, storeLinks, storeName } from './compendium';
 import './compendium-strings';
 import './rulesets-strings';
-import { formatDate, lang, t } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { offerText, StoreOffer } from '../workshop/dtrpg';
 import '../workshop/paper-strings';
+import { isGmOnly } from './audience';
+import './audience-strings';
 
 /**
  * One compendium entry as the caller may read it: its kind, where it comes from (work, page,
@@ -25,6 +27,7 @@ import '../workshop/paper-strings';
     <p class="cmp-entry-meta">
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
       <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
+      <span class="wk-chip" *ngIf="masterKeeps(e)" [title]="'aud.masterChipHelp' | t: { kind: ('cmp.kind.' + e.kind | t) }" data-cmp-master-keeps><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'aud.masterChip' | t }}</span>
       <span class="wk-chip ok" *ngIf="e.paper === 'verified' && e.access === 'full'" data-cmp-paper-chip><mat-icon aria-hidden="true">verified</mat-icon>{{ 'pp.cmp.verifiedChip' | t }}</span>
       <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ 'rsb.fromEdition' | t: { edition: e.source.edition } }}</span>
       <span class="cmp-prov" *ngIf="e.source.provenance" [attr.data-cmp-prov]="e.source.provenance">{{ prov(e.source) | t: provVals(e.source) }}</span>
@@ -42,7 +45,18 @@ import '../workshop/paper-strings';
     </div>
     <details class="cmp-attrib" *ngIf="e.source.compatible && e.source.compatibilityNote" data-cmp-compat-note><summary>{{ 'rsb.compatNote' | t }}</summary>{{ e.source.compatibilityNote }}</details>
 
-    <div class="notice warn cmp-stub" *ngIf="e.access === 'stub'" role="note" data-cmp-stub>
+    <div class="notice cmp-stub cmp-gm-only" *ngIf="gmOnly(e)" role="note" data-cmp-gm-only>
+      <mat-icon aria-hidden="true">lock_person</mat-icon>
+      <div>
+        <p><b>{{ 'aud.gmTitle' | t }}</b></p>
+        <p>{{ 'aud.gmText' | t: { work: e.source.title } }}</p>
+        <p data-cmp-where>{{ 'aud.gmWhere' | t: { where: cite(e) } }}</p>
+        <p class="hint">{{ 'aud.gmOwn' | t }}</p>
+        <p class="cmp-store-links"><a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
+      </div>
+    </div>
+
+    <div class="notice warn cmp-stub" *ngIf="e.access === 'stub' && !gmOnly(e)" role="note" data-cmp-stub>
       <mat-icon aria-hidden="true">lock</mat-icon>
       <div>
         <p><b>{{ (others(e).length ? 'cmp.stubTitleSource' : 'cmp.stubTitle') | t }}</b></p>
@@ -68,6 +82,7 @@ import '../workshop/paper-strings';
           <ng-template #prose><p>{{ para }}</p></ng-template>
         </ng-container>
       </section>
+      <p class="hint cmp-withheld" *ngIf="e.textWithheld" role="note" data-cmp-withheld><mat-icon inline aria-hidden="true">lock_person</mat-icon> {{ 'aud.withheld' | t: { n: e.textWithheld } }}</p>
     </ng-container>
 
     <footer class="cmp-entry-foot" *ngIf="e.source.attribution || (e.source.licence && e.source.type === 'open') || e.source.origin">
@@ -83,7 +98,7 @@ import '../workshop/paper-strings';
         <span class="wk-chip" [class.ok]="m.access === 'full'" [class.warn]="m.access === 'stub'">{{ accessKey(m) | t }}</span></p>
       <div class="notice warn cmp-stub" *ngIf="m.access === 'stub'" role="note">
         <mat-icon aria-hidden="true">lock</mat-icon>
-        <div><p>{{ 'cmp.stubSource' | t: { work: m.source.title } }}</p>
+        <div><p>{{ (gmOnly(m) ? 'aud.gmTitle' : 'cmp.stubSource') | t: { work: m.source.title } }}</p>
           <p *ngIf="m.paper !== 'declared' && why(m) as w">{{ 'cmp.why.' + w | t }}</p>
           <p class="cmp-paper" *ngIf="m.paper === 'declared'" data-cmp-paper><mat-icon aria-hidden="true">menu_book</mat-icon> <b>{{ 'pp.cmp.onPaper' | t }}</b> {{ 'pp.cmp.openAt' | t: { where: cite(m) } }}
             <a *ngIf="m.source.workId" [routerLink]="['/account/library/paper', m.source.workId]">{{ 'pp.cmp.verify' | t }}</a></p>
@@ -118,6 +133,10 @@ export class EntryViewComponent {
   @Output() split = new EventEmitter<EntryMember>();
 
   why(e: EntryDetail | EntryMember): string { return (e as any).why && (e as any).why !== 'not_owned' ? (e as any).why : ''; }
+  /** Kept for the game master (gm-central §7.23): the master's book has it; a reference only. */
+  gmOnly(e: EntryDetail | EntryMember): boolean { return isGmOnly(e as any); }
+  /** The master reading their own entry that their players see only by name. */
+  masterKeeps(e: EntryDetail): boolean { return e.access === 'full' && e.audience === 'gm' && e.table?.role === 'master' && e.via === 'yours'; }
   /** A merged entry's other sources (gm-central §7.18), in its order: each with what it says. */
   others(e: EntryDetail): EntryMember[] { return (e.sources || []).filter((m) => !m.current); }
   hasLocked(e: EntryDetail): boolean { return (e.sources || []).some((m) => m.access === 'stub'); }
@@ -127,14 +146,15 @@ export class EntryViewComponent {
   isTable(p: string): boolean { return /\|\s*-{3,}/.test(p) || (p.match(/\|/g) || []).length > 6; }
 
   accessKey(e: EntryDetail | EntryMember): string {
+    if (isGmOnly(e as any)) return 'aud.gmChip';  // the master's book has it, kept for the game master (§7.23)
     if (e.access === 'stub' && e.paper === 'declared') return 'pp.badge.declared';  // on paper: where to read it, not its text
     return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
   }
   cite(e: EntryDetail | EntryMember) { return citation(e as any); }
   links(e: EntryDetail | EntryMember) { return storeLinks(e.missingWorks); }
-  /** The links that know a price (DriveThruRPG's catalogue, gm-central §7.22): read from its cache, dated. */
+  /** The links whose formats are known (DriveThruRPG's catalogue, gm-central §7.22; never a price, §7.23). */
   priced(e: EntryDetail | EntryMember) { return this.links(e).filter((l) => !!this.offer(l)); }
-  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t, (d) => formatDate(d), lang() === 'it' ? 'it-IT' : 'en-US'); }
+  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t); }
   store(s: string) { return storeName(s); }
   /** The chunk's text in paragraphs (blank lines), the entry's name dropped where it opens the text. */
   paragraphs(t: string, who?: string): string[] {

@@ -12,14 +12,14 @@ import { problem } from './strings';
 import './books-strings';
 import './dtrpg-strings';
 import { isNotEditor } from './books';
-import { actionFor, dtrpg, DtrpgProduct, flags, formatChips, money, searchInput, startKind } from './dtrpg';
+import { actionFor, dtrpg, DtrpgProduct, flags, formatChips, searchInput, startKind } from './dtrpg';
 
 /** The form open under one result: a new book from it, or the book to add it to. */
 interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; publisher: string; kind: string; pick: string; workId: string; error: string; conflict: { workId: string; title: string } | null }
 
 /**
  * The editors' search of DriveThruRPG's catalogue (gm-central §7.22): find a book by title (or paste
- * its page), see its publisher, formats, prices and date, and either make it a new book of the
+ * its page), see its publisher, formats and date (never a price or a cover: gm-central §7.23), and either make it a new book of the
  * platform (a work with this product as its DriveThruRPG listing) or add it to a book already here
  * (another edition, PDF and print, a bundle). With `?work=<workId>` it adds to that book only.
  * Searching is on submit (never as you type): the catalogue is asked gently.
@@ -37,9 +37,7 @@ interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; 
 .dtr-kept mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
 .dtr-results .row { flex-wrap: wrap; }
 .dtr-row .row-main { align-items: flex-start; }
-.dtr-thumb { width: 48px; height: auto; border-radius: 4px; flex: none; }
 .dtr-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
-.dtr-price { font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .dtr-listed-note { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
 .dtr-listed-note mat-icon { color: var(--ok, #2e7d32); font-size: 18px; width: 18px; height: 18px; }
 .dtr-listed .row-title { opacity: .85; }
@@ -100,8 +98,7 @@ interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; 
       <ul class="rows dtr-results" *ngIf="products.length">
         <li class="row dtr-row" *ngFor="let p of products; trackBy: byId" [attr.data-dtr-product]="p.id" [class.dtr-listed]="!!p.listedIn">
           <div class="row-main">
-            <img *ngIf="p.thumbnailUrl" class="dtr-thumb" [src]="p.thumbnailUrl" alt="" loading="lazy" referrerpolicy="no-referrer">
-            <mat-icon *ngIf="!p.thumbnailUrl" aria-hidden="true">menu_book</mat-icon>
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
             <div>
               <span class="row-title">{{ p.title }}</span>
               <div class="row-sub">
@@ -112,8 +109,6 @@ interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; 
               </div>
               <div class="dtr-chips">
                 <span class="wk-chip" *ngFor="let f of chips(p)">{{ f }}</span>
-                <span class="dtr-price" *ngIf="price(p, false) as d">{{ 'dtr.digital' | t: { price: d } }}</span>
-                <span class="dtr-price" *ngIf="price(p, true) as pr">{{ 'dtr.print' | t: { price: pr } }}</span>
                 <span class="wk-chip warn" *ngFor="let f of flagsOf(p)" [attr.data-dtr-flag]="f">{{ 'dtr.flag.' + f | t }}</span>
               </div>
               <p class="dtr-listed-note" *ngIf="p.listedIn as l" data-dtr-listed>
@@ -275,14 +270,8 @@ export class EditorialDtrpgComponent implements OnInit {
 
   byId(_: number, p: DtrpgProduct) { return p.id; }
   chips(p: DtrpgProduct) { return formatChips(p, (k) => this.i18n.t(k)); }
-  flagsOf(p: DtrpgProduct) { return flags(p).filter((f) => f !== 'sale'); }
+  flagsOf(p: DtrpgProduct) { return flags(p); }
   action(p: DtrpgProduct) { return actionFor(p, this.workId); }
-  price(p: DtrpgProduct, print: boolean): string {
-    const opts = (p.options || []).filter((o) => o.print === print && o.price !== null);
-    if (!opts.length) return '';
-    const lo = Math.min(...opts.map((o) => o.price as number));
-    return lo === 0 ? '' : money(lo, 'USD', this.i18n.lang() === 'it' ? 'it-IT' : 'en-US');
-  }
   workName(w?: Work | null): string { return w ? (w.title?.[this.i18n.lang()] || w.title?.en || w.title?.it || w.workId) : ''; }
   matches(): Work[] {
     const q = (this.open?.pick || '').trim().toLowerCase();
