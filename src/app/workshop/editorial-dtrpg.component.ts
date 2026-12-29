@@ -28,6 +28,37 @@ interface Open { id: number; mode: 'create' | 'attach'; en: string; it: string; 
   selector: 'app-editorial-dtrpg',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, LocalDatePipe],
+  // the page's own styles (lazy, with the page); the shared ones are in styles/_dtrpg.scss
+  styles: [`
+.dtr-back { margin: -8px 0 8px; }
+.dtr-search { align-items: end; }
+.dtr-search .wk-field { flex: 1 1 320px; }
+.dtr-kept { display: flex; gap: 6px; align-items: flex-start; }
+.dtr-kept mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
+.dtr-results .row { flex-wrap: wrap; }
+.dtr-row .row-main { align-items: flex-start; }
+.dtr-thumb { width: 48px; height: auto; border-radius: 4px; flex: none; }
+.dtr-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.dtr-price { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.dtr-listed-note { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.dtr-listed-note mat-icon { color: var(--ok, #2e7d32); font-size: 18px; width: 18px; height: 18px; }
+.dtr-listed .row-title { opacity: .85; }
+.dtr-form { flex: 1 1 100%; margin: 10px 0 4px; padding: 12px 14px; }
+.dtr-form h3 { margin: 0 0 4px; font-size: 16px; }
+.dtr-picks { list-style: none; margin: 8px 0; padding: 0; max-height: 240px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+.dtr-picks li { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.dtr-picks li:last-child { border-bottom: 0; }
+.dtr-picks label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; flex-wrap: wrap; }
+.dtr-row-error { flex: 1 1 100%; }
+@media (max-width: 600px) {
+  .dtr-row .row-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+}
+.dtr-adding { position: sticky; top: 64px; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-raised); }
+.dtr-adding span { flex: 1 1 200px; font-weight: 600; }
+.dtr-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-start; margin-top: 10px; }
+.dtr-row .row-main > mat-icon { flex: none; }
+  `],
   template: `
 <div class="page page-narrow ed-page dtr-page">
   <header class="page-head">
