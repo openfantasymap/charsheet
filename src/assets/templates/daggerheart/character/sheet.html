@@ -1,0 +1,160 @@
+<div class="dh-sheet">
+  <header class="dh-head">
+    <figure class="dh-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="dh-id">
+      <p class="dh-kicker"><span class="l-en">Character sheet</span><span class="l-it">Scheda del personaggio</span></p>
+      <p class="dh-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="dh-who">
+        <div class="dh-who-item dh-level"><dt><span class="l-en">Level</span><span class="l-it">Livello</span></dt><dd><charsheet-field field="system.level"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Pronouns</span><span class="l-it">Pronomi</span></dt><dd><charsheet-field field="system.pronouns"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Class</span><span class="l-it">Classe</span></dt><dd><charsheet-field field="system.class"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Subclass</span><span class="l-it">Sottoclasse</span></dt><dd><charsheet-field field="system.subclass"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Domains</span><span class="l-it">Domini</span></dt><dd><charsheet-field field="system.domains"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Spellcast trait</span><span class="l-it">Tratto da incantatore</span></dt><dd><charsheet-field field="system.spellcast"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Ancestry</span><span class="l-it">Stirpe</span></dt><dd><charsheet-field field="system.ancestry"></charsheet-field></dd></div>
+        <div class="dh-who-item"><dt><span class="l-en">Community</span><span class="l-it">Comunità</span></dt><dd><charsheet-field field="system.community"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="dh-how"><span class="l-en">Tap a value to type it. Tap a box to mark it; tap the last marked box again to unmark it. This sheet has no dice roller: roll your dice at the table.</span><span class="l-it">Tocca un valore per scriverlo. Tocca una casella per segnarla; tocca di nuovo l’ultima segnata per toglierla. Questa scheda non tira i dadi: tirali al tavolo.</span></p>
+  <section class="dh-sec" aria-labelledby="dh-traits-h">
+    <h3 id="dh-traits-h"><span class="l-en">Traits</span><span class="l-it">Tratti</span> <small class="dh-hint"><span class="l-en">each a modifier, such as +2 or −1</span><span class="l-it">ognuno un modificatore, come +2 o −1</span></small></h3>
+    <div class="dh-traits">
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Agility</span><span class="l-it">Agilità</span></span><span class="dh-big"><charsheet-field field="system.traits.agility"></charsheet-field></span></div>
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Strength</span><span class="l-it">Forza</span></span><span class="dh-big"><charsheet-field field="system.traits.strength"></charsheet-field></span></div>
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Finesse</span><span class="l-it">Finezza</span></span><span class="dh-big"><charsheet-field field="system.traits.finesse"></charsheet-field></span></div>
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Instinct</span><span class="l-it">Istinto</span></span><span class="dh-big"><charsheet-field field="system.traits.instinct"></charsheet-field></span></div>
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Presence</span><span class="l-it">Presenza</span></span><span class="dh-big"><charsheet-field field="system.traits.presence"></charsheet-field></span></div>
+      <div class="dh-trait"><span class="dh-label"><span class="l-en">Knowledge</span><span class="l-it">Conoscenza</span></span><span class="dh-big"><charsheet-field field="system.traits.knowledge"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="dh-sec" aria-labelledby="dh-def-h">
+    <h3 id="dh-def-h"><span class="l-en">Defence and damage</span><span class="l-it">Difesa e danni</span></h3>
+    <div class="dh-stats">
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Evasion</span><span class="l-it">Evasione</span></span><span class="dh-big"><charsheet-field field="system.evasion"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Armor Score</span><span class="l-it">Punteggio Armatura</span></span><span class="dh-big"><charsheet-field field="system.armor.score"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Major threshold</span><span class="l-it">Soglia Maggiore</span></span><span class="dh-big"><charsheet-field field="system.thresholds.major"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Severe threshold</span><span class="l-it">Soglia Grave</span></span><span class="dh-big"><charsheet-field field="system.thresholds.severe"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Proficiency</span><span class="l-it">Competenza</span></span><span class="dh-big"><charsheet-field field="system.proficiency"></charsheet-field></span></div>
+    </div>
+    <div class="dh-tracks">
+      <div class="dh-track dh-track-hp">
+        <div class="dh-track-head"><span class="dh-label"><span class="l-en">Hit Points</span><span class="l-it">Punti Ferita</span></span><span class="dh-max"><span class="dh-small"><span class="l-en">slots</span><span class="l-it">caselle</span></span> <charsheet-field field="system.hp.max"></charsheet-field></span></div>
+        <p class="dh-empty"><span class="l-en">Type how many slots you have (the number after “slots”): the boxes appear.</span><span class="l-it">Scrivi quante caselle hai (il numero dopo “caselle”): le caselle compaiono.</span></p>
+        <charsheet-boxed field="system.hp.marked" max="system.hp.max" maxvalue="0" showtitle="false" title="Hit Points"></charsheet-boxed>
+      </div>
+      <div class="dh-track dh-track-stress">
+        <div class="dh-track-head"><span class="dh-label"><span class="l-en">Stress</span><span class="l-it">Stress</span></span><span class="dh-max"><span class="dh-small"><span class="l-en">slots</span><span class="l-it">caselle</span></span> <charsheet-field field="system.stress.max"></charsheet-field></span></div>
+        <p class="dh-empty"><span class="l-en">Type how many slots you have (the number after “slots”): the boxes appear.</span><span class="l-it">Scrivi quante caselle hai (il numero dopo “caselle”): le caselle compaiono.</span></p>
+        <charsheet-boxed field="system.stress.marked" max="system.stress.max" maxvalue="0" showtitle="false" title="Stress"></charsheet-boxed>
+      </div>
+      <div class="dh-track dh-track-armor">
+        <div class="dh-track-head"><span class="dh-label"><span class="l-en">Armor Slots</span><span class="l-it">Slot Armatura</span></span><span class="dh-small"><span class="l-en">one box per point of Armor Score</span><span class="l-it">una casella per punto di Armatura</span></span></div>
+        <p class="dh-empty"><span class="l-en">Type your Armor Score above: one box per point appears here.</span><span class="l-it">Scrivi il Punteggio Armatura qui sopra: compare una casella per punto.</span></p>
+        <charsheet-boxed field="system.armor.marked" max="system.armor.score" maxvalue="0" showtitle="false" title="Armor Slots"></charsheet-boxed>
+      </div>
+      <div class="dh-track dh-track-hope">
+        <div class="dh-track-head"><span class="dh-label"><span class="l-en">Hope</span><span class="l-it">Speranza</span></span><span class="dh-small"><span class="l-en">up to 6</span><span class="l-it">fino a 6</span></span></div>
+        <charsheet-boxed field="system.hope.value" maxvalue="6" showtitle="false" title="Hope"></charsheet-boxed>
+      </div>
+    </div>
+  </section>
+  <div class="dh-cols">
+  <section class="dh-sec" aria-labelledby="dh-exp-h">
+    <h3 id="dh-exp-h"><span class="l-en">Experiences</span><span class="l-it">Esperienze</span></h3>
+    <div class="dh-rows dh-exp"><div class="dh-row dh-rowhead"><span><span class="l-en">Experience</span><span class="l-it">Esperienza</span></span><span><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span></div>
+      <div class="dh-row"><span><charsheet-field field="system.experiences.x1.name"></charsheet-field></span><span class="dh-num"><charsheet-field field="system.experiences.x1.bonus"></charsheet-field></span></div>
+      <div class="dh-row"><span><charsheet-field field="system.experiences.x2.name"></charsheet-field></span><span class="dh-num"><charsheet-field field="system.experiences.x2.bonus"></charsheet-field></span></div>
+      <div class="dh-row"><span><charsheet-field field="system.experiences.x3.name"></charsheet-field></span><span class="dh-num"><charsheet-field field="system.experiences.x3.bonus"></charsheet-field></span></div>
+      <div class="dh-row"><span><charsheet-field field="system.experiences.x4.name"></charsheet-field></span><span class="dh-num"><charsheet-field field="system.experiences.x4.bonus"></charsheet-field></span></div>
+      <div class="dh-row"><span><charsheet-field field="system.experiences.x5.name"></charsheet-field></span><span class="dh-num"><charsheet-field field="system.experiences.x5.bonus"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="dh-sec" aria-labelledby="dh-weap-h">
+    <h3 id="dh-weap-h"><span class="l-en">Weapons and armor</span><span class="l-it">Armi e armatura</span></h3>
+    <div class="dh-gear"><h4><span class="l-en">Primary weapon</span><span class="l-it">Arma primaria</span></h4><dl>
+      <div><dt><span class="l-en">Name</span><span class="l-it">Nome</span></dt><dd><charsheet-field field="system.weapons.primary.name"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Trait</span><span class="l-it">Tratto</span></dt><dd><charsheet-field field="system.weapons.primary.trait"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Range</span><span class="l-it">Portata</span></dt><dd><charsheet-field field="system.weapons.primary.range"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Damage (dice and type)</span><span class="l-it">Danni (dadi e tipo)</span></dt><dd><charsheet-field field="system.weapons.primary.damage"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Burden</span><span class="l-it">Ingombro</span></dt><dd><charsheet-field field="system.weapons.primary.burden"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Feature</span><span class="l-it">Caratteristica</span></dt><dd><charsheet-field field="system.weapons.primary.feature"></charsheet-field></dd></div>
+    </dl></div>
+    <div class="dh-gear"><h4><span class="l-en">Secondary weapon</span><span class="l-it">Arma secondaria</span></h4><dl>
+      <div><dt><span class="l-en">Name</span><span class="l-it">Nome</span></dt><dd><charsheet-field field="system.weapons.secondary.name"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Trait</span><span class="l-it">Tratto</span></dt><dd><charsheet-field field="system.weapons.secondary.trait"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Range</span><span class="l-it">Portata</span></dt><dd><charsheet-field field="system.weapons.secondary.range"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Damage (dice and type)</span><span class="l-it">Danni (dadi e tipo)</span></dt><dd><charsheet-field field="system.weapons.secondary.damage"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Burden</span><span class="l-it">Ingombro</span></dt><dd><charsheet-field field="system.weapons.secondary.burden"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Feature</span><span class="l-it">Caratteristica</span></dt><dd><charsheet-field field="system.weapons.secondary.feature"></charsheet-field></dd></div>
+    </dl></div>
+    <div class="dh-gear"><h4><span class="l-en">Armor worn</span><span class="l-it">Armatura indossata</span></h4><dl>
+      <div><dt><span class="l-en">Name</span><span class="l-it">Nome</span></dt><dd><charsheet-field field="system.armor.name"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Base thresholds and score</span><span class="l-it">Soglie e punteggio base</span></dt><dd><charsheet-field field="system.armor.base"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Feature</span><span class="l-it">Caratteristica</span></dt><dd><charsheet-field field="system.armor.feature"></charsheet-field></dd></div>
+    </dl></div>
+  </section>
+  </div>
+  <section class="dh-sec" aria-labelledby="dh-feat-h">
+    <h3 id="dh-feat-h"><span class="l-en">Features</span><span class="l-it">Capacità</span> <small class="dh-hint"><span class="l-en">in your own words</span><span class="l-it">con parole tue</span></small></h3>
+    <dl class="dh-story dh-feats">
+      <div><dt><span class="l-en">Class features (and Hope feature)</span><span class="l-it">Capacità di classe (e della Speranza)</span></dt><dd><charsheet-field field="system.features.class"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Subclass features</span><span class="l-it">Capacità di sottoclasse</span></dt><dd><charsheet-field field="system.features.subclass"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Ancestry features</span><span class="l-it">Capacità della stirpe</span></dt><dd><charsheet-field field="system.features.ancestry"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Community feature</span><span class="l-it">Capacità della comunità</span></dt><dd><charsheet-field field="system.features.community"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Other</span><span class="l-it">Altro</span></dt><dd><charsheet-field field="system.features.other"></charsheet-field></dd></div>
+    </dl>
+  </section>
+  <section class="dh-sec" aria-labelledby="dh-cards-h">
+    <h3 id="dh-cards-h"><span class="l-en">Domain cards</span><span class="l-it">Carte dominio</span> <small class="dh-hint"><span class="l-en">each card’s name and your own notes; domain, level and recall cost go in the notes</span><span class="l-it">nome di ogni carta e le tue note; dominio, livello e costo di richiamo vanno nelle note</span></small></h3>
+    <h4 class="dh-cards-h"><span class="l-en">Loadout</span><span class="l-it">Equipaggiate</span></h4>
+    <div class="dh-cards">
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">1</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x1.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x1.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">2</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x2.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x2.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">3</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x3.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x3.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">4</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x4.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x4.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">5</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x5.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x5.text"></charsheet-field></div></div>
+    </div>
+    <h4 class="dh-cards-h"><span class="l-en">Vault</span><span class="l-it">Deposito</span></h4>
+    <div class="dh-cards">
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">6</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x6.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x6.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">7</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x7.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x7.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">8</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x8.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x8.text"></charsheet-field></div></div>
+      <div class="dh-card"><span class="dh-card-n" aria-hidden="true">9</span><div class="dh-card-name"><span class="dh-mini"><span class="l-en">Card</span><span class="l-it">Carta</span></span><charsheet-field field="system.cards.x9.name"></charsheet-field></div><div class="dh-card-text"><span class="dh-mini"><span class="l-en">Notes</span><span class="l-it">Note</span></span><charsheet-field field="system.cards.x9.text"></charsheet-field></div></div>
+    </div>
+  </section>
+  <div class="dh-cols">
+  <section class="dh-sec" aria-labelledby="dh-inv-h">
+    <h3 id="dh-inv-h"><span class="l-en">Inventory</span><span class="l-it">Inventario</span></h3>
+    <ol class="dh-lines">
+      <li><charsheet-field field="system.inventory.x1"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x2"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x3"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x4"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x5"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x6"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x7"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x8"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x9"></charsheet-field></li>
+      <li><charsheet-field field="system.inventory.x10"></charsheet-field></li>
+    </ol>
+    <div class="dh-given"><h4><span class="l-en">Given by the master at the live table</span><span class="l-it">Dati dal master al tavolo dal vivo</span></h4><charsheet-table field="items.item" namefield="name"></charsheet-table></div>
+  </section>
+  <section class="dh-sec" aria-labelledby="dh-gold-h">
+    <h3 id="dh-gold-h"><span class="l-en">Gold</span><span class="l-it">Oro</span></h3>
+    <div class="dh-stats dh-gold">
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Handfuls</span><span class="l-it">Manciate</span></span><span class="dh-big"><charsheet-field field="system.gold.handfuls"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Bags</span><span class="l-it">Borse</span></span><span class="dh-big"><charsheet-field field="system.gold.bags"></charsheet-field></span></div>
+      <div class="dh-stat"><span class="dh-label"><span class="l-en">Chest</span><span class="l-it">Forziere</span></span><span class="dh-big"><charsheet-field field="system.gold.chest"></charsheet-field></span></div>
+    </div>
+  </section>
+  </div>
+  <section class="dh-sec" aria-labelledby="dh-story-h">
+    <h3 id="dh-story-h"><span class="l-en">Background and connections</span><span class="l-it">Background e legami</span></h3>
+    <dl class="dh-story">
+      <div><dt><span class="l-en">Background</span><span class="l-it">Background</span></dt><dd><charsheet-field field="system.background"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Connections</span><span class="l-it">Legami</span></dt><dd><charsheet-field field="system.connections"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Notes</span><span class="l-it">Note</span></dt><dd><charsheet-field field="system.notes"></charsheet-field></dd></div>
+    </dl>
+  </section>
+</div>

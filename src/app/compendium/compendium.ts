@@ -42,6 +42,8 @@ export interface EntryMember {
   reference?: CompendiumRef;
   /** The caller has this source's book on paper (gm-central §7.19): declared (a stub with its page) or verified. */
   paper?: 'declared' | 'verified' | null;
+  /** Who the book means it for (gm-central §7.23); `gmOnly`: the master's book has it, kept for the game master. */
+  audience?: 'players' | 'gm'; gmOnly?: boolean;
 }
 
 export interface Entry {
@@ -54,6 +56,9 @@ export interface Entry {
   alsoIn?: { title: string; workId: string; entryId: string }[];
   /** The merged view (§7.18): every source that describes it, this one (the first readable) first. */
   sources?: EntryMember[]; merged?: boolean;
+  /** Who the book means it for (gm-central §7.23): `players` or `gm`; `gmOnly`: read through the
+   * master's sharing, it is kept for the game master (a reference: name, kind, book, page). */
+  audience?: 'players' | 'gm'; gmOnly?: boolean;
 }
 
 export interface Page { label: string; index?: number | null }
@@ -61,9 +66,15 @@ export interface Page { label: string; index?: number | null }
 export interface EntryDetail extends Entry {
   page?: Page | null; section?: string[]; text?: { heading: string[]; text: string; page?: Page | null }[];
   reference: CompendiumRef; table?: TableInfo | null; canEditMerges?: boolean;
+  /** Passages of its text left out: they sit in a part of the book kept for the game master (§7.23). */
+  textWithheld?: number; why?: string;
 }
 
-export interface TableInfo { party: string; role: 'master' | 'player' | 'none'; ruleset?: string | null; sharing: { enabled: boolean; state: SharingState } }
+export interface TableInfo {
+  party: string; role: 'master' | 'player' | 'none'; ruleset?: string | null; sharing: { enabled: boolean; state: SharingState };
+  /** What the seated players read of the master's books (gm-central §7.23): the player-facing kinds. */
+  audience?: { playerKinds: string[]; players: boolean };
+}
 export type SharingState = 'active' | 'off' | 'master_away' | 'not_seated' | 'no_ruleset' | 'none';
 
 export interface CompendiumRef {

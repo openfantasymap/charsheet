@@ -17,6 +17,8 @@ import { EntryViewComponent } from './entry-view.component';
 import { SrdReferenceComponent } from './srd-reference.component';
 import './compendium-strings';
 import '../workshop/paper-strings';
+import { isGmOnly, kindsList, splitKinds } from './audience';
+import './audience-strings';
 
 /**
  * A party's compendium: search its ruleset's entries as this caller may read them at this table
@@ -51,6 +53,10 @@ import '../workshop/paper-strings';
         <button type="button" class="cmp-kind" *ngFor="let k of shownKinds" [class.on]="kind === k" [attr.aria-pressed]="kind === k" (click)="pick(k)" [attr.data-cmp-kind]="k">{{ 'cmp.kinds.' + k | t }}<small *ngIf="counts[k] !== undefined"> {{ counts[k] }}</small></button>
       </div>
       <p class="hint cmp-licence-line" *ngIf="sharedNow"><mat-icon inline aria-hidden="true">groups</mat-icon> {{ 'cmp.sharedLine' | t }}</p>
+      <div class="notice cmp-audience" *ngIf="playerKinds" role="note" data-cmp-audience>
+        <mat-icon aria-hidden="true">menu_book</mat-icon>
+        <div><p>{{ 'aud.playersRead' | t: { kinds: playerKinds } }}</p><p class="hint">{{ 'aud.playersNot' | t }}</p></div>
+      </div>
       <p class="muted" role="status" aria-live="polite">{{ status }}</p>
       <ul class="rows cmp-results" *ngIf="entries.length">
         <li class="row" *ngFor="let e of entries; trackBy: track" [attr.data-cmp-result]="e.name">
@@ -63,7 +69,7 @@ import '../workshop/paper-strings';
               <div class="row-sub cmp-also" *ngIf="e.alsoIn?.length" data-cmp-also>{{ 'cmp.alsoIn' | t: { titles: alsoIn(e) } }}</div>
               <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div></div></div>
           <div class="row-actions">
-            <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'">{{ accessKey(e) | t }}</span>
+            <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" [attr.data-cmp-gm-only]="gmOnly(e) ? '' : null">{{ accessKey(e) | t }}</span>
           </div>
         </li>
       </ul>
@@ -118,6 +124,8 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
   error = '';
   entry?: EntryDetail | null;
   sharedNow = false;
+  /** A seated player at a table whose master shares: the kinds they may read, in words (gm-central §7.23). */
+  playerKinds = '';
   /** The caller's seated character at this party, and its lists that take this entry's kind. */
   sheet: any;
   sheetLists: CompendiumList[] = [];
@@ -214,12 +222,16 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
     this.total = out.total || 0;
     if (!this.kind) this.counts = out.kinds || {};
     this.sharedNow = this.entries.some((e) => e.via === 'master');
+    const aud = out.table?.audience;
+    this.playerKinds = aud?.players && out.table?.sharing?.state === 'active' ? kindsList(splitKinds(aud.playerKinds).players, (k) => this.i18n.t(k)) : '';
     this.status = this.entries.length ? this.i18n.t(this.total === 1 ? 'cmp.result1' : 'cmp.results', { n: this.total })
       : this.i18n.t(!(this.q || this.kind) ? 'cmp.typeToSearch' : this.shownKinds.length ? 'cmp.noResults' : 'cmp.noResultsShort');
     this.router.navigate([], { relativeTo: this.ar, queryParams: { q: this.q.trim() || null, kind: this.kind || null }, replaceUrl: true, queryParamsHandling: 'merge' });
   }
 
+  gmOnly(e: Entry) { return isGmOnly(e); }
   accessKey(e: Entry) {
+    if (isGmOnly(e)) return 'aud.gmChip';  // the master's book has it, kept for the game master (§7.23)
     if (e.access === 'stub' && e.paper === 'declared') return 'pp.badge.declared';  // on the caller's paper shelf (§7.19)
     return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
   }

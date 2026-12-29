@@ -93,6 +93,9 @@
         <p class="hint">{{ 'rsb.wikidataHelp' | t }}</p>
       </section>
 
+      <!-- What players read of this book through their game master's sharing (gm-central §7.23). -->
+      <app-work-audience [workId]="d.workId" (changed)="load()"></app-work-audience>
+
       <section class="section card ed-block" aria-labelledby="wk-rel" data-wk-relations>
         <h3 id="wk-rel">{{ 'wrk.relations' | t }}</h3>
         <p class="hint">{{ 'wrk.relationsHelp' | t }}</p>

@@ -1,0 +1,118 @@
+{
+ "name": "Isolde Varrow",
+ "game": "daggerheart",
+ "type": "character",
+ "img": "",
+ "system": {
+  "level": "2",
+  "class": "Wayfarer",
+  "subclass": "Lantern Road",
+  "ancestry": "Fernkin",
+  "community": "River-town",
+  "pronouns": "she/her",
+  "traits": {
+   "agility": "+2",
+   "strength": "-1",
+   "finesse": "+1",
+   "instinct": "+1",
+   "presence": "0",
+   "knowledge": "0"
+  },
+  "evasion": "11",
+  "proficiency": "1",
+  "armor": {
+   "score": "4",
+   "marked": 1,
+   "name": "Patched leather coat",
+   "feature": "Quiet when she moves",
+   "base": "6 / 13, score 3"
+  },
+  "thresholds": {
+   "major": "8",
+   "severe": "15"
+  },
+  "hp": {
+   "max": "6",
+   "marked": 2
+  },
+  "stress": {
+   "max": "6",
+   "marked": 3
+  },
+  "hope": {
+   "value": 4
+  },
+  "experiences": {
+   "x1": {
+    "name": "Ferry pilot on the Marrow",
+    "bonus": "+2"
+   },
+   "x2": {
+    "name": "Reads the weather",
+    "bonus": "+2"
+   }
+  },
+  "weapons": {
+   "primary": {
+    "name": "Boat-hook spear",
+    "trait": "Agility",
+    "damage": "d8+1 physical",
+    "feature": "Reach over the rail",
+    "range": "Very close",
+    "burden": "Two-handed"
+   },
+   "secondary": {
+    "name": "Gutting knife",
+    "trait": "Finesse",
+    "damage": "d6 physical",
+    "feature": "",
+    "range": "Melee",
+    "burden": "One-handed"
+   }
+  },
+  "cards": {
+   "x1": {
+    "name": "Lantern Step",
+    "text": "My note: once per scene, move through the dark unseen"
+   },
+   "x2": {
+    "name": "River Song",
+    "text": "Calms the crew (ask the GM)"
+   },
+   "x3": {
+    "name": "Knot of Tides",
+    "text": ""
+   }
+  },
+  "inventory": {
+   "x1": "Rope, 15 m",
+   "x2": "Oilskin lantern",
+   "x3": "Two days of bread",
+   "x4": "Ferry token of the Marrow"
+  },
+  "gold": {
+   "handfuls": "3",
+   "bags": "1",
+   "chest": "0"
+  },
+  "background": "Grew up on the river ferries; left after the flood took the landing.",
+  "connections": "Owes Brannoc a boat. Trusts Mira with her life.",
+  "notes": "",
+  "domains": "Lantern & Tide",
+  "spellcast": "Instinct",
+  "features": {
+   "class": "Steady hands at the tiller; when I spend Hope, the crew rows harder (my wording)",
+   "ancestry": "Breathes under water for a short while",
+   "community": "Knows every landing on the river"
+  }
+ },
+ "items": [
+  {
+   "name": "Sealed letter",
+   "type": "item",
+   "system": {
+    "quantity": 1
+   }
+  }
+ ]
+}

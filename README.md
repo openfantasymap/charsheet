@@ -309,6 +309,13 @@ tiles, which sheet types exist, guided creation, external builders), which "New 
 counted as a sheet: such characters show as a readable list. `tile.webp` (160 px) is each system's
 small image.
 
+**Daggerheart** (`templates/daggerheart/`, gm-central §7.23): AOTM's own sheet with the game's field names
+and numbers only, empty for the player to fill in (no rules or card text, no lists of its content: its SRD's
+licence, the DPCGL 2.0, does not cover a digital tool without the publisher's permission; see its
+`LICENSE.md`). Labels in English and Italian in one page (`<span class="l-en">`/`l-it`, picked by
+`:lang()` from `<html lang>`). No dice roller (no roll mode for two d12s). A `<charsheet-boxed max="…">`
+track follows its size field as it is typed (Hit Points, Stress, Armor Slots).
+
 **Test mode.** With `auth.disabled`, "Sign in" asks for a test user name and "Sign out" forgets
 it, so the signed-out landing page can be seen too.
 

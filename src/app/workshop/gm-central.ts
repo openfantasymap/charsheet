@@ -483,7 +483,8 @@ export class GmCentral {
   removeFromCollection(id: string, adventureId: string) { return this.call<Collection>('DELETE', `/collections/${this.id(id)}/adventures/${this.id(adventureId)}`); }
   deleteCollection(id: string) { return this.call<void>('DELETE', `/collections/${this.id(id)}`); }
   exportCollection(id: string) { return this.call<any>('GET', `/collections/${this.id(id)}/export`); }
-  /** The master: the party's collection, each adventure's status, what is next. */
+  /** The master: the party's collection, each adventure's status, what is next. A seated player
+   * (gm-central §7.23): `{role: 'player', books}`, only the books the campaign uses. */
   partyCollection(pid: string) { return this.call<PartyCollection>('GET', `/parties/${this.id(pid)}/collection`); }
   setPartyCollection(pid: string, collectionId: string, start?: string) {
     return this.call<PartyCollection>('PUT', `/parties/${this.id(pid)}/collection`, { collectionId, start: start || undefined });
@@ -540,6 +541,11 @@ export class GmCentral {
   edDeleteRuleset(id: string) { return this.call<any>('DELETE', `/editorial/rulesets/${this.id(id)}`); }
   /** Editors (§7.18): the corrections of merged compendium entries; split, join or clear one pair. */
   edMerges() { return this.call<any>('GET', '/editorial/compendium-merges'); }
+  /** Editors: what players see of a book reached through their master's sharing (gm-central §7.23). */
+  edWorkAudience(workId: string, lang?: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/audience`, undefined, { lang }); }
+  edPutWorkAudience(workId: string, body: { kinds?: Record<string, string | null>; sections?: { path: string[]; audience: string }[]; default?: string | null; reset?: boolean }, lang?: string) {
+    return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/audience`, body, { lang });
+  }
   edPutMerge(body: { a: string; b: string; action: 'split' | 'join' | 'clear'; ruleset?: string }) { return this.call<any>('PUT', '/editorial/compendium-merges', body); }
   edWorkRuleset(workId: string, lang?: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/ruleset`, undefined, { lang }); }
   edPutWorkRuleset(workId: string, rulesetId: string | null, role?: 'core' | 'supplement') {

@@ -12,8 +12,10 @@ import { storeLinks, storeName } from './compendium';
 import { countsLine } from './rulesets';
 import './compendium-strings';
 import './rulesets-strings';
-import { formatDate, lang, t } from '../i18n/i18n';
+import { t } from '../i18n/i18n';
 import { offerText, StoreOffer } from '../workshop/dtrpg';
+import { kindsList, splitKinds } from './audience';
+import './audience-strings';
 
 /**
  * The party page's "Rules content at this table": the party's ruleset and what this table may
@@ -56,6 +58,7 @@ import { offerText, StoreOffer } from '../workshop/dtrpg';
         <div class="cmp-share" *ngIf="info.role === 'master'" data-cmp-share>
           <mat-slide-toggle [checked]="info.sharing.enabled" (change)="toggle($event.checked)" [disabled]="busy" data-cmp-share-toggle>{{ 'cmp.shareToggle' | t }}</mat-slide-toggle>
           <p class="hint cmp-licence-line"><mat-icon inline aria-hidden="true">groups</mat-icon> {{ 'cmp.masterLine' | t }}</p>
+          <p class="hint" *ngIf="info.audience?.enabled" data-cmp-master-audience><mat-icon inline aria-hidden="true">visibility_off</mat-icon> {{ 'aud.masterRead' | t: { kinds: kinds } }}</p>
           <p class="hint" *ngIf="!info.shared.length && !info.yours.length">{{ 'cmp.shareNoBooks' | t }}</p>
           <p class="hint" *ngIf="!info.sharing.enabled">{{ 'cmp.shareOff' | t }}</p>
         </div>
@@ -71,6 +74,10 @@ import { offerText, StoreOffer } from '../workshop/dtrpg';
             <li *ngFor="let w of info.shared"><mat-icon aria-hidden="true">menu_book</mat-icon><span class="row-title">{{ w.title }}</span><span class="rsb-edition" *ngIf="w.compatible && w.edition" data-cmp-edition>{{ w.edition }}</span></li>
           </ul>
           <p class="hint" *ngIf="info.shared.length">{{ 'cmp.playerLine' | t }}</p>
+          <div class="cmp-audience-lines" *ngIf="info.shared.length && info.audience?.enabled" data-cmp-player-audience>
+            <p>{{ 'aud.playersRead' | t: { kinds: kinds } }}</p>
+            <p class="hint">{{ 'aud.playersNot' | t }}</p>
+          </div>
           <p class="muted" *ngIf="!info.shared.length">{{ sharedEmpty }}</p>
         </div>
 
@@ -162,7 +169,9 @@ export class TableContentComponent implements OnChanges {
     finally { this.busy = false; }
   }
 
+  /** The kinds players read of the master's books, in words (gm-central §7.23). */
+  get kinds() { return kindsList(splitKinds(this.info?.audience?.playerKinds).players, (k) => this.i18n.t(k)); }
   links(w: any) { return storeLinks(w.missingWorks); }
-  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t, (d) => formatDate(d), lang() === 'it' ? 'it-IT' : 'en-US'); }
+  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t); }
   store(s: string) { return storeName(s); }
 }
