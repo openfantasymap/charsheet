@@ -1,0 +1,22 @@
+/* Player safety, part 2: the signals, the master's incoming notices, threads, tabs. */
+.sf-signals { margin: 8px 16px; }
+.sf-signals > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
+  border-radius: 999px; background: var(--paper-raised); color: var(--ink); cursor: pointer; list-style: none; font-weight: 600; }
+.sf-signals > summary::-webkit-details-marker { display: none; }
+.sf-signals[open] > summary { border-color: var(--gold-deep); }
+.sf-sig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.sf-sig { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper-raised); color: var(--ink); font: inherit; cursor: pointer; }
+.sf-sig b { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; }
+.sf-sig small { color: var(--ink-2); font-size: 13px; }
+.sf-sig:hover:not([disabled]) { border-color: var(--gold-deep); }
+.sf-sig[disabled] { opacity: .6; cursor: default; }
+.sf-sig.sf-x { border-width: 2px; }
+.sf-incoming { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; padding: 12px 14px; border-radius: var(--radius);
+  border: 2px solid var(--gold-deep); background: var(--gold-wash); color: var(--ink); }
+.sf-incoming b { flex: 1 1 200px; font-size: 17px; }
+.sf-thread { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.sf-thread li { padding: 8px 10px; border-radius: 8px; background: var(--paper-sunk); }
+.sf-thread li.from-reporter { background: var(--paper-raised); border: 1px solid var(--line); }
+.sf-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.sf-tabs button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }

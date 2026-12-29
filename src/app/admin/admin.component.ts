@@ -17,7 +17,8 @@ import { AdminCatalogueComponent } from './admin-catalogue.component';
 /**
  * /admin, /admin?section=people, /admin?section=catalogue: the platform's administration, for gm-central's admins
  * (GMC_ADMINS and the roles granted here). Status first (is everything working), then people and
- * roles, then the catalogue at a glance. Editing books and rulesets stays on the Editorial pages.
+ * roles, then the catalogue at a glance. Editing books and rulesets stays on the Editorial pages;
+ * safety reports are moderated on their own page (/safety/moderation), linked from the tabs.
  */
 @Component({
   selector: 'app-admin',
@@ -48,6 +49,10 @@ import { AdminCatalogueComponent } from './admin-catalogue.component';
       <a *ngFor="let s of tabs" routerLink="/admin" [queryParams]="s.id === 'status' ? {} : { section: s.id }" [class.active]="current === s.id"
          [attr.aria-current]="current === s.id ? 'page' : null" [attr.data-tab]="s.id">
         <mat-icon aria-hidden="true">{{ s.icon }}</mat-icon><span class="cp-tab-word">{{ s.label | t }}</span>
+      </a>
+      <!-- player safety's moderation queue (its own page, /safety/moderation) -->
+      <a routerLink="/safety/moderation" data-tab="safety" [title]="'adm.tab.safetyHint' | t">
+        <mat-icon aria-hidden="true">health_and_safety</mat-icon><span class="cp-tab-word">{{ 'adm.tab.safety' | t }}</span>
       </a>
     </nav>
     <app-admin-status *ngIf="current === 'status'"></app-admin-status>

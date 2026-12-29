@@ -264,6 +264,7 @@ export const EN: Record<string, string> = {
   'sheet.noSheetText': 'There is no character sheet for {game} yet. Here are its details as a list; you can export them as JSON.',
   'sheet.details': 'Details',
   'sheet.clear': 'Clear {name}',
+  'sheet.clearBox': 'Clear',
   'sheet.onlyYours': 'You can only change your own characters.',
   'sheet.saveOffline': 'Not saved: the archive can’t be reached. Your change will be saved when you edit again.',
   'sheet.saveFailed': 'Could not save the character.',

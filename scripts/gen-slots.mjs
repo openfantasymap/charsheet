@@ -142,7 +142,7 @@ export function canonicalGuess(field, label = '') {
 const DICE_OF = (rules) => {
   const mode = rules?.rules?.roll?.default?.mode;
   if (mode === 'highest') return 'pool:d6';
-  if (mode === 'separate') return '2d20<=';
+  if (mode === 'separate' || mode === '2d20') return '2d20<=';
   if (mode === 'percentile') return '1d100<=';
   if (mode === 'pool') return `pool:${rules?.rules?.dice?.roll || 'd10'}`;
   return '1d20+';

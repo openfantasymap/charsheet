@@ -21,6 +21,9 @@ import { countsLine } from '../compendium/rulesets';
 import '../compendium/rulesets-strings';
 import '../essential/essential-strings';
 import { ESSENTIAL, templateOf } from '../essential';
+import { SafetyService } from '../safety/safety.service';
+import { AUDIENCES, rulesText } from '../safety/safety';
+import '../safety/strings';
 
 /** "New party": name, system, who gets in (anyone with the link, or the master accepts), seats, pregens. */
 @Component({
@@ -40,7 +43,12 @@ export class CreatePartyComponent implements OnInit {
   myCharacters: any[] = [];
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
   readonly tags = signal<string[]>([]);
-  party: any = { open: false, approve: false, bring_your_own: true, pregens: [], min_players: 1, soft_max_players: 4, hard_max_players: 6 };
+  party: any = { open: false, approve: false, bring_your_own: true, pregens: [], min_players: 1, soft_max_players: 4, hard_max_players: 6,
+    safety_survey: true, safety_signals: true, audience: [] as string[], agency: '' };
+  readonly audiences = AUDIENCES;
+  /** The agencies I may run a table under, and the limits agencies set on my tables (in words). */
+  agencies: { slug: string; name: string }[] = [];
+  limits = '';
   saving = false;
   error = '';
 
@@ -51,6 +59,7 @@ export class CreatePartyComponent implements OnInit {
     private r: Router,
     private i18n: I18nService,
     private gmc: GmCentralService,
+    private safety: SafetyService,
   ) {}
 
   /** gm-central's answer for the chosen game: the books you own for its ruleset (+ compatible ones). */
@@ -67,6 +76,10 @@ export class CreatePartyComponent implements OnInit {
   }
 
   async ngOnInit() {
+    this.safety.mine().then((m) => {
+      this.agencies = m.agencies || [];
+      this.limits = (m.restrictions || []).map((r: any) => `${r.agency_name}: ${rulesText(r.allow, (k) => this.i18n.t(k))}`).join('; ');
+    }, () => { /* an older API: no safety settings */ });
     const all = await this.systems.list();
     this.all = all;
     this.withSheet = all.filter((s) => s.sheets.length);
@@ -117,6 +130,10 @@ export class CreatePartyComponent implements OnInit {
     this.tags.update((tags) => (value ? tags.map((t) => (t === tag ? value : t)) : tags.filter((t) => t !== tag)));
   }
 
+  toggleAudience(a: string, on: boolean) {
+    this.party.audience = on ? [...this.party.audience, a] : this.party.audience.filter((x: string) => x !== a);
+  }
+
   get problem(): string {
     const p = this.party;
     if (!p.name?.trim()) return 'createParty.needName';
@@ -146,6 +163,10 @@ export class CreatePartyComponent implements OnInit {
       soft_max_players: p.soft_max_players,
       hard_max_players: p.hard_max_players,
       pregens: p.pregens,
+      safety_survey: p.safety_survey,
+      safety_signals: p.safety_signals,
+      audience: p.audience,
+      agency: p.agency || null,
     }).subscribe({
       next: async (created: any) => {
         if (edition) { try { await this.gmc.setPartyRuleset(created.id, edition.id, this.i18n.lang()); } catch { /* the master picks it on the party page */ } }

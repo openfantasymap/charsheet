@@ -1,0 +1,28 @@
+/* Player safety, part 1: boxes, the survey's choices, the session prep, fields. */
+.sf-box { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); color: var(--ink); }
+.sf-box > :first-child { margin-top: 0; }
+.sf-box > :last-child { margin-bottom: 0; }
+.sf-box h2, .sf-box h3 { font-size: 17px; margin: 0 0 6px; }
+.sf-list { display: grid; gap: 10px; margin: 12px 0; padding: 0; border: 0; }
+.sf-theme { display: grid; gap: 6px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); margin: 0; }
+.sf-theme legend { padding: 0; font-weight: 600; }
+.sf-theme .hint { margin: 0; }
+.sf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sf-seg button { min-height: 44px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 15px; cursor: pointer; }
+.sf-seg button[aria-pressed="true"] { border-width: 2px; font-weight: 700; background: var(--ok-wash); border-color: var(--ok); }
+.sf-seg button.lv-veil[aria-pressed="true"] { background: var(--warn-wash); border-color: var(--warn); }
+.sf-seg button.lv-line[aria-pressed="true"] { background: var(--stamp-wash); border-color: var(--stamp-border); }
+.sf-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sf-legend { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
+.sf-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.sf-prep ul { margin: 4px 0 12px; padding-left: 20px; }
+.sf-prep li { margin: 2px 0; }
+.sf-prep h3 { font-size: 15px; margin: 12px 0 2px; }
+.sf-prep .sf-count { color: var(--ink-3); font-size: 13px; }
+.sf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 13px;
+  background: var(--gold-wash); border: 1px solid var(--gold-border); color: var(--ink); }
+.sf-textarea { width: 100%; box-sizing: border-box; min-height: 90px; padding: 8px 10px; font: inherit; color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-raised); }
+.sf-input { box-sizing: border-box; min-height: 40px; padding: 6px 10px; font: inherit; color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-raised); }

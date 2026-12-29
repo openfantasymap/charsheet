@@ -17,7 +17,8 @@
         <h2 id="notices-title" class="notices-title">{{ (onlyAwards ? 'agent.noticesTitle' : 'rsp.noticesTitle') | t }}</h2>
         <ul class="plain-list notice-list">
           <li *ngFor="let n of notices()">
-            <span>{{ noticeText(n) }} <span class="notice-why">· {{ n.created | ldate }}</span></span>
+            <span>{{ noticeText(n) }} <span class="notice-why">· {{ n.created | ldate }}</span>
+              <a *ngIf="noticeLink(n) as link" [routerLink]="link"> {{ 'safety.noticeOpen' | t }}</a></span>
             <span class="notice-why" *ngIf="n.kind === 'revoke' && n.reason">{{ 'agent.noticeReason' | t: { reason: n.reason } }}</span>
             <span class="notice-why" *ngIf="n.kind === 'award' && n.note">{{ 'agent.noticeNote' | t: { note: n.note } }}</span>
           </li>
@@ -25,6 +26,8 @@
         <button mat-stroked-button type="button" (click)="dismissNotices()">{{ 'agent.noticesDismiss' | t }}</button>
       </div>
     </section>
+
+    <p class="hint"><mat-icon inline aria-hidden="true">back_hand</mat-icon> <a routerLink="/safety">{{ 'safety.mySettings' | t }}</a></p>
 
     <p class="office-links" *ngIf="d.offices?.length">
       <mat-icon aria-hidden="true">badge</mat-icon>

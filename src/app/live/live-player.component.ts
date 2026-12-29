@@ -18,6 +18,9 @@ import { ScribeListenComponent } from './scribe-listen.component';
 import { TavernNotebookComponent } from './tavern-notebook.component';
 import { isCredits, isTavernEntry, tavernMarks } from './tavern';
 import { isHttpUrl } from '../sheet-summary';
+import { MatDialog } from '@angular/material/dialog';
+import { liveOutcome, pickFor } from '../roll-2d20';
+import { open2d20 } from '../rollable/roll-2d20.dialog';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -88,6 +91,7 @@ export class LivePlayerComponent implements OnDestroy {
     private liveSvc: LiveService,
     private sb: MatSnackBar,
     private zone: NgZone,
+    private dialog: MatDialog,
   ) {}
 
   private get dismissKey() { return `aotm:live-dismissed:${this.partyId}:${this.charId}`; }
@@ -327,14 +331,30 @@ export class LivePlayerComponent implements OnDestroy {
     if (!e || !this.book) return;
     const sheet = this.char.getData();
     const slot = c.slot;
+    // A 2d20 game with the pick dialog: the player picks the second rating, the dice, the complication range.
+    const pick = /^2d20<=$/.test(slot?.dice || '') ? pickFor(this.book.table.roll as any, sheet, t('r2d.first'), t('r2d.second')) : undefined;
+    if (pick && slot) {
+      const fields = [...Object.values(slot.at || {}), ...Object.values(slot.plus || {})].filter((x): x is string => typeof x === 'string');
+      const opts = this.book.rollOptionsFor(sheet, slot);
+      open2d20(this.dialog, {
+        pick, extra: this.book.table.roll?.['extra'], fields, send: true, title: e.body.check?.label || slot.label,
+        get: (p) => this.char.getField(p), difficulty: e.body.dc ?? pick.difficulty ?? 1, complicationAt: opts.complicationAt, diceSet: this.char.getDice(),
+        onRolled: (x) => { void this.sendRoll(e, liveOutcome(x.result)); },
+      });
+      return;
+    }
     const n = slot ? this.book.rollNumber(sheet, slot) : 0;
-    const r = rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptionsFor(sheet, slot));
+    await this.sendRoll(e, rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptionsFor(sheet, slot)));
+  }
+
+  /** Tells the table a requested roll's result. */
+  private async sendRoll(e: any, r: { dice: string; results: number[]; value: number; total: number; read: string; target?: number; critical?: boolean; complications?: number; outcome: string }) {
     this.busy = true;
     try {
       await this.live!.send('roll.result', {
         request: e.id, seat: this.seat, character: this.charId,
         check: { slot: e.body.check.slot, ...(e.body.check.label ? { label: e.body.check.label } : {}) },
-        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
+        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}), ...(r.complications ? { complications: r.complications } : {}) },
         total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
       }, { to: ['table'], causes: [e.id] });
     } catch (x: any) {

@@ -95,6 +95,26 @@
       </ng-container>
     </fieldset>
 
+    <fieldset data-create-safety>
+      <legend>{{ 'safety.createLegend' | t }}</legend>
+      <mat-slide-toggle name="safetySurvey" [(ngModel)]="party.safety_survey">{{ 'safety.surveyOn' | t }}</mat-slide-toggle>
+      <p class="hint">{{ 'safety.createSurveyHint' | t }}<ng-container *ngIf="party.open"> {{ 'safety.createSurveyOpen' | t }}</ng-container></p>
+      <mat-slide-toggle name="safetySignals" [(ngModel)]="party.safety_signals">{{ 'safety.signalsOn' | t }}</mat-slide-toggle>
+      <p class="hint">{{ 'safety.signalsOnHint' | t }}</p>
+      <p class="field-label">{{ 'safety.audienceTitle' | t }} <span class="hint">· {{ 'safety.audienceHint' | t }}</span></p>
+      <div><label *ngFor="let a of audiences" style="margin-right: 14px; display: inline-flex; gap: 6px; align-items: center; min-height: 40px">
+        <input type="checkbox" [checked]="party.audience.includes(a)" (change)="toggleAudience(a, $any($event.target).checked)"> {{ 'safety.aud_' + a | t }}</label></div>
+      <mat-form-field *ngIf="agencies.length" class="mt">
+        <mat-label>{{ 'safety.createAgency' | t }}</mat-label>
+        <mat-select name="agency" [(ngModel)]="party.agency">
+          <mat-option [value]="''">{{ 'safety.createAgencyNone' | t }}</mat-option>
+          <mat-option *ngFor="let a of agencies" [value]="a.slug">{{ a.name }}</mat-option>
+        </mat-select>
+        <mat-hint>{{ 'safety.createAgencyHint' | t }}</mat-hint>
+      </mat-form-field>
+      <p class="notice warn" *ngIf="limits" role="note"><mat-icon aria-hidden="true">info</mat-icon><span>{{ 'safety.createLimited' | t: { list: limits } }}</span></p>
+    </fieldset>
+
     <p class="notice error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon>{{ error }}</p>
     <div class="form-actions">
       <a mat-button routerLink="/parties">{{ 'action.cancel' | t }}</a>

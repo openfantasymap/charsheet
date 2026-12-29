@@ -195,10 +195,12 @@ export class SlotBook {
 
   /**
    * Before writing: the values the effects change, where the sheet only derives them (a Foundry
-   * PF1 actor's current hit points), are written in first; the objects their paths need exist.
+   * PF1 actor's current hit points), are written in first; the objects their paths need exist (for a
+   * system that derives values; the live table's holder makes them for the others: holder.ts); a sheet
+   * begun blank gets its item list (any system: Daggerheart and ArmaKitten derive nothing).
    */
   private prepare(sheet: any, effects: any[]): any {
-    if (!this.table.derive || originOf(sheet) === 'roll20') return sheet;
+    if (originOf(sheet) === 'roll20') return sheet;
     const o = originOf(sheet);
     const paths: string[] = [];
     let list: string | undefined;
@@ -207,10 +209,13 @@ export class SlotBook {
       for (const p of [slot?.at?.[o], slot?.maxAt?.[o]]) if (typeof p === 'string') paths.push(p);
       if (slot?.kind === 'list' && typeof slot.at?.[o]?.array === 'string') list = slot.at[o].array;
     }
-    // Maxima the system always recomputes (a Fallout export's health.max is a placeholder 0): the
-    // table's bounds read them, whatever the effects touch.
-    for (const s of this.slots) for (const p of [s.at?.[o], s.maxAt?.[o]]) if (typeof p === 'string' && derivedWins(this.table.derive, sheet, p)) paths.push(p);
-    let out = paths.length ? materialize(this.table.derive, sheet, paths, paths) : sheet;
+    let out = sheet;
+    if (this.table.derive) {
+      // Maxima the system always recomputes (a Fallout export's health.max is a placeholder 0): the
+      // table's bounds read them, whatever the effects touch.
+      for (const s of this.slots) for (const p of [s.at?.[o], s.maxAt?.[o]]) if (typeof p === 'string' && derivedWins(this.table.derive, sheet, p)) paths.push(p);
+      out = paths.length ? materialize(this.table.derive, sheet, paths, paths) : sheet;
+    }
     // A sheet begun blank has no item list yet: the first item given starts it.
     if (list && !list.includes('.') && out[list] === undefined) out = { ...out, [list]: [] };
     return out;

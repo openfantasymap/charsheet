@@ -1,4 +1,5 @@
-import { actionFor, DtrpgProduct, flags, formatChips, hasPrint, money, offerParts, offerText, searchInput, startKind, StoreOffer } from './dtrpg';
+import { actionFor, DtrpgProduct, flags, formatChips, hasPrint, offerText, searchInput, startKind, StoreOffer } from './dtrpg';
+import * as D from './dtrpg';
 import { storeLinks } from '../compendium/compendium';
 import { reasonWords } from '../compendium/rulesets';
 import { DTRPG_EN, DTRPG_IT } from './dtrpg-strings';
@@ -6,9 +7,9 @@ import { formatMessage } from '../i18n/format';
 
 const P = (o: Partial<DtrpgProduct> = {}): DtrpgProduct => ({
   id: 214552, productId: 'drivethrurpg:214552', title: 'Star Trek Adventures: Core Rulebook', url: 'https://www.drivethrurpg.com/en/product/214552/star-trek-adventures-core-rulebook',
-  formats: ['pdf'], options: [{ name: 'PDF', kind: 'pdf', print: false, price: 10 }], ...o,
+  formats: ['pdf'], options: [{ name: 'PDF', kind: 'pdf', print: false }], ...o,
 });
-const OFFER: StoreOffer = { store: 'drivethrurpg', currency: 'USD', digital: { price: 20, formats: ['PDF'] }, print: { price: 30, formats: ['Softcover, B&W Book'] }, formats: ['pdf', 'print'], fetchedAt: '2026-12-29T10:00:00+00:00', stale: false };
+const OFFER: StoreOffer = { store: 'drivethrurpg', digital: { formats: ['PDF'] }, print: { formats: ['Softcover, B&W Book'] }, formats: ['pdf', 'print'], fetchedAt: '2026-12-29T10:00:00+00:00', stale: false };
 const tr = (k: string, p?: Record<string, unknown>) => formatMessage(DTRPG_EN[k] ?? k, p);
 
 describe('the DriveThruRPG catalogue (gm-central §7.22)', () => {
@@ -21,17 +22,17 @@ describe('the DriveThruRPG catalogue (gm-central §7.22)', () => {
     expect(searchInput('http://www.drivethrurpg.com/product/1')).toEqual({ q: 'http://www.drivethrurpg.com/product/1' });
   });
 
-  it('says formats, flags and prices for people', () => {
+  it('says formats and flags for people, never a price (gm-central §7.23)', () => {
     expect(formatChips({ formats: ['print', 'pdf'] })).toEqual(['PDF', 'Print']);
-    expect(formatChips({ options: [{ name: 'ZIP File', kind: 'zip', print: false, price: 0 }] })).toEqual(['ZIP']);
+    expect(formatChips({ options: [{ name: 'ZIP File', kind: 'zip', print: false }] })).toEqual(['ZIP']);
     expect(formatChips({ formats: ['pdf', 'print'] }, (k) => formatMessage(DTRPG_IT[k] ?? k))).toEqual(['PDF', 'Cartaceo']);
-    expect(hasPrint({ options: [{ name: 'Softcover', kind: 'print', print: true, price: 30 }] })).toBeTrue();
-    expect(flags(P({ isBundle: true, isCommunityContent: true, isAi: true, price: 0 }))).toEqual(['bundle', 'community', 'ai', 'free']);
-    expect(flags(P({ isPwyw: true, price: 0 }))).toEqual(['pwyw']);
-    expect(money(10, 'USD', 'en-US')).toBe('USD 10');
-    expect(money(4.99, 'USD', 'en-US')).toBe('USD 4.99');
-    expect(money(4.99, 'USD', 'it-IT')).toBe('4,99 USD');
-    expect(money(null)).toBe('');
+    expect(hasPrint({ options: [{ name: 'Softcover', kind: 'print', print: true }] })).toBeTrue();
+    expect(flags(P({ isBundle: true, isCommunityContent: true, isAi: true }))).toEqual(['bundle', 'community', 'ai']);
+    expect(flags(P({ isPwyw: true }))).toEqual([]);  // a pricing flag: not said
+    expect(Object.keys(D)).not.toContain('money');
+    expect(Object.keys(D)).not.toContain('offerParts');
+    for (const k of [...Object.keys(DTRPG_EN), ...Object.keys(DTRPG_IT)]) expect(k).not.toMatch(/price|free|sale|pwyw/i);
+    for (const v of [...Object.values(DTRPG_EN), ...Object.values(DTRPG_IT)]) expect(v).not.toMatch(/\{price\}|USD/);
   });
 
   it('chooses what an editor may do with a result', () => {
@@ -45,13 +46,13 @@ describe('the DriveThruRPG catalogue (gm-central §7.22)', () => {
     expect(startKind(P({ kindHint: null }), ['core', 'adventure'])).toBe('core');
   });
 
-  it('writes the "own it on" price line with the date it was read', () => {
-    expect(offerParts(OFFER, 'en-US')).toEqual({ digital: 'USD 20', print: 'USD 30', free: false, pwyw: false, date: '2026-12-29', stale: false });
-    expect(offerText(OFFER, tr, (d) => `D(${d})`, 'en-US')).toBe('Digital USD 20 · Print USD 30 · DriveThruRPG price checked D(2026-12-29), may have changed');
-    const free: StoreOffer = { ...OFFER, digital: { price: 0, formats: ['ZIP File'] }, print: null, free: true };
-    expect(offerText(free, tr, (d) => d, 'en-US')).toBe('free · DriveThruRPG price checked 2026-12-29, may have changed');
-    expect(offerText(null, tr, (d) => d)).toBe('');
-    expect(offerText({ ...OFFER, digital: null, print: null, free: false }, tr, (d) => d)).toBe('');
+  it('writes the "own it on" line with the formats, never a price', () => {
+    expect(offerText(OFFER, tr)).toBe('Formats: PDF · Softcover, B&W Book');
+    expect(offerText({ ...OFFER, digital: { formats: ['ZIP File'] }, print: null }, tr)).toBe('Formats: ZIP File');
+    expect(offerText(null, tr)).toBe('');
+    expect(offerText({ ...OFFER, digital: null, print: null }, tr)).toBe('');
+    // an older gm-central's offer with prices: the prices are never written
+    expect(offerText({ ...OFFER, digital: { price: 20, formats: ['PDF'] } } as any, tr)).not.toContain('20');
   });
 
   it('keeps the offer on the compendium\'s store links', () => {

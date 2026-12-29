@@ -8,6 +8,8 @@ import { catchError } from 'rxjs/operators';
 import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
+import { joinErrorKey } from '../safety/safety';
+import '../safety/strings';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemNamePipe, SystemsService } from '../systems.service';
 import { LiveService } from '../live/live.service';
@@ -108,13 +110,13 @@ export class PartyJoinComponent implements OnInit {
     this.joinError = '';
     this.aotm.claimPregen(this.partyId, o.id).subscribe({
       next: (r) => {
-        if ((r.party?.players || []).includes(r.character)) this.router.navigate(['/parties', this.partyId, r.character]);
+        if ((r.party?.players || []).includes(r.character)) this.seated(r.party, r.character);
         else this.router.navigate(['/parties', this.partyId]); // waiting for the master
       },
       error: (e) => {
         this.joining = undefined;
         const detail = e?.error?.detail;
-        this.joinError = e?.status === 409 && typeof detail === 'string' && detail ? detail : errorText(e, (k, x) => this.i18n.t(k, x));
+        this.joinError = joinErrorKey(detail) ? this.i18n.t(joinErrorKey(detail)) : e?.status === 409 && typeof detail === 'string' && detail ? detail : errorText(e, (k, x) => this.i18n.t(k, x));
         // taken meanwhile, or the offer was withdrawn: the list as it is now
         if (e?.status === 409 || e?.status === 404) this.load();
       },
@@ -127,13 +129,30 @@ export class PartyJoinComponent implements OnInit {
     this.joinError = '';
     this.aotm.joinParty(this.partyId, id).subscribe({
       next: (p: any) => {
-        if ((p.players || []).includes(id)) this.router.navigate(['/parties', this.partyId, id]);
+        if ((p.players || []).includes(id)) this.seated(p, id);
         else this.router.navigate(['/parties', this.partyId]); // waiting for the master
       },
       error: (e) => {
         this.joining = undefined;
-        this.joinError = errorText(e, (k, x) => this.i18n.t(k, x));
+        this.joinError = this.refusal(e);
       },
     });
+  }
+
+  /** Who the table is for, in words ("adults only (18+), experienced players"). */
+  get audienceList(): string {
+    return (this.party?.safety?.audience || []).map((a: string) => this.i18n.t('safety.aud_' + a)).join(', ');
+  }
+
+  /** Seated: at an open table with the survey on, the survey first (then the sheet); else the sheet. */
+  private seated(party: any, cid: string) {
+    if (party?.type === 'opentable' && party?.safety?.survey) this.router.navigate(['/safety', this.partyId], { queryParams: { then: cid, name: party.name } });
+    else this.router.navigate(['/parties', this.partyId, cid]);
+  }
+
+  /** The API's refusal, in the player's language when it is a safety one. */
+  private refusal(e: any): string {
+    const key = e?.status === 409 ? joinErrorKey(e?.error?.detail) : '';
+    return key ? this.i18n.t(key) : errorText(e, (k, x) => this.i18n.t(k, x));
   }
 }

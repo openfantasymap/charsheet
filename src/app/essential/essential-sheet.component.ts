@@ -7,6 +7,10 @@ import { t } from '../i18n/i18n';
 import { loadableImage, PORTRAIT_PLACEHOLDER } from '../imagefield/imagefield.component';
 import { addEntry, addItem, entries, FreeEntry, FreeGroup, itemsOf, normalValue, removeEntry, removeItem, ROLL_MODES } from '../essential';
 import './essential-strings';
+import { MatDialog } from '@angular/material/dialog';
+import { DiceTowerService } from '../dice-tower.service';
+import { boxResult, essentialPick } from '../roll-2d20';
+import { open2d20 } from '../rollable/roll-2d20.dialog';
 
 /**
  * What the page around the essential sheet offers it (the sheet is a custom element inside the
@@ -103,6 +107,9 @@ const LISTS = [
         <select [ngModel]="sys.roll || '1d20+'" (ngModelChange)="set('system.roll', $event)" [disabled]="ro" data-ess-roll>
           <option *ngFor="let m of modes" [value]="m.id">{{ w(m.key) }}</option></select>
         <small class="ess-help">{{ w('ess.rollHelp') }}</small></label>
+      <div class="ess-field ess-roll" *ngIf="sys.roll === '2d20<='">
+        <button type="button" class="ess-btn" (click)="roll2d20()" data-ess-roll-2d20>{{ w('r2d.ess.roll') }}</button>
+        <small class="ess-help">{{ w('r2d.ess.rollHelp') }}</small></div>
     </section>
 
     <section class="ess-block" *ngFor="let l of lists" [attr.aria-labelledby]="'ess-l-' + l.id" [attr.data-ess-list]="l.id">
@@ -160,7 +167,15 @@ export class EssentialSheetComponent implements OnInit, OnDestroy {
   portraitFailed = false;
   private sub?: Subscription;
 
-  constructor(private char: CharacterService, public host: EssentialHost, private zone: NgZone) {}
+  constructor(private char: CharacterService, public host: EssentialHost, private zone: NgZone, private dialog: MatDialog, private dt: DiceTowerService) {}
+
+  /** A 2d20 game's roll: two stats picked, 2d20 at or under their sum (rollable/roll-2d20.dialog.ts). */
+  roll2d20() {
+    this.zone.run(() => open2d20(this.dialog, {
+      pick: essentialPick(this.data, t('r2d.first'), t('r2d.second')), get: (p) => this.char.getField(p), diceSet: this.char.getDice(),
+      onRolled: (r) => this.dt.rolled.emit({ field: '', result: boxResult(r.result, r.line) }),
+    }));
+  }
 
   ngOnInit() {
     this.refresh();

@@ -21,7 +21,155 @@
         "complicationAt": "system.complication",
         "difficultyAt": "flags.aotm.difficulty",
         "diceAt": "flags.aotm.dice",
-        "extra": "AP"
+        "extra": "AP",
+        "pick": {
+          "groups": [
+            {
+              "id": "attribute",
+              "label": {
+                "en": "S.P.E.C.I.A.L. attribute",
+                "it": "Attributo S.P.E.C.I.A.L."
+              },
+              "at": "system.attributes.{key}.value",
+              "items": [
+                {
+                  "key": "str",
+                  "label": "Strength"
+                },
+                {
+                  "key": "per",
+                  "label": "Perception"
+                },
+                {
+                  "key": "end",
+                  "label": "Endurance"
+                },
+                {
+                  "key": "cha",
+                  "label": "Charisma"
+                },
+                {
+                  "key": "int",
+                  "label": "Intelligence"
+                },
+                {
+                  "key": "agi",
+                  "label": "Agility"
+                },
+                {
+                  "key": "luc",
+                  "label": "Luck"
+                }
+              ]
+            },
+            {
+              "id": "skill",
+              "label": {
+                "en": "Skill",
+                "it": "Abilità"
+              },
+              "at": "system.skills.{key}.value",
+              "tag": "system.skills.{key}.tag",
+              "pair": "system.skills.{key}.attr",
+              "match": "system.skills.{key}.target",
+              "items": [
+                {
+                  "key": "athletics",
+                  "label": "Athletics"
+                },
+                {
+                  "key": "barter",
+                  "label": "Barter"
+                },
+                {
+                  "key": "big-guns",
+                  "label": "Big Guns"
+                },
+                {
+                  "key": "energy-weapons",
+                  "label": "Energy Weapons"
+                },
+                {
+                  "key": "explosives",
+                  "label": "Explosives"
+                },
+                {
+                  "key": "lockpick",
+                  "label": "Lockpick"
+                },
+                {
+                  "key": "medicine",
+                  "label": "Medicine"
+                },
+                {
+                  "key": "melee-weapons",
+                  "label": "Melee Weapons"
+                },
+                {
+                  "key": "pilot",
+                  "label": "Pilot"
+                },
+                {
+                  "key": "repair",
+                  "label": "Repair"
+                },
+                {
+                  "key": "science",
+                  "label": "Science"
+                },
+                {
+                  "key": "small-guns",
+                  "label": "Small Guns"
+                },
+                {
+                  "key": "sneak",
+                  "label": "Sneak"
+                },
+                {
+                  "key": "speech",
+                  "label": "Speech"
+                },
+                {
+                  "key": "survival",
+                  "label": "Survival"
+                },
+                {
+                  "key": "throwing",
+                  "label": "Throwing"
+                },
+                {
+                  "key": "unarmed",
+                  "label": "Unarmed"
+                }
+              ]
+            }
+          ],
+          "critOn": "focus-skill",
+          "focus": {
+            "label": {
+              "en": "Tag skill",
+              "it": "Abilità contrassegnata (Tag)"
+            }
+          },
+          "pools": [
+            {
+              "en": "Action Points",
+              "it": "Punti Azione"
+            },
+            {
+              "en": "AP given to the GM",
+              "it": "PA dati al master"
+            }
+          ],
+          "difficulty": 1,
+          "maxDice": 5,
+          "reroll": {
+            "label": {
+              "en": "a Luck point or a perk that lets you reroll",
+              "it": "un punto Fortuna o un talento che fa ritirare"
+            }
+          }
+        }
       }
     },
     "dice": {

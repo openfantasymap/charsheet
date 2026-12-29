@@ -1,0 +1,240 @@
+{
+ "_about": "Daggerheart (AOTM's own sheet, character/sheet.html): the slot table, by hand. AOTM's own format only (no Foundry or Roll20 import yet). Field names and numbers only: no rules text.",
+ "tabula": {},
+ "slots": [
+  {
+   "id": "tracks.hp",
+   "label": "Hit Points marked",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.hp.marked"
+   },
+   "maxAt": {
+    "aotm": "system.hp.max"
+   }
+  },
+  {
+   "id": "tracks.stress",
+   "label": "Stress marked",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.stress.marked"
+   },
+   "maxAt": {
+    "aotm": "system.stress.max"
+   }
+  },
+  {
+   "id": "tracks.hope",
+   "label": "Hope",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 6,
+   "control": "player",
+   "at": {
+    "aotm": "system.hope.value"
+   }
+  },
+  {
+   "id": "tracks.armor",
+   "label": "Armor Slots marked",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.armor.marked"
+   },
+   "maxAt": {
+    "aotm": "system.armor.score"
+   }
+  },
+  {
+   "id": "values.evasion",
+   "label": "Evasion",
+   "kind": "value",
+   "type": "number",
+   "group": "Defence",
+   "control": "player",
+   "at": {
+    "aotm": "system.evasion"
+   }
+  },
+  {
+   "id": "values.armor",
+   "label": "Armor Score",
+   "kind": "value",
+   "type": "number",
+   "group": "Defence",
+   "control": "player",
+   "at": {
+    "aotm": "system.armor.score"
+   }
+  },
+  {
+   "id": "values.major",
+   "label": "Major threshold",
+   "kind": "value",
+   "type": "number",
+   "group": "Defence",
+   "control": "player",
+   "at": {
+    "aotm": "system.thresholds.major"
+   }
+  },
+  {
+   "id": "values.severe",
+   "label": "Severe threshold",
+   "kind": "value",
+   "type": "number",
+   "group": "Defence",
+   "control": "player",
+   "at": {
+    "aotm": "system.thresholds.severe"
+   }
+  },
+  {
+   "id": "values.level",
+   "label": "Level",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "master",
+   "at": {
+    "aotm": "system.level"
+   }
+  },
+  {
+   "id": "values.proficiency",
+   "label": "Proficiency",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "player",
+   "at": {
+    "aotm": "system.proficiency"
+   }
+  },
+  {
+   "id": "values.agility",
+   "label": "Agility",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.agility"
+   }
+  },
+  {
+   "id": "values.strength",
+   "label": "Strength",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.strength"
+   }
+  },
+  {
+   "id": "values.finesse",
+   "label": "Finesse",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.finesse"
+   }
+  },
+  {
+   "id": "values.instinct",
+   "label": "Instinct",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.instinct"
+   }
+  },
+  {
+   "id": "values.presence",
+   "label": "Presence",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.presence"
+   }
+  },
+  {
+   "id": "values.knowledge",
+   "label": "Knowledge",
+   "kind": "value",
+   "type": "number",
+   "group": "Traits",
+   "control": "player",
+   "at": {
+    "aotm": "system.traits.knowledge"
+   }
+  },
+  {
+   "id": "currencies.handfuls",
+   "label": "Gold: handfuls",
+   "kind": "counter",
+   "group": "Gold",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.gold.handfuls"
+   }
+  },
+  {
+   "id": "currencies.bags",
+   "label": "Gold: bags",
+   "kind": "counter",
+   "group": "Gold",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.gold.bags"
+   }
+  },
+  {
+   "id": "currencies.chest",
+   "label": "Gold: chest",
+   "kind": "counter",
+   "group": "Gold",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.gold.chest"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Inventory",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {
+    "aotm": {
+     "array": "items",
+     "type": "item",
+     "name": "name",
+     "qty": "system.quantity"
+    }
+   }
+  }
+ ]
+}
