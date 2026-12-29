@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ViewEncapsulation, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -13,7 +13,11 @@ import { I18nService } from '../i18n/i18n.service';
 import { has } from '../i18n/i18n';
 import { ConfirmDialog } from '../ui/confirm.dialog';
 import { AotmService } from '../aotm.service';
-import { AdventureItem, AdventurePreset, RulesetInfo, RulesetMismatch } from './gm-central';
+import { AdventureItem, AdventurePreset, Collection, CollectionKind, RulesetInfo, RulesetMismatch } from './gm-central';
+import { collectionsOff, KINDS, pickable, splitByCollection } from './collections';
+import { CollectionCardComponent } from './collection-card.component';
+import './collections-strings';
+import { EDIT_CSS } from './collections.styles';
 import { familyGroups } from '../compendium/rulesets';
 import { createRulesets, groupPresets, NO_RULESET, ownRulesets, partyRuleset, rulesetName, rulesetsIn } from './adv-rulesets';
 import './adv-rulesets-strings';
@@ -38,7 +42,9 @@ const LANGS = ['en', 'it'];
 @Component({
   selector: 'app-adventures',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, MatDialogModule, MatSnackBarModule, TranslatePipe, LocalDatePipe],
+  encapsulation: ViewEncapsulation.None,
+  styles: [EDIT_CSS],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, MatDialogModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, CollectionCardComponent],
   templateUrl: './adventures.component.html',
 })
 export class AdventuresComponent implements OnInit {
@@ -68,6 +74,18 @@ export class AdventuresComponent implements OnInit {
   private works: Record<string, { rulesetId: string; title?: string | null }> = {};
   blankTitle = '';
   blankLang: string;
+  /** Collections of adventures (gm-central §7.20): each shown as one card; [] when the server has them off. */
+  collections: Collection[] = [];
+  collectionsOn = true;
+  readonly kinds = KINDS;
+  showNewCol = false;
+  colTitle = '';
+  colKind: CollectionKind = 'anthology';
+  /** The adventures ticked for a new collection, in the order they were ticked. */
+  colPick: string[] = [];
+  colError = '';
+  /** ?collection=<id>: the card to scroll to (from the Library). */
+  focusCollection = '';
   importError = '';
 
   constructor(
@@ -84,6 +102,7 @@ export class AdventuresComponent implements OnInit {
     this.blankLang = i18n.lang() === 'it' ? 'it' : 'en';
     this.newRuleset = route.snapshot.queryParamMap.get('ruleset') || '';
     this.fromWork = route.snapshot.queryParamMap.get('work') || '';
+    this.focusCollection = route.snapshot.queryParamMap.get('collection') || '';
     if (this.newRuleset || this.fromWork) this.showNew = true;
   }
 
@@ -93,10 +112,16 @@ export class AdventuresComponent implements OnInit {
     const rank = (id: string) => (order.indexOf(id) + 1) || 99;
     return this.presets.filter((p) => p.kind === 'template').sort((a, b) => rank(a.id) - rank(b.id));
   }
-  get catalogue() { return this.presets.filter((p) => p.kind === 'adventure'); }
+  /** Catalogue adventures, but not those shown in a collection card (a copy, a book's missions). */
+  get catalogue() { const inside = splitByCollection([], this.collections).inside; return this.presets.filter((p) => p.kind === 'adventure' && !inside.has(p.id)); }
   /** With a party picked: the catalogue for its ruleset, then the other rulesets' (kept collapsed). */
   get catalogueGroups() { return groupPresets(this.catalogue); }
-  group(access: string) { return (this.list || []).filter((a) => a.access === access); }
+  /** An adventure in a collection shown above is not listed again on its own. */
+  group(access: string) { return splitByCollection((this.list || []).filter((a) => a.access === access), this.collections).loose; }
+  /** How many of a group's adventures are in the collection cards above. */
+  inCols(access: string) { const all = (this.list || []).filter((a) => a.access === access); return all.length - splitByCollection(all, this.collections).loose.length; }
+  /** What may go in a new collection: the adventures listed (theirs first). */
+  get pickList() { return pickable(this.list || []); }
   rsName(r: { id?: string; title?: string | null; edition?: string | null }) { return rulesetName(r); }
   /** The pickers in families (gm-central §7.18): each base and the games that extend it together. */
   get optionGroups() { return familyGroups(this.rulesetOptions as any[]); }
@@ -156,7 +181,7 @@ export class AdventuresComponent implements OnInit {
     this.error = '';
     this.list = null;
     try {
-      const [list] = await Promise.all([this.gmc.adventures(this.filter || undefined), this.loadPresets()]);
+      const [list] = await Promise.all([this.gmc.adventures(this.filter || undefined), this.loadPresets(), this.loadCollections()]);
       this.list = list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
       if (!this.filter) {
         this.filterOptions = rulesetsIn(this.list);
@@ -165,6 +190,39 @@ export class AdventuresComponent implements OnInit {
     } catch (e) {
       this.error = problem(e);
     }
+  }
+
+  async loadCollections() {
+    if (!this.collectionsOn) return;
+    try {
+      this.collections = (await this.gmc.collections({ ruleset: this.filter || undefined })).collections;
+      if (this.focusCollection) setTimeout(() => document.querySelector(`[data-collection="${CSS.escape(this.focusCollection)}"]`)?.scrollIntoView({ block: 'start' }), 50);
+    } catch (e) {
+      this.collections = [];
+      if (collectionsOff(e)) this.collectionsOn = false;
+    }
+  }
+
+  togglePick(id: string, on: boolean) {
+    this.colPick = on ? [...this.colPick.filter((x) => x !== id), id] : this.colPick.filter((x) => x !== id);
+  }
+  pickOrder(id: string) { const i = this.colPick.indexOf(id); return i < 0 ? '' : String(i + 1); }
+
+  async createCollection() {
+    this.colError = '';
+    if (!this.colTitle.trim()) { this.colError = this.i18n.t('col.err.name'); return; }
+    if (!this.colPick.length) { this.colError = this.i18n.t('col.err.pick'); return; }
+    this.busy = 'collection';
+    try {
+      await this.gmc.createCollection({ title: this.colTitle.trim(), kind: this.colKind, lang: this.i18n.lang(), adventures: this.colPick });
+      this.snack.open(this.i18n.t('col.created'), undefined, { duration: 3000 });
+      this.showNewCol = false;
+      this.colTitle = '';
+      this.colPick = [];
+      await this.loadCollections();
+    } catch (e) {
+      this.colError = problem(e);
+    } finally { this.busy = ''; }
   }
 
   partyName(id: string) { return this.parties.find((p) => p.id === id)?.name || ''; }

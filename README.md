@@ -166,6 +166,17 @@ may not read is locked, with where to get it. Editors get "Not the same thing: m
 `GMC_COMPENDIUM_MERGE`): with them off the answers carry no family or `sources` and the pages look as before. Specs:
 `src/app/compendium/bases.spec.ts`.
 
+## Official SRD references
+
+gm-central §7.19. A ruleset (or its base) may name its publisher's **official SRD** with its licence: the compendium
+page shows "Official SRD: System Reference Document 5.2 (CC BY 4.0) · its rules are already in this compendium" when an
+open dataset built from it is part of that compendium, and the bare link otherwise; a game without its own shows its
+base's ("shared by the 2d20 System family"); "Official open licence: …" where the publisher releases the rules openly but
+publishes no SRD (Ars Magica). Only http(s) links are links. Editors set it in Editorial → Rulesets → "Official SRD"
+(kind, titles EN/IT, link, licence and its link, notes, the open dataset built from it; checked before saving; "Remove
+the reference"). Follows gm-central's `GMC_RULESET_SRD`: off, nothing shows. `compendium/srd.ts`,
+`srd-reference.component.ts`, `srd-strings.ts`; specs: `src/app/compendium/srd.spec.ts`.
+
 ## NPC and ready-made character sheets
 
 Prep lives in the adventure; play does not. An `npc` or `pregen` node of the graph may carry a sheet

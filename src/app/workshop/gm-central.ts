@@ -182,6 +182,53 @@ export interface Passage {
 
 export interface SyncResult { added?: number; updated?: number; removed?: number; products?: number; errors?: string[]; verifiedAt?: string; transport?: string; accounts?: { platform: string; accountId: string; label?: string; products?: number; error?: string }[] }
 
+// ------------------------------------------------------------ collections (gm-central §7.20)
+/** How a collection's adventures go together: any order, in order, released over time. */
+export type CollectionKind = 'anthology' | 'campaign' | 'series';
+/** One adventure of a collection, as the caller sees it: `access` open, locked (a book they lack) or missing. */
+export interface CollectionMember extends Ruled {
+  id: string; position: number; title: string; adventureTitle?: string | null;
+  page?: number; pageEnd?: number; pageLabel?: string; section?: string; released?: string; optional?: boolean;
+  access: 'open' | 'locked' | 'missing'; missing?: string[]; rights?: Rights; mine?: boolean; platform?: boolean; stub?: boolean; derivedFrom?: string;
+  /** In a party's view. */
+  status?: 'current' | 'played' | 'upcoming'; playedAt?: string;
+}
+export interface CollectionWork { workId?: string | null; productId?: string | null; title?: string | null; use: 'derived' | 'reference' }
+export interface Collection extends Ruled {
+  id: string; title: string; titles?: Record<string, string>; description?: string | null; kind: CollectionKind;
+  languages?: string[]; version?: string | null; tier: 'public' | 'private' | 'entitled'; sharing?: string | null;
+  platform: boolean; mine: boolean; rights: Rights | 'private'; writable: boolean; readOnly?: boolean;
+  works: CollectionWork[]; derivedFrom?: { id: string; version?: string | null; at?: string; updated?: boolean; gone?: boolean } | null;
+  licenceNote?: string | null; adventures: CollectionMember[];
+  counts: { adventures: number; open: number; locked: number; missing: number };
+  checks?: { issues: number; by_severity?: Record<string, number>; errors?: number }; issues?: any[]; audit?: any[]; updatedAt?: string | null;
+}
+/** One row the book's index proposes (a heading, or an entity the dataset types as an adventure). */
+/** `from`: heading or entity (the book's index), or a registered source's name (a store's product line); `workId`/`productId`: a row from another book. */
+export interface DraftProposal { title: string; section?: string; page?: number; pageLabel?: string; from: string; existing?: string; workId?: string; productId?: string }
+export interface CollectionDraft {
+  workId?: string | null; productId?: string | null; title: string;
+  index: { state: string; note?: string | null };
+  /** Each proposal source and how it went (index, and any registered one). */
+  sources?: Record<string, string>;
+  proposals: DraftProposal[];
+  existing: { id: string; title: string; stub?: boolean; page?: number | null; section?: string | null; collections?: string[] }[];
+  collections: { id: string; title: string; kind: CollectionKind; adventures: number }[];
+  kinds: CollectionKind[];
+}
+/** A row of a new group: a new adventure (a stub) or a platform adventure already made. */
+export interface GroupRow { title?: string; titles?: Record<string, string>; page?: number; pageLabel?: string; section?: string; adventureId?: string; workId?: string; productId?: string }
+export interface PartyCollection {
+  partyId: string;
+  collection: (Pick<Collection, 'id' | 'title' | 'kind' | 'platform' | 'mine' | 'rights' | 'works' | 'counts' | 'licenceNote' | 'tier'> & Ruled & { titles?: Record<string, string> }) | null;
+  progress: { current: string | null; played: string[]; since?: string; updated?: string } | null;
+  missions: CollectionMember[];
+  next: { id: string; position: number; title?: string } | null;
+  attachedAdventure?: string | null; attachedElsewhere?: boolean; rulesetMismatch?: RulesetMismatch | null; hasLog?: boolean;
+  attach?: { attached: boolean; why?: string; entry?: string; rulesetMismatch?: RulesetMismatch | null };
+  gone?: string;
+}
+
 /** A refused or failed call, with gm-central's own words. */
 export class GmcError extends Error {
   constructor(readonly status: number, readonly body: any, message: string) {
@@ -411,6 +458,49 @@ export class GmCentral {
   }
   edWorkUnlink(workId: string) { return this.call<void>('DELETE', `/editorial/works/${this.id(workId)}/dataset`); }
   edSuggestions() { return this.call<{ suggestions: WorkSuggestion[] }>('GET', '/editorial/suggestions'); }
+  // ------------------------------------------------------------ collections (§7.20); 404 feature_off when the server has them off
+  /** The collections the caller may open; `workId` (a work or a listing) and `ruleset` filter. */
+  collections(o: { workId?: string; ruleset?: string } = {}) {
+    return this.call<{ collections: Collection[]; kinds?: CollectionKind[] }>('GET', '/collections', undefined, { workId: o.workId, ruleset: o.ruleset });
+  }
+  collection(id: string) { return this.call<Collection>('GET', `/collections/${this.id(id)}`); }
+  /** A GM's own collection of adventures they may open. */
+  createCollection(body: { title: string; kind: CollectionKind; lang?: string; description?: string; adventures: string[]; rulesets?: string[] }) {
+    return this.call<{ collection: Collection; created: string[] }>('POST', '/collections', { from: 'new', ...body });
+  }
+  /** Your own version of a whole collection: every adventure in it cloned. */
+  cloneCollection(id: string, title?: string) {
+    return this.call<{ collection: Collection; created: string[] }>('POST', '/collections', { from: 'clone', collectionId: id, title: title || undefined });
+  }
+  importCollection(bundle: any) { return this.call<{ collection: Collection; created: string[] }>('POST', '/collections', { from: 'import', import: bundle }); }
+  patchCollection(id: string, body: { title?: string; titles?: Record<string, string>; description?: string; kind?: CollectionKind; adventures?: (string | { id: string; [k: string]: any })[]; visibility?: 'private' | 'public'; sharing?: 'personal' | 'verified-owners'; rulesets?: string[] }) {
+    return this.call<Collection>('PATCH', `/collections/${this.id(id)}`, body);
+  }
+  addToCollection(id: string, body: GroupRow) { return this.call<{ collection: Collection; adventureId: string }>('POST', `/collections/${this.id(id)}/adventures`, body); }
+  removeFromCollection(id: string, adventureId: string) { return this.call<Collection>('DELETE', `/collections/${this.id(id)}/adventures/${this.id(adventureId)}`); }
+  deleteCollection(id: string) { return this.call<void>('DELETE', `/collections/${this.id(id)}`); }
+  exportCollection(id: string) { return this.call<any>('GET', `/collections/${this.id(id)}/export`); }
+  /** The master: the party's collection, each adventure's status, what is next. */
+  partyCollection(pid: string) { return this.call<PartyCollection>('GET', `/parties/${this.id(pid)}/collection`); }
+  setPartyCollection(pid: string, collectionId: string, start?: string) {
+    return this.call<PartyCollection>('PUT', `/parties/${this.id(pid)}/collection`, { collectionId, start: start || undefined });
+  }
+  /** `current`: what the table plays now (attached as the party's adventure unless `attach: false`); `mark`: played or not. */
+  updatePartyCollection(pid: string, body: { current?: string | null; played?: string[]; mark?: { adventureId: string; played: boolean }; attach?: boolean }) {
+    return this.call<PartyCollection>('PATCH', `/parties/${this.id(pid)}/collection`, body);
+  }
+  clearPartyCollection(pid: string) { return this.call<void>('DELETE', `/parties/${this.id(pid)}/collection`); }
+  /** Editors: what to make from a book, from the platform's index of it. */
+  edCollectionDraft(key: string) {
+    return key.startsWith('work:')
+      ? this.call<CollectionDraft>('GET', `/editorial/works/${this.id(key)}/collection-draft`)
+      : this.call<CollectionDraft>('GET', `/editorial/products/${this.id(key)}/collection-draft`);
+  }
+  /** Editors: a group of adventures from a book, in one action (`dryRun`: what would be made). */
+  edCreateCollection(body: { workId?: string; productId?: string; title?: string; titles?: Record<string, string>; kind: CollectionKind; lang?: string; adventures: GroupRow[]; dryRun?: boolean }) {
+    return this.call<any>('POST', '/editorial/collections', body);
+  }
+  edCollections(workId?: string) { return this.call<{ collections: Collection[] }>('GET', '/editorial/collections', undefined, { workId }); }
   // ------------------------------------------------------------ the compendium (docs/ECOSYSTEM.md §7.12)
   /** The rulesets, each with its open datasets. */
   compendiumRulesets(lang?: string) { return this.call<any[]>('GET', '/compendium', undefined, { lang }); }
