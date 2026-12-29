@@ -7,6 +7,7 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { citation, EntryDetail, EntryMember, provenanceKey, provenanceVals, storeLinks, storeName } from './compendium';
 import './compendium-strings';
 import './rulesets-strings';
+import '../workshop/paper-strings';
 
 /**
  * One compendium entry as the caller may read it: its kind, where it comes from (work, page,
@@ -22,6 +23,7 @@ import './rulesets-strings';
     <p class="cmp-entry-meta">
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
       <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
+      <span class="wk-chip ok" *ngIf="e.paper === 'verified' && e.access === 'full'" data-cmp-paper-chip><mat-icon aria-hidden="true">verified</mat-icon>{{ 'pp.cmp.verifiedChip' | t }}</span>
       <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ 'rsb.fromEdition' | t: { edition: e.source.edition } }}</span>
       <span class="cmp-prov" *ngIf="e.source.provenance" [attr.data-cmp-prov]="e.source.provenance">{{ prov(e.source) | t: provVals(e.source) }}</span>
     </p>
@@ -32,7 +34,7 @@ import './rulesets-strings';
         <li *ngFor="let m of e.sources" [class.current]="m.current" [attr.data-cmp-src-item]="m.source.provenance">
           <span class="cmp-prov">{{ prov(m.source) | t: provVals(m.source) }}</span>
           <span>{{ m.source.book || m.source.title }}<ng-container *ngIf="m.page?.label"> · {{ 'cmp.page' | t }} {{ m.page?.label }}</ng-container></span>
-          <span class="wk-chip" [class.ok]="m.access === 'full'" [class.warn]="m.access === 'stub'">{{ (m.current && m.access === 'full' ? 'cmp.thisOne' : m.current ? 'cmp.access.stub' : 'cmp.textBelow') | t }}</span>
+          <span class="wk-chip" [class.ok]="m.access === 'full'" [class.warn]="m.access === 'stub'">{{ (m.current && m.access === 'full' ? 'cmp.thisOne' : m.current && m.paper === 'declared' ? 'pp.badge.declared' : m.current ? 'cmp.access.stub' : 'cmp.textBelow') | t }}</span>
         </li>
       </ol>
     </div>
@@ -42,8 +44,12 @@ import './rulesets-strings';
       <mat-icon aria-hidden="true">lock</mat-icon>
       <div>
         <p><b>{{ (others(e).length ? 'cmp.stubTitleSource' : 'cmp.stubTitle') | t }}</b></p>
-        <p *ngIf="why(e) as w" data-cmp-why>{{ 'cmp.why.' + w | t }}</p>
-        <p>{{ 'cmp.stubText' | t: { work: e.source.title } }}</p>
+        <p *ngIf="e.paper !== 'declared' && why(e) as w" data-cmp-why>{{ 'cmp.why.' + w | t }}</p>
+        <div class="cmp-paper" *ngIf="e.paper === 'declared'" data-cmp-paper>
+          <p><mat-icon aria-hidden="true">menu_book</mat-icon> <b>{{ 'pp.cmp.onPaper' | t }}</b> {{ 'pp.cmp.openAt' | t: { where: cite(e) } }}</p>
+          <p><a mat-stroked-button *ngIf="e.source.workId" [routerLink]="['/account/library/paper', e.source.workId]" data-cmp-paper-verify><mat-icon>quiz</mat-icon> {{ 'pp.cmp.verify' | t }}</a></p>
+        </div>
+        <p *ngIf="e.paper !== 'declared'">{{ 'cmp.stubText' | t: { work: e.source.title } }}</p>
         <p class="cmp-store-links">
           <a *ngIf="why(e) === 'not_seated' && partyId" mat-flat-button color="primary" [routerLink]="['/parties', partyId, 'join']" data-cmp-join>{{ 'cmp.joinTable' | t }}</a>
           <a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
@@ -75,7 +81,9 @@ import './rulesets-strings';
       <div class="notice warn cmp-stub" *ngIf="m.access === 'stub'" role="note">
         <mat-icon aria-hidden="true">lock</mat-icon>
         <div><p>{{ 'cmp.stubSource' | t: { work: m.source.title } }}</p>
-          <p *ngIf="why(m) as w">{{ 'cmp.why.' + w | t }}</p>
+          <p *ngIf="m.paper !== 'declared' && why(m) as w">{{ 'cmp.why.' + w | t }}</p>
+          <p class="cmp-paper" *ngIf="m.paper === 'declared'" data-cmp-paper><mat-icon aria-hidden="true">menu_book</mat-icon> <b>{{ 'pp.cmp.onPaper' | t }}</b> {{ 'pp.cmp.openAt' | t: { where: cite(m) } }}
+            <a *ngIf="m.source.workId" [routerLink]="['/account/library/paper', m.source.workId]">{{ 'pp.cmp.verify' | t }}</a></p>
           <p class="cmp-store-links"><a *ngFor="let l of links(m)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p></div>
       </div>
       <ng-container *ngIf="m.access === 'full'">
@@ -115,6 +123,7 @@ export class EntryViewComponent {
   isTable(p: string): boolean { return /\|\s*-{3,}/.test(p) || (p.match(/\|/g) || []).length > 6; }
 
   accessKey(e: EntryDetail | EntryMember): string {
+    if (e.access === 'stub' && e.paper === 'declared') return 'pp.badge.declared';  // on paper: where to read it, not its text
     return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
   }
   cite(e: EntryDetail | EntryMember) { return citation(e as any); }

@@ -6,6 +6,7 @@
  * caller's `auth()` on every request and is never kept, logged or stored here; a marketplace key
  * typed into the library goes straight into one request body and nowhere else.
  */
+import type { PaperBook, PaperChallenge, PaperEditorial, PaperLevel, PaperResult, PaperShelf } from './paper';
 
 export interface Issue { id?: string; kind: string; severity: 'error' | 'warning' | 'info'; detail?: string; nodes?: string[]; status?: string }
 
@@ -125,6 +126,8 @@ export interface Book extends Product {
   requires?: WorkRelation[]; supplements?: WorkRelation[];
   /** What this book already contains (a core book's quickstart), and the books that contain it. */
   includes?: WorkRelation[]; includedIn?: WorkRelation[];
+  /** Paper books (§7.19): declared or verified on paper; `digital`: also held through a store. */
+  paper?: PaperLevel | null; digital?: boolean;
 }
 export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
 export interface Work {
@@ -141,6 +144,8 @@ export interface CatalogueProduct {
   ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; compatible?: boolean | null; unassigned?: boolean | null; otherRuleset?: boolean | null;
   /** Bases (§7.18): the book is of the adventure's family: a base its rulesets extend, or a game extending them. */
   family?: 'base' | 'extends' | null;
+  /** Paper books (§7.19): on the caller's shelf on paper. */
+  paper?: PaperLevel | null; digital?: boolean;
 }
 /** A product's index as editors see it (gm-central's ProductIndex). */
 export interface ProductIndex {
@@ -470,6 +475,23 @@ export class GmCentral {
   }
   edAcceptProposal(id: string, body: { rulesetId?: string; new?: any; role?: string; note?: string } = {}) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/accept`, body); }
   edDeclineProposal(id: string, note: string) { return this.call<any>('POST', `/editorial/ruleset-proposals/${this.id(id)}/decline`, { note }); }
+  // ------------------------------------------------------------ paper books (§7.19)
+  paperShelf(lang?: string) { return this.call<PaperShelf>('GET', '/me/paper', undefined, { lang }); }
+  paperBook(workId: string, lang?: string) { return this.call<PaperBook>('GET', `/me/paper/${this.id(workId)}`, undefined, { lang }); }
+  /** "I have it on paper" (again: only `notify` changes: tell me when it is indexed). */
+  declarePaper(workId: string, notify?: boolean, lang?: string) {
+    return this.call<PaperBook>('PUT', `/me/paper/${this.id(workId)}`, notify === undefined ? {} : { notify }, { lang });
+  }
+  undeclarePaper(workId: string) { return this.call<void>('DELETE', `/me/paper/${this.id(workId)}`); }
+  /** New questions (an attempt), or the open ones again. */
+  paperChallenge(workId: string, lang?: string) { return this.call<PaperChallenge>('POST', `/me/paper/${this.id(workId)}/challenge`, undefined, { lang }); }
+  paperOpenChallenge(workId: string, lang?: string) { return this.call<PaperChallenge>('GET', `/me/paper/${this.id(workId)}/challenge`, undefined, { lang }); }
+  paperAnswer(workId: string, challengeId: string, answers: { n: number; answer: string }[], lang?: string) {
+    return this.call<PaperResult>('POST', `/me/paper/${this.id(workId)}/challenge/${this.id(challengeId)}`, { answers }, { lang });
+  }
+  edPaper(workId: string, pool = false) { return this.call<PaperEditorial>('GET', `/editorial/works/${this.id(workId)}/paper`, undefined, pool ? { pool: 'true' } : undefined); }
+  edPaperRevoke(workId: string, holder: string, reason: string) { return this.call<any>('POST', `/editorial/works/${this.id(workId)}/paper/revoke`, { holder, reason }); }
+  edPaperReinstate(workId: string, holder: string, reason = '') { return this.call<any>('POST', `/editorial/works/${this.id(workId)}/paper/reinstate`, { holder, reason }); }
   /** Passages from the caller's own scope; `productId` narrows it to that book's dataset. `lang`: the language the books are named in. */
   lore(query: string, o: { productId?: string; workId?: string; packs?: string[]; k?: number; adventureId?: string; allRulesets?: boolean; lang?: string } = {}) {
     return this.call<Passage[]>('POST', '/lore/search', { query, k: o.k ?? 5, productId: o.productId, workId: o.workId, packs: o.packs,

@@ -1,0 +1,42 @@
+/* Paper books (gm-central §7.19): the library's paper line and section, the verification page,
+   the compendium's "you have it on paper". Class names start pp- (the page), lib-paper (the
+   library) and cmp-paper (the compendium). Mobile first. */
+.lib-paper { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+.lib-paper .wk-chip { font-size: 13px; padding: 2px 8px; }
+.lib-paper a.mat-mdc-outlined-button, .lib-paper a[mat-stroked-button] { min-height: 36px; }
+.lib-paper-news { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--gold-ink); }
+.lib-paper-news .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.lib-paper-add { border-top: 0; padding-top: 0; margin-top: 4px; }
+.lib-paper-pdf { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-sunk); }
+.lib-paper-pdf h3 { margin: 0 0 4px; font-size: 16px; }
+.lib-paper-pdf p { margin: 0 0 6px; font-size: 15px; }
+
+.pp-page .eyebrow a { color: inherit; text-decoration: none; }
+.pp-page .eyebrow a:hover { text-decoration: underline; }
+.pp-book { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; }
+.pp-book .hint { margin: 0; }
+.pp-panel { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 16px; }
+.pp-panel h2 { margin: 0; font-size: 19px; }
+.pp-panel .hint { margin: 0; }
+.pp-how { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+.pp-questions { align-self: stretch; margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 16px; }
+.pp-questions li::marker { font-weight: 700; color: var(--gold-deep); }
+.pp-q-text { font-weight: 600; color: var(--ink) !important; line-height: 1.45; font-size: 15px !important; }
+.pp-questions input { max-width: 320px; }
+.pp-rules { font-size: 14px; align-self: stretch; }
+.pp-notify { justify-content: center; margin: 8px 0 0; }
+.pp-ok .mat-icon { color: var(--ok); }
+.pp-revoked .mat-icon { color: var(--stamp); }
+.pp-pdf { margin-top: 18px; padding: 14px 16px; background: var(--paper-sunk); }
+.pp-pdf h2 { margin: 0 0 6px; font-size: 17px; }
+.pp-pdf p { margin: 0 0 6px; font-size: 15px; }
+@media (max-width: 720px) { .pp-page { padding-bottom: 96px; } }
+.pp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.state-actions + .hint { margin-top: 8px; }
+
+.cmp-paper { margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--gold-deep); background: var(--paper-raised); border-radius: 0 var(--radius) var(--radius) 0; }
+.cmp-paper p { margin: 0 0 6px; }
+.cmp-paper p:last-child { margin-bottom: 0; }
+.cmp-paper .mat-icon { vertical-align: -5px; font-size: 20px; width: 20px; height: 20px; color: var(--gold-deep); margin-right: 6px; }
+
+.cmp-paper a:not([mat-stroked-button]) { color: var(--gold-ink); font-weight: 600; margin-left: 4px; }

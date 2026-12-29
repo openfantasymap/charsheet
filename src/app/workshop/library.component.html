@@ -147,7 +147,10 @@
                   <span class="wk-chip" *ngIf="placement(p)?.own">{{ 'rsb.ownGame' | t }}</span>
                 </div>
                 <p class="lib-proposal" *ngIf="!editor && proposalFor(p) as pr" data-book-proposal><mat-icon aria-hidden="true">schedule</mat-icon>{{ 'rsp.waiting' | t: { what: pr.rulesetTitle || pr.new?.name || '' } }}</p>
-                <div class="row-sub">
+                <div class="row-sub" *ngIf="p.digital === false" data-paper-only>
+                  {{ 'pp.paperOnly' | t }}<ng-container *ngIf="shownListings(p).length"> · {{ 'pp.alsoOn' | t }}
+                  <ng-container *ngFor="let l of shownListings(p); let i = index; let last = last"><ng-container *ngIf="i > 0">{{ last ? ' ' + ('bk.or' | t) + ' ' : ', ' }}</ng-container><a *ngIf="l.url; else noUrl2" [href]="l.url" target="_blank" rel="noopener noreferrer" data-store-link [attr.aria-label]="listingLabel(l)">{{ storeOf(l) }}</a><ng-template #noUrl2>{{ storeOf(l) }}</ng-template></ng-container></ng-container></div>
+                <div class="row-sub" *ngIf="p.digital !== false">
                   {{ 'bk.ownedOnPrefix' | t }}
                   <ng-container *ngFor="let l of shownListings(p); let i = index; let last = last"><ng-container *ngIf="i > 0">{{ last ? ' ' + ('bk.and' | t) + ' ' : ', ' }}</ng-container><a *ngIf="l.url; else noUrl" [href]="l.url" target="_blank" rel="noopener noreferrer" data-store-link [attr.aria-label]="listingLabel(l)">{{ storeOf(l) }}</a><ng-template #noUrl>{{ storeOf(l) }}</ng-template></ng-container>
                   · {{ 'lib.from' | t: { names: accountsText(p) } }}<ng-container *ngIf="p.purchased === false"> · {{ 'lib.claimed' | t }}</ng-container></div>
@@ -160,11 +163,18 @@
                   <span *ngIf="!r.owned">{{ 'bk.needsMissing' | t: { title: relTitle(r) } }}
                     <ng-container *ngIf="r.listings.length"> {{ 'bk.ownItOn' | t }} <ng-container *ngFor="let l of r.listings; let last = last"><a *ngIf="l.url" [href]="l.url" target="_blank" rel="noopener noreferrer">{{ storeOf(l) }}</a><ng-container *ngIf="!last"> {{ 'bk.or' | t }} </ng-container></ng-container>.</ng-container></span>
                 </p>
+                <div class="lib-paper" *ngIf="p.paper && badge(p.paper) as bd" [attr.data-paper]="p.paper">
+                  <span class="wk-chip" [class.ok]="bd.tone === 'ok'" [attr.title]="'pp.badgeHelp.' + p.paper | t"><mat-icon aria-hidden="true">{{ bd.icon }}</mat-icon>{{ bd.key | t }}</span>
+                  <span class="lib-paper-news" *ngIf="paperOf(p)?.news" data-paper-news><mat-icon aria-hidden="true">new_releases</mat-icon>{{ 'pp.news' | t }}</span>
+                  <span class="lib-index-where" *ngIf="!paperOf(p)?.news">{{ (p.paper === 'declared' && state(p) === 'not_indexed' ? 'pp.waitingLine' : 'pp.badgeHelp.' + p.paper) | t }}</span>
+                  <a mat-stroked-button *ngIf="p.paper === 'declared' && p.workId" [routerLink]="['/account/library/paper', p.workId]" [attr.aria-label]="'pp.verifyFor' | t: { title: titleOf(p) }" data-paper-verify>
+                    <mat-icon>quiz</mat-icon> {{ 'pp.verify' | t }}</a>
+                </div>
                 <div class="lib-index-state" *ngIf="p.active !== false" [attr.data-index-state]="state(p)">
                   <span class="wk-chip" [class.ok]="state(p) === 'indexed'" [class.warn]="state(p) === 'unavailable'">
                     <mat-icon aria-hidden="true">{{ state(p) === 'indexed' ? 'check_circle' : state(p) === 'unavailable' ? 'pause_circle' : 'radio_button_unchecked' }}</mat-icon>
                     {{ 'bk.state.' + state(p) | t }}</span>
-                  <span class="lib-index-where">{{ 'bk.stateHelp.' + state(p) | t }}</span>
+                  <span class="lib-index-where" *ngIf="!(p.paper === 'declared' && p.digital === false)">{{ 'bk.stateHelp.' + state(p) | t }}</span>
                 </div>
               </div>
             </div>
@@ -185,6 +195,35 @@
               <a *ngFor="let a of ownAdventures(p)" [routerLink]="['/adventures', a.id]" [attr.data-book-adventure]="a.id">{{ a.title }}<small *ngIf="a.derivedFrom"> ({{ 'bk.copy' | t }})</small><small *ngIf="a.locked"> ({{ 'bk.locked' | t }})</small></a>
             </p>
         </ng-template>
+      </section>
+
+      <section class="section" aria-labelledby="lib-paper" *ngIf="paperOn" data-paper-section>
+        <div class="section-head"><h2 id="lib-paper">{{ 'pp.sectionTitle' | t }}</h2></div>
+        <p class="hint">{{ 'pp.sectionHelp' | t }}</p>
+        <form class="lib-add lib-paper-add" (ngSubmit)="findPaper()" autocomplete="off" role="search">
+          <div class="lib-add-row">
+            <label class="wk-field"><span>{{ 'pp.addLabel' | t }}</span>
+              <input name="paperq" type="search" [(ngModel)]="paperQuery" maxlength="100" [placeholder]="'pp.addPlaceholder' | t" data-paper-query></label>
+          </div>
+          <button mat-stroked-button type="submit" [disabled]="!paperQuery.trim() || !!busy" data-paper-search><mat-icon>search</mat-icon> {{ 'pp.addSearch' | t }}</button>
+        </form>
+        <p class="wk-empty" *ngIf="paperFound && !paperFound.length" data-paper-none>{{ 'pp.addNone' | t }}</p>
+        <ul class="rows" *ngIf="paperFound?.length" data-paper-results>
+          <li class="row" *ngFor="let r of paperFound" [attr.data-paper-result]="r.workId">
+            <div class="row-main"><mat-icon aria-hidden="true">menu_book</mat-icon>
+              <div><span class="row-title">{{ catTitle(r) }}</span>
+                <div class="row-sub" *ngIf="r.paper || r.owned">{{ 'pp.addHave' | t }}</div></div></div>
+            <div class="row-actions">
+              <button mat-flat-button color="primary" type="button" *ngIf="!r.paper" (click)="declare(r)" [disabled]="!!busy" [attr.aria-label]="'pp.addFor' | t: { title: catTitle(r) }" data-paper-declare>
+                <mat-icon>menu_book</mat-icon> {{ 'pp.add' | t }}</button>
+            </div>
+          </li>
+        </ul>
+        <aside class="lib-paper-pdf" *ngIf="paper" data-paper-pdf-route>
+          <h3>{{ 'pp.pdfTitle' | t }}</h3>
+          <p>{{ paper.pdfRoute }}</p>
+          <p class="hint">{{ paper.personalUse }}</p>
+        </aside>
       </section>
 
       <section class="section" aria-labelledby="lib-proposals" *ngIf="proposals.length" data-my-proposals>

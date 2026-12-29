@@ -47,6 +47,8 @@ export const routes: Routes = [
   // An NPC's or a ready-made character's sheet, kept in the adventure: a page of its own, opened from the workshop and back to it (?node=).
   { path: 'adventures/:id/sheets/:node', title: 'title.prepSheet', canActivate: [AuthGuard], canDeactivate: [(page: { leave?: () => Promise<boolean> }) => page.leave?.() ?? true], loadComponent: () => import('./npcs/prep-sheet.component').then((m) => m.PrepSheetComponent) },
   { path: 'account/library', title: 'title.library', canActivate: [AuthGuard], loadComponent: () => import('./workshop/library.component').then((m) => m.LibraryComponent) },
+  // a paper copy's questions (gm-central §7.19)
+  { path: 'account/library/paper/:workId', title: 'title.paperVerify', canActivate: [AuthGuard], loadComponent: () => import('./workshop/paper-verify.component').then((m) => m.PaperVerifyComponent) },
   { path: 'library', redirectTo: 'account/library' },
   // The platform's editors (gm-central's GMC_EDITORS): books, their index, platform adventures. Others get its 403 page.
   { path: 'editorial', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },

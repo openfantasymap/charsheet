@@ -15,6 +15,7 @@ import { StateComponent } from '../ui/state.component';
 import { addReference, CompendiumList, compendiumLists, Entry, EntryDetail, EntryMember, KINDS, otherSources, provenanceKey, provenanceVals, referenceItem, splitPairs, storeLinks, storeName } from './compendium';
 import { EntryViewComponent } from './entry-view.component';
 import './compendium-strings';
+import '../workshop/paper-strings';
 
 /**
  * A party's compendium: search its ruleset's entries as this caller may read them at this table
@@ -216,7 +217,10 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
     this.router.navigate([], { relativeTo: this.ar, queryParams: { q: this.q.trim() || null, kind: this.kind || null }, replaceUrl: true, queryParamsHandling: 'merge' });
   }
 
-  accessKey(e: Entry) { return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`; }
+  accessKey(e: Entry) {
+    if (e.access === 'stub' && e.paper === 'declared') return 'pp.badge.declared';  // on the caller's paper shelf (§7.19)
+    return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
+  }
   icon(k: string) {
     return ({ spell: 'whatshot', item: 'backpack', monster: 'pets', feat: 'military_tech', class: 'school', species: 'diversity_3',
       background: 'history_edu', condition: 'healing', rule: 'gavel', character: 'person' } as Record<string, string>)[k] || 'article';

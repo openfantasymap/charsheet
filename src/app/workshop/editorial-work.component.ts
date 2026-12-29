@@ -17,6 +17,7 @@ import '../compendium/compendium-strings';
 import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
 import { percent, reasonWords, Reason, Suggestion } from '../compendium/rulesets';
 import '../compendium/rulesets-strings';
+import { PaperCopiesComponent } from './paper-copies.component';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
 
@@ -29,7 +30,7 @@ interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; ch
 @Component({
   selector: 'app-editorial-work',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, PaperCopiesComponent],
   templateUrl: './editorial-work.component.html',
 })
 export class EditorialWorkComponent implements OnInit {

@@ -11,7 +11,9 @@ import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfigService } from '../config.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { Book, BookShelf, MarketplaceAccount, SyncResult, WorkListing } from './gm-central';
+import { Book, BookShelf, CatalogueProduct, MarketplaceAccount, SyncResult, WorkListing } from './gm-central';
+import { PaperLevel, PaperShelf, paperBadge, paperRefusal } from './paper';
+import './paper-strings';
 import { GmCentralService } from './gm-central.service';
 import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
@@ -187,6 +189,44 @@ export class LibraryComponent implements OnInit {
   accountsText(p: Book) { return (p.accounts || []).map((a) => a.label || a.id).join(', '); }
   state(b: Book) { return bookState(b); }
 
+  // ------------------------------------------------------------ paper books (gm-central §7.19)
+  /** The caller's paper shelf (/me/paper): states, news, the PDF route's words; null when off. */
+  paper: PaperShelf | null = null;
+  get paperOn() { return !!this.paper?.features?.paper; }
+  paperQuery = '';
+  paperFound: CatalogueProduct[] | null = null;
+  badge(level: PaperLevel) { return paperBadge(level); }
+  paperOf(b: Book) { return b.workId ? (this.paper?.books || []).find((x) => x.workId === b.workId) || null : null; }
+  catTitle(r: CatalogueProduct) { const t: any = (r as any).titles || {}; return (this.i18n.lang() === 'it' ? t.it || t.en : t.en || t.it) || r.title || r.workId || r.productId; }
+
+  /** Books the platform knows, by title: "I have it on paper" for each (works only). */
+  async findPaper() {
+    const q = this.paperQuery.trim();
+    if (!q) return;
+    try {
+      const r = await this.gmc.catalogue(q);
+      this.paperFound = (r.products || []).filter((p) => !!p.workId).slice(0, 12);
+    } catch (e) {
+      this.say('error', problem(e));
+    }
+  }
+
+  async declare(r: CatalogueProduct) {
+    if (!r.workId) return;
+    this.busy = 'paper';
+    try {
+      await this.gmc.declarePaper(r.workId, undefined, this.i18n.lang());
+      await this.load();
+      if (this.paperFound) this.paperFound = this.paperFound.map((x) => (x.workId === r.workId ? { ...x, paper: 'declared' as PaperLevel } : x));
+      this.say('ok', this.i18n.t('pp.added', { title: this.catTitle(r) }));
+    } catch (e) {
+      const code = paperRefusal(e);
+      this.say('error', code ? this.i18n.t(`pp.err.${code}`) : problem(e));
+    } finally {
+      this.busy = '';
+    }
+  }
+
   ngOnInit() {
     if (this.enabled) this.load();
   }
@@ -194,10 +234,12 @@ export class LibraryComponent implements OnInit {
   async load() {
     this.error = '';
     try {
-      const [t, b, my] = await Promise.all([this.gmc.tokens(), this.gmc.books(), this.gmc.myRulesets(this.i18n.lang()).catch(() => null)]);
+      const [t, b, my, paper] = await Promise.all([this.gmc.tokens(), this.gmc.books(), this.gmc.myRulesets(this.i18n.lang()).catch(() => null),
+        this.gmc.paperShelf(this.i18n.lang()).catch(() => null)]);
       this.accounts = t.accounts || [];
       this.shelf = b;
       this.my = my;
+      this.paper = paper;
       if (my) this.loadProposals();
     } catch (e) {
       this.error = problem(e);
