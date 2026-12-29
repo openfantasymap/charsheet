@@ -65,12 +65,13 @@ export class TableComponent implements OnInit {
     return this.char.getFieldUtil(field, row);
   }
 
-  getFields(fields: string[] = [], row: any = {}){
-    let ret =[];
-    for (let field of fields){
-      if(field){
-        ret.push(this.char.getFieldUtil(field, row));
-      }
+  /** The row's classes (`classfields`): only the words the row has (a missing value would break ngClass). */
+  getFields(fields: string[] = [], row: any = {}): string[] {
+    const ret: string[] = [];
+    for (const field of fields) {
+      if (!field.trim()) continue;
+      const v = this.char.getFieldUtil(field.trim(), row);
+      if (typeof v === 'string' || typeof v === 'number') ret.push(...String(v).split(/\s+/).filter((c) => /^[\w-]+$/.test(c)));
     }
     return ret;
   }
@@ -78,7 +79,9 @@ export class TableComponent implements OnInit {
   getTemplated(item: any){
     if(this.templateString){
       // Character data is untrusted: values are HTML-escaped before insertion.
-      const html = fillTemplate(this.templateString, this.templateFields, (k) => this.char.getFieldUtil(k, item));
+      // {{$index}}: the row's place, so a row's widgets can bind its values (`disciplines.{{$index}}.level`).
+      const index = this.items?.indexOf(item) ?? -1;
+      const html = fillTemplate(this.templateString, [...this.templateFields, '$index'], (k) => k === '$index' ? index : this.char.getFieldUtil(k, item));
       return this.ds.bypassSecurityTrustHtml(html);
     }
     return null;

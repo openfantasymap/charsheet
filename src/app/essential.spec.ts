@@ -1,7 +1,7 @@
 // The essential sheet (essential.ts): which characters use it, its free entries, and the live
 // table's generic slots, lowered on a sheet as the master's changes are (Tabula's slot model).
 import { readFileSync } from 'node:fs';
-import { addEntry, addItem, blankEssential, diceFor, entries, essentialRules, freeSignature, freeSlots, keyFor, normalValue, removeEntry, removeItem, templateOf, usesEssential } from './essential';
+import { addEntry, addItem, blankEssential, blankFrom, diceFor, entries, essentialRules, freeSignature, freeSlots, keyFor, normalValue, removeEntry, removeItem, templateOf, usesEssential } from './essential';
 import { SlotBook, rollSlot, tabulaRuleset } from './live/slots';
 import { addReference, compendiumLists, referenceItem } from './compendium/compendium';
 
@@ -129,5 +129,17 @@ describe('the essential sheet', () => {
     expect(added).toBeTrue();
     expect(sheet.items[0]).toEqual(jasmine.objectContaining({ type: 'spell', name: 'Lantern Ward' }));
     expect(sheet.items[0].compendium.entryId).toBe('w-x.LanternWard');
+  });
+
+  it('a blank sheet starts from the template\'s blank.json, under the name given', () => {
+    const base = { aotm: 'x', id: 'p1', _about: 'note', attributes: { strength: 1 }, ephemeral: { hunger: 1 } };
+    const c = blankFrom(base, 'New', 'vtm5', 'character');
+    expect(c).toEqual(jasmine.objectContaining({ name: 'New', game: 'vtm5', type: 'character', attributes: { strength: 1 }, ephemeral: { hunger: 1 } }));
+    expect(c.aotm).toBeUndefined();
+    expect(c.id).toBeUndefined();
+    expect(c._about).toBeUndefined();
+    expect(blankFrom(undefined, 'N', 'bitd', 'character')).toEqual({ system: {}, name: 'N', game: 'bitd', type: 'character' });
+    base.attributes.strength = 3;
+    expect(c.attributes.strength).toBe(1);
   });
 });

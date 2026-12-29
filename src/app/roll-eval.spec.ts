@@ -35,6 +35,18 @@ describe('roll-eval', () => {
     expect(evaluate({ mode: 'pool' as const }, roll(1, 2, 5), 3).outcome).toBe('failure');
   });
 
+  it('Vampire 5e: Hunger dice, messy criticals, bestial failures', () => {
+    const v5 = { mode: 'v5' as const };
+    const withHunger = (h: number, ...f: number[]) => ({ ...roll(...f), hunger: h });
+    expect(evaluate(v5, withHunger(0, 10, 10, 7, 2), 4)).toEqual(jasmine.objectContaining({ successes: 5, outcome: 'critical' }));
+    expect(evaluate(v5, withHunger(1, 10, 10, 7, 2), 4).outcome).toBe('messy-critical');
+    expect(evaluate(v5, withHunger(2, 3, 1, 10, 10), 4).outcome).toBe('critical'); // the 10s are not Hunger dice
+    expect(evaluate(v5, withHunger(2, 1, 4, 3), 3).outcome).toBe('bestial-failure');
+    expect(evaluate(v5, withHunger(0, 1, 4, 3), 3).outcome).toBe('failure');
+    expect(evaluate(v5, { ...withHunger(1, 1, 7, 3), difficulty: 2 }, 3)).toEqual(jasmine.objectContaining({ outcome: 'bestial-failure', margin: -1 }));
+    expect(evaluate(v5, withHunger(9, 6), 1).hunger).toBe(1); // never more Hunger dice than dice
+  });
+
   it('d100 roll-under with success levels', () => {
     const coc = { mode: 'percentile' as const };
     expect(evaluate(coc, roll(1), 50).outcome).toBe('critical');

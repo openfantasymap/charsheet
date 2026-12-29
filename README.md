@@ -63,6 +63,30 @@ rollable with a `target` (a weapon's TN) rolls that target; `pick="off"` keeps a
 essential sheet has it as the roll `2d20<=`. A requested roll at the live table goes through the same
 dialog and its result is sent to the log. `<charsheet-toggle group="g">` makes toggles one choice among several.
 
+**Vampire 5e** (`mode: "v5"`, `hungerAt`; `src/app/roll-v5.ts`): a rollable with `pool="attributes.x +
+skills.y"` opens the **V5 roll dialog** (its own chunk, loaded with the first roll): attribute and skill
+preselected and changeable, a specialty (+1), a Discipline (its dots, or its highest power's level),
+other dice, the difficulty (0: not told). As many dice as the sheet's Hunger are Hunger dice, rolled
+in red; the result says success, critical (pairs of 10s: 4), messy critical (a 10 on a Hunger die in
+a critical) or bestial failure (a failure with a 1 on a Hunger die), with the margin; Willpower
+re-rolls up to three non-Hunger dice once and marks one superficial Willpower damage on the sheet.
+`rouse="true"` makes a rollable a Rouse check (one die; under 6, Hunger +1 on the sheet).
+`<charsheet-boxed>` follows its field when something else writes it (the dialog). Row templates of
+`<charsheet-table>` get `{{$index}}` (so `disciplines.{{$index}}.level` binds the row's own value).
+
+**Languages in a sheet.** Labels written twice, `<span class="l-en">…</span><span class="l-it">…</span>`,
+with the sheet's CSS showing the one of `<html lang>` (Daggerheart, VtM 5).
+
+**Blank sheets.** "New character → Blank sheet" starts from `<type>/blank.json` when the template has
+one (VtM 5: attributes at 1, the 27 skills at 0, Hunger 1, empty damage), else from a name only.
+`template.json` stays the guided creation's sample actor (Blades' is a ready Whisper).
+
+**Progeny** (progeny.odin-matthias.de, a fan-made VtM 5 creator, AGPL): the importer recognises its
+saved JSON and keeps it as it is (the VtM 5 sheet uses Progeny's field names: `attributes`, `skills`,
+`disciplines`, `ephemeral.hunger`...), naming the game (`src/app/import/progeny.ts`; nothing of
+Progeny's code or data is used). Its Foundry export gets a message saying which file to pick. The
+sheet's ⋮ menu has "Export for Progeny" (the same JSON back). Progeny is VtM 5's external builder.
+
 ## The live table (master ↔ sheets)
 
 A party talks over one of two channels, chosen per party by its master (`GET/PUT /api/parties/{pid}/table`):

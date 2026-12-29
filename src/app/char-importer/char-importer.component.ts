@@ -11,9 +11,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AotmService } from '../aotm.service';
+import { fromProgeny, isProgeny, isProgenyFoundry } from '../import/progeny';
+import '../import/import-strings';
 
 interface ImportResult {
   file: string;
+  /** Where it came from, when the file said (Progeny). */
+  source?: string;
   name?: string;
   id?: string;
   error?: string;
@@ -89,6 +93,10 @@ export class CharImporterComponent implements OnInit {
     } catch {
       return { file: file.name, error: t('import.badJson') };
     }
+    // A Progeny (VtM 5) save: the sheet keeps its fields as they are.
+    let source = '';
+    if (isProgeny(data)) { data = fromProgeny(data); source = t('import.progenyDone'); }
+    else if (isProgenyFoundry(data)) return { file: file.name, error: t('import.progenyFoundry') };
     if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.attribs) && !data.game && !data._stats?.systemId) {
       // A Roll20 export: it doesn't say its game.
       if (!this.game) return { file: file.name, error: t('import.pickGame') };
@@ -100,7 +108,7 @@ export class CharImporterComponent implements OnInit {
     delete data.aotm; // always import as a new character
     try {
       const saved: any = await firstValueFrom(this.aotm.createCharacter(data));
-      return { file: file.name, name: saved.name, id: saved.aotm };
+      return { file: file.name, name: saved.name, id: saved.aotm, source };
     } catch (e: any) {
       return { file: file.name, error: e?.status === 0 ? t('error.offline') : e?.error?.detail || t('import.failed') };
     }

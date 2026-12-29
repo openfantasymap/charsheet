@@ -39,9 +39,7 @@ test('a system with a model gets the model\'s canonical slots with Foundry and R
 });
 
 test('a system without one gets slots from its old master columns and its sheet', () => {
-  const r = generate('vtm5', json(join(T, 'vtm5/rules.json')));
-  assert.equal(r.tabula.model, undefined);
-  assert.ok(r.slots.some((s) => s.id === 'tracks.hunger' && s.at.aotm === 'hunger'));
+  // (Vampire 5e has a curated table since its sheet keeps Progeny's field names: the test below)
   const n = generate('nocturne', json(join(T, 'nocturne/rules.json')));
   // Its actions from the old master columns roll pools of d6; its sheet adds the tracks and flags.
   const rolls = n.slots.filter((s) => s.kind === 'rollable');
@@ -75,6 +73,13 @@ test('every system has a well-formed slot table; the generated ones are what the
     assert.deepEqual(rules.slots, again.slots, `${d}: run node scripts/gen-slots.mjs`);
   }
   assert.ok(checked >= 4 && generated >= 20, `${checked} checked, ${generated} generated`);
+});
+
+test('Vampire 5e: Hunger and damage where Progeny keeps them', () => {
+  const r = generate('vtm5', json(join(T, 'vtm5/rules.json')));
+  assert.equal(r.tabula.model, undefined);
+  assert.ok(r.slots.some((s) => s.id === 'tracks.hunger' && s.at.aotm === 'ephemeral.hunger'));
+  assert.ok(r.slots.some((s) => s.id === 'tracks.health-superficial' && s.kind === 'counter' && s.maxAt.aotm === 'maxHealth'));
 });
 
 test('a system with a curated table (scripts/slots-curated) gets exactly that table', async () => {

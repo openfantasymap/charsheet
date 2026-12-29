@@ -237,3 +237,14 @@ export function essentialRules(essential: any, systemRules: any, sheets: any[]):
 export function freeSignature(sheets: any[]): string {
   return freeSlots(sheets).map((s) => `${s.id}:${s.kind}:${s.dice || ''}`).sort().join('|');
 }
+
+/**
+ * A blank character of a system that has a sheet: its `<type>/blank.json` when the template has one
+ * (the sheet's fields at their starting values: Vampire's attributes at 1, skills at 0, Hunger 1),
+ * else only a name. The name, game and type are the ones given; ids, stamps and notes (`_about`) are never copied.
+ */
+export function blankFrom(base: any, name: string, game: string, type: string): any {
+  const start = base && typeof base === 'object' && !Array.isArray(base) ? structuredClone(base) : {};
+  for (const k of Object.keys(start)) if (k === 'aotm' || k === 'id' || k.startsWith('_')) delete start[k];
+  return { system: {}, ...start, name, game, type };
+}

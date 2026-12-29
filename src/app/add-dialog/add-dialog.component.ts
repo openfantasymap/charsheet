@@ -10,7 +10,7 @@ import { AotmService } from '../aotm.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { errorText } from '../ui/state.component';
-import { blankEssential, ESSENTIAL, templateOf } from '../essential';
+import { blankEssential, blankFrom, ESSENTIAL, templateOf } from '../essential';
 import { GmCentralService } from '../workshop/gm-central.service';
 import '../essential/essential-strings';
 import '../compendium/rulesets-strings';
@@ -100,11 +100,22 @@ export class AddDialogComponent implements OnInit {
     try { return new URL(url).host; } catch { return url; }
   }
 
-  /** A blank sheet: a character with only a name, opened at once to fill in. */
+  /** The template's starting sheet (`<type>/blank.json`), when it has one. */
+  private async blankJson(game: string, type: string): Promise<any> {
+    try {
+      const r = await fetch(`/assets/templates/${encodeURIComponent(game)}/${encodeURIComponent(type)}/blank.json`);
+      if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return undefined;
+      return await r.json();
+    } catch { return undefined; }
+  }
+
+  /** A blank sheet: a character with only a name (or the template's starting values), opened at once to fill in. */
   async blank(s: GameSystem) {
     this.creating = s.id;
     try {
-      const saved: any = await firstValueFrom(this.aotm.createCharacter({ name: this.i18n.t('newChar.untitled', { game: s.name }), game: s.id, type: s.sheets[0] || 'character', system: {} }));
+      const type = s.sheets[0] || 'character';
+      const base = await this.blankJson(s.id, type);
+      const saved: any = await firstValueFrom(this.aotm.createCharacter(blankFrom(base, this.i18n.t('newChar.untitled', { game: s.name }), s.id, type)));
       this.router.navigate(['/sheets', saved.aotm], { queryParams: this.party ? { party: this.party } : {} });
     } catch (e) {
       this.creating = '';

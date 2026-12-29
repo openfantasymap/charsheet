@@ -184,27 +184,27 @@
             <tr>
               <td>3</td>
               <td colspan="2">
-                <input class="wide" type="text" name="system.harm.heavy.one" value="">
+                <charsheet-field class="harm-field" field="system.harm.heavy.one"></charsheet-field>
               </td>
               <td>Need Help</td>
             </tr>
             <tr>
               <td>2</td>
               <td>
-                <input type="text" name="system.harm.medium.one" value="">
+                <charsheet-field class="harm-field" field="system.harm.medium.one"></charsheet-field>
               </td>
               <td>
-                <input type="text" name="system.harm.medium.two" value="">
+                <charsheet-field class="harm-field" field="system.harm.medium.two"></charsheet-field>
               </td>
               <td>-1D</td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <input type="text" name="system.harm.light.one" value="">
+                <charsheet-field class="harm-field" field="system.harm.light.one"></charsheet-field>
               </td>
               <td>
-                <input type="text" name="system.harm.light.two" value="">
+                <charsheet-field class="harm-field" field="system.harm.light.two"></charsheet-field>
               </td>
               <td>Less Effect</td>
             </tr>
@@ -241,16 +241,13 @@
             <tr>
               <td class="character-armor-uses">
                 <div>
-                  <label for="character-Lyy4CxEGYr2D5O5z-armor-uses-armor">Armor</label>
-                  <input type="checkbox" name="system.armor-uses.armor">
+                  <charsheet-toggle field="system.armor-uses.armor" label="Armor"></charsheet-toggle>
                 </div>
                 <div>
-                  <label for="character-Lyy4CxEGYr2D5O5z-armor-uses-heavy">Heavy</label>
-                  <input type="checkbox" name="system.armor-uses.heavy">
+                  <charsheet-toggle field="system.armor-uses.heavy" label="Heavy"></charsheet-toggle>
                 </div>
                 <div>
-                  <label for="character-Lyy4CxEGYr2D5O5z-armor-uses-special">Special</label>
-                  <input type="checkbox" name="system.armor-uses.special">
+                  <charsheet-toggle field="system.armor-uses.special" label="Special"></charsheet-toggle>
                 </div>
               </td>
             </tr>

@@ -424,6 +424,39 @@
       }
     },
     {
+      "id": "conditions.armor",
+      "label": "Armor",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.armor-uses.armor",
+        "foundry": "system.armor-uses.armor"
+      }
+    },
+    {
+      "id": "conditions.heavy",
+      "label": "Heavy",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.armor-uses.heavy",
+        "foundry": "system.armor-uses.heavy"
+      }
+    },
+    {
+      "id": "conditions.special",
+      "label": "Special",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.armor-uses.special",
+        "foundry": "system.armor-uses.special"
+      }
+    },
+    {
       "id": "roll.hunt",
       "label": "Hunt",
       "kind": "rollable",

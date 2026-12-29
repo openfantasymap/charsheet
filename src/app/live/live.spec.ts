@@ -7,6 +7,7 @@ import blades from '../../assets/tabula/models/blades.json';
 import dnd from '../../assets/tabula/models/dnd-5.2.json';
 import { rollSlot, SlotBook } from './slots';
 import { applyEntries, effectsOn, stampOf } from './holder';
+import { withParents } from '../sheet-summary';
 import { describe as say, forSeat, receiptKey, resultSeat, stateFor } from './messages';
 
 const foundryBlades = () => ({
@@ -99,10 +100,18 @@ describe('slot tables', () => {
     const b = SlotBook.fromRules('vtm5', vtmRules, null);
     expect(b.model.id).toBe('slots.vtm5');
     const hunger = b.slot('tracks.hunger')!;
-    const sheet = { name: 'V', game: 'vtm5', hunger: 1, willpower: 5 };
+    // Progeny's field names: the play state under `ephemeral`
+    const sheet = { name: 'V', game: 'vtm5', willpower: 5, maxHealth: 6, ephemeral: { hunger: 1, superficialDamage: 0 } };
     expect(b.read(sheet, hunger)).toEqual({ value: 1, max: 5 });
-    expect(b.apply(sheet, [b.effect(hunger, { op: 'adjust', delta: 2 }, 'c')]).sheet.hunger).toBe(3);
-    expect(b.apply(sheet, [b.effect(hunger, { op: 'adjust', delta: 9 }, 'c')]).sheet.hunger).toBe(5);
+    expect(b.apply(sheet, [b.effect(hunger, { op: 'adjust', delta: 2 }, 'c')]).sheet.ephemeral.hunger).toBe(3);
+    expect(b.apply(sheet, [b.effect(hunger, { op: 'adjust', delta: 9 }, 'c')]).sheet.ephemeral.hunger).toBe(5);
+    // damage is a counter up to the track's size
+    const dmg = b.slot('tracks.health-superficial')!;
+    expect(b.read(sheet, dmg)).toEqual({ value: 0, max: 6 });
+    expect(b.apply(sheet, [b.effect(dmg, { op: 'adjust', delta: 9 }, 'c')]).sheet.ephemeral.superficialDamage).toBe(6);
+    // a sheet saved before it had play state gets the object on the way (as the holder does)
+    const old = { name: 'V', game: 'vtm5' };
+    expect(b.apply(withParents(old, hunger.at!['aotm'] as string), [b.effect(hunger, { op: 'adjust', delta: 1 }, 'c')]).sheet.ephemeral.hunger).toBe(1);
   });
 });
 

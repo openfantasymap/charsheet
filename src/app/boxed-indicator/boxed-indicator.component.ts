@@ -38,6 +38,7 @@ export class BoxedIndicatorComponent {
   @Input() rollvalue?: boolean|string = true;
   highlight = false;
   fieldsub?: Subscription;
+  ownsub?: Subscription;
   /** The sheet's changes, while the track's size comes from a field (`max`): typed in, the boxes follow. */
   maxsub?: Subscription;
   /** `maxvalue` as the template gave it: the size while the `max` field is empty. */
@@ -70,6 +71,10 @@ export class BoxedIndicatorComponent {
       });
     }
     this.maxvalue = Number(this.maxvalue) || 0;
+    // the value written elsewhere on the page (a roll dialog's Rouse check, its Willpower re-roll)
+    if (this.field) this.ownsub = this.char.changed.subscribe((e: any) => {
+      if (e?.field === this.field && Number(e.value) !== this.value) this.doSet(parseInt(e.value, 10) || 0);
+    });
 
     this.showtitle = this.showtitle !== 'false' && this.showtitle !== false;
     this.interactive = this.interactive !== 'false' && this.interactive !== false;
@@ -104,6 +109,7 @@ export class BoxedIndicatorComponent {
 
   ngOnDestroy() {
     this.fieldsub?.unsubscribe();
+    this.ownsub?.unsubscribe();
     this.maxsub?.unsubscribe();
   }
 

@@ -50,6 +50,10 @@ export class RollableComponent {
   @Input() crit: string = "";
   /** "off": this rollable keeps the one-click roll where the game has the 2d20 pick dialog. */
   @Input() pick: string = "";
+  /** A dice pool made of several numbers (an expression: `attributes.dexterity + skills.athletics`): roll that many `dice`. */
+  @Input() pool: string = "";
+  /** Vampire 5e: "true" makes this a Rouse check (one die, Hunger up on a miss). */
+  @Input() rouse: string = "";
   public value: string = "";
 
   highlight = false;
@@ -118,7 +122,25 @@ export class RollableComponent {
     }));
   }
 
+  /** Vampire 5e: the roll dialog (its own chunk, loaded with the first roll). */
+  private async openV5(): Promise<void> {
+    const rule = this.gr.rollRule;
+    const { openV5 } = await import('./roll-v5.dialog');
+    const { poolParts } = await import('../roll-v5');
+    const parts = poolParts(this.pool || this.field);
+    this.zone.run(() => openV5(this.dialog, {
+      mode: this.rouse === 'true' ? 'rouse' : 'pool', attribute: parts.attribute, skill: parts.skill,
+      get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), hungerAt: rule.hungerAt,
+      diceSet: this.char.getDice(),
+      onRolled: async (r) => {
+        const { boxResultV5 } = await import('../roll-v5');
+        this.dt.rolled.emit({ field: this.field || this.pool, result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
+      },
+    }));
+  }
+
   doRoll() {
+    if (this.gr.rollRule.mode === 'v5' && this.pick !== 'off') { this.openV5(); return; }
     const pick = this.pick !== 'off' ? pickFor(this.gr.rollRule, this.char.getData(), '', '') : undefined;
     if (pick) { this.open2d20(pick); return; }
     // The field as it is now: a value typed in a moment ago, or one derived from others.
@@ -126,8 +148,9 @@ export class RollableComponent {
     if (now !== undefined && now !== null && typeof now !== 'object') this.value = now;
     const value = parseInt(this.value, 10) || 0;
     const byValue = this.rollvalue === true || this.rollvalue === 'true';
-    let notation = byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
-    const target = byValue ? value : this.targetValue();
+    const poolSize = this.pool ? Math.max(0, this.evalNow(this.pool)) : null;
+    let notation = poolSize !== null ? this.gr.notationFor(poolSize, this.dice) : byValue ? this.gr.notationFor(value, this.dice) : (this.roll || this.dice);
+    const target = poolSize !== null ? poolSize : byValue ? value : this.targetValue();
     // 2d20: the dice bought, the critical range, the complication range, the difficulty.
     const r2 = this.gr.rollRule.mode === '2d20' ? this.gr.rollRule : null;
     const extra2d20: any = {};
@@ -142,9 +165,13 @@ export class RollableComponent {
     const rule = this.gr.rollRule;
     const bonus = rule.mode === 'percentile' && rule.bonusDiceAt ? Math.max(-2, Math.min(2, Math.trunc(Number(this.char.getField(rule.bonusDiceAt)) || 0))) : 0;
 
+    // Vampire 5e: that many of the pool's dice are Hunger dice.
+    const hunger = rule.mode === 'v5' && rule.hungerAt ? Math.max(0, Math.trunc(Number(this.char.getField(rule.hungerAt)) || 0)) : 0;
+
     this.dt.initialize();
     this.dt.result.pipe(take(1)).subscribe(result => {
       if (r2 && result) Object.assign(result, extra2d20);
+      if (hunger && result) result.hunger = hunger;
       if (bonus && result) {
         result.bonus = bonus;
         result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];

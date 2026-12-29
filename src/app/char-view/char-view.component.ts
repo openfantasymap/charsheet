@@ -8,6 +8,7 @@ import { forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CharacterService } from '../character.service';
 import { DiceTowerService } from '../dice-tower.service';
+import '../import/import-strings';
 import { ConnectionService } from '../connection.service';
 import { AotmService } from '../aotm.service';
 import { LivePlayerComponent } from '../live/live-player.component';
@@ -246,6 +247,20 @@ export class CharViewComponent implements OnInit, OnDestroy {
   get saveLabel(): string {
     if (!this.editable) return this.i18n.t('sheet.readOnly');
     return this.i18n.t(this.saveState === 'saving' ? 'sheet.saving' : this.saveState === 'error' ? 'sheet.notSaved' : 'sheet.saved');
+  }
+
+  /** A Vampire 5e character as a file Progeny loads (Progeny's own field names). */
+  async exportProgeny() {
+    const { toProgeny } = await import('../import/progeny');
+    const data = this.char.getData() || this.charData;
+    const blob = new Blob([JSON.stringify(toProgeny(data), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${String(data?.name || 'character').replace(/[^\p{L}\p{N} _.-]+/gu, '').trim() || 'character'}.progeny.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   exportJson() {

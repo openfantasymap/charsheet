@@ -1,168 +1,144 @@
-<div class="container">
-    <div class="logo">
-    <img class="sheet-line-art" src="/assets/templates/vtm5/icon_wide.png" alt="Vampire: the Masquerade">
-</div>
-    <section class="sheet-header">
-        <div class="flexrow">
-            <div class="sheet-portrait">
-                <charsheet-image class="photo" field="img" title="Character"></charsheet-image>
-            </div>
-            <div class="flexrow">
+<div class="container v5">
+  <div class="logo"><img class="sheet-line-art" src="/assets/templates/vtm5/icon_wide.png" alt="Vampire: the Masquerade"></div>
 
-                <div class="infos">
-                    <div class="row flexrow">
-                        <label>Name :</label>
-                        <charsheet-field field="name"></charsheet-field>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Description :</label>
-                        <charsheet-field field="description"></charsheet-field>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Generation :</label>
-                        <charsheet-field field="generation"></charsheet-field>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Sire :</label>
-                        <charsheet-field field="sire"></charsheet-field>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Clan :</label>
-                        <charsheet-field field="clan"></charsheet-field>
-                        <charsheet-image class="clan-icon sheet-line-art" field="clan" pattern="/assets/templates/vtm5/assets/clanIcons/{{field}}.webp" title="Clan"></charsheet-image>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Ambition :</label>
-                        <charsheet-field field="ambition"></charsheet-field>
-                    </div>
-                    <div class="row flexrow">
-                        <label>Desire :</label>
-                        <charsheet-field field="desire"></charsheet-field>
-                    </div>
-                </div>
-</div>
-<div class="flexrow">
-                <div class="characteristics">
-                    <div class="physical">
-                     <h2>Physical</h2>
-                     <div>
-                         <div>Strenght <charsheet-boxed field="attributes.strength" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Dexterity <charsheet-boxed field="attributes.dexterity" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Stamina <charsheet-boxed field="attributes.stamina" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                     </div>
-                    </div>
-                    <div class="social">
-                     <h2>Social</h2>
-                     <div>
-                         <div>Charisma <charsheet-boxed field="attributes.charisma" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Manipulation <charsheet-boxed field="attributes.manipulation" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Composure <charsheet-boxed field="attributes.composure" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                     </div>
-                    </div>
-                    <div class="mental">
-                     <h2>Mental</h2>
-                     <div>
-                         <div>Intelligence <charsheet-boxed field="attributes.intelligence" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Wits <charsheet-boxed field="attributes.wits" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                         <div>Resolve <charsheet-boxed field="attributes.resolve" minvalue="0" maxvalue="5" interactive="false"></charsheet-boxed></div>
-                     </div>
-                    </div>
-                </div>
-            </div>
+  <section class="v5-head">
+    <div class="sheet-portrait"><charsheet-image class="photo" field="img" title="Character"></charsheet-image></div>
+    <dl class="v5-info">
+      <dt><span class="l-en">Name</span><span class="l-it">Nome</span></dt><dd><charsheet-field field="name"></charsheet-field></dd>
+      <dt><span class="l-en">Concept</span><span class="l-it">Concetto</span></dt><dd><charsheet-field field="description"></charsheet-field></dd>
+      <dt><span class="l-en">Player</span><span class="l-it">Giocatore</span></dt><dd><charsheet-field field="player"></charsheet-field></dd>
+      <dt><span class="l-en">Chronicle</span><span class="l-it">Cronaca</span></dt><dd><charsheet-field field="chronicle"></charsheet-field></dd>
+      <dt><span class="l-en">Clan</span><span class="l-it">Clan</span></dt><dd class="v5-clan"><charsheet-field field="clan"></charsheet-field><charsheet-image class="clan-icon sheet-line-art" field="clan" pattern="/assets/templates/vtm5/assets/clanIcons/{{field}}.webp" title="Clan"></charsheet-image></dd>
+      <dt><span class="l-en">Predator type</span><span class="l-it">Tipo di predatore</span></dt><dd><charsheet-field field="predatorType.name"></charsheet-field></dd>
+      <dt><span class="l-en">Generation</span><span class="l-it">Generazione</span></dt><dd><charsheet-field field="generation"></charsheet-field></dd>
+      <dt><span class="l-en">Sire</span><span class="l-it">Sire</span></dt><dd><charsheet-field field="sire"></charsheet-field></dd>
+      <dt><span class="l-en">Sect</span><span class="l-it">Setta</span></dt><dd><charsheet-field field="sect"></charsheet-field></dd>
+      <dt><span class="l-en">Ambition</span><span class="l-it">Ambizione</span></dt><dd><charsheet-field field="ambition"></charsheet-field></dd>
+      <dt><span class="l-en">Desire</span><span class="l-it">Desiderio</span></dt><dd><charsheet-field field="desire"></charsheet-field></dd>
+    </dl>
+  </section>
+
+  <p class="v5-how"><span class="l-en">Tap a dot to set it. Tap a skill or an attribute to roll: the roll window lets you change the attribute, add a specialty or a Discipline and set the difficulty. Hunger dice are added for you.</span><span class="l-it">Tocca un pallino per impostarlo. Tocca un’abilità o un attributo per tirare: la finestra del tiro ti fa cambiare l’attributo, aggiungere una specializzazione o una Disciplina e scegliere la difficoltà. I dadi Fame si aggiungono da soli.</span></p>
+
+  <h2 class="v5-h"><span class="l-en">Attributes</span><span class="l-it">Attributi</span></h2>
+  <section class="v5-three">
+    <div><h3><span class="l-en">Physical</span><span class="l-it">Fisici</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.strength" dice="d10"><span class="v5-roll"><span class="l-en">Strength</span><span class="l-it">Forza</span></span></charsheet-rollable><charsheet-boxed field="attributes.strength" minvalue="1" maxvalue="5" showtitle="false" title="Strength"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity" dice="d10"><span class="v5-roll"><span class="l-en">Dexterity</span><span class="l-it">Destrezza</span></span></charsheet-rollable><charsheet-boxed field="attributes.dexterity" minvalue="1" maxvalue="5" showtitle="false" title="Dexterity"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.stamina" dice="d10"><span class="v5-roll"><span class="l-en">Stamina</span><span class="l-it">Costituzione</span></span></charsheet-rollable><charsheet-boxed field="attributes.stamina" minvalue="1" maxvalue="5" showtitle="false" title="Stamina"></charsheet-boxed></div>
+    </div>
+    <div><h3><span class="l-en">Social</span><span class="l-it">Sociali</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma" dice="d10"><span class="v5-roll"><span class="l-en">Charisma</span><span class="l-it">Carisma</span></span></charsheet-rollable><charsheet-boxed field="attributes.charisma" minvalue="1" maxvalue="5" showtitle="false" title="Charisma"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.manipulation" dice="d10"><span class="v5-roll"><span class="l-en">Manipulation</span><span class="l-it">Manipolazione</span></span></charsheet-rollable><charsheet-boxed field="attributes.manipulation" minvalue="1" maxvalue="5" showtitle="false" title="Manipulation"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.composure" dice="d10"><span class="v5-roll"><span class="l-en">Composure</span><span class="l-it">Autocontrollo</span></span></charsheet-rollable><charsheet-boxed field="attributes.composure" minvalue="1" maxvalue="5" showtitle="false" title="Composure"></charsheet-boxed></div>
+    </div>
+    <div><h3><span class="l-en">Mental</span><span class="l-it">Mentali</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence" dice="d10"><span class="v5-roll"><span class="l-en">Intelligence</span><span class="l-it">Intelligenza</span></span></charsheet-rollable><charsheet-boxed field="attributes.intelligence" minvalue="1" maxvalue="5" showtitle="false" title="Intelligence"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits" dice="d10"><span class="v5-roll"><span class="l-en">Wits</span><span class="l-it">Prontezza</span></span></charsheet-rollable><charsheet-boxed field="attributes.wits" minvalue="1" maxvalue="5" showtitle="false" title="Wits"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.resolve" dice="d10"><span class="v5-roll"><span class="l-en">Resolve</span><span class="l-it">Fermezza</span></span></charsheet-rollable><charsheet-boxed field="attributes.resolve" minvalue="1" maxvalue="5" showtitle="false" title="Resolve"></charsheet-boxed></div>
+    </div>
+  </section>
+
+  <h2 class="v5-h"><span class="l-en">Skills</span><span class="l-it">Abilità</span></h2>
+  <section class="v5-three v5-skills">
+    <div><h3><span class="l-en">Physical</span><span class="l-it">Fisici</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity + skills.athletics" dice="d10"><span class="v5-roll"><span class="l-en">Athletics</span><span class="l-it">Atletica</span></span></charsheet-rollable><charsheet-boxed field="skills.athletics" maxvalue="5" showtitle="false" title="Athletics"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.strength + skills.brawl" dice="d10"><span class="v5-roll"><span class="l-en">Brawl</span><span class="l-it">Rissa</span></span></charsheet-rollable><charsheet-boxed field="skills.brawl" maxvalue="5" showtitle="false" title="Brawl"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity + skills.craft" dice="d10"><span class="v5-roll"><span class="l-en">Craft</span><span class="l-it">Artigianato</span></span></charsheet-rollable><charsheet-boxed field="skills.craft" maxvalue="5" showtitle="false" title="Craft"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity + skills.drive" dice="d10"><span class="v5-roll"><span class="l-en">Drive</span><span class="l-it">Guida</span></span></charsheet-rollable><charsheet-boxed field="skills.drive" maxvalue="5" showtitle="false" title="Drive"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.composure + skills.firearms" dice="d10"><span class="v5-roll"><span class="l-en">Firearms</span><span class="l-it">Armi da fuoco</span></span></charsheet-rollable><charsheet-boxed field="skills.firearms" maxvalue="5" showtitle="false" title="Firearms"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity + skills.larceny" dice="d10"><span class="v5-roll"><span class="l-en">Larceny</span><span class="l-it">Latrocinio</span></span></charsheet-rollable><charsheet-boxed field="skills.larceny" maxvalue="5" showtitle="false" title="Larceny"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.strength + skills.melee" dice="d10"><span class="v5-roll"><span class="l-en">Melee</span><span class="l-it">Mischia</span></span></charsheet-rollable><charsheet-boxed field="skills.melee" maxvalue="5" showtitle="false" title="Melee"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.dexterity + skills.stealth" dice="d10"><span class="v5-roll"><span class="l-en">Stealth</span><span class="l-it">Furtività</span></span></charsheet-rollable><charsheet-boxed field="skills.stealth" maxvalue="5" showtitle="false" title="Stealth"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits + skills.survival" dice="d10"><span class="v5-roll"><span class="l-en">Survival</span><span class="l-it">Sopravvivenza</span></span></charsheet-rollable><charsheet-boxed field="skills.survival" maxvalue="5" showtitle="false" title="Survival"></charsheet-boxed></div>
+    </div>
+    <div><h3><span class="l-en">Social</span><span class="l-it">Sociali</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.animal ken" dice="d10"><span class="v5-roll"><span class="l-en">Animal Ken</span><span class="l-it">Affinità animale</span></span></charsheet-rollable><charsheet-boxed field="skills.animal ken" maxvalue="5" showtitle="false" title="Animal Ken"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.etiquette" dice="d10"><span class="v5-roll"><span class="l-en">Etiquette</span><span class="l-it">Etichetta</span></span></charsheet-rollable><charsheet-boxed field="skills.etiquette" maxvalue="5" showtitle="false" title="Etiquette"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits + skills.insight" dice="d10"><span class="v5-roll"><span class="l-en">Insight</span><span class="l-it">Intuito</span></span></charsheet-rollable><charsheet-boxed field="skills.insight" maxvalue="5" showtitle="false" title="Insight"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.intimidation" dice="d10"><span class="v5-roll"><span class="l-en">Intimidation</span><span class="l-it">Intimidire</span></span></charsheet-rollable><charsheet-boxed field="skills.intimidation" maxvalue="5" showtitle="false" title="Intimidation"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.leadership" dice="d10"><span class="v5-roll"><span class="l-en">Leadership</span><span class="l-it">Comando</span></span></charsheet-rollable><charsheet-boxed field="skills.leadership" maxvalue="5" showtitle="false" title="Leadership"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.performance" dice="d10"><span class="v5-roll"><span class="l-en">Performance</span><span class="l-it">Espressione</span></span></charsheet-rollable><charsheet-boxed field="skills.performance" maxvalue="5" showtitle="false" title="Performance"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.charisma + skills.persuasion" dice="d10"><span class="v5-roll"><span class="l-en">Persuasion</span><span class="l-it">Persuasione</span></span></charsheet-rollable><charsheet-boxed field="skills.persuasion" maxvalue="5" showtitle="false" title="Persuasion"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits + skills.streetwise" dice="d10"><span class="v5-roll"><span class="l-en">Streetwise</span><span class="l-it">Bassifondi</span></span></charsheet-rollable><charsheet-boxed field="skills.streetwise" maxvalue="5" showtitle="false" title="Streetwise"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.manipulation + skills.subterfuge" dice="d10"><span class="v5-roll"><span class="l-en">Subterfuge</span><span class="l-it">Sotterfugio</span></span></charsheet-rollable><charsheet-boxed field="skills.subterfuge" maxvalue="5" showtitle="false" title="Subterfuge"></charsheet-boxed></div>
+    </div>
+    <div><h3><span class="l-en">Mental</span><span class="l-it">Mentali</span></h3>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence + skills.academics" dice="d10"><span class="v5-roll"><span class="l-en">Academics</span><span class="l-it">Accademiche</span></span></charsheet-rollable><charsheet-boxed field="skills.academics" maxvalue="5" showtitle="false" title="Academics"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits + skills.awareness" dice="d10"><span class="v5-roll"><span class="l-en">Awareness</span><span class="l-it">Consapevolezza</span></span></charsheet-rollable><charsheet-boxed field="skills.awareness" maxvalue="5" showtitle="false" title="Awareness"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence + skills.finance" dice="d10"><span class="v5-roll"><span class="l-en">Finance</span><span class="l-it">Finanza</span></span></charsheet-rollable><charsheet-boxed field="skills.finance" maxvalue="5" showtitle="false" title="Finance"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.wits + skills.investigation" dice="d10"><span class="v5-roll"><span class="l-en">Investigation</span><span class="l-it">Investigare</span></span></charsheet-rollable><charsheet-boxed field="skills.investigation" maxvalue="5" showtitle="false" title="Investigation"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence + skills.medicine" dice="d10"><span class="v5-roll"><span class="l-en">Medicine</span><span class="l-it">Medicina</span></span></charsheet-rollable><charsheet-boxed field="skills.medicine" maxvalue="5" showtitle="false" title="Medicine"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.resolve + skills.occult" dice="d10"><span class="v5-roll"><span class="l-en">Occult</span><span class="l-it">Occulto</span></span></charsheet-rollable><charsheet-boxed field="skills.occult" maxvalue="5" showtitle="false" title="Occult"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.manipulation + skills.politics" dice="d10"><span class="v5-roll"><span class="l-en">Politics</span><span class="l-it">Politica</span></span></charsheet-rollable><charsheet-boxed field="skills.politics" maxvalue="5" showtitle="false" title="Politics"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence + skills.science" dice="d10"><span class="v5-roll"><span class="l-en">Science</span><span class="l-it">Scienze</span></span></charsheet-rollable><charsheet-boxed field="skills.science" maxvalue="5" showtitle="false" title="Science"></charsheet-boxed></div>
+      <div class="v5-row"><charsheet-rollable pool="attributes.intelligence + skills.technology" dice="d10"><span class="v5-roll"><span class="l-en">Technology</span><span class="l-it">Tecnologia</span></span></charsheet-rollable><charsheet-boxed field="skills.technology" maxvalue="5" showtitle="false" title="Technology"></charsheet-boxed></div>
+    </div>
+  </section>
+  <div class="v5-specs">
+    <h3><span class="l-en">Specialties</span><span class="l-it">Specializzazioni</span></h3>
+    <template id="spectemplate"><span class="v5-spec">{{skill}}: {{name}}</span></template>
+    <charsheet-table template="#spectemplate" field="skillSpecialties" templatefields="skill|name"></charsheet-table>
+    <charsheet-table template="#spectemplate" field="predatorType.pickedSpecialties" templatefields="skill|name"></charsheet-table>
+  </div>
+
+  <section class="v5-tracks">
+    <div class="v5-track"><h3><span class="l-en">Health</span><span class="l-it">Salute</span> <small><span class="l-en">max</span><span class="l-it">max</span> <charsheet-field field="maxHealth"></charsheet-field></small></h3>
+      <div class="v5-row"><span><span class="l-en">Superficial</span><span class="l-it">Superficiali</span></span><charsheet-boxed field="ephemeral.superficialDamage" max="maxHealth" maxvalue="10" showtitle="false" title="Superficial damage"></charsheet-boxed></div>
+      <div class="v5-row"><span><span class="l-en">Aggravated</span><span class="l-it">Aggravati</span></span><charsheet-boxed field="ephemeral.aggravatedDamage" max="maxHealth" maxvalue="10" showtitle="false" title="Aggravated damage"></charsheet-boxed></div>
+    </div>
+    <div class="v5-track"><h3><span class="l-en">Willpower</span><span class="l-it">Forza di Volontà</span> <small><span class="l-en">max</span><span class="l-it">max</span> <charsheet-field field="willpower"></charsheet-field></small></h3>
+      <div class="v5-row"><span><span class="l-en">Superficial</span><span class="l-it">Superficiali</span></span><charsheet-boxed field="ephemeral.superficialWillpowerDamage" max="willpower" maxvalue="10" showtitle="false" title="Superficial Willpower damage"></charsheet-boxed></div>
+      <div class="v5-row"><span><span class="l-en">Aggravated</span><span class="l-it">Aggravati</span></span><charsheet-boxed field="ephemeral.aggravatedWillpowerDamage" max="willpower" maxvalue="10" showtitle="false" title="Aggravated Willpower damage"></charsheet-boxed></div>
+    </div>
+    <div class="v5-track"><h3><span class="l-en">Humanity</span><span class="l-it">Umanità</span></h3>
+      <div class="v5-row"><span><span class="l-en">Humanity</span><span class="l-it">Umanità</span></span><charsheet-boxed field="humanity" maxvalue="10" showtitle="false" title="Humanity"></charsheet-boxed></div>
+      <div class="v5-row"><span><span class="l-en">Stains</span><span class="l-it">Macchie</span></span><charsheet-boxed field="ephemeral.humanityStains" maxvalue="10" mode="empty" showtitle="false" title="Stains"></charsheet-boxed></div>
+    </div>
+    <div class="v5-track"><h3><span class="l-en">Hunger</span><span class="l-it">Fame</span></h3>
+      <charsheet-boxed field="ephemeral.hunger" maxvalue="5" showtitle="false" title="Hunger"></charsheet-boxed>
+      <charsheet-rollable rouse="true" pool="attributes.stamina" dice="d10"><span class="v5-btn"><span class="l-en">Rouse check</span><span class="l-it">Prova di Risveglio</span></span></charsheet-rollable>
+      <h3><span class="l-en">Blood Potency</span><span class="l-it">Potenza del Sangue</span></h3>
+      <charsheet-boxed field="bloodPotency" maxvalue="10" showtitle="false" title="Blood Potency"></charsheet-boxed>
+    </div>
+    <div class="v5-track"><h3><span class="l-en">Experience</span><span class="l-it">Esperienza</span></h3>
+      <div class="v5-row"><span><span class="l-en">Total</span><span class="l-it">Totale</span></span><charsheet-field field="experience"></charsheet-field></div>
+      <div class="v5-row"><span><span class="l-en">Spent</span><span class="l-it">Spesa</span></span><charsheet-field field="ephemeral.experienceSpent"></charsheet-field></div>
+    </div>
+  </section>
+
+  <section class="v5-two">
+    <div>
+      <h2 class="v5-h"><span class="l-en">Disciplines</span><span class="l-it">Discipline</span></h2>
+      <p class="v5-empty"><span class="l-en">Disciplines, powers, merits, flaws and touchstones come with an import: make the character in Progeny, use its Save button and import the .json file (New character › Import). The dots below can be changed here.</span><span class="l-it">Discipline, poteri, pregi, difetti e pietre di paragone arrivano con un’importazione: crea il personaggio con Progeny, usa il suo pulsante Save e importa il file .json (Nuovo personaggio › Importa). I pallini qui sotto si cambiano qui.</span></p>
+      <template id="dratetemplate"><div class="v5-row"><span class="v5-disc v5-drate">{{key}}</span><charsheet-boxed field="disciplineLevels.{{key}}" maxvalue="5" showtitle="false" title="Discipline"></charsheet-boxed></div></template>
+      <charsheet-table field="disciplineLevels" mode="kvp" template="#dratetemplate" templatefields=""></charsheet-table>
+      <h3><span class="l-en">Powers</span><span class="l-it">Poteri</span></h3>
+      <template id="disctemplate">
+        <div class="v5-power">
+          <charsheet-image class="v5-dicon sheet-line-art" field="disciplines.{{$index}}.discipline" pattern="/assets/templates/vtm5/assets/Rombo_Disciplines/rombo_{{field}}.svg" title="{{discipline}}"></charsheet-image>
+          <div><div class="v5-pname">{{name}} <span class="v5-disc">{{discipline}} · <span class="l-en">level</span><span class="l-it">livello</span> {{level}}</span></div>
+          <div>{{summary}}</div><div class="v5-pool">{{dicePool}}</div></div>
         </div>
-    </section>
-
-
-    <section class="sheet-body">
-        <div class="two-panes-content">
-            <div class="left-panel">
-                <div class="statblock health">
-                    <h2>Health</h2>
-                    <charsheet-boxed field="maxHealth" minvalue="0" maxvalue="15"></charsheet-boxed>
-                </div>
-                <div class="statblock willpower">
-                    <h2>Willpower</h2>
-                    <charsheet-boxed field="willpower" minvalue="0" maxvalue="15"></charsheet-boxed>
-                </div>
-                <div class="statblock humanity">
-                    <h2>Humanity</h2>
-                    <charsheet-boxed field="humanity" minvalue="0" maxvalue="10"></charsheet-boxed>
-                </div>
-                <div class="statblock hunger">
-                    <h2>Hunger</h2>
-                    <charsheet-boxed field="hunger" value="0" minvalue="0" maxvalue="5"></charsheet-boxed>
-                </div>
-                <div class="statblock blood_potency">
-                    <h2>Blood Potency</h2>
-                    <charsheet-boxed field="bloodPotency" minvalue="0" maxvalue="10"></charsheet-boxed>
-                </div>
-            </div>
-            <div class="right-panel">
-                <div class="tab skills" data-group="primary" data-tab="skills">
-                    <h1>Attributes</h1>
-                    <ol class="item-list">
-                        <template id="skilltemplate">
-                            <li class="item itemV2">
-                                <div class="item-image" style=""></div>
-                                <div class="item-name skill-name rollable">{{key}}</div>
-                                <charsheet-boxed class="item-score" field="skills.{{key}}" maxvalue="5" minvalue="0" interactive="false" mode="fill"></charsheet-boxed>
-                            </li>
-                        </template>
-                        <charsheet-table field="skills" mode="kvp" template="#skilltemplate" templatefields="" ></charsheet-table>
-                    </ol>
-                </div>
-
-                <div class="tab disciplines" data-group="primary" data-tab="disciplines">
-                    <h1>Disciplines</h1>
-                    <template id="disctemplate">
-                        <div class="flexrow">
-                            <div style="max-width:30px; height: 25px;" title="{{discipline}}">
-                                <img class="sheet-line-art" src="/assets/templates/vtm5/assets/Rombo_Disciplines/rombo_{{discipline}}.svg" alt="" />
-                            </div>
-                            <div>
-                                <h2>{{name}}<charsheet-boxed interactive="false" value="{{level}}" minvalue="0" maxvalue="5"></charsheet-boxed></h2>
-                                <div>{{summary}}</div>
-                                <div>{{dicePool}}</div>
-                            </div>
-                        </div>
-                    </template>
-                    <charsheet-table template="#disctemplate" field="disciplines" templatefields="name|summary|level|discipline|dicePool"></charsheet-table>
-                </div>
-
-                <div class="tab character-background">
-                    <div>
-                    <h1>Merits</h1>
-                    <template id="merittemplate">
-                        <div class="merit">
-                            <h2>{{name}} ({{level}})</h2>
-                            <div>{{summary}}</div>
-                        </div>
-                    </template>
-                    <charsheet-table template="#merittemplate" field="merits" templatefields="name|summary|level|type"></charsheet-table>
-                    </div>
-                    <div>
-                        <h1>Flaws</h1>
-                    <template id="flawtemplate">
-                        <div class="flaw">
-                            <h2>{{name}} ({{level}})</h2>
-                            <div>{{summary}}</div>
-                        </div>
-                    </template>
-                    <charsheet-table template="#flawtemplate" field="flaws" templatefields="name|summary|level|type"></charsheet-table>
-                    </div>
-                    <div>
-                        <h1>Touchstones</h1>
-                    <template id="tstemplate">
-                        <div class="ts">
-                            <h2>{{name}}</h2>
-                            <div>{{description}}</div>
-                            <div>{{conviction}}</div>
-                        </div>
-                    </template>
-                    <charsheet-table template="#tstemplate" field="touchstones" templatefields="name|description|conviction"></charsheet-table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+      </template>
+      <charsheet-table template="#disctemplate" field="disciplines" templatefields="name|summary|level|discipline|dicePool"></charsheet-table>
+      <h3><span class="l-en">Rituals</span><span class="l-it">Rituali</span></h3>
+      <template id="rittemplate"><div class="v5-power"><div><div class="v5-pname">{{name}} ({{level}})</div><div>{{summary}}</div><div class="v5-pool">{{dicePool}}</div></div></div></template>
+      <charsheet-table template="#rittemplate" field="rituals" templatefields="name|summary|level|dicePool"></charsheet-table>
+    </div>
+    <div>
+      <h2 class="v5-h"><span class="l-en">Merits and backgrounds</span><span class="l-it">Pregi e background</span></h2>
+      <template id="merittemplate"><div class="v5-power"><div><div class="v5-pname">{{name}} <charsheet-boxed field="merits.{{$index}}.level" maxvalue="5" interactive="false" showtitle="false" title="Dots"></charsheet-boxed></div><div>{{summary}}</div></div></div></template>
+      <charsheet-table template="#merittemplate" field="merits" templatefields="name|summary|level|type"></charsheet-table>
+      <h2 class="v5-h"><span class="l-en">Flaws</span><span class="l-it">Difetti</span></h2>
+      <template id="flawtemplate"><div class="v5-power"><div><div class="v5-pname">{{name}} <charsheet-boxed field="flaws.{{$index}}.level" maxvalue="5" interactive="false" showtitle="false" title="Dots"></charsheet-boxed></div><div>{{summary}}</div></div></div></template>
+      <charsheet-table template="#flawtemplate" field="flaws" templatefields="name|summary|level|type"></charsheet-table>
+      <h2 class="v5-h"><span class="l-en">Touchstones and Convictions</span><span class="l-it">Pietre di paragone e Convinzioni</span></h2>
+      <template id="tstemplate"><div class="v5-power"><div><div class="v5-pname">{{name}}</div><div>{{description}}</div><div class="v5-pool"><span class="l-en">Conviction:</span><span class="l-it">Convinzione:</span> {{conviction}}</div></div></div></template>
+      <charsheet-table template="#tstemplate" field="touchstones" templatefields="name|description|conviction"></charsheet-table>
+      <h2 class="v5-h"><span class="l-en">Notes</span><span class="l-it">Note</span></h2>
+      <charsheet-field field="notes"></charsheet-field>
+    </div>
+  </section>
+  <p class="v5-about"><span class="l-en">An AOTM layout for Vampire: The Masquerade 5th edition characters: field names and numbers only. Vampire: The Masquerade is a trademark of Paradox Interactive; this is not an official sheet.</span><span class="l-it">Un layout AOTM per personaggi di Vampire: The Masquerade 5ª edizione: solo nomi dei campi e numeri. Vampire: The Masquerade è un marchio di Paradox Interactive; questa non è una scheda ufficiale.</span></p>
 </div>

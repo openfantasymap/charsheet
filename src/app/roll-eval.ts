@@ -7,6 +7,10 @@
  *               zero dice rolls 2 and keeps the lowest; `critical.count` sixes = critical.
  *  - pool       count dice >= `threshold` (default 6). `criticalFace` pairs add 2 successes
  *               and mark a critical (Vampire 5e). Coriolis, Year Zero, VtM.
+ *  - v5         Vampire 5e: a d10 pool, 6+ a success, each pair of 10s two more; the first
+ *               `roll.hunger` dice are Hunger dice (the dice are alike, so which ones does not
+ *               matter): a critical pair with a Hunger 10 is a messy critical, a roll with no
+ *               success (or under the difficulty, `roll.difficulty`) and a Hunger 1 a bestial failure.
  *  - percentile d100 roll-under: critical 01, extreme <= 1/5, hard <= 1/2, success <= target,
  *               fumble 100 (or 96+ when target < 50). Call of Cthulhu, Delta Green. With bonus
  *               (`roll.bonus` > 0) or penalty (< 0) dice, the dice after the first are extra tens
@@ -24,7 +28,9 @@
  * `notable` lists names of face counters, each defined as `{value: face}` (e.g. 2d20 crits on 1).
  */
 export interface RollRule {
-  mode?: 'separate' | 'highest' | 'pool' | 'percentile' | 'd20' | '2d20' | 'sum';
+  mode?: 'separate' | 'highest' | 'pool' | 'v5' | 'percentile' | 'd20' | '2d20' | 'sum';
+  /** v5: the sheet path of the Hunger rating (that many of the pool's dice are Hunger dice). */
+  hungerAt?: string;
   criteria?: 'lower' | 'higher' | 'value';
   notable?: string[];
   threshold?: number;
@@ -179,6 +185,21 @@ export function evaluate(rule: RollRule, roll: any, value: number): any {
       results.outcome = successes > 0 ? (results.critical ? 'critical' : 'success') : 'failure';
       break;
     }
+    case 'v5': {
+      // (the roll dialog judges with roll-v5.ts; this is the one-click and the live table's path)
+      const h = Math.max(0, Math.min(dice.length, Math.trunc(Number(roll?.hunger) || 0)));
+      (roll.rolls ?? []).forEach((r: any, i: number) => { r.hunger = i < h; r.result = Number(r.value) >= 6 ? 'success' : 'insuccess'; });
+      const pairs = Math.floor(dice.filter((d) => d === 10).length / 2);
+      const successes = dice.filter((d) => d >= 6).length + pairs * 2;
+      const diff = Number(roll?.difficulty) > 0 ? Math.trunc(Number(roll.difficulty)) : undefined;
+      const passed = diff === undefined ? successes > 0 : successes >= diff;
+      const messy = passed && pairs > 0 && dice.slice(0, h).includes(10);
+      const bestial = !passed && dice.slice(0, h).includes(1);
+      Object.assign(results, { successes, hunger: h, critical: passed && pairs > 0, messy, bestial });
+      if (diff !== undefined) { results.difficulty = diff; results.margin = successes - diff; }
+      results.outcome = messy ? 'messy-critical' : passed && pairs ? 'critical' : passed ? 'success' : bestial ? 'bestial-failure' : 'failure';
+      break;
+    }
     case 'percentile': {
       const bonus = Number(roll?.bonus) || 0;
       let r = dice.length === 1 ? dice[0] : Number(roll.value);
@@ -231,6 +252,12 @@ export function describe(rule: RollRule, roll: any): string {
       return `Rolled ${dice.join(', ')} → ${res.highest}: ${res.outcome}`;
     case 'pool':
       return `Rolled ${dice.join(', ')} → ${res.successes} success(es)${res.critical ? ' (critical)' : ''}`;
+    case 'v5': {
+      const list = (roll.rolls ?? []).map((r: any) => `${r.value}${r.hunger ? 'ʜ' : ''}`).join(', ');
+      const label: Record<string, string> = { 'messy-critical': 'messy critical', 'bestial-failure': 'bestial failure' };
+      const vs = res.difficulty !== undefined ? ` vs ${res.difficulty}` : '';
+      return `Rolled ${list} → ${res.successes} success(es)${vs}: ${label[res.outcome] ?? res.outcome}`;
+    }
     case 'percentile':
       return `Rolled ${res.roll}${res.bonus ? ` (${dice.join(', ')}; ${res.bonus > 0 ? `bonus ${res.bonus}` : `penalty ${-res.bonus}`})` : ''}: ${res.outcome}`;
     case 'd20': {

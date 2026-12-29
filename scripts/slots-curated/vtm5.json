@@ -1,0 +1,262 @@
+{
+ "_about": "Vampire: The Masquerade 5th edition (AOTM's own sheet on Progeny's field names, character/sheet.html): the slot table, by hand. AOTM's own format only. Field names and numbers only: no rules text.",
+ "tabula": {},
+ "slots": [
+  {
+   "id": "tracks.hunger",
+   "label": "Hunger",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 5,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.hunger"
+   }
+  },
+  {
+   "id": "tracks.health-superficial",
+   "label": "Health: superficial damage",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.superficialDamage"
+   },
+   "maxAt": {
+    "aotm": "maxHealth"
+   }
+  },
+  {
+   "id": "tracks.health-aggravated",
+   "label": "Health: aggravated damage",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.aggravatedDamage"
+   },
+   "maxAt": {
+    "aotm": "maxHealth"
+   }
+  },
+  {
+   "id": "tracks.willpower-superficial",
+   "label": "Willpower: superficial damage",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.superficialWillpowerDamage"
+   },
+   "maxAt": {
+    "aotm": "willpower"
+   }
+  },
+  {
+   "id": "tracks.willpower-aggravated",
+   "label": "Willpower: aggravated damage",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.aggravatedWillpowerDamage"
+   },
+   "maxAt": {
+    "aotm": "willpower"
+   }
+  },
+  {
+   "id": "tracks.humanity",
+   "label": "Humanity",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 10,
+   "control": "master",
+   "at": {
+    "aotm": "humanity"
+   }
+  },
+  {
+   "id": "tracks.stains",
+   "label": "Stains",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 10,
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.humanityStains"
+   }
+  },
+  {
+   "id": "tracks.bloodpotency",
+   "label": "Blood Potency",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 10,
+   "control": "master",
+   "at": {
+    "aotm": "bloodPotency"
+   }
+  },
+  {
+   "id": "values.maxhealth",
+   "label": "Health (max)",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "master",
+   "at": {
+    "aotm": "maxHealth"
+   }
+  },
+  {
+   "id": "values.willpower",
+   "label": "Willpower (max)",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "master",
+   "at": {
+    "aotm": "willpower"
+   }
+  },
+  {
+   "id": "values.experience",
+   "label": "Experience (total)",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "master",
+   "at": {
+    "aotm": "experience"
+   }
+  },
+  {
+   "id": "values.experiencespent",
+   "label": "Experience spent",
+   "kind": "value",
+   "type": "number",
+   "group": "Character",
+   "control": "player",
+   "at": {
+    "aotm": "ephemeral.experienceSpent"
+   }
+  },
+  {
+   "id": "tracks.strength",
+   "label": "Strength",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.strength"
+   }
+  },
+  {
+   "id": "tracks.dexterity",
+   "label": "Dexterity",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.dexterity"
+   }
+  },
+  {
+   "id": "tracks.stamina",
+   "label": "Stamina",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.stamina"
+   }
+  },
+  {
+   "id": "tracks.charisma",
+   "label": "Charisma",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.charisma"
+   }
+  },
+  {
+   "id": "tracks.manipulation",
+   "label": "Manipulation",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.manipulation"
+   }
+  },
+  {
+   "id": "tracks.composure",
+   "label": "Composure",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.composure"
+   }
+  },
+  {
+   "id": "tracks.intelligence",
+   "label": "Intelligence",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.intelligence"
+   }
+  },
+  {
+   "id": "tracks.wits",
+   "label": "Wits",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.wits"
+   }
+  },
+  {
+   "id": "tracks.resolve",
+   "label": "Resolve",
+   "kind": "track",
+   "group": "Attributes",
+   "min": 0,
+   "max": 5,
+   "control": "master",
+   "at": {
+    "aotm": "attributes.resolve"
+   }
+  }
+ ]
+}

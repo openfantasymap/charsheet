@@ -65,6 +65,31 @@ export class DiceTowerService {
     this.hideTimer = setTimeout(() => this.close(), SHOW_RESULT_MS);
   }
 
+  /**
+   * Rolls groups of dice, each in its own colour (Vampire's Hunger dice), and resolves to each
+   * group's faces in order; undefined when the box can't roll (the caller rolls with WebCrypto).
+   */
+  async rollGroups(groups: { qty: number; sides: number; color?: string }[], set: string = 'default'): Promise<number[][] | undefined> {
+    clearTimeout(this.hideTimer);
+    this.rolling.emit(true);
+    try {
+      const box = await this.getBox();
+      await box.updateConfig({ themeColor: this.gr.getDice(set) });
+      box.clear();
+      box.show();
+      const want = groups.filter((g) => g.qty > 0);
+      await box.roll(want.map((g) => ({ qty: g.qty, sides: g.sides, ...(g.color ? { themeColor: g.color } : {}) })));
+      const res = box.getRollResults() as any[];
+      this.hideTimer = setTimeout(() => this.close(), SHOW_RESULT_MS);
+      let k = 0;
+      return groups.map((g) => (g.qty > 0 ? (res[k++]?.rolls || []).map((r: any) => Number(r.value)) : []));
+    } catch (e) {
+      console.error('Dice roll failed', groups, e);
+      this.rolling.emit(false);
+      return undefined;
+    }
+  }
+
   close() {
     clearTimeout(this.hideTimer);
     this.box?.then((b) => b.hide());

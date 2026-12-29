@@ -6,143 +6,78 @@
   "rules": {
     "roll": {
       "default": {
-        "mode": "pool",
-        "threshold": 6,
-        "criticalFace": 10
+        "mode": "v5",
+        "hungerAt": "ephemeral.hunger"
       }
     }
   },
   "tabula": {},
   "slots": [
     {
-      "id": "tracks.strength",
-      "label": "Strength",
+      "id": "tracks.hunger",
+      "label": "Hunger",
       "kind": "track",
       "group": "Tracks",
       "min": 0,
       "max": 5,
-      "control": "master",
+      "control": "player",
       "at": {
-        "aotm": "attributes.strength"
+        "aotm": "ephemeral.hunger"
       }
     },
     {
-      "id": "tracks.dexterity",
-      "label": "Dexterity",
-      "kind": "track",
+      "id": "tracks.health-superficial",
+      "label": "Health: superficial damage",
+      "kind": "counter",
       "group": "Tracks",
       "min": 0,
-      "max": 5,
-      "control": "master",
+      "control": "player",
       "at": {
-        "aotm": "attributes.dexterity"
-      }
-    },
-    {
-      "id": "tracks.stamina",
-      "label": "Stamina",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.stamina"
-      }
-    },
-    {
-      "id": "tracks.charisma",
-      "label": "Charisma",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.charisma"
-      }
-    },
-    {
-      "id": "tracks.manipulation",
-      "label": "Manipulation",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.manipulation"
-      }
-    },
-    {
-      "id": "tracks.composure",
-      "label": "Composure",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.composure"
-      }
-    },
-    {
-      "id": "tracks.intelligence",
-      "label": "Intelligence",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.intelligence"
-      }
-    },
-    {
-      "id": "tracks.wits",
-      "label": "Wits",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.wits"
-      }
-    },
-    {
-      "id": "tracks.resolve",
-      "label": "Resolve",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 5,
-      "control": "master",
-      "at": {
-        "aotm": "attributes.resolve"
-      }
-    },
-    {
-      "id": "tracks.maxhealth",
-      "label": "MaxHealth",
-      "kind": "track",
-      "group": "Tracks",
-      "min": 0,
-      "max": 15,
-      "control": "master",
-      "at": {
+        "aotm": "ephemeral.superficialDamage"
+      },
+      "maxAt": {
         "aotm": "maxHealth"
       }
     },
     {
-      "id": "tracks.willpower",
-      "label": "Willpower",
-      "kind": "track",
+      "id": "tracks.health-aggravated",
+      "label": "Health: aggravated damage",
+      "kind": "counter",
       "group": "Tracks",
       "min": 0,
-      "max": 15,
-      "control": "master",
+      "control": "player",
       "at": {
+        "aotm": "ephemeral.aggravatedDamage"
+      },
+      "maxAt": {
+        "aotm": "maxHealth"
+      }
+    },
+    {
+      "id": "tracks.willpower-superficial",
+      "label": "Willpower: superficial damage",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "aotm": "ephemeral.superficialWillpowerDamage"
+      },
+      "maxAt": {
+        "aotm": "willpower"
+      }
+    },
+    {
+      "id": "tracks.willpower-aggravated",
+      "label": "Willpower: aggravated damage",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "aotm": "ephemeral.aggravatedWillpowerDamage"
+      },
+      "maxAt": {
         "aotm": "willpower"
       }
     },
@@ -159,20 +94,20 @@
       }
     },
     {
-      "id": "tracks.hunger",
-      "label": "Hunger",
+      "id": "tracks.stains",
+      "label": "Stains",
       "kind": "track",
       "group": "Tracks",
       "min": 0,
-      "max": 5,
-      "control": "master",
+      "max": 10,
+      "control": "player",
       "at": {
-        "aotm": "hunger"
+        "aotm": "ephemeral.humanityStains"
       }
     },
     {
       "id": "tracks.bloodpotency",
-      "label": "BloodPotency",
+      "label": "Blood Potency",
       "kind": "track",
       "group": "Tracks",
       "min": 0,
@@ -181,7 +116,163 @@
       "at": {
         "aotm": "bloodPotency"
       }
+    },
+    {
+      "id": "values.maxhealth",
+      "label": "Health (max)",
+      "kind": "value",
+      "type": "number",
+      "group": "Character",
+      "control": "master",
+      "at": {
+        "aotm": "maxHealth"
+      }
+    },
+    {
+      "id": "values.willpower",
+      "label": "Willpower (max)",
+      "kind": "value",
+      "type": "number",
+      "group": "Character",
+      "control": "master",
+      "at": {
+        "aotm": "willpower"
+      }
+    },
+    {
+      "id": "values.experience",
+      "label": "Experience (total)",
+      "kind": "value",
+      "type": "number",
+      "group": "Character",
+      "control": "master",
+      "at": {
+        "aotm": "experience"
+      }
+    },
+    {
+      "id": "values.experiencespent",
+      "label": "Experience spent",
+      "kind": "value",
+      "type": "number",
+      "group": "Character",
+      "control": "player",
+      "at": {
+        "aotm": "ephemeral.experienceSpent"
+      }
+    },
+    {
+      "id": "tracks.strength",
+      "label": "Strength",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.strength"
+      }
+    },
+    {
+      "id": "tracks.dexterity",
+      "label": "Dexterity",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.dexterity"
+      }
+    },
+    {
+      "id": "tracks.stamina",
+      "label": "Stamina",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.stamina"
+      }
+    },
+    {
+      "id": "tracks.charisma",
+      "label": "Charisma",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.charisma"
+      }
+    },
+    {
+      "id": "tracks.manipulation",
+      "label": "Manipulation",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.manipulation"
+      }
+    },
+    {
+      "id": "tracks.composure",
+      "label": "Composure",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.composure"
+      }
+    },
+    {
+      "id": "tracks.intelligence",
+      "label": "Intelligence",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.intelligence"
+      }
+    },
+    {
+      "id": "tracks.wits",
+      "label": "Wits",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.wits"
+      }
+    },
+    {
+      "id": "tracks.resolve",
+      "label": "Resolve",
+      "kind": "track",
+      "group": "Attributes",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "attributes.resolve"
+      }
     }
   ],
-  "slotsGenerated": "scripts/gen-slots.mjs"
+  "slotsGenerated": "scripts/gen-slots.mjs",
+  "characterCreation": {
+    "mode": "external",
+    "url": "https://progeny.odin-matthias.de/"
+  }
 }

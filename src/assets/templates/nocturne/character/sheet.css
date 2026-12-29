@@ -402,3 +402,7 @@ td {
   :scope.sheet-dark .highlight { border-color: #ff6b5c; }
   :scope.sheet-dark .togglable .checked { text-decoration: underline 2px; text-underline-offset: 3px; }
 }
+
+/* AOTM: Harm is typed in place (charsheet-field) and saved with the sheet. */
+.harm-field { display: block; min-height: 1.6em; padding: 2px 4px; border-bottom: 1px solid currentColor; text-align: left; }
+.harm-field .cs-edit { display: block; min-height: 1.4em; outline-offset: 2px; }
