@@ -38,6 +38,10 @@ export class BoxedIndicatorComponent {
   @Input() rollvalue?: boolean|string = true;
   highlight = false;
   fieldsub?: Subscription;
+  /** The sheet's changes, while the track's size comes from a field (`max`): typed in, the boxes follow. */
+  maxsub?: Subscription;
+  /** `maxvalue` as the template gave it: the size while the `max` field is empty. */
+  private fallbackMax = 0;
 
   constructor(
     private char: CharacterService,
@@ -52,9 +56,18 @@ export class BoxedIndicatorComponent {
   ngOnInit() {
     this.field = contextField(this.context, this.field, this.index);
     this.value = this.field ? (parseInt(this.char.getField(this.field), 10) || 0) : 0;
+    this.fallbackMax = Number(this.maxvalue) || 0;
     if (this.max.length > 0) {
       this.max = contextField(this.context, this.max, this.index);
       this.maxvalue = parseInt(this.char.getField(this.max), 10) || this.maxvalue;
+      this.maxsub = this.char.changed.subscribe((e: any) => {
+        if (e?.field !== this.max) return;
+        this.maxvalue = parseInt(this.char.getField(this.max), 10) || this.fallbackMax;
+        // a smaller track keeps the marks it still has room for (saved only when that changed them)
+        const before = this.value;
+        this.doSet(this.value);
+        if (this.value !== before) this.persist();
+      });
     }
     this.maxvalue = Number(this.maxvalue) || 0;
 
@@ -79,6 +92,11 @@ export class BoxedIndicatorComponent {
     });
   }
 
+  /** The button's word, in the app's language. */
+  get clearText(): string {
+    return t('sheet.clearBox');
+  }
+
   /** "Clear Stress" for screen readers (the button itself just says Clear or ×). */
   get clearLabel(): string {
     return t('sheet.clear', { name: this.title || this.field.split('.').slice(-2, -1)[0] || '' });
@@ -86,6 +104,7 @@ export class BoxedIndicatorComponent {
 
   ngOnDestroy() {
     this.fieldsub?.unsubscribe();
+    this.maxsub?.unsubscribe();
   }
 
   doSet(value: number) {

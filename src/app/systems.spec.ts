@@ -1,4 +1,4 @@
-// Pathfinder 1e, Pathfinder 2e, Call of Cthulhu 7e, Fallout 2d20 and ArmaKitten: roll rules, derived
+// Pathfinder 1e, Pathfinder 2e, Call of Cthulhu 7e, Fallout 2d20, ArmaKitten and Daggerheart: roll rules, derived
 // values, slot tables across Foundry, Roll20 and AOTM sheets, guided creation data. Pure logic
 // (scripts/test-logic.sh).
 import pf1Rules from '../assets/templates/pf1e/rules.json';
@@ -22,8 +22,14 @@ import foRules from '../assets/templates/fallout/rules.json';
 import foFoundry from '../assets/templates/fallout/samples/foundry.json';
 import foRoll20 from '../assets/templates/fallout/samples/roll20.json';
 import akRules from '../assets/templates/armakitten/rules.json';
+import dhRules from '../assets/templates/daggerheart/rules.json';
+import dhSample from '../assets/templates/daggerheart/samples/aotm.json';
+import dhSystems from '../assets/templates/systems.json';
+import { readFileSync } from 'node:fs';
+import { getPath, setPath } from './field-path';
 import { degreeOf, describe as say, evaluate, judge2d20, percentileLevel, percentileWith } from './roll-eval';
 import { rollSlot, SlotBook } from './live/slots';
+import { applyEntries } from './live/holder';
 import { COC_SKILLS, derivedValues, FALLOUT_SKILLS, falloutMelee, falloutNextXp, materialize, PF2E_SKILLS } from './derive';
 import { pathTable, readField } from './sheet-paths';
 import { boostMods, boostPicksOk, describeRoll, evalFormula, parseDice, pointBuy, rollFormula } from './char-creation/creation-rules';
@@ -448,5 +454,63 @@ describe('ArmaKitten', () => {
     expect(ak.display(sheet, ak.slot('tracks.stress')!)).toBe('4/10');
     expect(ak.rollNumber(sheet, ak.slot('roll.daring')!)).toBe(10);
     expect(ak.rollables.length).toBe(12);
+  });
+});
+
+describe('Daggerheart', () => {
+  const dh = SlotBook.fromRules('daggerheart', dhRules);
+  const html = readFileSync('src/assets/templates/daggerheart/character/sheet.html', 'utf8');
+  const fields = [...html.matchAll(/<charsheet-(?:field|boxed|image|table) field="([^"]+)"/g)].map((m) => m[1]);
+  const maxes = [...html.matchAll(/ max="([^"]+)"/g)].map((m) => m[1]);
+
+  it('is a system with a character sheet and a tile, and no dice roller', () => {
+    const s = (dhSystems as any[]).find((x) => x.id === 'daggerheart');
+    expect(s).toEqual(jasmine.objectContaining({ name: 'Daggerheart', sheets: ['character'], tile: '/assets/templates/daggerheart/tile.webp' }));
+    expect((dhRules as any).rules.roll).toBeUndefined();
+    expect(html).not.toContain('charsheet-rollable');
+    expect(dh.rollables.length).toBe(0);
+  });
+
+  it('every label in English and Italian, and nothing else in the page', () => {
+    const en = html.match(/class="l-en"/g)!.length;
+    expect(html.match(/class="l-it"/g)!.length).toBe(en);
+    expect(en).toBeGreaterThan(50);
+    // outside the language pairs, no words: the visible text is all in a pair (numbers of the cards aside)
+    const bare = html.replace(/<span class="l-(en|it)">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    expect(bare.replace(/\d+/g, '').trim()).toBe('');
+  });
+
+  it('a blank sheet takes every field the page shows', () => {
+    const blank: any = { name: 'b', game: 'daggerheart', system: {} };
+    for (const f of [...fields, ...maxes].filter((f) => f !== 'items.item' && f !== 'img')) {
+      expect(setPath(blank, f, '1')).withContext(f).toBeTrue();
+      expect(getPath(blank, f)).withContext(f).toBe('1');
+    }
+    expect(fields.length).toBeGreaterThan(70);
+  });
+
+  it('every slot is a field of the page, and the live table reads, writes and gives', () => {
+    const shown = new Set([...fields, ...maxes]);
+    for (const s of (dhRules as any).slots) {
+      const at = s.at.aotm;
+      if (typeof at === 'string') expect(shown.has(at)).withContext(s.id).toBeTrue();
+      if (s.maxAt) expect(shown.has(s.maxAt.aotm)).withContext(s.id + ' max').toBeTrue();
+    }
+    const sheet = clone(dhSample);
+    expect(dh.display(sheet, dh.slot('tracks.hp')!)).toBe('2/6');
+    expect(dh.display(sheet, dh.slot('tracks.armor')!)).toBe('1/4');
+    expect(dh.display(sheet, dh.slot('tracks.hope')!)).toBe('4/6');
+    expect(dh.display(sheet, dh.slot('values.agility')!)).toBe('2');
+    const hit = dh.apply(clone(dhSample), [dh.effect(dh.slot('tracks.hp')!, { op: 'adjust', delta: 2 }, 'c1'), dh.effect(dh.slot('tracks.hope')!, { op: 'adjust', delta: 5 }, 'c1')]);
+    expect([hit.sheet.system.hp.marked, hit.sheet.system.hope.value]).toEqual([4, 6]);
+    // A blank sheet: its first item starts the list; at the live table its first gold makes `system.gold` (holder.ts).
+    const blank = { name: 'b', game: 'daggerheart', system: {} };
+    const given = dh.apply(blank, [dh.effect(dh.inventory!, { op: 'give', item: { name: 'Rope', qty: 1 } }, 'c1')]);
+    expect(given.sheet.items.map((i: any) => i.name)).toEqual(['Rope']);
+    const gold = { seq: 1, id: 'e1', type: 'event.raise', mode: 'commit', body: { effects: [dh.effect(dh.slot('currencies.handfuls')!, { op: 'adjust', delta: 2 }, 'c1')] } };
+    const held = applyEntries(dh, blank, 'c1', 'p1', [gold], new Map([['e1', gold]]));
+    expect(held.refused).toEqual([]);
+    expect(held.sheet.system.gold.handfuls).toBe(2);
+    expect(blank.system).toEqual({});
   });
 });
