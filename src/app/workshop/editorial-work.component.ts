@@ -17,6 +17,9 @@ import '../compendium/compendium-strings';
 import { isNotEditor, parseProductId, parseRepo, refusalOf, storeName } from './books';
 import { percent, reasonWords, Reason, Suggestion } from '../compendium/rulesets';
 import '../compendium/rulesets-strings';
+import './dtrpg-strings';
+import { dtrpg, DtrpgProduct, DtrpgWorkListings, flags, formatChips, offerText } from './dtrpg';
+import { formatDate, t as tr } from '../i18n/i18n';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
 
@@ -71,8 +74,17 @@ export class EditorialWorkComponent implements OnInit {
       this.all = (all.works || []).filter((x) => x.workId !== w.workId);
       this.kinds = all.kinds || [];
       this.gmc.edWorkRuleset(w.workId, this.i18n.lang()).then((r) => this.setRs(r), () => (this.rs = null));
+      // DriveThruRPG's catalogue (gm-central §7.19): cache only, never in the page's way
+      dtrpg.work(this.gmc, w.workId).then((r) => (this.dtr = r), () => (this.dtr = null));
     } catch (e) { this.fail(e); }
   }
+
+  /** What DriveThruRPG's catalogue says of this book's DriveThruRPG listings. */
+  dtr: DtrpgWorkListings | null = null;
+  dtrOf(productId: string) { return productId.startsWith('drivethrurpg:') ? (this.dtr?.listings || []).find((l) => l.productId === productId) || null : null; }
+  dtrChips(p: DtrpgProduct) { return formatChips(p, (k) => this.i18n.t(k)).join(', '); }
+  dtrFlags(p: DtrpgProduct) { return flags(p).filter((f) => f !== 'sale'); }
+  dtrOffer(l: DtrpgWorkListings['listings'][number]) { return offerText(l.offer, tr, (d) => formatDate(d), this.i18n.lang() === 'it' ? 'it-IT' : 'en-US'); }
 
   qid = '';
   pct(c: number) { return percent(c); }

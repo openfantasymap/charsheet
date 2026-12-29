@@ -7,6 +7,8 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { citation, EntryDetail, EntryMember, provenanceKey, provenanceVals, storeLinks, storeName } from './compendium';
 import './compendium-strings';
 import './rulesets-strings';
+import { formatDate, lang, t } from '../i18n/i18n';
+import { offerText, StoreOffer } from '../workshop/dtrpg';
 
 /**
  * One compendium entry as the caller may read it: its kind, where it comes from (work, page,
@@ -47,6 +49,7 @@ import './rulesets-strings';
         <p class="cmp-store-links">
           <a *ngIf="why(e) === 'not_seated' && partyId" mat-flat-button color="primary" [routerLink]="['/parties', partyId, 'join']" data-cmp-join>{{ 'cmp.joinTable' | t }}</a>
           <a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
+        <p class="cmp-offer" *ngFor="let l of priced(e)" data-cmp-offer>{{ offer(l) }}</p>
       </div>
     </div>
 
@@ -76,7 +79,8 @@ import './rulesets-strings';
         <mat-icon aria-hidden="true">lock</mat-icon>
         <div><p>{{ 'cmp.stubSource' | t: { work: m.source.title } }}</p>
           <p *ngIf="why(m) as w">{{ 'cmp.why.' + w | t }}</p>
-          <p class="cmp-store-links"><a *ngFor="let l of links(m)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p></div>
+          <p class="cmp-store-links"><a *ngFor="let l of links(m)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
+          <p class="cmp-offer" *ngFor="let l of priced(m)" data-cmp-offer>{{ offer(l) }}</p></div>
       </div>
       <ng-container *ngIf="m.access === 'full'">
         <p class="cmp-summary" *ngIf="m.summary && !m.text?.length">{{ m.summary }}</p>
@@ -119,6 +123,9 @@ export class EntryViewComponent {
   }
   cite(e: EntryDetail | EntryMember) { return citation(e as any); }
   links(e: EntryDetail | EntryMember) { return storeLinks(e.missingWorks); }
+  /** The links that know a price (DriveThruRPG's catalogue, gm-central §7.19): read from its cache, dated. */
+  priced(e: EntryDetail | EntryMember) { return this.links(e).filter((l) => !!this.offer(l)); }
+  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t, (d) => formatDate(d), lang() === 'it' ? 'it-IT' : 'en-US'); }
   store(s: string) { return storeName(s); }
   /** The chunk's text in paragraphs (blank lines), the entry's name dropped where it opens the text. */
   paragraphs(t: string, who?: string): string[] {

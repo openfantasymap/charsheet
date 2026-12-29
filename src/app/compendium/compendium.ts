@@ -12,11 +12,12 @@
  * browser's storage).
  */
 import { getPath, setPath } from '../field-path';
+import type { StoreOffer } from '../workshop/dtrpg';
 
 export const KINDS = ['spell', 'item', 'monster', 'feat', 'class', 'species', 'background', 'condition', 'rule', 'character', 'other'] as const;
 export type Kind = (typeof KINDS)[number];
 
-export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[] }
 
 export interface EntrySource {
   key: string; type: 'open' | 'work'; title: string; role?: string; workId?: string | null; datasetId?: string | null;
@@ -162,14 +163,14 @@ export function liveItemId(ruleset: string, entryId: string): string {
 }
 
 /** "Own it on DriveThruRPG or on itch.io": each store once, with its page. */
-export function storeLinks(missing: MissingWork[] | undefined): { store: string; url: string; title: string }[] {
+export function storeLinks(missing: MissingWork[] | undefined): { store: string; url: string; title: string; offer?: StoreOffer | null }[] {
   const seen = new Set<string>();
-  const out: { store: string; url: string; title: string }[] = [];
+  const out: { store: string; url: string; title: string; offer?: StoreOffer | null }[] = [];
   for (const w of missing || []) {
     for (const l of w.listings || []) {
       if (!l.url || seen.has(l.url)) continue;
       seen.add(l.url);
-      out.push({ store: l.store || 'store', url: l.url, title: w.title || '' });
+      out.push({ store: l.store || 'store', url: l.url, title: w.title || '', ...(l.offer ? { offer: l.offer } : {}) });
     }
   }
   return out;

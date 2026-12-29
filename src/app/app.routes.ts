@@ -52,6 +52,7 @@ export const routes: Routes = [
   { path: 'editorial', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
   { path: 'editorial/rulesets', title: 'title.rulesets', canActivate: [AuthGuard], loadComponent: () => import('./compendium/editorial-rulesets.component').then((m) => m.EditorialRulesetsComponent) },
   { path: 'editorial/rulesets/:id', title: 'title.rulesets', canActivate: [AuthGuard], loadComponent: () => import('./compendium/editorial-rulesets.component').then((m) => m.EditorialRulesetsComponent) },
+  { path: 'editorial/dtrpg', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-dtrpg.component').then((m) => m.EditorialDtrpgComponent) },
   { path: 'editorial/works/:workId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial-work.component').then((m) => m.EditorialWorkComponent) },
   { path: 'editorial/:productId', title: 'title.editorial', canActivate: [AuthGuard], loadComponent: () => import('./workshop/editorial.component').then((m) => m.EditorialComponent) },
 

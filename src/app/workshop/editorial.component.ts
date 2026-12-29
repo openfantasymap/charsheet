@@ -13,6 +13,7 @@ import { AuditEvent, DatasetPack, EditorialProduct, EditorialProductDetail, GmcE
 import { GmCentralService } from './gm-central.service';
 import { problem } from './strings';
 import './books-strings';
+import './dtrpg-strings';
 import { filterProducts, isNotEditor, parseProductId, parseRepo, refusalOf, storeName, storeUrl } from './books';
 
 /** The index form of one product: the repository typed, the packs found, the choice. */

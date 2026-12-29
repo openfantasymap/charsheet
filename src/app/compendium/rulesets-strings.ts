@@ -4,6 +4,7 @@
  * suggestions ("this book is for…") and the ruleset form. English and Italian.
  */
 import { addStrings } from '../i18n/i18n';
+import '../workshop/dtrpg-strings'; // the DriveThruRPG catalogue's reasons (rsb.why.dtrpg*) and price line
 
 export const RULESETS_EN: Record<string, string> = {
   'rsb.ruleset': 'Ruleset',

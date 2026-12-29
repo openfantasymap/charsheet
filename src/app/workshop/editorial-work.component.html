@@ -43,7 +43,14 @@
             <div class="row-main"><mat-icon aria-hidden="true">{{ l.store === 'itchio' ? 'sports_esports' : 'storefront' }}</mat-icon>
               <div><span class="row-title">{{ l.title || l.productId }}</span>
                 <div class="row-sub"><code>{{ l.productId }}</code><ng-container *ngIf="l.url"> · <a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ listingLabel(l) }}</a></ng-container>
-                  <ng-container *ngIf="l.active === false"> · {{ 'bk.hiddenWhy' | t: { reason: l.hiddenReason || '' } }}</ng-container></div></div></div>
+                  <ng-container *ngIf="l.active === false"> · {{ 'bk.hiddenWhy' | t: { reason: l.hiddenReason || '' } }}</ng-container></div>
+                <div class="row-sub dtr-listing-line" *ngIf="dtrOf(l.productId) as x" [attr.data-wk-dtrpg-listing]="l.productId">
+                  <ng-container *ngIf="x.product as p; else pending">
+                    <ng-container *ngIf="p.publisher">{{ 'dtr.by' | t: { publisher: p.publisher } }} · </ng-container>
+                    <ng-container *ngIf="p.dateAvailable || p.dateCreated">{{ 'dtr.released' | t: { date: ((p.dateAvailable || p.dateCreated) | ldate) } }} · </ng-container>
+                    {{ dtrChips(p) }}<ng-container *ngIf="dtrOffer(x)"> · {{ dtrOffer(x) }}</ng-container>
+                    <span class="wk-chip warn" *ngFor="let f of dtrFlags(p)">{{ 'dtr.flag.' + f | t }}</span></ng-container>
+                  <ng-template #pending>{{ 'dtr.workPending' | t }}</ng-template></div></div></div>
             <div class="row-actions"><a mat-button [routerLink]="['/editorial', l.productId]">{{ 'wrk.listingOpen' | t }}</a>
               <button mat-button type="button" class="wk-danger" (click)="detach(l.productId)" [disabled]="!!busy">{{ 'wrk.detach' | t }}</button></div>
           </li>
@@ -54,6 +61,7 @@
             <input name="attach" [(ngModel)]="attachId" [placeholder]="'ed.byIdPlaceholder' | t" spellcheck="false" autocapitalize="off" data-wk-attach></label>
           <button mat-stroked-button type="submit" [disabled]="!attachId.trim() || !!busy" data-wk-attach-go><mat-icon>add_link</mat-icon> {{ 'wrk.attach' | t }}</button>
         </form>
+        <p data-wk-dtrpg><a mat-stroked-button [routerLink]="['/editorial', 'dtrpg']" [queryParams]="{ work: d.workId }" data-wk-dtrpg-add><mat-icon>travel_explore</mat-icon> {{ 'dtr.workAdd' | t }}</a></p>
         <p class="notice error" *ngIf="attachError" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ attachError }}</span></p>
       </section>
 

@@ -32,7 +32,8 @@
 
     <!-- the catalogue -->
     <ng-container *ngIf="!productId">
-      <p><a mat-stroked-button routerLink="/editorial/rulesets" data-ed-rulesets><mat-icon>menu_book</mat-icon> {{ 'title.rulesets' | t }}</a></p>
+      <p class="ed-links"><a mat-stroked-button routerLink="/editorial/rulesets" data-ed-rulesets><mat-icon>menu_book</mat-icon> {{ 'title.rulesets' | t }}</a>
+        <a mat-stroked-button routerLink="/editorial/dtrpg" data-ed-dtrpg><mat-icon>travel_explore</mat-icon> {{ 'dtr.toDtrpg' | t }}</a></p>
       <section class="section" aria-labelledby="ed-find">
         <div class="section-head"><h2 id="ed-find">{{ 'ed.search' | t }}</h2></div>
         <p class="hint">{{ 'ed.listHelp' | t }}</p>

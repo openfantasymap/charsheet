@@ -81,7 +81,8 @@ export function countsLine(c: Counts | null | undefined): { key: string; n: numb
 
 // ----------------------------------------------------------------------------- suggestions
 export interface Reason {
-  source: 'keyword' | 'wikidata' | 'publisher' | 'catalogue'; weight: number;
+  source: 'keyword' | 'wikidata' | 'publisher' | 'catalogue' | 'dtrpg-publisher' | 'dtrpg-authors'; weight: number;
+  publisherId?: number; authors?: string[];
   text?: string; also?: string[]; publisher?: string; count?: number; of?: number;
   property?: string; propertyLabel?: string; qid?: string; label?: string | null; via?: string | null; viaLabel?: string | null;
   date?: string | null; note?: 'out_of_period' | 'no_date';
@@ -95,6 +96,9 @@ export function reasonWords(r: Reason): { key: string; v: Record<string, string 
     case 'keyword': return { key: 'rsb.why.keyword', v: { text: r.text || '' } };
     case 'publisher': return { key: 'rsb.why.publisher', v: { publisher: r.publisher || '' } };
     case 'catalogue': return { key: 'rsb.why.catalogue', v: { publisher: r.publisher || '', n: r.count || 0, of: r.of || 0 } };
+    // DriveThruRPG's catalogue (gm-central §7.19): the publisher by its store id, credited authors
+    case 'dtrpg-publisher': return { key: 'rsb.why.dtrpgPublisher', v: { publisher: r.publisher || `#${r.publisherId ?? ''}`, n: r.count || 0, of: r.of || 0 } };
+    case 'dtrpg-authors': return { key: 'rsb.why.dtrpgAuthors', v: { authors: (r.authors || []).join(', ') } };
     default: {
       const what = `${r.label || r.qid} (${r.qid})`;
       const key = r.via ? 'rsb.why.wikidataVia' : 'rsb.why.wikidata';

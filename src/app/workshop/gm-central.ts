@@ -7,6 +7,8 @@
  * typed into the library goes straight into one request body and nowhere else.
  */
 
+import type { StoreOffer } from './dtrpg';
+
 export interface Issue { id?: string; kind: string; severity: 'error' | 'warning' | 'info'; detail?: string; nodes?: string[]; status?: string }
 
 /**
@@ -126,7 +128,8 @@ export interface Book extends Product {
   /** What this book already contains (a core book's quickstart), and the books that contain it. */
   includes?: WorkRelation[]; includedIn?: WorkRelation[];
 }
-export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null }[] }
+/** `offer`: a DriveThruRPG listing's price and formats from gm-central's catalogue cache, with the date read (§7.19). */
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[] }
 export interface Work {
   workId: string; title: { en?: string; it?: string }; publisher?: string | null; kind: string; listings: WorkListing[];
   requires: WorkRelation[]; supplements: WorkRelation[]; includes?: WorkRelation[]; includedIn?: WorkRelation[]; index: ProductIndex | null; active?: boolean; hiddenReason?: string | null; adventureCount?: number;

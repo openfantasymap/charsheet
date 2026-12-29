@@ -12,6 +12,8 @@ import { storeLinks, storeName } from './compendium';
 import { countsLine } from './rulesets';
 import './compendium-strings';
 import './rulesets-strings';
+import { formatDate, lang, t } from '../i18n/i18n';
+import { offerText, StoreOffer } from '../workshop/dtrpg';
 
 /**
  * The party page's "Rules content at this table": the party's ruleset and what this table may
@@ -94,7 +96,7 @@ import './rulesets-strings';
           <ul class="cmp-sources">
             <li *ngFor="let w of info.locked"><mat-icon aria-hidden="true">lock</mat-icon>
               <div><span class="row-title">{{ w.title }}</span> <span class="rsb-edition" *ngIf="w.compatible && w.edition">{{ w.edition }}</span>
-                <div class="row-sub"><ng-container *ngFor="let l of links(w); let last = last"><a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a><ng-container *ngIf="!last"> · </ng-container></ng-container></div></div></li>
+                <div class="row-sub"><ng-container *ngFor="let l of links(w); let last = last"><a [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a><span class="cmp-offer-inline" *ngIf="offer(l) as o" data-cmp-offer> ({{ o }})</span><ng-container *ngIf="!last"> · </ng-container></ng-container></div></div></li>
           </ul>
         </details>
       </ng-container>
@@ -161,5 +163,6 @@ export class TableContentComponent implements OnChanges {
   }
 
   links(w: any) { return storeLinks(w.missingWorks); }
+  offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t, (d) => formatDate(d), lang() === 'it' ? 'it-IT' : 'en-US'); }
   store(s: string) { return storeName(s); }
 }
