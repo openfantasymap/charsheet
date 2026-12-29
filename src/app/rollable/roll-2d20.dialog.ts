@@ -197,7 +197,7 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
 .r2d-knob { display: flex; flex-direction: column; gap: 4px; }
 .r2d-step { display: flex; align-items: center; gap: 6px; }
 .r2d-step button { min-width: 44px; padding: 0; }
-.r2d-step output { min-width: 3.2em; text-align: center; font-size: 18px; font-weight: 700; }
+.r2d-step output { min-width: 3em; text-align: center; font-size: 18px; font-weight: 700; }
 .r2d-knob select { min-height: 40px; }
 .r2d-vs, .r2d-sent { margin: 0 0 8px; color: var(--ink-2); }
 .r2d-dice { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
@@ -211,7 +211,7 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
 .r2d-miss { color: var(--ink-3); }
 .r2d-comp { box-shadow: inset 0 0 0 3px var(--stamp); }
 .r2d-comp .r2d-score { color: var(--stamp); font-weight: 700; }
-.r2d-chosen { outline: 3px dashed var(--focus); outline-offset: 2px; }
+.r2d-chosen { outline: 3px dashed var(--focus); }
 .r2d-legend { margin: 6px 0 10px; font-size: 13px; color: var(--ink-3); }
 .r2d-verdict { border: 1px solid var(--line); }
 .r2d-verdict strong { font-size: 22px; }
