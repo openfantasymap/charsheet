@@ -10,13 +10,19 @@
  * Plain TypeScript (no Angular), so the logic tests run in Node.
  */
 
-export interface RulesetBrief { id: string; title: string; edition?: string | null; own?: boolean; aotm?: string[]; compatible?: string[] }
+export interface RulesetBrief {
+  id: string; title: string; edition?: string | null; own?: boolean; aotm?: string[]; compatible?: string[];
+  /** Bases (gm-central §7.18): a base is an engine or family (2d20, Forged in the Dark) games extend. */
+  kind?: 'game' | 'base'; extends?: string | null; chain?: string[]; family?: string | null; familyTitle?: string | null;
+}
 export interface Placement { rulesetId: string; role: 'core' | 'supplement'; title?: string | null; edition?: string | null; own?: boolean }
-export interface MyRulesets { rulesets: RulesetBrief[]; works: Record<string, Placement>; editor?: boolean }
+export interface MyRulesets { rulesets: RulesetBrief[]; works: Record<string, Placement>; editor?: boolean; features?: { bases?: boolean; merge?: boolean } }
 
 /** The filter's special values: every book, and the books no editor placed in a ruleset yet. */
 export const ALL = '';
 export const UNASSIGNED = '-';
+/** A filter value for a whole family: the base and every game that extends it (`family:gmc:2d20`). */
+export const FAMILY = 'family:';
 
 /** The ruleset a book of the library is for (by its work), or null. */
 export function placementOf(book: { workId?: string | null }, my: MyRulesets | null | undefined): Placement | null {
@@ -26,8 +32,10 @@ export function placementOf(book: { workId?: string | null }, my: MyRulesets | n
 /** The library's books for one filter value: all, one ruleset's, or the unassigned ones. */
 export function filterByRuleset<T extends { workId?: string | null }>(books: T[], my: MyRulesets | null | undefined, filter: string): T[] {
   if (filter === ALL) return books;
+  const fam = filter.startsWith(FAMILY) ? familyMembers(filter.slice(FAMILY.length), my?.rulesets || []) : null;
   return books.filter((b) => {
     const p = placementOf(b, my);
+    if (fam) return !!p && fam.has(p.rulesetId);
     return filter === UNASSIGNED ? !p : p?.rulesetId === filter;
   });
 }
@@ -158,10 +166,12 @@ export function editionMark(source: { compatible?: boolean; edition?: string | n
 export interface RulesetForm {
   en: string; it: string; edEn: string; edIt: string; publishers: string; wikidata: string; keywords: string;
   compatible: { id: string; both: boolean }[]; extension: string; id: string;
+  /** Bases (§7.18): a base (an engine or family) or a game; the base this one extends ('' none). */
+  kind: 'game' | 'base'; extends: string;
 }
 
 export function emptyForm(): RulesetForm {
-  return { en: '', it: '', edEn: '', edIt: '', publishers: '', wikidata: '', keywords: '', compatible: [], extension: '', id: '' };
+  return { en: '', it: '', edEn: '', edIt: '', publishers: '', wikidata: '', keywords: '', compatible: [], extension: '', id: '', kind: 'game', extends: '' };
 }
 
 /** The slug gm-central mints a new ruleset's id from (gm-central's works.slug + "gmc:"). */
@@ -187,6 +197,9 @@ export function draftToForm(d: any): RulesetForm {
   f.wikidata = (d?.wikidata || []).map((w: any) => w.qid).filter(Boolean).join('\n');
   f.keywords = formatWeighted(d?.keywords, 'text', 0.8);
   if (d?.edition) { f.edEn = typeof d.edition === 'string' ? d.edition : d.edition.en || ''; f.edIt = d.edition?.it || ''; }
+  // the family a draft names (the book's engine, a GM's proposal): the new game extends that base
+  if (d?.extends) f.extends = typeof d.extends === 'string' ? d.extends : d.extends.id || '';
+  if (d?.kind === 'base' || d?.base === true) f.kind = 'base';
   return f;
 }
 
@@ -208,6 +221,8 @@ export function rulesetBody(f: RulesetForm): Record<string, any> {
   if (f.compatible.length) out['compatible'] = f.compatible.map((c) => ({ id: c.id, ...(c.both ? { both: true } : {}) }));
   if (f.extension) out['extension'] = f.extension;
   if (f.id.trim()) out['id'] = f.id.trim();
+  if (f.kind === 'base') out['kind'] = 'base';
+  if (f.extends) out['extends'] = f.extends;
   return out;
 }
 
@@ -240,4 +255,88 @@ export function proposalOutcome(p: { state: string; placedInTitle?: string | nul
   if (p.state === 'accepted') return { key: p.decisionNote ? 'rsp.outAcceptedNote' : 'rsp.outAccepted', v: { ruleset: p.placedInTitle || p.placedIn || '', note: p.decisionNote || '' } };
   if (p.state === 'declined') return { key: 'rsp.outDeclined', v: { note: p.decisionNote || '' } };
   return { key: 'rsp.outOpen', v: {} };
+}
+
+// ----------------------------------------------------------------------------- bases and families (§7.18)
+/** The base and every ruleset that extends it, directly or through others. */
+export function familyMembers(base: string, rulesets: RulesetBrief[]): Set<string> {
+  return new Set([base, ...rulesets.filter((r) => (r.chain || []).includes(base)).map((r) => r.id)]);
+}
+
+export interface FamilyGroup<T extends RulesetBrief> { base: string | null; title: string; items: T[] }
+
+/**
+ * Rulesets in families, for the pickers: one group per base (the base first, then its games by
+ * title), groups by title, then the rulesets of no family ("Other rulesets", `base: null`) last.
+ * With no family at all (bases off, or none seeded) one group holds everything.
+ */
+export function familyGroups<T extends RulesetBrief>(rulesets: T[]): FamilyGroup<T>[] {
+  const by = new Map<string, FamilyGroup<T>>();
+  const none: T[] = [];
+  const titleOf = new Map(rulesets.map((r) => [r.id, r.title]));
+  for (const r of rulesets) {
+    const root = r.kind === 'base' ? r.id : r.family || null;
+    if (!root) { none.push(r); continue; }
+    let g = by.get(root);
+    if (!g) by.set(root, (g = { base: root, title: titleOf.get(root) || r.familyTitle || root, items: [] }));
+    g.items.push(r);
+  }
+  const order = (g: FamilyGroup<T>) => g.items.sort((a, b) => (a.id === g.base ? -1 : b.id === g.base ? 1 : a.title.localeCompare(b.title)));
+  const out = [...by.values()].map((g) => (order(g), g)).sort((a, b) => a.title.localeCompare(b.title));
+  if (none.length) out.push({ base: null, title: '', items: none.sort((a, b) => a.title.localeCompare(b.title)) });
+  return out;
+}
+
+/** The bases among the rulesets, by title (the "extends" picker's first group). */
+export function basesOf<T extends RulesetBrief>(rulesets: T[]): T[] {
+  return rulesets.filter((r) => r.kind === 'base').sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/** A ruleset's family in words: "2d20 System family" for a game, "" for a ruleset of none. */
+export function familyOf(r: RulesetBrief | null | undefined, rulesets: RulesetBrief[] = []): string {
+  if (!r) return '';
+  if (r.kind === 'base') return r.title;
+  return r.familyTitle || rulesets.find((x) => x.id === r.family)?.title || '';
+}
+
+/** The essential sheet's preset as the editors write it: one label per line, `Stress: 9` for a track's max. */
+export interface Essential { roll?: string; tracks?: { label: string; max?: number; control?: 'master' | 'player' }[]; stats?: { label: string; value?: string }[]; conditions?: string[] }
+export interface EssentialForm { roll: string; tracks: string; stats: string; conditions: string }
+
+export function essentialToForm(e: Essential | null | undefined): EssentialForm {
+  return {
+    roll: e?.roll || '',
+    tracks: (e?.tracks || []).map((t) => `${t.label}${t.max != null ? `: ${t.max}` : ''}${t.control === 'master' ? ' (gm)' : ''}`).join('\n'),
+    stats: (e?.stats || []).map((t) => `${t.label}${t.value ? `: ${t.value}` : ''}`).join('\n'),
+    conditions: (e?.conditions || []).join('\n'),
+  };
+}
+
+/** The reverse: lines to a preset, or null when it is empty (no preset: the base's is inherited). */
+export function formToEssential(f: EssentialForm): Essential | null {
+  const lines = (s: string) => String(s || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  const tracks = lines(f.tracks).map((l) => {
+    const gm = /\((gm|master)\)\s*$/i.test(l);
+    const m = l.replace(/\((gm|master)\)\s*$/i, '').trim().match(/^(.*?)\s*:\s*(\d+)$/);
+    const label = (m ? m[1] : l.replace(/\((gm|master)\)\s*$/i, '')).trim();
+    return { label, ...(m ? { max: Number(m[2]) } : {}), ...(gm ? { control: 'master' as const } : {}) };
+  }).filter((t) => t.label);
+  const stats = lines(f.stats).map((l) => {
+    const m = l.match(/^(.*?)\s*:\s*(.+)$/);
+    return m ? { label: m[1].trim(), value: m[2].trim() } : { label: l };
+  }).filter((t) => t.label);
+  const conditions = lines(f.conditions);
+  const out: Essential = {};
+  if (f.roll) out.roll = f.roll;
+  if (tracks.length) out.tracks = tracks;
+  if (stats.length) out.stats = stats;
+  if (conditions.length) out.conditions = conditions;
+  return Object.keys(out).length ? out : null;
+}
+
+/** The essential preset in one line, for a hint: "tracks: Stress, Momentum; stats: Attribute, Skill" (the words given, in the app's language). */
+export function essentialLine(e: Essential | null | undefined, words: { tracks: string; stats: string; conditions: string } = { tracks: 'tracks', stats: 'stats', conditions: 'conditions' }): string {
+  if (!e) return '';
+  const g = (w: string, xs: string[]) => (xs.length ? `${w}: ${xs.join(', ')}` : '');
+  return [g(words.tracks, (e.tracks || []).map((t) => t.label)), g(words.stats, (e.stats || []).map((t) => t.label)), g(words.conditions, e.conditions || [])].filter(Boolean).join('; ');
 }

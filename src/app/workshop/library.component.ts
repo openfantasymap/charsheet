@@ -17,7 +17,7 @@ import { AiSettingsComponent } from './ai-settings.component';
 import { problem } from './strings';
 import './books-strings';
 import { bookState, joinWords, libraryTree, listedBooks, ownedOn, storeName, storeUrl, STORE_NAMES } from './books';
-import { ALL, UNASSIGNED, filterByRuleset, groupByRuleset, placementOf, rulesetChoices, MyRulesets, Suggestion } from '../compendium/rulesets';
+import { ALL, FAMILY, UNASSIGNED, familyGroups, filterByRuleset, groupByRuleset, placementOf, rulesetChoices, MyRulesets, Suggestion } from '../compendium/rulesets';
 import { AssignRulesetDialog } from '../compendium/assign-ruleset.dialog';
 import { SuggestRulesetDialog } from '../compendium/suggest-ruleset.dialog';
 import { proposalOutcome } from '../compendium/rulesets';
@@ -90,8 +90,11 @@ export class LibraryComponent implements OnInit {
   my: MyRulesets | null = null;
   rsFilter = ALL;
   readonly UNASSIGNED = UNASSIGNED;
+  readonly FAMILY = FAMILY;
   private suggestions: Map<string, Suggestion> | null = null;
   get rsChoices() { return rulesetChoices(listedBooks(this.owned, this.showHidden), this.my); }
+  /** The filter's rulesets in families (gm-central §7.18), each family also as one choice. */
+  get rsGroups() { return familyGroups(this.rsChoices); }
   get hasUnassigned() { return filterByRuleset(listedBooks(this.owned, this.showHidden), this.my, UNASSIGNED).length > 0; }
   /** One group per ruleset (expansions under their core inside it), the unassigned last. */
   get groups() { return groupByRuleset(this.products, this.my).map((g) => ({ ...g, tree: libraryTree(g.books) })); }

@@ -14,6 +14,7 @@ import { has } from '../i18n/i18n';
 import { ConfirmDialog } from '../ui/confirm.dialog';
 import { AotmService } from '../aotm.service';
 import { AdventureItem, AdventurePreset, RulesetInfo, RulesetMismatch } from './gm-central';
+import { familyGroups } from '../compendium/rulesets';
 import { createRulesets, groupPresets, NO_RULESET, ownRulesets, partyRuleset, rulesetName, rulesetsIn } from './adv-rulesets';
 import './adv-rulesets-strings';
 import { GmCentralService } from './gm-central.service';
@@ -97,6 +98,9 @@ export class AdventuresComponent implements OnInit {
   get catalogueGroups() { return groupPresets(this.catalogue); }
   group(access: string) { return (this.list || []).filter((a) => a.access === access); }
   rsName(r: { id?: string; title?: string | null; edition?: string | null }) { return rulesetName(r); }
+  /** The pickers in families (gm-central §7.18): each base and the games that extend it together. */
+  get optionGroups() { return familyGroups(this.rulesetOptions as any[]); }
+  get filterGroups() { return familyGroups(this.filterOptions.map((f) => ({ ...(this.rulesetOptions.find((r) => r.id === f.id) || {}), ...f })) as any[]); }
   rulesetsOf(a: AdventureItem | AdventurePreset) { return ownRulesets(a); }
   get partyRulesetName() { return this.rsName(this.rulesetOptions.find((r) => r.id === this.partyRulesetId) || { id: this.partyRulesetId }); }
 

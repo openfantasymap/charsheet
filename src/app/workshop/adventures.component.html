@@ -40,7 +40,11 @@
           <small class="wk-from" *ngIf="rulesetFrom && newRuleset" role="status" data-ruleset-from>{{ (rulesetFrom.kind === 'party' ? 'ar.fromParty' : 'ar.fromBook') | t: { party: rulesetFrom.name, book: rulesetFrom.name, ruleset: partyRulesetName } }}</small></span>
         <select [(ngModel)]="newRuleset" name="newRuleset" (ngModelChange)="rulesetFrom = null">
           <option value="">{{ 'ar.none' | t }}</option>
-          <option *ngFor="let r of rulesetOptions" [value]="r.id">{{ rsName(r) }}</option>
+          <ng-container *ngFor="let g of optionGroups">
+            <optgroup *ngIf="g.base; else plainNew" [label]="'bas.familyGroup' | t: { base: g.title }">
+              <option *ngFor="let r of g.items" [value]="r.id">{{ rsName(r) }}</option></optgroup>
+            <ng-template #plainNew><option *ngFor="let r of g.items" [value]="r.id">{{ rsName(r) }}</option></ng-template>
+          </ng-container>
         </select>
       </label>
 
@@ -95,6 +99,7 @@
             <span class="wk-chip" *ngFor="let r of rulesetsOf(p)">{{ rsName(r) }}</span>
             <span class="wk-chip none" *ngIf="!rulesetsOf(p).length">{{ 'ar.forAny' | t }}</span>
             <span class="hint" *ngIf="p.match === 'compatible'"> · {{ 'ar.match.compatible' | t }}</span>
+            <span class="hint" *ngIf="p.match === 'family'" data-match-family> · {{ 'ar.match.family' | t }}</span>
           </p>
           <small class="hint">{{ langNames(p.languages || []) }}<ng-container *ngIf="p.licence"> · {{ p.licence }}</ng-container></small>
           <button mat-stroked-button type="button" *ngIf="!bought(p)" (click)="fromPreset(p)" [disabled]="!!busy">{{ busy === p.id ? ('adv.making' | t) : ('adv.copy' | t) }}</button>
@@ -138,7 +143,12 @@
       <span><b>{{ 'ar.filterLabel' | t }}</b></span>
       <select [(ngModel)]="filter" name="rulesetFilter" (ngModelChange)="load()" data-ruleset-filter>
         <option value="">{{ 'ar.filterAll' | t }}</option>
-        <option *ngFor="let r of filterOptions" [value]="r.id">{{ rsName(r) }}</option>
+        <ng-container *ngFor="let g of filterGroups">
+          <optgroup *ngIf="g.base; else plainFilter" [label]="'bas.familyGroup' | t: { base: g.title }" [attr.data-ruleset-family]="g.base">
+            <option [value]="'family:' + g.base" *ngIf="g.items.length > 1">{{ 'bas.filterFamily' | t: { base: g.title } }}</option>
+            <option *ngFor="let r of g.items" [value]="r.id">{{ rsName(r) }}</option></optgroup>
+          <ng-template #plainFilter><option *ngFor="let r of g.items" [value]="r.id">{{ rsName(r) }}</option></ng-template>
+        </ng-container>
         <option [value]="NONE">{{ 'ar.none' | t }}</option>
       </select>
     </label>

@@ -40,6 +40,10 @@ export interface SuggestData { title: string; workId?: string | null; productId:
         <label class="wk-field"><span>{{ 'rsp.newName' | t }}</span><input name="nn" [(ngModel)]="name" maxlength="120" placeholder="Savage Worlds" data-suggest-name></label>
         <label class="wk-field"><span>{{ 'rsp.newWikidata' | t }}</span><input name="nq" [(ngModel)]="qid" maxlength="16" spellcheck="false" autocapitalize="characters" placeholder="Q916623" data-suggest-qid>
           <small class="hint">{{ 'rsp.newWikidataHelp' | t }}</small></label>
+        <label class="wk-field" *ngIf="bases.length"><span>{{ 'bas.proposeFamily' | t }}</span>
+          <select name="fam" [(ngModel)]="extendsId" data-suggest-family><option value="">{{ 'bas.proposeFamilyNone' | t }}</option>
+            <option *ngFor="let b of bases" [value]="b.id">{{ b.title }}</option></select></label>
+        <label class="choice-inline" *ngIf="bases.length"><input type="checkbox" name="isbase" [(ngModel)]="isBase"><span>{{ 'bas.proposeBase' | t }}</span></label>
       </ng-container>
       <label class="wk-field"><span>{{ 'rsp.note' | t }}</span><textarea name="note" [(ngModel)]="note" rows="3" maxlength="1000" data-suggest-note></textarea></label>
       <p class="hint">{{ 'rsp.privacy' | t }}</p>
@@ -60,6 +64,10 @@ export class SuggestRulesetDialog {
   name = '';
   qid = '';
   note = '';
+  /** Its family, if the GM knows it (gm-central §7.18): the base it is built on, or a base itself. */
+  extendsId = '';
+  isBase = false;
+  get bases() { return (this.data.rulesets as any[]).filter((r) => r.kind === 'base'); }
   busy = false;
   error = '';
 
@@ -78,7 +86,8 @@ export class SuggestRulesetDialog {
       try { displayName = (await firstValueFrom(this.aotm.getAgent()))?.name || undefined; } catch { /* without it, editors see a short key */ }
       const out = await this.gmc.proposeRuleset({
         ...(this.data.workId ? { workId: this.data.workId } : { productId: this.data.productId }),
-        ...(this.mode === 'existing' ? { rulesetId: this.rulesetId } : { new: { name: this.name.trim(), ...(this.qid.trim() ? { wikidata: this.qid.trim().toUpperCase() } : {}) } }),
+        ...(this.mode === 'existing' ? { rulesetId: this.rulesetId } : { new: { name: this.name.trim(), ...(this.qid.trim() ? { wikidata: this.qid.trim().toUpperCase() } : {}),
+          ...(this.extendsId ? { extends: this.extendsId } : {}), ...(this.isBase ? { base: true } : {}) } }),
         ...(this.note.trim() ? { note: this.note.trim() } : {}), ...(displayName ? { displayName } : {}),
       });
       this.ref.close(out);

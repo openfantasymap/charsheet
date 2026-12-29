@@ -34,7 +34,7 @@ export class CreatePartyComponent implements OnInit {
   withoutSheet: GameSystem[] = [];
   private all: GameSystem[] = [];
   /** gm-central's rulesets AOTM has no system of: their parties use the essential sheet. */
-  otherRulesets: { id: string; title: string; edition?: string | null }[] = [];
+  otherRulesets: { id: string; title: string; edition?: string | null; kind?: string; family?: string | null }[] = [];
   /** gm-central's rulesets an AOTM sheet plays (D&D 2014 on the D&D 5e sheet): the sheet, then the edition. */
   editionRulesets: { id: string; title: string; sheet: string; sheetName: string }[] = [];
   myCharacters: any[] = [];
@@ -81,7 +81,10 @@ export class CreatePartyComponent implements OnInit {
         return { id: r.id, title: r.title, sheet, sheetName: all.find((s) => s.id === sheet)?.name || sheet };
       });
       this.otherRulesets = free.filter((r) => !(r.sheets || []).some((x: string) => known.has(x)))
-        .map((r) => ({ id: r.id, title: r.title, edition: r.edition })).sort((a, b) => a.title.localeCompare(b.title));
+        .map((r) => ({ id: r.id, title: r.title, edition: r.edition, kind: r.kind, family: r.familyRoot?.title && r.kind !== 'base' ? r.familyRoot.title : null }))
+        // a family together (gm-central §7.18): its base, then its games; then the rest by title
+        .sort((a, b) => (a.family || (a.kind === 'base' ? a.title : '~')).localeCompare(b.family || (b.kind === 'base' ? b.title : '~'))
+          || Number(b.kind === 'base') - Number(a.kind === 'base') || a.title.localeCompare(b.title));
     } catch { /* AOTM's own systems only */ }
   }
 

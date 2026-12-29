@@ -393,6 +393,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   /** An offered book's mark, in words ('' for a book of the adventure's own ruleset). */
   markText(b: Offered): string {
     if (b.mark === 'other') return this.i18n.t(b.rulesetTitle ? 'ar.mark.other' : 'ar.mark.otherPlain', { name: b.rulesetTitle });
+    if (b.mark === 'compatible' && b.family) return this.i18n.t('ar.mark.family', { name: b.rulesetTitle || '' });
     if (b.mark === 'compatible') return this.i18n.t('ar.mark.compatible', { edition: b.edition || b.rulesetTitle });
     if (b.mark === 'unassigned') return this.i18n.t('ar.mark.unassigned');
     return b.rulesetTitle || '';

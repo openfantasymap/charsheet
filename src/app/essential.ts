@@ -54,10 +54,25 @@ export function usesEssential(game: string, systems: SystemLike[], sheet?: any):
   return !Array.isArray(sheet.attribs) && !(sheet._stats && typeof sheet._stats.systemId === 'string');
 }
 
-/** A blank essential character: a name, nothing else yet (the player adds tracks and stats). */
-export function blankEssential(name: string, game: string): any {
-  return { name, game, type: 'character', sheet: ESSENTIAL, img: '', items: [],
-           system: { concept: '', notes: '', tracks: {}, stats: {}, conditions: {}, roll: '1d20+', xp: 0 } };
+/**
+ * The starting sheet a ruleset gives its characters (gm-central §7.18: its own, or its base's: a
+ * 2d20 game's Stress and Momentum, a Forged in the Dark game's Stress and Trauma).
+ */
+export interface EssentialPreset { roll?: string; tracks?: { label: string; max?: number; control?: 'master' | 'player' }[]; stats?: { label: string; value?: string }[]; conditions?: string[] }
+
+/** A blank essential character: a name and, when its ruleset has a starting sheet, its tracks, stats and conditions (the player adds the rest). */
+export function blankEssential(name: string, game: string, preset?: EssentialPreset | null): any {
+  const system: any = { concept: '', notes: '', tracks: {}, stats: {}, conditions: {}, roll: '1d20+', xp: 0 };
+  if (preset) {
+    if (preset.roll && ROLL_MODES.some((m) => m.id === preset.roll)) system.roll = preset.roll;
+    (preset.tracks || []).forEach((t, n) => {
+      const k = keyFor(t.label, Object.keys(system.tracks));
+      system.tracks[k] = { label: t.label, value: t.max ?? 0, max: t.max ?? null, n, ...(t.control ? { control: t.control } : {}) };
+    });
+    (preset.stats || []).forEach((t, n) => { system.stats[keyFor(t.label, Object.keys(system.stats))] = { label: t.label, value: t.value ?? '', n }; });
+    (preset.conditions || []).forEach((label, n) => { system.conditions[keyFor(label, Object.keys(system.conditions))] = { label, on: false, n }; });
+  }
+  return { name, game, type: 'character', sheet: ESSENTIAL, img: '', items: [], system };
 }
 
 export function slug(s: string): string {

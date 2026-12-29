@@ -12,7 +12,7 @@ import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { StateComponent } from '../ui/state.component';
-import { addReference, CompendiumList, compendiumLists, Entry, EntryDetail, KINDS, referenceItem, storeLinks, storeName } from './compendium';
+import { addReference, CompendiumList, compendiumLists, Entry, EntryDetail, EntryMember, KINDS, otherSources, provenanceKey, provenanceVals, referenceItem, splitPairs, storeLinks, storeName } from './compendium';
 import { EntryViewComponent } from './entry-view.component';
 import './compendium-strings';
 
@@ -54,7 +54,9 @@ import './compendium-strings';
           <div class="row-main"><mat-icon aria-hidden="true">{{ icon(e.kind) }}</mat-icon>
             <div><a class="row-title" [routerLink]="['/parties', partyId, 'compendium', e.id]">{{ e.name }}</a>
               <div class="row-sub">{{ 'cmp.kind.' + e.kind | t }} · {{ e.source.title }}
-                <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ e.source.edition }}</span></div>
+                <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ e.source.edition }}</span>
+                <span class="cmp-prov" *ngIf="e.source.inherited" data-cmp-prov="base">{{ provKey(e.source) | t: provVals(e.source) }}</span></div>
+              <div class="row-sub cmp-also" *ngIf="others(e).length" data-cmp-sources>{{ 'cmp.alsoFrom' | t: { list: alsoFrom(e) } }}</div>
               <div class="row-sub cmp-also" *ngIf="e.alsoIn?.length" data-cmp-also>{{ 'cmp.alsoIn' | t: { titles: alsoIn(e) } }}</div>
               <div class="row-sub cmp-sum" *ngIf="e.summary">{{ e.summary }}</div></div></div>
           <div class="row-actions">
@@ -78,7 +80,23 @@ import './compendium-strings';
         <button mat-flat-button color="primary" type="button" *ngFor="let l of sheetLists" (click)="addHere(l)" [disabled]="adding" [attr.data-cmp-add-list]="l.id">
           <mat-icon>add</mat-icon> {{ 'cmp.addToSheetIn' | t: { list: l.label, name: sheet?.name || '' } }}</button>
       </div>
-      <app-compendium-entry-view [entry]="entry" [partyId]="partyId"></app-compendium-entry-view>
+      <app-compendium-entry-view [entry]="entry" [partyId]="partyId" [canEdit]="!!entry?.canEditMerges" (split)="splitOff($event)"></app-compendium-entry-view>
+      <section class="section card cmp-join" *ngIf="entry?.canEditMerges" aria-labelledby="cmp-join-h" data-cmp-join>
+        <h2 id="cmp-join-h">{{ 'cmp.joinTitle' | t }}</h2>
+        <p class="hint">{{ 'cmp.joinHelp' | t: { name: entry!.name } }}</p>
+        <form class="cmp-search" role="search" (ngSubmit)="findJoin()">
+          <label class="cmp-search-field"><span class="visually-hidden">{{ 'cmp.joinSearch' | t }}</span><mat-icon aria-hidden="true">search</mat-icon>
+            <input type="search" name="jq" [(ngModel)]="jq" [placeholder]="'cmp.joinSearch' | t" maxlength="100" autocomplete="off" data-cmp-join-q></label>
+          <button mat-stroked-button type="submit" [disabled]="!jq.trim()">{{ 'cmp.search' | t }}</button>
+        </form>
+        <ul class="rows" *ngIf="joinHits.length">
+          <li class="row" *ngFor="let h of joinHits"><div class="row-main"><div><b>{{ h.name }}</b><div class="row-sub">{{ h.source.title }} · {{ provKey(h.source) | t: provVals(h.source) }}</div></div></div>
+            <div class="row-actions"><button mat-stroked-button type="button" (click)="join(h)" [disabled]="adding" [attr.data-cmp-join-pick]="h.id"><mat-icon>call_merge</mat-icon> {{ 'cmp.join' | t }}</button></div></li>
+        </ul>
+        <p class="muted" *ngIf="joinSearched && !joinHits.length">{{ 'cmp.joinNone' | t }}</p>
+        <details *ngIf="splits().length"><summary>{{ 'cmp.splitsTitle' | t }}</summary>
+          <ul class="plain-list"><li *ngFor="let p of splits()">{{ p.label }} <button mat-button type="button" (click)="unsplit(p.pair)">{{ 'cmp.unsplit' | t }}</button></li></ul></details>
+      </section>
     </ng-container>
   </div>
   `,
@@ -136,7 +154,17 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
   async loadEntry() {
     this.entry = undefined;
     this.entry = await this.gmc.compendiumEntry(this.party.game, this.entryId, { party: this.partyId, lang: this.i18n.lang() });
+    // a merged entry opened at a source the reader may not read (a sheet's reference to a book they
+    // don't own): another source they may read speaks for it, so the page leads with readable text
+    const readable = this.entry?.access === 'stub' ? (this.entry.sources || []).find((m) => m.access === 'full' && !m.current) : undefined;
+    if (readable) {
+      this.entryId = readable.entryId;
+      this.router.navigate(['/parties', this.partyId, 'compendium', readable.entryId], { replaceUrl: true });
+      return;
+    }
     this.ruleset = (this.entry as any)?.ruleset;
+    this.merges = null;
+    if (this.entry?.canEditMerges) { try { this.merges = await this.gmc.edMerges(); } catch { /* the entry still reads */ } }
     this.i18n.setTitle('title.compendiumEntry', undefined, this.entry?.name);
     this.sheetLists = [];
     const cid = this.party?.my_seats?.[0];
@@ -183,7 +211,7 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
     this.total = out.total || 0;
     if (!this.kind) this.counts = out.kinds || {};
     this.sharedNow = this.entries.some((e) => e.via === 'master');
-    this.status = this.entries.length ? this.i18n.t('cmp.results', { n: this.total })
+    this.status = this.entries.length ? this.i18n.t(this.total === 1 ? 'cmp.result1' : 'cmp.results', { n: this.total })
       : this.i18n.t(!(this.q || this.kind) ? 'cmp.typeToSearch' : this.shownKinds.length ? 'cmp.noResults' : 'cmp.noResultsShort');
     this.router.navigate([], { relativeTo: this.ar, queryParams: { q: this.q.trim() || null, kind: this.kind || null }, replaceUrl: true, queryParamsHandling: 'merge' });
   }
@@ -196,6 +224,68 @@ export class CompendiumPageComponent implements OnInit, OnDestroy {
   track(_: number, e: Entry) { return e.id; }
   links(e: Entry) { return storeLinks(e.missingWorks); }
   store(s: string) { return storeName(s); }
+
+  // ---- merged entries (gm-central §7.18)
+  jq = '';
+  joinHits: Entry[] = [];
+  joinSearched = false;
+  private merges: any = null;
+  provKey(src: any) { return provenanceKey(src); }
+  provVals(src: any) { return provenanceVals(src); }
+  others(e: Entry) { return otherSources(e); }
+  /** "Also from: Base rules: 2d20 System · Core book (locked)". */
+  alsoFrom(e: Entry): string {
+    return otherSources(e).map((m) => `${this.i18n.t(provenanceKey(m.source), provenanceVals(m.source))}${m.access === 'stub' ? ` (${this.i18n.t('cmp.lockedShort')})` : ''}`).join(' · ');
+  }
+
+  /** Editors: this source is not the same thing as the others. */
+  async splitOff(m: EntryMember) {
+    if (!this.entry) return;
+    this.adding = true;
+    try {
+      for (const [a, b] of splitPairs(this.entry, m.entryId)) await this.gmc.edPutMerge({ a, b, action: 'split', ruleset: this.ruleset?.id });
+      this.sb.open(this.i18n.t('cmp.splitDone', { name: m.name }), this.i18n.t('action.ok'), { duration: 4000 });
+      await this.loadEntry();
+    } catch (e: any) {
+      this.sb.open(e?.message || String(e), this.i18n.t('action.ok'), { duration: 6000 });
+    } finally { this.adding = false; }
+  }
+
+  /** Editors: other entries of the same kind, to say "this is the same thing". */
+  async findJoin() {
+    if (!this.entry || !this.jq.trim()) return;
+    const out = await this.gmc.compendium(this.party.game, { q: this.jq.trim(), kind: this.entry.kind, party: this.partyId, limit: 20, lang: this.i18n.lang() });
+    const have = new Set((this.entry.sources || []).map((m) => m.entryId).concat(this.entry.id));
+    const mine = new Set((this.entry.sources || []).map((m) => m.source.key).concat(this.entry.source.key));
+    // every source of each result, minus those already here or of a source already here
+    this.joinHits = (out.entries || []).flatMap((e: Entry) => (e.sources?.length ? e.sources.map((m) => ({ ...e, id: m.entryId, name: m.name, source: m.source })) : [e]))
+      .filter((h: Entry) => !have.has(h.id) && !mine.has(h.source.key));
+    this.joinSearched = true;
+  }
+
+  async join(h: Entry) {
+    if (!this.entry) return;
+    this.adding = true;
+    try {
+      await this.gmc.edPutMerge({ a: this.entry.id, b: h.id, action: 'join', ruleset: this.ruleset?.id });
+      this.joinHits = []; this.jq = ''; this.joinSearched = false;
+      await this.loadEntry();
+    } catch (e: any) {
+      this.sb.open(e?.message || String(e), this.i18n.t('action.ok'), { duration: 6000 });
+    } finally { this.adding = false; }
+  }
+
+  /** The pairs split that involve this entry (an editor may undo one). */
+  splits(): { pair: string[]; label: string }[] {
+    const id = this.entry?.id;
+    if (!id || !this.merges) return [];
+    return (this.merges.split || []).filter((p: any) => p.pair.includes(id)).map((p: any) => ({ pair: p.pair, label: p.pair.find((x: string) => x !== id) }));
+  }
+
+  async unsplit(pair: string[]) {
+    await this.gmc.edPutMerge({ a: pair[0], b: pair[1], action: 'clear', ruleset: this.ruleset?.id });
+    await this.loadEntry();
+  }
 
   /** An entry the including book has too (a quickstart's): "also in: Quickstart". */
   alsoIn(e: any): string { return (e.alsoIn || []).map((x: any) => x.title).join(', '); }

@@ -26,7 +26,7 @@
           <mat-option *ngFor="let s of withoutSheet" [value]="s.id">{{ s.name }}</mat-option>
         </mat-optgroup>
         <mat-optgroup [label]="'createParty.otherRulesets' | t" *ngIf="otherRulesets.length">
-          <mat-option *ngFor="let r of otherRulesets" [value]="r.id" [attr.data-ruleset-option]="r.id">{{ r.title }}{{ r.edition ? ' · ' + r.edition : '' }}</mat-option>
+          <mat-option *ngFor="let r of otherRulesets" [value]="r.id" [attr.data-ruleset-option]="r.id">{{ r.title }}{{ r.edition ? ' · ' + r.edition : '' }}<span class="hint" *ngIf="r.kind === 'base'"> · {{ 'bas.baseChip' | t }}</span><span class="hint" *ngIf="r.family"> · {{ 'bas.familyGroup' | t: { base: r.family } }}</span></mat-option>
         </mat-optgroup>
       </mat-select>
       <mat-hint>{{ 'createParty.systemHint' | t }}</mat-hint>

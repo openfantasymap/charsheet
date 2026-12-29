@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../i18n/t.pipe';
-import { citation, EntryDetail, storeLinks, storeName } from './compendium';
+import { citation, EntryDetail, EntryMember, provenanceKey, provenanceVals, storeLinks, storeName } from './compendium';
 import './compendium-strings';
 import './rulesets-strings';
 
@@ -23,14 +23,25 @@ import './rulesets-strings';
       <span class="wk-chip">{{ 'cmp.kind.' + e.kind | t }}</span>
       <span class="wk-chip" [class.ok]="e.access === 'full'" [class.warn]="e.access === 'stub'" data-cmp-via>{{ (e.via === 'master' ? 'cmp.sharedLine' : accessKey(e)) | t }}</span>
       <span class="rsb-edition" *ngIf="e.source.compatible && e.source.edition" data-cmp-edition>{{ 'rsb.fromEdition' | t: { edition: e.source.edition } }}</span>
+      <span class="cmp-prov" *ngIf="e.source.provenance" [attr.data-cmp-prov]="e.source.provenance">{{ prov(e.source) | t: provVals(e.source) }}</span>
     </p>
     <p class="cmp-cite"><b>{{ 'cmp.from' | t }}:</b> {{ cite(e) }}</p>
+    <div class="cmp-merged" *ngIf="others(e).length" data-cmp-merged>
+      <p><mat-icon aria-hidden="true">layers</mat-icon> <span>{{ (hasLocked(e) ? 'cmp.mergedNote' : 'cmp.mergedNoteAll') | t: { n: e.sources!.length } }}</span></p>
+      <ol class="cmp-src-list">
+        <li *ngFor="let m of e.sources" [class.current]="m.current" [attr.data-cmp-src-item]="m.source.provenance">
+          <span class="cmp-prov">{{ prov(m.source) | t: provVals(m.source) }}</span>
+          <span>{{ m.source.book || m.source.title }}<ng-container *ngIf="m.page?.label"> · {{ 'cmp.page' | t }} {{ m.page?.label }}</ng-container></span>
+          <span class="wk-chip" [class.ok]="m.access === 'full'" [class.warn]="m.access === 'stub'">{{ (m.current && m.access === 'full' ? 'cmp.thisOne' : m.current ? 'cmp.access.stub' : 'cmp.textBelow') | t }}</span>
+        </li>
+      </ol>
+    </div>
     <details class="cmp-attrib" *ngIf="e.source.compatible && e.source.compatibilityNote" data-cmp-compat-note><summary>{{ 'rsb.compatNote' | t }}</summary>{{ e.source.compatibilityNote }}</details>
 
     <div class="notice warn cmp-stub" *ngIf="e.access === 'stub'" role="note" data-cmp-stub>
       <mat-icon aria-hidden="true">lock</mat-icon>
       <div>
-        <p><b>{{ 'cmp.stubTitle' | t }}</b></p>
+        <p><b>{{ (others(e).length ? 'cmp.stubTitleSource' : 'cmp.stubTitle') | t }}</b></p>
         <p *ngIf="why(e) as w" data-cmp-why>{{ 'cmp.why.' + w | t }}</p>
         <p>{{ 'cmp.stubText' | t: { work: e.source.title } }}</p>
         <p class="cmp-store-links">
@@ -50,12 +61,39 @@ import './rulesets-strings';
       </section>
     </ng-container>
 
-    <footer class="cmp-entry-foot" *ngIf="e.source.attribution || e.source.licence">
+    <footer class="cmp-entry-foot" *ngIf="e.source.attribution || (e.source.licence && e.source.type === 'open') || e.source.origin">
       <p *ngIf="e.source.licence && e.source.type === 'open'"><b>{{ 'cmp.licenceNote' | t: { licence: e.source.licence } }}</b>
         <ng-container *ngIf="e.source.licenceUrl"> · <a [href]="e.source.licenceUrl" target="_blank" rel="noopener noreferrer">{{ e.source.licenceUrl }}</a></ng-container></p>
       <p *ngIf="e.source.attribution" data-cmp-attribution>{{ e.source.attribution }}</p>
       <p *ngIf="e.source.origin"><a [href]="e.source.origin" target="_blank" rel="noopener noreferrer">{{ e.source.origin }}</a></p>
     </footer>
+
+    <section class="cmp-src" *ngFor="let m of others(e)" [attr.data-cmp-source]="m.entryId" [attr.data-cmp-prov]="m.source.provenance" [attr.data-cmp-access]="m.access">
+      <h2 class="cmp-src-head"><span class="cmp-prov">{{ prov(m.source) | t: provVals(m.source) }}</span> {{ m.source.book || m.source.title }}</h2>
+      <p class="cmp-cite"><b>{{ 'cmp.from' | t }}:</b> {{ cite(m) }}<ng-container *ngIf="m.name !== e.name"> · <span class="nowrap">{{ 'cmp.calledHere' | t: { name: m.name } }}</span></ng-container>
+        <span class="wk-chip" [class.ok]="m.access === 'full'" [class.warn]="m.access === 'stub'">{{ accessKey(m) | t }}</span></p>
+      <div class="notice warn cmp-stub" *ngIf="m.access === 'stub'" role="note">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <div><p>{{ 'cmp.stubSource' | t: { work: m.source.title } }}</p>
+          <p *ngIf="why(m) as w">{{ 'cmp.why.' + w | t }}</p>
+          <p class="cmp-store-links"><a *ngFor="let l of links(m)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer">{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p></div>
+      </div>
+      <ng-container *ngIf="m.access === 'full'">
+        <p class="cmp-summary" *ngIf="m.summary && !m.text?.length">{{ m.summary }}</p>
+        <div class="cmp-text" *ngFor="let c of m.text">
+          <h3 *ngIf="c.heading?.length && c.heading[c.heading.length - 1] !== m.name">{{ c.heading[c.heading.length - 1] }}<small *ngIf="c.page?.label"> · {{ 'cmp.page' | t }} {{ c.page?.label }}</small></h3>
+          <ng-container *ngFor="let para of paragraphs(c.text, m.name)">
+            <pre class="cmp-table" *ngIf="isTable(para); else prose2">{{ para }}</pre>
+            <ng-template #prose2><p>{{ para }}</p></ng-template>
+          </ng-container>
+        </div>
+      </ng-container>
+      <p class="cmp-entry-foot" *ngIf="m.source.type === 'open' && (m.source.licence || m.source.attribution)">
+        <ng-container *ngIf="m.source.licence">{{ 'cmp.licenceNote' | t: { licence: m.source.licence } }}</ng-container>
+        <ng-container *ngIf="m.source.attribution"> · {{ m.source.attribution }}</ng-container></p>
+      <p *ngIf="canEdit" class="cmp-merge-tools"><span>{{ 'cmp.splitWhy' | t }}</span><button mat-stroked-button type="button" (click)="split.emit(m)" [attr.data-cmp-split]="m.entryId">
+        <mat-icon>call_split</mat-icon> {{ 'cmp.split' | t }}</button></p>
+    </section>
   </article>
   `,
 })
@@ -63,20 +101,28 @@ export class EntryViewComponent {
   @Input() entry?: EntryDetail | null;
   /** The party the entry is read at (for "Ask to join this table"). */
   @Input() partyId?: string | null;
+  /** The platform's editors: "Not the same thing" on each other source of a merged entry. */
+  @Input() canEdit = false;
+  @Output() split = new EventEmitter<EntryMember>();
 
-  why(e: EntryDetail): string { return (e as any).why && (e as any).why !== 'not_owned' ? (e as any).why : ''; }
+  why(e: EntryDetail | EntryMember): string { return (e as any).why && (e as any).why !== 'not_owned' ? (e as any).why : ''; }
+  /** A merged entry's other sources (gm-central §7.18), in its order: each with what it says. */
+  others(e: EntryDetail): EntryMember[] { return (e.sources || []).filter((m) => !m.current); }
+  hasLocked(e: EntryDetail): boolean { return (e.sources || []).some((m) => m.access === 'stub'); }
+  prov(src: any) { return provenanceKey(src); }
+  provVals(src: any) { return provenanceVals(src); }
   /** A Markdown table (an index, a stat block): kept as it is, in a scrollable block. */
   isTable(p: string): boolean { return /\|\s*-{3,}/.test(p) || (p.match(/\|/g) || []).length > 6; }
 
-  accessKey(e: EntryDetail): string {
+  accessKey(e: EntryDetail | EntryMember): string {
     return e.access === 'stub' ? 'cmp.access.stub' : `cmp.access.${e.via || 'open'}`;
   }
-  cite(e: EntryDetail) { return citation(e); }
-  links(e: EntryDetail) { return storeLinks(e.missingWorks); }
+  cite(e: EntryDetail | EntryMember) { return citation(e as any); }
+  links(e: EntryDetail | EntryMember) { return storeLinks(e.missingWorks); }
   store(s: string) { return storeName(s); }
   /** The chunk's text in paragraphs (blank lines), the entry's name dropped where it opens the text. */
-  paragraphs(t: string): string[] {
-    const name = this.entry?.name || '';
+  paragraphs(t: string, who?: string): string[] {
+    const name = who || this.entry?.name || '';
     let s = (t || '').trim();
     if (name && s.toLowerCase().startsWith(name.toLowerCase() + '.')) s = s.slice(name.length + 1).trim();
     return s.split(/\n{2,}|\r\n\r\n/).map((x) => x.trim()).filter(Boolean);

@@ -102,7 +102,12 @@
         <label class="wk-field lib-rs-filter" *ngIf="my && owned.length" data-rs-filter><span>{{ 'rsb.filter' | t }}</span>
           <select name="rsfilter" [(ngModel)]="rsFilter">
             <option value="">{{ 'rsb.filterAll' | t }}</option>
-            <option *ngFor="let r of rsChoices" [value]="r.id">{{ r.title }}</option>
+            <ng-container *ngFor="let g of rsGroups">
+              <optgroup *ngIf="g.base; else plainRs" [label]="'bas.familyGroup' | t: { base: g.title }" [attr.data-rs-family-group]="g.base">
+                <option *ngIf="g.items.length > 1" [value]="FAMILY + g.base">{{ 'bas.filterFamily' | t: { base: g.title } }}</option>
+                <option *ngFor="let r of g.items" [value]="r.id">{{ r.title }}</option></optgroup>
+              <ng-template #plainRs><option *ngFor="let r of g.items" [value]="r.id">{{ r.title }}</option></ng-template>
+            </ng-container>
             <option *ngIf="hasUnassigned" [value]="UNASSIGNED">{{ 'rsb.unassigned' | t }}</option>
           </select></label>
         <p class="hint">{{ 'bk.ownedHelp' | t }}</p>

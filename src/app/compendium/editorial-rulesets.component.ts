@@ -8,7 +8,7 @@ import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { KINDS } from './compendium';
-import { changedFields, emptyForm, formatWeighted, parseWeighted, rulesetBody, RulesetForm } from './rulesets';
+import { changedFields, EssentialForm, essentialLine, essentialToForm, emptyForm, familyGroups, formatWeighted, formToEssential, parseWeighted, rulesetBody, RulesetForm } from './rulesets';
 import { NewRulesetFormComponent } from './new-ruleset-form.component';
 import { RulesetProposalsComponent } from './ruleset-proposals.component';
 import { RulesetSuggestionsComponent } from './ruleset-suggestions.component';
@@ -52,18 +52,23 @@ import './rulesets-strings';
         </section>
         <app-ruleset-proposals (changed)="load()"></app-ruleset-proposals>
         <app-ruleset-suggestions (changed)="load()"></app-ruleset-suggestions>
+        <ng-container *ngFor="let g of groups">
+        <h3 class="rs-family-head" *ngIf="groups.length > 1" [attr.data-rs-family-group]="g.base || 'none'">{{ g.base ? ('bas.familyGroup' | t: { base: g.title }) : ('bas.noFamily' | t) }}</h3>
         <ul class="rows" data-rs-list>
-          <li class="row" *ngFor="let r of list" [attr.data-rs]="r.id">
-            <div class="row-main"><mat-icon aria-hidden="true">menu_book</mat-icon>
+          <li class="row" *ngFor="let r of g.items" [attr.data-rs]="r.id">
+            <div class="row-main"><mat-icon aria-hidden="true">{{ r.kind === 'base' ? 'account_tree' : 'menu_book' }}</mat-icon>
               <div><a class="row-title" [routerLink]="['/editorial', 'rulesets', r.id]">{{ r.title }}</a>
+                <span class="wk-chip ok" *ngIf="r.kind === 'base'" data-rs-is-base>{{ 'bas.baseChip' | t }}</span>
+                <span class="hint" *ngIf="r.kind !== 'base' && r.extendsTitle"> · {{ 'bas.extendsShort' | t: { base: r.extendsTitle } }}</span>
                 <span class="wk-chip" *ngIf="r.own">{{ 'rsb.ownGame' | t }}</span>
                 <span class="rsb-edition" *ngIf="r.edition">{{ r.edition }}</span>
                 <div class="row-sub"><code>{{ r.id }}</code><ng-container *ngIf="r.aotm?.length"> · AOTM: {{ r.aotm.join(', ') }}</ng-container>
                   <ng-container *ngIf="r.extension"> · {{ r.extension.prefix }}:</ng-container>
-                  · {{ r.open.length }} {{ 'rs.open' | t | lowercase }} · {{ r.works }} {{ 'rs.works' | t | lowercase }}
+                  · {{ 'rs.open' | t }}: {{ r.open.length }} · {{ 'rs.works' | t }}: {{ r.works }}
                   <ng-container *ngIf="r.compatible?.length"> · ⇄ {{ titlesOf(r.compatible) }}</ng-container></div></div></div>
           </li>
         </ul>
+        </ng-container>
       </ng-container>
 
       <ng-container *ngIf="id && d">
@@ -87,7 +92,24 @@ import './rulesets-strings';
                 <option *ngFor="let x of d.extensions" [value]="x.id">{{ x.prefix }}: {{ x.title }}</option></select></label>
             <fieldset class="rs-open"><legend>{{ 'rs.open' | t }}</legend>
               <p class="hint">{{ 'rs.openHelp' | t }}</p>
-              <label *ngFor="let o of d.openDatasets" class="choice-inline" [attr.data-rs-open]="o.id"><input type="checkbox" [name]="'o-' + o.id" [(ngModel)]="f.open[o.id]"><span>{{ o.title }} <small>({{ o.licence }})</small></span></label></fieldset>
+              <ng-container *ngFor="let o of d.openDatasets">
+                <label *ngIf="!inheritedOpen(o.id) as from; else inh" class="choice-inline" [attr.data-rs-open]="o.id"><input type="checkbox" [name]="'o-' + o.id" [(ngModel)]="f.open[o.id]"><span>{{ o.title }} <small>({{ o.licence }})</small></span></label>
+                <ng-template #inh><label class="choice-inline" [attr.data-rs-open-inherited]="o.id"><input type="checkbox" checked disabled><span>{{ o.title }} <small>({{ o.licence }})</small> · <i>{{ 'bas.fromBase' | t: { base: inheritedOpen(o.id) } }}</i></span></label></ng-template>
+              </ng-container></fieldset>
+            <fieldset class="rs-open rs-family" *ngIf="d.features?.bases" data-rs-family><legend>{{ 'bas.familyTitle' | t }}</legend>
+              <p class="hint">{{ 'bas.familyHelp' | t }}</p>
+              <label class="choice-inline"><input type="checkbox" name="isbase" [ngModel]="f.kind === 'base'" (ngModelChange)="f.kind = $event ? 'base' : 'game'" data-rs-base>
+                <span>{{ 'bas.isBase' | t }}<br><small class="hint">{{ 'bas.isBaseHelp' | t }}</small></span></label>
+              <label class="wk-field"><span>{{ 'bas.extends' | t }}</span>
+                <select name="extends" [(ngModel)]="f.extends" data-rs-extends><option value="">{{ 'bas.extendsNone' | t }}</option>
+                  <optgroup [label]="'bas.bases' | t" *ngIf="baseChoices.length"><option *ngFor="let r of baseChoices" [value]="r.id">{{ r.title }}</option></optgroup>
+                  <optgroup [label]="'bas.games' | t"><option *ngFor="let r of gameChoices" [value]="r.id">{{ r.title }}</option></optgroup></select>
+                <small class="hint">{{ 'bas.extendsHelp' | t }}</small></label>
+              <p class="hint" *ngIf="d.chain?.length > 1" data-rs-chain><mat-icon inline aria-hidden="true">account_tree</mat-icon> {{ 'bas.chainLine' | t: { chain: chainText } }}</p>
+              <p class="hint" *ngIf="d.inherited?.length" data-rs-inherited>{{ 'bas.inheritedLine' | t: { sources: inheritedText } }}</p>
+              <p class="hint" *ngIf="d.family?.length" data-rs-games>{{ 'bas.familyLine' | t: { games: familyText } }}</p>
+              <p class="hint" *ngIf="f.kind === 'base' && d.compatible?.length">{{ 'bas.baseCompatNote' | t }}</p>
+            </fieldset>
             <button mat-flat-button color="primary" type="submit" [disabled]="!f.en.trim() || busy" data-rs-save><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
           </form>
         </section>
@@ -108,6 +130,25 @@ import './rulesets-strings';
             <label class="wk-field"><span>{{ 'rsb.note' | t }}</span><input name="cnote" [(ngModel)]="nc.note" maxlength="500"></label>
             <label class="choice-inline"><input type="checkbox" name="cboth" [(ngModel)]="nc.both"><span>{{ 'rsb.bothWays' | t }}</span></label>
             <button mat-stroked-button type="submit" [disabled]="!nc.id || busy" data-rs-compat-add><mat-icon>add</mat-icon> {{ 'rsb.compatAdd' | t }}</button>
+          </form>
+        </section>
+
+        <section class="section card ed-block rsb-form" aria-labelledby="rs-ess" *ngIf="d.features?.bases" data-rs-essential>
+          <h3 id="rs-ess">{{ 'bas.essTitle' | t }}</h3>
+          <p class="hint">{{ (d.kind === 'base' ? 'bas.essHelpBase' : 'bas.essHelpGame') | t }}</p>
+          <p class="notice" *ngIf="!d.ownEssential && d.essentialFrom" data-rs-ess-inherited><mat-icon aria-hidden="true">account_tree</mat-icon>
+            <span>{{ 'bas.essInherited' | t: { base: d.essentialFrom.title, line: essLine(d.essential) } }}</span></p>
+          <form class="rs-ess-form" (ngSubmit)="saveEssential()" autocomplete="off">
+            <label class="wk-field"><span>{{ 'bas.essRoll' | t }}</span>
+              <select name="roll" [(ngModel)]="ess.roll" data-rs-ess-roll><option value="">{{ 'bas.essRollNone' | t }}</option>
+                <option value="1d20+">{{ 'ess.roll.d20' | t }}</option><option value="1d100<=">{{ 'ess.roll.d100' | t }}</option>
+                <option value="pool:d6">{{ 'ess.roll.pool' | t }}</option><option value="2d6+">{{ 'ess.roll.2d6' | t }}</option></select></label>
+            <label class="wk-field"><span>{{ 'bas.essTracks' | t }}</span><textarea name="tracks" [(ngModel)]="ess.tracks" rows="4" data-rs-ess-tracks></textarea>
+              <small class="hint">{{ 'bas.essTracksHelp' | t }}</small></label>
+            <label class="wk-field"><span>{{ 'bas.essStats' | t }}</span><textarea name="stats" [(ngModel)]="ess.stats" rows="4" data-rs-ess-stats></textarea>
+              <small class="hint">{{ 'bas.essStatsHelp' | t }}</small></label>
+            <label class="wk-field"><span>{{ 'bas.essConditions' | t }}</span><textarea name="conds" [(ngModel)]="ess.conditions" rows="3"></textarea></label>
+            <button mat-stroked-button type="submit" [disabled]="busy" data-rs-ess-save><mat-icon>save</mat-icon> {{ 'rs.save' | t }}</button>
           </form>
         </section>
 
@@ -163,8 +204,10 @@ export class EditorialRulesetsComponent implements OnInit {
   id = '';
   list: any[] = [];
   d: any;
-  f: { en: string; it: string; edEn: string; edIt: string; aotm: string; sheets: string; own: boolean; extension: string; open: Record<string, boolean> } =
-    { en: '', it: '', edEn: '', edIt: '', aotm: '', sheets: '', own: false, extension: '', open: {} };
+  f: { en: string; it: string; edEn: string; edIt: string; aotm: string; sheets: string; own: boolean; extension: string; open: Record<string, boolean>; kind: 'game' | 'base'; extends: string } =
+    { en: '', it: '', edEn: '', edIt: '', aotm: '', sheets: '', own: false, extension: '', open: {}, kind: 'game', extends: '' };
+  ess: EssentialForm = essentialToForm(null);
+  groups: any[] = [];
   h = { keywords: '', publishers: '', wikidata: '', from: '', to: '' };
   compat: { id: string; note?: Record<string, string> }[] = [];
   nc = { id: '', note: '', both: true };
@@ -189,7 +232,11 @@ export class EditorialRulesetsComponent implements OnInit {
     this.note = undefined;
     try {
       if (this.id) this.set(await this.gmc.edRuleset(this.id, this.i18n.lang()));
-      else this.list = [...(await this.gmc.edRulesets(this.i18n.lang()))].sort((a: any, b: any) => String(a.title).localeCompare(String(b.title)));
+      else {
+        this.list = [...(await this.gmc.edRulesets(this.i18n.lang()))].sort((a: any, b: any) => String(a.title).localeCompare(String(b.title)));
+        // in families (§7.18): each base first, then the games extending it; the others last
+        this.groups = familyGroups(this.list.map((r: any) => ({ ...r, family: r.familyRoot?.id || null, familyTitle: r.familyRoot?.title || null, extendsTitle: r.extends?.title || null })));
+      }
     } catch (e: any) {
       if (e?.status === 403) this.forbidden = true;
       else this.note = { tone: 'error', text: e?.message || String(e) };
@@ -202,7 +249,9 @@ export class EditorialRulesetsComponent implements OnInit {
       en: d.titles?.en || '', it: d.titles?.it || '', edEn: d.editions?.en || '', edIt: d.editions?.it || '',
       aotm: (d.aotm || []).join(', '), sheets: (d.sheets || []).join(', '), own: !!d.own, extension: d.extension?.id || '',
       open: Object.fromEntries((d.openDatasets || []).map((o: any) => [o.id, !!o.selected])),
+      kind: d.kind === 'base' ? 'base' : 'game', extends: d.extendsRaw || '',
     };
+    this.ess = essentialToForm(d.ownEssential);
     this.h = { keywords: formatWeighted(d.keywords, 'text', 0.6), publishers: formatWeighted(d.publishers, 'name', 0.35),
                wikidata: formatWeighted(d.wikidata, 'qid', 0.9), from: d.period?.from || '', to: d.period?.to || '' };
     this.compat = JSON.parse(JSON.stringify(d.compatibleRaw || []));
@@ -229,15 +278,17 @@ export class EditorialRulesetsComponent implements OnInit {
   /** Only what changed: gm-central keeps following the seeds on every field an editor did not set. */
   save() {
     const d = this.d;
-    const before = {
+    const before: Record<string, any> = {
       title: d.titles, edition: d.editions || null, aotm: d.aotm || [], sheets: d.sheets || [], own: !!d.own,
       extension: d.extension?.id || null, open: (d.openDatasets || []).filter((o: any) => o.selected).map((o: any) => o.id),
+      ...(d.features?.bases ? { kind: d.kind === 'base' ? 'base' : 'game', extends: d.extendsRaw || null } : {}),
     };
     const ed = { ...(this.f.edEn.trim() ? { en: this.f.edEn.trim() } : {}), ...(this.f.edIt.trim() ? { it: this.f.edIt.trim() } : {}) };
     const after = {
       title: { en: this.f.en.trim(), ...(this.f.it.trim() ? { it: this.f.it.trim() } : {}) },
       edition: Object.keys(ed).length ? ed : null, aotm: this.list_(this.f.aotm), sheets: this.list_(this.f.sheets), own: this.f.own,
       extension: this.f.extension || null, open: Object.entries(this.f.open).filter(([, v]) => v).map(([k]) => k),
+      ...(d.features?.bases ? { kind: this.f.kind, extends: this.f.extends || null } : {}),
     };
     const body = changedFields(before, after);
     if (!Object.keys(body).length) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
@@ -266,6 +317,22 @@ export class EditorialRulesetsComponent implements OnInit {
   }
 
   reset() { return this.put({ reset: this.d.edited || [] }); }
+
+  // ---- bases and families (gm-central §7.18)
+  /** What this ruleset may extend: never itself nor a ruleset that extends it (gm-central says which). */
+  get baseChoices() { return (this.d?.rulesets || []).filter((r: any) => r.kind === 'base' && r.extendable !== false); }
+  get gameChoices() { return (this.d?.rulesets || []).filter((r: any) => r.kind !== 'base' && r.extendable !== false); }
+  get chainText() { return (this.d?.chain || []).map((c: any) => c.title).join(' › '); }
+  get familyText() { return (this.d?.family || []).map((c: any) => c.title).join(', '); }
+  /** An open dataset this ruleset reads through its base (shown ticked and fixed, "from 2d20 System"). */
+  inheritedOpen(id: string): string { const s = (this.d?.inherited || []).find((x: any) => x.datasetId === id && !(this.d?.openDatasets || []).find((o: any) => o.id === id && o.selected)); return s ? s.baseTitle || s.base : ''; }
+  get inheritedText() { return (this.d?.inherited || []).map((s: any) => s.title).join(', '); }
+  essLine(e: any) { return essentialLine(e, { tracks: this.i18n.t('bas.wTracks'), stats: this.i18n.t('bas.wStats'), conditions: this.i18n.t('bas.wConditions') }); }
+  saveEssential() {
+    const e = formToEssential(this.ess);
+    if (JSON.stringify(e) === JSON.stringify(this.d.ownEssential || null)) { this.note = { tone: 'ok', text: this.i18n.t('cmp.saved') }; return; }
+    return this.put({ essential: e });
+  }
 
   saveKinds() { return this.put({ kinds: this.edits }); }
 

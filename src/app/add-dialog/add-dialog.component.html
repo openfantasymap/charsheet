@@ -17,9 +17,10 @@
       <span class="badge badge-player" *ngIf="party">{{ 'newChar.forParty' | t }}</span>
     </div>
     <p>{{ 'ess.about' | t }}</p>
+    <p class="hint" *ngIf="presetLine as line" data-essential-preset>{{ (essentialFor.from ? 'ess.presetFrom' : 'ess.preset') | t: { base: essentialFor.from, line: line } }}</p>
     <div class="system-ways">
       <button mat-flat-button color="primary" type="button" (click)="blankEssential()" [disabled]="!!creating" data-essential-blank>
-        <mat-icon>note_add</mat-icon> {{ creating === 'essential' ? ('newChar.creating' | t) : ('newChar.essential' | t) }}</button>
+        <mat-icon>note_add</mat-icon> {{ creating === 'essential' ? ('newChar.creating' | t) : ((presetLine ? 'newChar.essentialPreset' : 'newChar.essential') | t) }}</button>
       <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: essentialFor.id, party: party || null }"><mat-icon>upload_file</mat-icon> {{ 'newChar.import' | t }}</a>
     </div>
   </section>

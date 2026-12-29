@@ -111,7 +111,7 @@ export class RulesetProposalsComponent implements OnInit {
     this.formError = '';
     this.pickOther = !p.new;
     this.other = p.rulesetId || p.existing?.rulesetId || '';
-    if (p.new) this.form = draftToForm({ title: { en: p.new.name }, wikidata: p.new.wikidata ? [{ qid: p.new.wikidata, weight: 0.9 }] : [], keywords: [{ text: p.new.name, weight: 0.8 }] });
+    if (p.new) this.form = draftToForm({ title: { en: p.new.name }, wikidata: p.new.wikidata ? [{ qid: p.new.wikidata, weight: 0.9 }] : [], keywords: [{ text: p.new.name, weight: 0.8 }], extends: p.new.extends || null, base: !!p.new.base });
   }
 
   private async done(p: any, call: Promise<any>, key: string) {

@@ -25,6 +25,20 @@ export interface EntrySource {
   book?: string | null;
   /** From a ruleset compatible with the one asked for: its id and edition mark ("5e 2014 edition"). */
   ruleset?: string | null; compatible?: boolean; edition?: string | null; compatibilityNote?: string | null;
+  /** Where it stands for the ruleset asked for (gm-central §7.18): its own books, its SRD, a base's, a compatible ruleset's. */
+  provenance?: Provenance; provenanceLabel?: string; inherited?: boolean; base?: string | null; baseTitle?: string | null;
+}
+
+export type Provenance = 'core' | 'expansion' | 'supplement' | 'open' | 'base' | 'compatible';
+
+/** One source of a merged entry: the same thing in another book or dataset, read as that source allows. */
+export interface EntryMember {
+  entryId: string; name: string; kind: Kind; access: 'full' | 'stub'; via?: 'open' | 'yours' | 'master' | null;
+  source: EntrySource; summary?: string; missingWorks?: MissingWork[];
+  /** On an entry's page: the one asked for, its page, section, fields and (readable only) text. */
+  current?: boolean; why?: string; page?: Page | null; section?: string[];
+  text?: { heading: string[]; text: string; page?: Page | null }[]; tags?: string[]; rpgClass?: string | null; class?: string | null;
+  reference?: CompendiumRef;
 }
 
 export interface Entry {
@@ -33,13 +47,15 @@ export interface Entry {
   summary?: string; missingWorks?: MissingWork[];
   /** The same entry in a book this one includes (a core book's quickstart), merged into this one. */
   alsoIn?: { title: string; workId: string; entryId: string }[];
+  /** The merged view (§7.18): every source that describes it, this one (the first readable) first. */
+  sources?: EntryMember[]; merged?: boolean;
 }
 
 export interface Page { label: string; index?: number | null }
 
 export interface EntryDetail extends Entry {
   page?: Page | null; section?: string[]; text?: { heading: string[]; text: string; page?: Page | null }[];
-  reference: CompendiumRef; table?: TableInfo | null;
+  reference: CompendiumRef; table?: TableInfo | null; canEditMerges?: boolean;
 }
 
 export interface TableInfo { party: string; role: 'master' | 'player' | 'none'; ruleset?: string | null; sharing: { enabled: boolean; state: SharingState } }
@@ -170,4 +186,31 @@ export function citation(e: { source?: { title?: string; book?: string | null };
 /** The store's name for "Own it on …". */
 export function storeName(store: string): string {
   return ({ drivethrurpg: 'DriveThruRPG', dmsguild: 'DMs Guild', itchio: 'itch.io', storytellersvault: 'Storytellers Vault' } as Record<string, string>)[store] || store;
+}
+
+// ----------------------------------------------------------------------------- merged entries (§7.18)
+/** The i18n key of a source's provenance chip ("Core book", "Base rules: 2d20 System"…). */
+export function provenanceKey(src: EntrySource | null | undefined): string {
+  return `cmp.prov.${src?.provenance || (src?.type === 'open' ? 'open' : 'core')}`;
+}
+
+/** The values the provenance words need (the base's title, the compatible ruleset's edition). */
+export function provenanceVals(src: EntrySource | null | undefined): Record<string, string> {
+  return { base: src?.baseTitle || src?.base || '', edition: src?.edition || src?.ruleset || '' };
+}
+
+/** A merged entry's other sources (not the one that speaks for it), for "Also in" lines. */
+export function otherSources(e: Entry): EntryMember[] {
+  return (e.sources || []).slice(1);
+}
+
+/** How many of a merged entry's sources the caller may read, of how many. */
+export function readableCount(e: Entry): { n: number; of: number } {
+  const all = e.sources || [];
+  return { n: all.filter((m) => m.access === 'full').length, of: all.length };
+}
+
+/** The pairs an editor would split to take one source out of a merged entry (it against every other). */
+export function splitPairs(entry: { sources?: EntryMember[] }, member: string): [string, string][] {
+  return (entry.sources || []).filter((m) => m.entryId !== member).map((m) => [member, m.entryId] as [string, string]);
 }

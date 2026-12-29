@@ -13,20 +13,20 @@ export interface Issue { id?: string; kind: string; severity: 'error' | 'warning
  * A ruleset as gm-central names it beside an adventure (§7.15): the adventure's own (the first is
  * `main`), then the ones compatible with them (`compatible`, with their `edition` mark).
  */
-export interface RulesetInfo { id: string; title: string; edition?: string | null; main?: boolean; compatible?: boolean; via?: string; note?: string | null }
+export interface RulesetInfo { id: string; title: string; edition?: string | null; main?: boolean; compatible?: boolean; via?: string; note?: string | null; family?: boolean; relation?: 'base' | 'extends' }
 /** What an adventure says about rulesets: none means any ruleset. */
 export interface Ruled { rulesets?: string[]; multiRuleset?: boolean; rulesetInfo?: RulesetInfo[] }
 /** "This adventure is for X; this table plays Y": said when attaching, never a refusal. */
 export interface RulesetMismatch { adventure: RulesetInfo[]; party: RulesetInfo; message: string }
 /** What a list of books holds for an adventure: narrowed to its rulesets, or every book. */
 export interface BookScope { narrowed: boolean; allRulesets: boolean; hidden: number; rulesets: RulesetInfo[]; multiRuleset: boolean }
-export interface AdventureFit { partyId: string; partyRuleset: RulesetInfo | null; adventure: { id: string } & Ruled; fits: 'ruleset' | 'compatible' | 'any' | 'other'; rulesetMismatch: RulesetMismatch | null }
+export interface AdventureFit { partyId: string; partyRuleset: RulesetInfo | null; adventure: { id: string } & Ruled; fits: 'ruleset' | 'compatible' | 'family' | 'any' | 'other'; rulesetMismatch: RulesetMismatch | null }
 
 export interface AdventurePreset extends Ruled {
   id: string; kind: 'template' | 'adventure'; title: string; description?: string; system?: string;
   languages?: string[]; licence?: string; tier?: string;
   /** With `?ruleset=`: how it fits that ruleset. */
-  match?: 'ruleset' | 'compatible' | 'any' | 'other' | null;
+  match?: 'ruleset' | 'compatible' | 'family' | 'any' | 'other' | null;
 }
 
 export interface AdventureItem extends Ruled {
@@ -139,6 +139,8 @@ export interface CatalogueProduct {
   productId: string; workId?: string | null; title?: string | null; platform: string; storeUrl?: string | null; store?: string | null; owned: boolean; indexed: boolean; listings?: WorkListing[];
   /** Rulesets (§7.15): the book's ruleset; for an adventure, a compatible one's edition, "not assigned", or another ruleset. */
   ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; compatible?: boolean | null; unassigned?: boolean | null; otherRuleset?: boolean | null;
+  /** Bases (§7.18): the book is of the adventure's family: a base its rulesets extend, or a game extending them. */
+  family?: 'base' | 'extends' | null;
 }
 /** A product's index as editors see it (gm-central's ProductIndex). */
 export interface ProductIndex {
@@ -438,6 +440,9 @@ export class GmCentral {
   edRuleset(id: string, lang?: string) { return this.call<any>('GET', `/editorial/rulesets/${this.id(id)}`, undefined, { lang }); }
   edPutRuleset(id: string, body: any, lang?: string) { return this.call<any>('PUT', `/editorial/rulesets/${this.id(id)}`, body, { lang }); }
   edDeleteRuleset(id: string) { return this.call<any>('DELETE', `/editorial/rulesets/${this.id(id)}`); }
+  /** Editors (§7.18): the corrections of merged compendium entries; split, join or clear one pair. */
+  edMerges() { return this.call<any>('GET', '/editorial/compendium-merges'); }
+  edPutMerge(body: { a: string; b: string; action: 'split' | 'join' | 'clear'; ruleset?: string }) { return this.call<any>('PUT', '/editorial/compendium-merges', body); }
   edWorkRuleset(workId: string, lang?: string) { return this.call<any>('GET', `/editorial/works/${this.id(workId)}/ruleset`, undefined, { lang }); }
   edPutWorkRuleset(workId: string, rulesetId: string | null, role?: 'core' | 'supplement') {
     return this.call<any>('PUT', `/editorial/works/${this.id(workId)}/ruleset`, { rulesetId, role: role || undefined });
@@ -455,7 +460,7 @@ export class GmCentral {
   edKnownSystems() { return this.call<any>('GET', '/editorial/known-systems'); }
   edPutKnownSystems(body: { systems?: any[]; classes?: any[]; reset?: boolean }) { return this.call<any>('PUT', '/editorial/known-systems', body); }
   /** "Suggest a ruleset" (a GM, for a book they own); and the outcomes. */
-  proposeRuleset(body: { workId?: string; productId?: string; rulesetId?: string; new?: { name: string; wikidata?: string; note?: string }; note?: string; displayName?: string }) {
+  proposeRuleset(body: { workId?: string; productId?: string; rulesetId?: string; new?: { name: string; wikidata?: string; note?: string; extends?: string; base?: boolean }; note?: string; displayName?: string }) {
     return this.call<any>('POST', '/me/ruleset-proposals', body);
   }
   myRulesetProposals(lang?: string) { return this.call<any>('GET', '/me/ruleset-proposals', undefined, { lang }); }

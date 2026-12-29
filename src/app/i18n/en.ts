@@ -176,6 +176,7 @@ export const EN: Record<string, string> = {
   'newChar.guided': 'Guided creation',
   'newChar.blank': 'Blank sheet',
   'newChar.essential': 'Blank essential sheet',
+  'newChar.essentialPreset': 'Pre-filled essential sheet',
   'newChar.ledeEssential': 'Pick your game, then how to start. A game without its own sheet uses the essential sheet.',
   'newChar.creating': 'Creating…',
   'newChar.import': 'Import from Foundry or Roll20',

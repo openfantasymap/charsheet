@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GmCentralService } from '../workshop/gm-central.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
-import { emptyForm, formProblem, previewId, RulesetForm } from './rulesets';
+import { basesOf, emptyForm, essentialLine, formProblem, previewId, RulesetForm } from './rulesets';
 import './rulesets-strings';
 
 /**
@@ -22,6 +22,17 @@ import './rulesets-strings';
   imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule, TranslatePipe],
   template: `
   <form class="nrs-form" (ngSubmit)="send()" autocomplete="off" data-nrs-form>
+    <fieldset class="nrs-family" *ngIf="bases.length" data-nrs-family><legend>{{ 'bas.familyTitle' | t }}</legend>
+      <label class="wk-field"><span>{{ 'bas.newFrom' | t }}</span>
+        <select name="extends" [(ngModel)]="form.extends" data-nrs-extends><option value="">{{ 'bas.newFromNone' | t }}</option>
+          <option *ngFor="let b of bases" [value]="b.id">{{ b.title }}</option>
+          <optgroup [label]="'bas.games' | t"><option *ngFor="let r of games" [value]="r.id">{{ r.title }}</option></optgroup></select>
+        <small class="hint">{{ 'bas.newFromHelp' | t }}</small></label>
+      <p class="notice" *ngIf="picked as b" role="status" data-nrs-from-base><mat-icon aria-hidden="true">account_tree</mat-icon>
+        <span>{{ 'bas.newFromLine' | t: { base: b.title } }}<ng-container *ngIf="essLine(b.essential) as line"> {{ 'bas.newFromSheet' | t: { line: line } }}</ng-container></span></p>
+      <label class="choice-inline"><input type="checkbox" name="isbase" [ngModel]="form.kind === 'base'" (ngModelChange)="form.kind = $event ? 'base' : 'game'" data-nrs-base>
+        <span>{{ 'bas.isBase' | t }}<br><small class="hint">{{ 'bas.isBaseHelp' | t }}</small></span></label>
+    </fieldset>
     <div class="nrs-grid">
       <label class="wk-field"><span>{{ 'rs.titleEn' | t }}</span><input name="en" [(ngModel)]="form.en" maxlength="200" required data-nrs-title-en></label>
       <label class="wk-field"><span>{{ 'rs.titleIt' | t }}</span><input name="it" [(ngModel)]="form.it" maxlength="200" data-nrs-title-it></label>
@@ -71,6 +82,9 @@ export class NewRulesetFormComponent implements OnInit {
   @Input() error = '';
   @Output() submitted = new EventEmitter<RulesetForm>();
   choices: any[] = [];
+  /** Bases (gm-central §7.18): a new game may extend one and start from its essential sheet. */
+  bases: any[] = [];
+  games: any[] = [];
   extensions: { id: string; prefix: string; title: string }[] = [];
   pickCompat = '';
 
@@ -80,6 +94,8 @@ export class NewRulesetFormComponent implements OnInit {
     try {
       const list = await this.gmc.edRulesets(this.i18n.lang());
       this.choices = [...list].sort((a, b) => String(a.title).localeCompare(String(b.title)));
+      this.bases = basesOf(this.choices);
+      this.games = this.choices.filter((r) => r.kind && r.kind !== 'base');
       const ext = new Map<string, any>();
       for (const r of list) if (r.extension?.id) ext.set(r.extension.id, r.extension);
       this.extensions = [...ext.values()];
@@ -87,6 +103,8 @@ export class NewRulesetFormComponent implements OnInit {
   }
 
   get preview() { return previewId(this.form); }
+  get picked() { return this.choices.find((r) => r.id === this.form.extends) || null; }
+  essLine(e: any) { return essentialLine(e, { tracks: this.i18n.t('bas.wTracks'), stats: this.i18n.t('bas.wStats'), conditions: this.i18n.t('bas.wConditions') }); }
   get problem() { return formProblem(this.form); }
   titleOf(id: string) { return this.choices.find((r) => r.id === id)?.title || id; }
   addCompat() {

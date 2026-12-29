@@ -146,6 +146,26 @@ list is the `inventory` slot. Party creation offers every gm-central ruleset ("T
 characters use the essential sheet"). Tabula's party ruleset is AOTM's slug made a slug (`tabulaRuleset`:
 `gmc:savage-worlds` → `gmc-savage-worlds`, `cyberpunk_red` → `cyberpunk-red`). Specs: `src/app/essential.spec.ts`.
 
+## Base rulesets and the merged compendium
+
+gm-central §7.18. A **base** is a ruleset marked `kind: base`: an engine or a family (2d20, Forged in the Dark, Year Zero
+Engine, d20 System, BRP, PbtA), with or without open rules of its own; a game **extends** one (one parent, chains allowed).
+Editors (Editorial → Rulesets, `compendium/editorial-rulesets.component.ts`): the list grouped by family, "This is a base",
+"Extends" (bases first, then games; gm-central refuses loops), what the compendium also shows from the base, the games
+of a base, and the **starting sheet** (the essential sheet's tracks, stats, conditions and roll, one per line: `Stress: 9`,
+`Momentum: 6 (gm)`; a game with none inherits its base's). **New ruleset** starts from a family ("Start from a family",
+`new-ruleset-form.component.ts`); GMs may name the family in "Suggest a ruleset". New characters of a ruleset without a
+sheet start from its starting sheet (`essential.ts` `blankEssential(name, game, preset)`, the add dialog says so). The
+library's ruleset filter, the Adventures pickers (also `?ruleset=family:<base>`) and party creation show rulesets by family.
+**The compendium is one merged view** (`compendium/entry-view.component.ts`, `compendium-page.component.ts`): the same thing
+from several sources (a core book, its SRD, a base's rules, a compatible edition) is one entry; the list says "Also from:
+Base rules: 2d20 System"; the entry page lists every source with its provenance chip ("Core book", "Open rules (SRD)",
+"Base rules: 2d20 System" / "Regola base 2d20 System"), book, page and section, then what each says; a source the reader
+may not read is locked, with where to get it. Editors get "Not the same thing: make it a separate entry" per source and
+"the same thing under another name" (search, join). Both features follow gm-central's switches (`GMC_RULESET_BASES`,
+`GMC_COMPENDIUM_MERGE`): with them off the answers carry no family or `sources` and the pages look as before. Specs:
+`src/app/compendium/bases.spec.ts`.
+
 ## NPC and ready-made character sheets
 
 Prep lives in the adventure; play does not. An `npc` or `pregen` node of the graph may carry a sheet

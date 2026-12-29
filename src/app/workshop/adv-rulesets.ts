@@ -23,7 +23,7 @@ export function rulesetName(i: { title?: string | null; edition?: string | null;
 
 /** The adventure's own rulesets (the main one first), without the compatible ones. */
 export function ownRulesets(rec: Ruled | null | undefined): RulesetInfo[] {
-  const info = (rec?.rulesetInfo || []).filter((i) => !i.compatible);
+  const info = (rec?.rulesetInfo || []).filter((i) => !i.compatible && !i.family);
   if (info.length || !(rec?.rulesets || []).length) return info;
   return (rec!.rulesets || []).map((id, n) => ({ id, title: id, main: n === 0 })); // an answer without titles
 }
@@ -31,6 +31,11 @@ export function ownRulesets(rec: Ruled | null | undefined): RulesetInfo[] {
 /** The rulesets whose books the adventure's rulesets may also use (marked with their edition). */
 export function compatibleRulesets(rec: Ruled | null | undefined): RulesetInfo[] {
   return (rec?.rulesetInfo || []).filter((i) => !!i.compatible);
+}
+
+/** Its family (gm-central §7.18): the bases its rulesets extend and the games extending them. */
+export function familyRulesets(rec: Ruled | null | undefined): RulesetInfo[] {
+  return (rec?.rulesetInfo || []).filter((i) => !!i.family);
 }
 
 export const hasRuleset = (rec: Ruled | null | undefined): boolean => (rec?.rulesets || []).length > 0;
@@ -50,7 +55,7 @@ export function listWords(names: string[], and: string): string {
  */
 export function searchScope(rec: Ruled | null | undefined, and: string, every = false): { key: 'any' | 'all' | 'own' | 'compatible' | 'every'; rulesets: string; compatible: string } {
   const own = listWords(ownRulesets(rec).map(rulesetName), and);
-  const comp = listWords(compatibleRulesets(rec).map((c) => c.edition || c.title), and);
+  const comp = listWords([...compatibleRulesets(rec).map((c) => c.edition || c.title), ...familyRulesets(rec).map((c) => c.title)], and);
   if (!hasRuleset(rec)) return { key: 'any', rulesets: '', compatible: '' };
   if (rec?.multiRuleset) return { key: 'all', rulesets: own, compatible: comp };
   if (every) return { key: 'every', rulesets: own, compatible: comp };
@@ -62,9 +67,9 @@ export type BookMark = 'own' | 'compatible' | 'unassigned' | 'other' | '';
  * How a book offered for an adventure relates to its rulesets (gm-central's marks). A book with no
  * ruleset is "not assigned" whether or not the list is narrowed, so it never stands unexplained.
  */
-export function bookMark(b: { otherRuleset?: boolean | null; compatible?: boolean | null; unassigned?: boolean | null; ruleset?: string | null }): BookMark {
+export function bookMark(b: { otherRuleset?: boolean | null; compatible?: boolean | null; unassigned?: boolean | null; ruleset?: string | null; family?: string | null }): BookMark {
   if (b.otherRuleset) return 'other';
-  if (b.compatible) return 'compatible';
+  if (b.compatible || b.family) return 'compatible';
   return b.unassigned || !b.ruleset ? 'unassigned' : 'own';
 }
 
@@ -99,7 +104,7 @@ export function viewerBooksFor(products: CatalogueProduct[], scope: BookScope | 
   return { books, rulesetTitles: titles, ...(ruled ? { scope: scope?.narrowed ? 'rulesets' as const : 'all' as const } : {}) };
 }
 
-export interface Offered { productId: string; workId?: string | null; title: string; owned: boolean; storeUrl?: string | null; mark: BookMark; rulesetTitle?: string | null; edition?: string | null }
+export interface Offered { productId: string; workId?: string | null; title: string; owned: boolean; storeUrl?: string | null; mark: BookMark; rulesetTitle?: string | null; edition?: string | null; family?: string | null }
 
 /**
  * The books the Sources panel offers to cite: the GM's own for this adventure (`mine`: gm-central's
@@ -118,7 +123,7 @@ export function offeredBooks(mine: CatalogueProduct[], found: CatalogueProduct[]
     if (by.has(k) || have.has(c.productId) || (c.workId && haveWorks.has(c.workId))) continue;
     const title = c.title || c.productId;
     if (q && !`${title} ${c.productId}`.toLowerCase().includes(q)) continue;
-    by.set(k, { productId: c.productId, workId: c.workId, title, owned: !!c.owned, storeUrl: c.storeUrl, mark: bookMark(c), rulesetTitle: c.rulesetTitle, edition: c.edition });
+    by.set(k, { productId: c.productId, workId: c.workId, title, owned: !!c.owned, storeUrl: c.storeUrl, mark: bookMark(c), rulesetTitle: c.rulesetTitle, edition: c.edition, ...(c.family ? { family: c.family } : {}) });
   }
   return [...by.values()].sort((a, b) => rank[a.mark] - rank[b.mark] || Number(b.owned) - Number(a.owned) || a.title.localeCompare(b.title));
 }

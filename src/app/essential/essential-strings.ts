@@ -45,6 +45,8 @@ export const ESSENTIAL_EN: Record<string, string> = {
   'ess.roll.2d6': '2d6 plus the stat',
   'ess.rollHelp': 'A stat written as a die (d8) rolls that die. The master asks for rolls at a live table.',
   'ess.about': 'This ruleset has no dedicated sheet yet: characters use the essential sheet.',
+  'ess.preset': 'The essential sheet comes pre-filled: {line}.',
+  'ess.presetFrom': 'The essential sheet comes pre-filled from {base}: {line}.',
   'ess.notSaved': 'That change was not made.',
 };
 
@@ -92,6 +94,8 @@ export const ESSENTIAL_IT: Record<string, string> = {
   'ess.roll.2d6': '2d6 più la caratteristica',
   'ess.rollHelp': 'Una caratteristica scritta come dado (d8) tira quel dado. Al tavolo dal vivo è il master a chiedere i tiri.',
   'ess.about': 'Questo regolamento non ha ancora una scheda dedicata: i personaggi usano la scheda essenziale.',
+  'ess.preset': 'La scheda essenziale parte precompilata: {line}.',
+  'ess.presetFrom': 'La scheda essenziale parte precompilata da {base}: {line}.',
   'ess.notSaved': 'Quella modifica non è stata fatta.',
 };
 

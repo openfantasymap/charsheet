@@ -168,6 +168,7 @@ export const IT: Record<string, string> = {
   'newChar.guided': 'Creazione guidata',
   'newChar.blank': 'Scheda vuota',
   'newChar.essential': 'Scheda essenziale vuota',
+  'newChar.essentialPreset': 'Scheda essenziale precompilata',
   'newChar.ledeEssential': 'Scegli il gioco, poi come iniziare. Un gioco senza una sua scheda usa la scheda essenziale.',
   'newChar.creating': 'Creazione…',
   'newChar.import': 'Importa da Foundry o Roll20',

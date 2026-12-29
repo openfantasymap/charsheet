@@ -13,6 +13,7 @@ import { errorText } from '../ui/state.component';
 import { blankEssential, ESSENTIAL, templateOf } from '../essential';
 import { GmCentralService } from '../workshop/gm-central.service';
 import '../essential/essential-strings';
+import '../compendium/rulesets-strings';
 
 /**
  * "New character": one screen, only the systems that have a sheet, each with the ways it
@@ -32,7 +33,7 @@ export class AddDialogComponent implements OnInit {
   party = '';
   creating = '';
   /** ?game= names a ruleset with no sheet of its own: its characters use the essential sheet. */
-  essentialFor: { id: string; name: string } | null = null;
+  essentialFor: { id: string; name: string; preset?: any; from?: string | null } | null = null;
 
   constructor(
     private sys: SystemsService,
@@ -55,10 +56,17 @@ export class AddDialogComponent implements OnInit {
     this.others = all.filter((s) => !s.sheets.length);
     if (this.game && templateOf(this.game, all) === ESSENTIAL) {
       let name = all.find((s) => s.id === this.game)?.name || '';
-      if (!name && this.gmc.enabled) {
-        try { name = (await this.gmc.ruleset(this.game, this.i18n.lang()))?.title || ''; } catch { /* the id will do */ }
+      let preset: any = null, from: string | null = null;
+      if (this.gmc.enabled) {
+        try {
+          const r = await this.gmc.ruleset(this.game, this.i18n.lang());
+          name = name || r?.title || '';
+          // the starting sheet of its ruleset, or of the base it extends (gm-central §7.18)
+          preset = r?.essential || null;
+          from = r?.essentialFrom?.title || null;
+        } catch { /* the id will do, and a blank sheet */ }
       }
-      this.essentialFor = { id: this.game, name: name || this.game };
+      this.essentialFor = { id: this.game, name: name || this.game, preset, from };
     }
   }
 
@@ -68,12 +76,20 @@ export class AddDialogComponent implements OnInit {
     if (!e) return;
     this.creating = ESSENTIAL;
     try {
-      const saved: any = await firstValueFrom(this.aotm.createCharacter(blankEssential(this.i18n.t('newChar.untitled', { game: e.name }), e.id)));
+      const saved: any = await firstValueFrom(this.aotm.createCharacter(blankEssential(this.i18n.t('newChar.untitled', { game: e.name }), e.id, e.preset)));
       this.router.navigate(['/sheets', saved.aotm], { queryParams: this.party ? { party: this.party } : {} });
     } catch (err) {
       this.creating = '';
       this.sb.open(errorText(err, (k, p) => this.i18n.t(k, p)), this.i18n.t('action.ok'), { duration: 6000 });
     }
+  }
+
+  /** "Starts with Stress, Momentum · Attribute, Skill" (the ruleset's or its base's starting sheet). */
+  get presetLine(): string {
+    const p = this.essentialFor?.preset;
+    if (!p) return '';
+    const g = (k: string, xs: string[]) => (xs.length ? `${this.i18n.t(k)}: ${xs.join(', ')}` : '');
+    return [g('bas.wTracks', (p.tracks || []).map((t: any) => t.label)), g('bas.wStats', (p.stats || []).map((t: any) => t.label)), g('bas.wConditions', p.conditions || [])].filter(Boolean).join('; ');
   }
 
   othersNames(): string {
