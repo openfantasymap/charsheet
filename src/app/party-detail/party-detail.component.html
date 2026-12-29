@@ -95,6 +95,8 @@
 
     <!-- The collection of adventures this party plays (the master): played, now, next (gm-central §7.20). -->
     <app-party-collection *ngIf="role === 'master'" [partyId]="partyId"></app-party-collection>
+    <!-- A seated player: only the books the campaign uses (gm-central §7.23), never its missions. -->
+    <app-campaign-books *ngIf="role === 'player'" [partyId]="partyId"></app-campaign-books>
 
     <!-- The ruleset's compendium: what this table may read (open, shared by the master, yours). -->
     <app-table-content *ngIf="role === 'master' || role === 'player'" [party]="party"></app-table-content>

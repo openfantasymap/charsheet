@@ -4,6 +4,7 @@
  * answers with receipts. Pure logic: no Angular, no network.
  */
 import { SlotBook } from './slots';
+import { withParents } from '../sheet-summary';
 
 const SHEET_OPS = ['adjust', 'set', 'item.add', 'item.remove', 'condition.add', 'condition.remove'];
 
@@ -78,6 +79,11 @@ export function applyEntries(book: SlotBook, sheet: any, cid: string, pid: strin
     if (!fx.length) continue;
     const ids = e.type === 'accept' ? [e.id, e.body.ref] : [e.id];
     try {
+      // a first value where the sheet never had one (a blank sheet's gold): the objects on its path first
+      for (const f of fx) {
+        const slot = f?.field ? book.slot(f.field) : f?.condition ? book.slot(`conditions.${f.condition}`) : undefined;
+        cur = withParents(cur, slot?.at?.[book.originOf(cur)]);
+      }
       cur = book.apply(cur, fx, e.id).sheet;
       changed = true;
       applied.push(...ids);

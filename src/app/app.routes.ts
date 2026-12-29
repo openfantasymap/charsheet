@@ -65,7 +65,7 @@ export const routes: Routes = [
   // An agency's officers award and revoke its ranks and honours.
   { path: 'agency/:slug/office', title: 'title.agencyOffice', canActivate: [AuthGuard], loadComponent: () => import('./agency-office/agency-office.component').then((m) => m.AgencyOfficeComponent) },
   // Player safety (safety/safety.routes.ts): my settings, about, moderation, a table's survey and report.
-  { path: 'safety', canActivate: [AuthGuard], loadChildren: () => import('./safety/safety.routes') },
+  { path: 'safety', loadChildren: () => import('./safety/safety.routes') },
   { path: 'verify', title: 'title.verify', loadComponent: () => import('./verify/verify.component').then((m) => m.VerifyComponent) },
   { path: 'editor/:game/:ttype', title: 'title.editor', canActivate: [AuthGuard], loadComponent: () => import('./sheet-editor/sheet-editor.component').then((m) => m.SheetEditorComponent) },
 

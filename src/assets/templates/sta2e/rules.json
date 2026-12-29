@@ -136,19 +136,114 @@
   "rules": {
     "roll": {
       "default": {
-        "mode": "separate",
+        "mode": "2d20",
         "criteria": "lower",
-        "notable": [
-          "critical",
-          "failure"
-        ],
         "critical": {
-          "value": 1,
-          "mode": "count"
+          "value": 1
         },
-        "failure": {
-          "value": 20,
-          "mode": "count"
+        "complicationAt": 20,
+        "extra": "Momentum",
+        "pick": {
+          "groups": [
+            {
+              "id": "attribute",
+              "label": {
+                "en": "Attribute",
+                "it": "Attributo"
+              },
+              "at": "system.attributes.{key}.value",
+              "items": [
+                {
+                  "key": "control",
+                  "label": "Control"
+                },
+                {
+                  "key": "fitness",
+                  "label": "Fitness"
+                },
+                {
+                  "key": "presence",
+                  "label": "Presence"
+                },
+                {
+                  "key": "daring",
+                  "label": "Daring"
+                },
+                {
+                  "key": "insight",
+                  "label": "Insight"
+                },
+                {
+                  "key": "reason",
+                  "label": "Reason"
+                }
+              ]
+            },
+            {
+              "id": "discipline",
+              "label": {
+                "en": "Department",
+                "it": "Reparto"
+              },
+              "at": "system.disciplines.{key}.value",
+              "items": [
+                {
+                  "key": "command",
+                  "label": "Command"
+                },
+                {
+                  "key": "security",
+                  "label": "Security"
+                },
+                {
+                  "key": "science",
+                  "label": "Science"
+                },
+                {
+                  "key": "conn",
+                  "label": "Conn"
+                },
+                {
+                  "key": "engineering",
+                  "label": "Engineering"
+                },
+                {
+                  "key": "medicine",
+                  "label": "Medicine"
+                }
+              ]
+            }
+          ],
+          "critOn": "focus-skill",
+          "focus": {
+            "label": {
+              "en": "A Focus applies",
+              "it": "Si applica un Focus"
+            },
+            "list": "items.focus"
+          },
+          "pools": [
+            {
+              "en": "Momentum",
+              "it": "Momentum"
+            },
+            {
+              "en": "Threat",
+              "it": "Minaccia"
+            },
+            {
+              "en": "Determination",
+              "it": "Determinazione"
+            }
+          ],
+          "difficulty": 1,
+          "maxDice": 5,
+          "reroll": {
+            "label": {
+              "en": "a talent that lets you reroll",
+              "it": "un talento che fa ritirare"
+            }
+          }
         }
       }
     },

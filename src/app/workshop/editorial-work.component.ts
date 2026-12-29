@@ -22,6 +22,8 @@ import './dtrpg-strings';
 import { dtrpg, DtrpgProduct, DtrpgWorkListings, flags, formatChips, offerText } from './dtrpg';
 import { formatDate, t as tr } from '../i18n/i18n';
 import { PaperCopiesComponent } from './paper-copies.component';
+import { WorkAudienceComponent } from '../compendium/work-audience.component';
+import '../compendium/audience-strings';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
 
@@ -34,7 +36,7 @@ interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; ch
 @Component({
   selector: 'app-editorial-work',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, BookCollectionsComponent, PaperCopiesComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, BookCollectionsComponent, PaperCopiesComponent, WorkAudienceComponent],
   templateUrl: './editorial-work.component.html',
 })
 export class EditorialWorkComponent implements OnInit {
@@ -85,8 +87,8 @@ export class EditorialWorkComponent implements OnInit {
   dtr: DtrpgWorkListings | null = null;
   dtrOf(productId: string) { return productId.startsWith('drivethrurpg:') ? (this.dtr?.listings || []).find((l) => l.productId === productId) || null : null; }
   dtrChips(p: DtrpgProduct) { return formatChips(p, (k) => this.i18n.t(k)).join(', '); }
-  dtrFlags(p: DtrpgProduct) { return flags(p).filter((f) => f !== 'sale'); }
-  dtrOffer(l: DtrpgWorkListings['listings'][number]) { return offerText(l.offer, tr, (d) => formatDate(d), this.i18n.lang() === 'it' ? 'it-IT' : 'en-US'); }
+  dtrFlags(p: DtrpgProduct) { return flags(p); }
+  dtrOffer(l: DtrpgWorkListings['listings'][number]) { return offerText(l.offer, tr); }
 
   qid = '';
   pct(c: number) { return percent(c); }

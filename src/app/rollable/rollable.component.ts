@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, NgZone, ViewEncapsulation } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { CharacterService } from '../character.service';
 import { DiceTowerService } from '../dice-tower.service';
 import { Subscription, take } from 'rxjs';
@@ -6,6 +7,8 @@ import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { CommonModule } from '@angular/common';
 import { evalTarget } from '../field-path';
+import { boxResult, pickFor, PickRule } from '../roll-2d20';
+import { open2d20 } from './roll-2d20.dialog';
 
 /** A d10 from WebCrypto (the extra tens dice of a d100 roll). */
 const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return 1 + (a[0] % 10); };
@@ -20,6 +23,9 @@ const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomVal
  * - 2d20 games (rules mode `2d20`): `crit` (an expression) is the face at or under which a die
  *   scores two (a tag skill's rank); the difficulty, the number of dice and the complication range
  *   come from the sheet paths the rules name (`difficultyAt`, `diceAt`, `complicationAt`).
+ *   With a `pick` in the rules (roll-2d20.ts) the click opens the 2d20 dialog instead: the rating
+ *   clicked is picked, the player picks its partner, the dice, the difficulty; a rollable with a
+ *   `target` (a weapon's TN) rolls that target in the dialog. `pick="off"` keeps the one-click roll.
  * Values are read when the roll is made, so what was just typed in (or derived from it) counts.
  */
 @Component({
@@ -42,6 +48,8 @@ export class RollableComponent {
   @Input() dice: string = "d20";
   /** 2d20: the critical range (an expression: `system.skills.small-guns.crit`). */
   @Input() crit: string = "";
+  /** "off": this rollable keeps the one-click roll where the game has the 2d20 pick dialog. */
+  @Input() pick: string = "";
   public value: string = "";
 
   highlight = false;
@@ -52,6 +60,9 @@ export class RollableComponent {
     private gr: GamerulesService,
     private conn: ConnectionService,
     private cd: ChangeDetectorRef,
+    private dialog: MatDialog,
+    private el: ElementRef<HTMLElement>,
+    private zone: NgZone,
   ) {}
 
   ngOnInit() {
@@ -90,7 +101,26 @@ export class RollableComponent {
     return raw === undefined || raw === null || raw === '' || !Number.isFinite(n) ? dflt : Math.max(min, Math.min(max, n));
   }
 
+  /** The 2d20 pick dialog (a template with `pick`): the clicked rating picked, the rest the player's. */
+  private open2d20(pick: PickRule): void {
+    const r2 = this.gr.rollRule;
+    const fixed = this.target
+      ? { target: this.evalNow(this.target), crit: this.crit ? this.evalNow(this.crit) : undefined, label: (this.el.nativeElement.textContent || '').trim().slice(0, 80) }
+      : undefined;
+    this.zone.run(() => open2d20(this.dialog, {
+      pick, extra: r2.extra, fixed, fields: this.field ? [this.field] : [],
+      get: (p) => this.char.getField(p),
+      difficulty: this.sheetNumber(r2.difficultyAt, pick.difficulty ?? 1, 0, 5),
+      dice: this.sheetNumber(r2.diceAt, 2, 2, 5),
+      complicationAt: this.sheetNumber(r2.complicationAt ?? pick.complicationAt, typeof pick.complicationAt === 'number' ? pick.complicationAt : 20, 2, 20),
+      diceSet: this.char.getDice(),
+      onRolled: (r) => this.dt.rolled.emit({ field: this.field, result: boxResult(r.result, r.line) }),
+    }));
+  }
+
   doRoll() {
+    const pick = this.pick !== 'off' ? pickFor(this.gr.rollRule, this.char.getData(), '', '') : undefined;
+    if (pick) { this.open2d20(pick); return; }
     // The field as it is now: a value typed in a moment ago, or one derived from others.
     const now = this.field ? this.char.getField(this.field) : undefined;
     if (now !== undefined && now !== null && typeof now !== 'object') this.value = now;

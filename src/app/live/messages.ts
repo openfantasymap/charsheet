@@ -107,7 +107,7 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
       const r = b.roll || {};
       const dice = (r.results || []).join(', ');
       const seat = resultSeat(e);
-      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]` };
+      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}` };
     }
     case 'handout.send':
       return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };
