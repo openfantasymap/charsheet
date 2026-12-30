@@ -117,6 +117,19 @@ describe('5e derived numbers (SRD 5.2)', () => {
     expect(rv['system.aotm.speedNow']).toBe(20);
   });
 
+  it('a character synced from D&D Beyond: its stored numbers stand; classes without a die, the species as words', () => {
+    const sheet: any = {
+      system: { abilities: scores([16, 12, 14, 10, 13, 8]), attributes: { hp: { value: 20, max: 28 }, ac: { value: 18 }, prof: 2 }, details: { race: 'Hill Dwarf' } },
+      items: [{ _id: 'ddbclass0', name: 'Fighter', type: 'class', system: { levels: 3 } }], ddb: { source: 'ddb', id: '12345678', sync: true },
+    };
+    const v = d(sheet);
+    expect(v['system.attributes.hd.text']).toBe('');
+    expect(v['system.attributes.hp.max']).toBeUndefined();
+    expect(v['system.aotm.speciesName']).toBe('Hill Dwarf');
+    expect(v['system.abilities.str.mod']).toBe(3);
+    expect(v['system.attributes.prof']).toBe(2);
+  });
+
   it('nothing is made up for a sheet with no scores (a Roll20 import reads its own)', () => {
     const v = d({ attribs: [{ name: 'strength', current: '15' }] });
     expect(v['system.abilities.str.mod']).toBeUndefined();

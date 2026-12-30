@@ -38,9 +38,10 @@ w(f'      <p class="d5-kicker">{b("Character sheet · 5e (SRD 5.2)", "Scheda del
 w('      <p class="d5-name"><charsheet-field field="name"></charsheet-field></p>')
 w('      <dl class="d5-who">')
 for f, en, it in [("items.class.name","Class","Classe"),("items.class.system.levels","Level","Livello"),("system.details.subclass","Subclass (level 3)","Sottoclasse (3° livello)"),
-                  ("items.race.name","Species","Specie"),("items.background.name","Background","Background"),("system.details.alignment","Alignment (optional)","Allineamento (facolt.)"),
+                  ("system.aotm.speciesName","Species","Specie"),("items.background.name","Background","Background"),("system.details.alignment","Alignment (optional)","Allineamento (facolt.)"),
                   ("system.details.xp.value","Experience points","Punti esperienza")]:
-    w(f'        <div class="d5-who-item"><dt>{b(en,it)}</dt><dd><charsheet-field field="{f}"></charsheet-field></dd></div>')
+    ro = ' readonly="true" live="true"' if f.startswith('system.aotm.') else ''
+    w(f'        <div class="d5-who-item"><dt>{b(en,it)}</dt><dd><charsheet-field field="{f}"{ro}></charsheet-field></dd></div>')
 w('      </dl>')
 w('    </div>')
 w('  </header>')

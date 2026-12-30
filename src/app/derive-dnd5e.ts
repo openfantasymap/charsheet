@@ -182,19 +182,22 @@ export const dnd5e: Deriver = (sheet, get) => {
   }
   // ---- hit points and hit dice: the die's maximum at level 1, its average (rounded up) after
   const species = itemsOf(sheet, 'race')[0];
+  // the species' name: its item, or the words a synced sheet keeps (D&D Beyond's `details.race`)
+  if (species?.name || has(sys.details?.race)) out['system.aotm.speciesName'] = species?.name || String(sys.details.race);
   const tough = slug(species?.name) === 'dwarf' ? 1 : 0;
   if (classes.length && known) {
     let hp = 0;
     let first = true;
     for (const c of classes) {
       const d = dieSides(c.system?.hd?.denomination ?? c.system?.hitDice);
+      if (!d) continue;
       const lv = Math.max(0, num(c.system?.levels, 1));
       for (let i = 0; i < lv; i++) {
         hp += Math.max(1, (first ? d : d / 2 + 1) + mod('con') + tough);
         first = false;
       }
     }
-    out['system.attributes.hp.max'] = hp + num(sys.attributes?.hp?.bonuses?.overall);
+    if (hp > 0) out['system.attributes.hp.max'] = hp + num(sys.attributes?.hp?.bonuses?.overall);
     const c0 = classes[0];
     const d0 = dieSides(c0?.system?.hd?.denomination ?? c0?.system?.hitDice);
     if (level <= 1) {
@@ -207,7 +210,9 @@ export const dnd5e: Deriver = (sheet, get) => {
     const d = c.system?.hd?.denomination ?? c.system?.hitDice;
     out['system.attributes.hd.max'] = level;
     out['system.attributes.hd.denomination'] = d ? `d${dieSides(d)}` : '';
-    out['system.attributes.hd.text'] = classes.map((x) => `${Math.max(0, num(x.system?.levels, 1))}d${dieSides(x.system?.hd?.denomination ?? x.system?.hitDice)}`).join(' + ');
+    // a class without its die (one synced from D&D Beyond carries only its levels): no text rather than "1d0"
+    const known = classes.filter((x) => dieSides(x.system?.hd?.denomination ?? x.system?.hitDice) > 0);
+    out['system.attributes.hd.text'] = known.map((x) => `${Math.max(0, num(x.system?.levels, 1))}d${dieSides(x.system?.hd?.denomination ?? x.system?.hitDice)}`).join(' + ');
   }
   // ---- spellcasting: the class's ability (else the one picked for an origin feat or species' spells)
   const progression = (c: any) => String(c?.system?.spellcasting?.progression ?? 'none');
