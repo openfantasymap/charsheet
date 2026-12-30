@@ -35,6 +35,8 @@ export interface TeamKind {
   id: string;
   label: Words;
   add?: Words;
+  /** "New starship": one of the player's own, prepared for a party (prep.ts). */
+  create?: Words;
   /** "Add another ship", once the party has one of this kind. */
   another?: Words;
   about?: Words;
@@ -56,7 +58,12 @@ export interface TeamRow {
   id: string; name: string; game: string; type: string;
   players_edit: boolean; can_edit: boolean;
   updated: string; last_by: string; last_at: string | null;
+  /** Who brought it, when not the master (a player's prepared ship): "Remove" may give it back. */
+  brought_by?: string;
 }
+
+/** A ship or a crew a seated player offers to the party (`party.team_offers`). */
+export interface TeamOffer { id: number; character: string; name: string; type: string; by: string; mine: boolean; at: string }
 
 /** The team kinds a system's rules.json names (the ones with a sheet: `only`, from systems.json). */
 export function teamKinds(rules: any, only?: string[]): TeamKind[] {

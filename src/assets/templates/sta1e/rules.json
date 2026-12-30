@@ -285,6 +285,10 @@
         "en": "Starship",
         "it": "Astronave"
       },
+      "create": {
+        "en": "New starship",
+        "it": "Nuova astronave"
+      },
       "add": {
         "en": "Add the party’s ship",
         "it": "Aggiungi l’astronave del gruppo"

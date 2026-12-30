@@ -62,7 +62,28 @@
   "external": "",
   "teams": [
    "crew"
-  ]
+  ],
+  "teamInfo": {
+   "crew": {
+    "label": {
+     "en": "Crew",
+     "it": "Banda"
+    },
+    "create": {
+     "en": "New crew",
+     "it": "Nuova banda"
+    },
+    "add": {
+     "en": "Add the party’s crew",
+     "it": "Aggiungi la banda del gruppo"
+    },
+    "icon": "groups",
+    "newName": {
+     "en": "A new crew",
+     "it": "Una nuova banda"
+    }
+   }
+  }
  },
  {
   "id": "cbrpnk",
@@ -93,7 +114,28 @@
   "external": "",
   "teams": [
    "ship"
-  ]
+  ],
+  "teamInfo": {
+   "ship": {
+    "label": {
+     "en": "Ship",
+     "it": "Nave"
+    },
+    "create": {
+     "en": "New ship",
+     "it": "Nuova nave"
+    },
+    "add": {
+     "en": "Add the party’s ship",
+     "it": "Aggiungi la nave del gruppo"
+    },
+    "icon": "rocket",
+    "newName": {
+     "en": "A new ship",
+     "it": "Una nuova nave"
+    }
+   }
+  }
  },
  {
   "id": "cyberpunk_red",
@@ -218,7 +260,28 @@
   "external": "",
   "teams": [
    "crew"
-  ]
+  ],
+  "teamInfo": {
+   "crew": {
+    "label": {
+     "en": "Crew",
+     "it": "Banda"
+    },
+    "create": {
+     "en": "New crew",
+     "it": "Nuova banda"
+    },
+    "add": {
+     "en": "Add the party’s crew",
+     "it": "Aggiungi la banda del gruppo"
+    },
+    "icon": "groups",
+    "newName": {
+     "en": "A new crew",
+     "it": "Una nuova banda"
+    }
+   }
+  }
  },
  {
   "id": "pf1e",
@@ -253,7 +316,28 @@
   "external": "",
   "teams": [
    "ship"
-  ]
+  ],
+  "teamInfo": {
+   "ship": {
+    "label": {
+     "en": "Ship",
+     "it": "Nave"
+    },
+    "create": {
+     "en": "New ship",
+     "it": "Nuova nave"
+    },
+    "add": {
+     "en": "Add the party’s ship",
+     "it": "Aggiungi la nave del gruppo"
+    },
+    "icon": "rocket",
+    "newName": {
+     "en": "A new ship",
+     "it": "Una nuova nave"
+    }
+   }
+  }
  },
  {
   "id": "sta1e",
@@ -266,7 +350,28 @@
   "external": "https://sta.bcholmes.org/",
   "teams": [
    "starship"
-  ]
+  ],
+  "teamInfo": {
+   "starship": {
+    "label": {
+     "en": "Starship",
+     "it": "Astronave"
+    },
+    "create": {
+     "en": "New starship",
+     "it": "Nuova astronave"
+    },
+    "add": {
+     "en": "Add the party’s ship",
+     "it": "Aggiungi l’astronave del gruppo"
+    },
+    "icon": "rocket_launch",
+    "newName": {
+     "en": "A new starship",
+     "it": "Una nuova astronave"
+    }
+   }
+  }
  },
  {
   "id": "sta2e",
@@ -279,7 +384,28 @@
   "external": "https://sta.bcholmes.org/",
   "teams": [
    "starship"
-  ]
+  ],
+  "teamInfo": {
+   "starship": {
+    "label": {
+     "en": "Starship",
+     "it": "Astronave"
+    },
+    "create": {
+     "en": "New starship",
+     "it": "Nuova astronave"
+    },
+    "add": {
+     "en": "Add the party’s ship",
+     "it": "Aggiungi l’astronave del gruppo"
+    },
+    "icon": "rocket_launch",
+    "newName": {
+     "en": "A new starship",
+     "it": "Una nuova astronave"
+    }
+   }
+  }
  },
  {
   "id": "vtm5",

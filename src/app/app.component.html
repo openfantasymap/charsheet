@@ -25,6 +25,7 @@
   </button>
   <mat-menu #newMenu="matMenu">
     <a mat-menu-item routerLink="/sheets/new"><mat-icon>person_add</mat-icon>{{ 'action.newCharacter' | t }}</a>
+    <a mat-menu-item routerLink="/sheets/new" [queryParams]="{ teams: 1 }" data-new-team-menu><mat-icon>rocket_launch</mat-icon>{{ 'action.newTeam' | t }}</a>
     <a mat-menu-item routerLink="/import"><mat-icon>upload_file</mat-icon>{{ 'action.importCharacter' | t }}</a>
     <a mat-menu-item routerLink="/parties/new"><mat-icon>group_add</mat-icon>{{ 'action.newParty' | t }}</a>
   </mat-menu>

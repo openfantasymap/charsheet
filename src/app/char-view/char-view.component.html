@@ -4,7 +4,7 @@
       <span class="back-text">{{ partyId ? (party?.name || ('nav.parties' | t)) : ('nav.archive' | t) }}</span></a>
     <h1 class="visually-hidden" *ngIf="!charData">{{ 'title.sheet' | t }}</h1>
     <div class="sheet-id" *ngIf="charData">
-      <span class="eyebrow">{{ team ? ('team.eyebrow' | t: { kind: teamKind }) : ('dossier.label' | t) }} · {{ systemName || charData.game }}</span>
+      <span class="eyebrow">{{ team ? ('team.eyebrow' | t: { kind: teamKind }) : prep ? ('prep.eyebrow' | t: { kind: prepKind }) : ('dossier.label' | t) }} · {{ systemName || charData.game }}</span>
       <h1>{{ charData.name }}</h1>
     </div>
     <span class="spacer"></span>
@@ -14,6 +14,7 @@
     <button *ngIf="charData" mat-icon-button [matMenuTriggerFor]="sheetMenu" [attr.aria-label]="'sheet.menu' | t"><mat-icon>more_vert</mat-icon></button>
     <mat-menu #sheetMenu="matMenu">
       <a mat-menu-item *ngIf="partyId" [routerLink]="['/parties', partyId]"><mat-icon>assignment</mat-icon>{{ 'sheet.openParty' | t }}</a>
+      <button mat-menu-item *ngIf="prep" (click)="prepBox?.give()" data-menu-give><mat-icon>group_add</mat-icon>{{ 'prep.give' | t }}</button>
       <button mat-menu-item *ngIf="editable" (click)="rename()"><mat-icon>edit</mat-icon>{{ 'action.rename' | t }}</button>
       <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>{{ 'action.duplicate' | t }}</button>
       <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
@@ -36,6 +37,8 @@
   <app-live-player *ngIf="link && partyId && charId" [partyId]="partyId" [charId]="charId" [link]="link" (rerender)="rerender()"></app-live-player>
 
   <app-team-frame *ngIf="team && charData && party" [party]="party" [row]="team" [rules]="rules" (refreshed)="onTeamRefreshed()"></app-team-frame>
+
+  <app-team-prep *ngIf="prep && charId && charData" [kind]="prep" [cid]="charId" [name]="charData.name" [gameName]="systemName" [openNow]="giveNow"></app-team-prep>
 
   <div class="notice ro-notice" *ngIf="charData && !editable && !team">
     <mat-icon aria-hidden="true">lock</mat-icon><p>{{ 'sheet.readOnlyText' | t }}</p>

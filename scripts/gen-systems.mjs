@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== undefined).map((k) => [k, o[k]]));
 const root = new URL('../src/assets/templates/', import.meta.url).pathname;
 const out = [];
 for (const id of readdirSync(root).sort()) {
@@ -34,6 +35,8 @@ for (const id of readdirSync(root).sort()) {
     guided,
     external: cc.mode === 'external' && cc.url ? cc.url : '',
     ...(teams.length ? { teams } : {}),
+    // each kind's name, icon and a new one's name (the archive, "New ship or crew", the importer)
+    ...(teams.length ? { teamInfo: Object.fromEntries(teams.map((t) => [t, pick(rules.teams[t], ['label', 'create', 'add', 'icon', 'newName'])])) } : {}),
   });
 }
 writeFileSync(join(root, 'systems.json'), JSON.stringify(out, null, 1) + '\n');
