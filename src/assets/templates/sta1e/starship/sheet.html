@@ -1,8 +1,8 @@
 <div class="ss-sheet" data-team-kind="starship">
   <header class="ss-head">
-    <figure class="ss-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <figure class="ss-portrait"><charsheet-image field="img" placeholder="ship"></charsheet-image></figure>
     <div class="ss-id">
-      <p class="ss-kicker"><span class="l-en">Starship · the party’s sheet</span><span class="l-it">Astronave · scheda del gruppo</span></p>
+      <p class="ss-kicker"><span class="l-en">Starship · a sheet for the whole party</span><span class="l-it">Astronave · scheda per tutto il gruppo</span></p>
       <p class="ss-name"><charsheet-field field="name"></charsheet-field></p>
       <dl class="ss-who">
         <div class="ss-who-item"><dt><span class="l-en">Registry</span><span class="l-it">Registro</span></dt><dd><charsheet-field field="system.designation"></charsheet-field></dd></div>
@@ -18,7 +18,8 @@
   <p class="ss-how ss-how-edit"><span class="l-en">Tap a value to change it. Tap a System’s or a Department’s roll button to roll for the ship: pick one of each; their sum is the target number. The ship usually adds 1d20.</span><span class="l-it">Tocca un valore per modificarlo. Tocca il pulsante di un Sistema o di un Reparto per tirare per l’astronave: scegline uno per tipo; la loro somma è il numero da non superare. Di solito l’astronave aggiunge 1d20.</span></p>
   <p class="ss-how ss-how-read"><span class="l-en">Tap a System’s or a Department’s roll button to roll for the ship: pick one of each; their sum is the target number. The ship usually adds 1d20.</span><span class="l-it">Tocca il pulsante di un Sistema o di un Reparto per tirare per l’astronave: scegline uno per tipo; la loro somma è il numero da non superare. Di solito l’astronave aggiunge 1d20.</span></p>
   <section class="ss-sec" aria-labelledby="ss-sys-h">
-    <h3 id="ss-sys-h"><span class="l-en">Systems</span><span class="l-it">Sistemi</span> <small class="ss-hint"><span class="l-en">breach boxes per system:</span><span class="l-it">caselle di breccia per sistema:</span> <span class="ss-boxes-n"><charsheet-field field="system.breachboxes"></charsheet-field></span></small></h3>
+    <h3 id="ss-sys-h"><span class="l-en">Systems</span><span class="l-it">Sistemi</span></h3>
+    <p class="ss-boxes-row" data-breach-boxes><span class="ss-label"><span class="l-en">Breach boxes on each System</span><span class="l-it">Caselle di breccia su ogni Sistema</span></span> <span class="ss-boxes-n"><charsheet-field field="system.breachboxes"></charsheet-field></span> <small class="ss-hint"><span class="l-en">the same number for all six; change it if your ship has more or fewer</span><span class="l-it">lo stesso numero per tutti e sei; cambialo se la tua nave ne ha di più o di meno</span></small></p>
     <div class="ss-grid">
       <div class="ss-card ss-system" data-ship-system="communications">
         <charsheet-rollable roll="2d20" field="system.systems.communications.value"><button type="button" class="ss-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Communications</span><span class="l-it">Comunicazioni</span></button></charsheet-rollable>

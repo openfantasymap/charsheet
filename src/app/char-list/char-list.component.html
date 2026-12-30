@@ -7,6 +7,7 @@
     </div>
     <div class="page-actions">
       <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/sheets/new" [queryParams]="{ teams: 1 }" data-archive-new-team><mat-icon>rocket_launch</mat-icon> {{ 'action.newTeam' | t }}</a>
       <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
     </div>
   </header>
@@ -18,6 +19,7 @@
     <app-state *ngIf="!chars.length" icon="folder_open" [title]="'archive.emptyTitle' | t" [text]="'archive.emptyText' | t">
       <a mat-flat-button color="primary" routerLink="/sheets/new"><mat-icon>person_add</mat-icon> {{ 'action.newCharacter' | t }}</a>
       <a mat-stroked-button routerLink="/import"><mat-icon>upload_file</mat-icon> {{ 'action.importCharacter' | t }}</a>
+      <a mat-stroked-button routerLink="/sheets/new" [queryParams]="{ teams: 1 }"><mat-icon>rocket_launch</mat-icon> {{ 'action.newTeam' | t }}</a>
     </app-state>
 
     <ng-container *ngIf="chars.length">

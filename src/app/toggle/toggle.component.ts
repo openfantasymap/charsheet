@@ -4,6 +4,7 @@ import { contextField } from '../field-path';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 /** Toggles that are one choice among several (`group`): turning one on turns the others off. */
 const GROUPS = new Map<string, Set<ToggleComponent>>();
@@ -23,6 +24,7 @@ export class ToggleComponent {
   @Input() group: string = "";
 
   value = false;
+  private sub?: Subscription;
 
   @Input() context: string = "";
   @Input() modal?: string;
@@ -44,15 +46,21 @@ export class ToggleComponent {
       if (!GROUPS.has(this.group)) GROUPS.set(this.group, new Set());
       GROUPS.get(this.group)!.add(this);
     }
+    // switched elsewhere on the page (a roll that used the advantage switch turns it off)
+    this.sub = this.char.changed.subscribe((e) => {
+      if (e?.field === this.field) this.value = typeof e.value === 'string' ? !['', '0', 'off', 'false', 'no'].includes(e.value.trim().toLowerCase()) : !!e.value;
+    });
   }
 
   ngOnDestroy() {
     GROUPS.get(this.group)?.delete(this);
+    this.sub?.unsubscribe();
   }
 
   toggle(){
     this.value = !this.value;
-    this.char.setField(this.field, this.value);
+    // not taken (a field the sheet does not own, or one the live table makes a request of): as it was
+    if (!this.char.setField(this.field, this.value)) { this.value = !this.value; return; }
     if (this.value && this.group) {
       for (const other of GROUPS.get(this.group) ?? []) {
         if (other !== this && other.value) { other.value = false; this.char.setField(other.field, false); }

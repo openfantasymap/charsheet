@@ -12,7 +12,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AotmService } from '../aotm.service';
 import { fromProgeny, isProgeny, isProgenyFoundry } from '../import/progeny';
+import { fromStaGenerator, isStaGeneratorFoundry, isStaGeneratorRoll20 } from '../import/sta-generator';
+import { readRoll20 } from '../import/roll20';
 import '../import/import-strings';
+import '../import/importer-strings';
+import { preparedKind, prepLabel } from '../team/prep';
+import '../team/prep-strings';
 
 interface ImportResult {
   file: string;
@@ -20,6 +25,8 @@ interface ImportResult {
   source?: string;
   name?: string;
   id?: string;
+  /** A ship or a crew (a Foundry STA starship): its kind's name; it goes to a party from its sheet. */
+  kind?: string;
   error?: string;
 }
 
@@ -27,7 +34,11 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Import character exports by drag & drop or file picker: Foundry VTT actors (they name their
- * system) and Roll20 characters (they don't: the game picked here).
+ * system), Roll20 characters (they don't: the game picked here; import/roll20.ts reads the VTT
+ * Enhancement Suite's files, schema versions 1 to 3), Progeny saves and the STA
+ * character generator's Foundry files (import/sta-generator.ts: characters and starships, their
+ * edition read from the file). An actor of a team kind its game has (Foundry STA's `starship`)
+ * lands as one of my prepared ships (team/prep.ts).
  */
 @Component({
   selector: 'app-char-importer',
@@ -53,6 +64,16 @@ export class CharImporterComponent implements OnInit {
   async ngOnInit() {
     this.systems = await this.sys.list();
   }
+
+  /** "4 imported to your archive · 2 couldn't be read": the results at a glance. */
+  tally(): string {
+    const bad = this.results.filter((r) => r.error).length;
+    const ok = this.results.length - bad;
+    return [ok ? t('import.tallyOk', { n: ok }) : '', bad ? t('import.tallyBad', { n: bad }) : ''].filter(Boolean).join(' · ');
+  }
+
+  /** Star Trek Adventures, either edition: the STA generator's line on the page. */
+  isSta(game: string): boolean { return game === 'sta1e' || game === 'sta2e'; }
 
   @HostListener('dragover', ['$event']) onDragOver(evt: DragEvent) {
     evt.preventDefault();
@@ -97,10 +118,23 @@ export class CharImporterComponent implements OnInit {
     let source = '';
     if (isProgeny(data)) { data = fromProgeny(data); source = t('import.progenyDone'); }
     else if (isProgenyFoundry(data)) return { file: file.name, error: t('import.progenyFoundry') };
-    if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.attribs) && !data.game && !data._stats?.systemId) {
-      // A Roll20 export: it doesn't say its game.
+    // The STA character generator: its Foundry file, its edition from the file (else the game picked here).
+    else if (isStaGeneratorRoll20(data)) return { file: file.name, error: t('import.staRoll20') };
+    else if (isStaGeneratorFoundry(data)) {
+      const r = await fromStaGenerator(data, this.game);
+      if (!r) return { file: file.name, error: t('import.staEdition') };
+      data = r.sheet;
+      const game = this.systems.find((s) => s.id === r.sheet.game)?.name || r.sheet.game;
+      const picked = this.game === 'sta1e' || this.game === 'sta2e' ? this.game : '';
+      const what = t(r.kind === 'starship' ? 'import.staShip' : 'import.staCharacter');
+      source = t(!r.detected ? 'import.staChosen' : picked && picked !== r.sheet.game ? 'import.staOther' : 'import.staDone', { game, what });
+    }
+    // A Roll20 export (the VTT Enhancement Suite's, schema versions 1 to 3): it doesn't say its game.
+    const r20 = readRoll20(data);
+    if (r20 && !r20.ok) return { file: file.name, error: t(`import.r20.${r20.why}`, { version: r20.version ?? '', type: r20.type ?? '' }) };
+    if (r20?.ok) {
       if (!this.game) return { file: file.name, error: t('import.pickGame') };
-      data.game = this.game;
+      data = { ...r20.character, game: this.game };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data) || !data.name || !(data.game || data._stats?.systemId)) {
       return { file: file.name, error: t('import.notCharacter') };
@@ -108,7 +142,8 @@ export class CharImporterComponent implements OnInit {
     delete data.aotm; // always import as a new character
     try {
       const saved: any = await firstValueFrom(this.aotm.createCharacter(data));
-      return { file: file.name, name: saved.name, id: saved.aotm, source };
+      const k = preparedKind(this.systems, saved.game, saved.type);
+      return { file: file.name, name: saved.name, id: saved.aotm, source, kind: k ? prepLabel(k, k.id) : undefined };
     } catch (e: any) {
       return { file: file.name, error: e?.status === 0 ? t('error.offline') : e?.error?.detail || t('import.failed') };
     }

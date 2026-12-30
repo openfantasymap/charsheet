@@ -1,11 +1,29 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, firstValueFrom, tap } from 'rxjs';
+import { Observable, firstValueFrom, map, shareReplay, tap } from 'rxjs';
 import { ConfigService } from './config.service';
 import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
 import { derivedValues } from './derive';
-import { BoostSource, boostMods, boostPicksOk, evalFormula, pointBuy } from './char-creation/creation-rules';
+import {
+  BoostSource, PickOption, assignOk, assignedScores, boostMods, boostPicksOk, evalFormula, finalScores, increasesOk, localize, pickOk, pickOptions, pointBuy, pointCost,
+} from './char-creation/creation-rules';
+import { lang } from './i18n/i18n';
+
+/** A `pick` step's section as the choices so far make it (creation.json `sections[]`, resolved). */
+export interface PickSection {
+  id: string; label: string; help?: string; count: number; group?: string;
+  /** The options (null while a data file is loading). */
+  options: PickOption[] | null;
+  /** What the section gives without a choice (a background's skills): shown ticked, never counted. */
+  granted: PickOption[];
+  visible: boolean; spec: any;
+}
+/** The six scores' methods of an `abilities` step. */
+export type AbilityMethod = 'array' | 'points' | 'roll';
+
+/** What `{from: step}` reads in a picked item, or a step's form, a section's picks, a sum, a condition. */
+type Spec = any;
 
 /**
  * State of a guided character creation (creation.json): choices per step and form values.
@@ -22,6 +40,10 @@ export class CharacterCreationService {
   forms: Record<string, Record<string, any>> = {};
   private game?: string;
   private type?: string;
+  /** Data files the steps read (`ref`), localised, fetched once per wizard. */
+  private refs = new Map<string, Observable<any[]>>();
+  /** The data files already here, by ref (what a `pick` section filters). */
+  loaded: Record<string, any[]> = {};
 
   constructor(
     private h: HttpClient,
@@ -29,20 +51,44 @@ export class CharacterCreationService {
     private aotm: AotmService,
   ) { }
 
-  getFor(game: string, type: string) {
+  /**
+   * Loads a system's guided creation: `creation.json`, or one of its `variants` (another file of the same
+   * folder, e.g. 5e's 2014 rules in `creation-2014.json`). Starts afresh.
+   */
+  getFor(game: string, type: string, file = 'creation.json') {
     this.game = game;
     this.type = type;
     this.choices = {};
     this.forms = {};
-    return this.h.get('/assets/templates/' + game + '/' + type + '/creation.json').pipe(tap(x => this.ccdata = x));
+    this.refs.clear();
+    this.loaded = {};
+    const name = /^[\w-]+\.json$/.test(file) ? file : 'creation.json';
+    return this.h.get('/assets/templates/' + game + '/' + type + '/' + name).pipe(map((x) => localize(x, lang())), tap(x => this.ccdata = x));
   }
 
   getStep(step: string | undefined) {
     return step ? this.ccdata?.steps?.[step] ?? {} : {};
   }
 
+  /** A data file of the steps (once per wizard), its `{en, it}` words in the page's language. */
   getRef(ref: string): Observable<any[]> {
-    return this.h.get<any[]>(this.config.resolveRef(ref));
+    let o = this.refs.get(ref);
+    if (!o) {
+      o = this.h.get<any[]>(this.config.resolveRef(ref)).pipe(
+        map((x) => localize(x, lang())),
+        tap({ next: (x) => (this.loaded[ref] = Array.isArray(x) ? x : []), error: () => this.refs.delete(ref) }),
+        shareReplay(1),
+      );
+      this.refs.set(ref, o);
+    }
+    return o;
+  }
+
+  /** Loads every data file a step's sections read; resolves when they are here. */
+  async loadRefs(id: string): Promise<void> {
+    const st = this.ccdata?.steps?.[id];
+    const refs = (st?.sections || []).map((x: any) => x?.options?.ref).filter((r: any) => typeof r === 'string');
+    await Promise.all(refs.map((r: string) => firstValueFrom(this.getRef(r))));
   }
 
   setStepChoices(step: string, items: any[]) {
@@ -56,7 +102,11 @@ export class CharacterCreationService {
   /** Whether a step has what it needs: enough picks, its dots placed, a name. */
   isComplete(id: string): boolean {
     const s = this.ccdata?.steps?.[id];
-    if (s?.mode === 'choice' && s.ref) return (this.choices[id]?.length ?? 0) >= (s.choice ?? 1);
+    // `after`: a step that depends on others (its lists come from them) is done only once they are
+    if (Array.isArray(s?.after) && s.after.some((x: string) => x !== id && !this.isComplete(x))) return false;
+    if (s?.mode === 'choice' && s.ref) return (this.choices[id]?.length ?? 0) >= this.choiceCount(id);
+    if (s?.mode === 'abilities') return this.abilitiesOk(id);
+    if (s?.mode === 'pick') return this.pickSections(id).every((sec) => this.sectionOk(id, sec));
     if (s?.mode === 'form') return !s.fields?.some((f: any) => f.name === 'name') || !!String(this.forms[id]?.['name'] ?? '').trim();
     if (s?.mode === 'dots') return this.dotsUsed(id) === (s.points ?? 0);
     if (s?.mode === 'scores') {
@@ -120,7 +170,9 @@ export class CharacterCreationService {
 
   /** The character as the steps so far make it, with its system's derived values (bases). */
   preview(): { actor: any; derived: Record<string, any> } {
-    const actor: any = { system: {}, items: [] };
+    const actor: any = { system: {}, items: Object.values(this.choices).flat().map((i: any) => this.stripped(i)) };
+    // what a fresh character starts with (`reset`: 5e's edition field) counts for the numbers too
+    for (const [path, value] of Object.entries(this.ccdata?.reset ?? {})) setPath(actor, path, structuredClone(value));
     this.applySteps(actor, { points: false });
     return { actor, derived: derivedValues(this.ccdata?.derive, actor) };
   }
@@ -159,6 +211,263 @@ export class CharacterCreationService {
   boostResult(id: string): Record<string, number> {
     const st = this.ccdata?.steps?.[id];
     return boostMods(this.boostSources(id), this.boostPicks(id), st?.keys || []);
+  }
+
+
+  // ------------------------------------------------------------------ values from earlier choices
+
+  /** How many items a choice step takes (a number, or what an earlier choice says). */
+  choiceCount(id: string): number {
+    const n = Number(this.resolve(this.ccdata?.steps?.[id]?.choice ?? 1, id));
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+  }
+
+  /**
+   * A value of creation.json that may depend on earlier choices:
+   *  - `{from: "class", path: "system.aotm.cantrips"}`  a field of the item picked in a choice step;
+   *  - `{pick: "options.order"}`                        the keys picked in a section (`step.section`);
+   *  - `{group: "skill"}`                              the keys a group of this step has (picked or given);
+   *  - `{labels: "skills"}`                            every key of a label table (`labels` in creation.json);
+   *  - `{add: [a, b]}`                                  a sum; `{concat: [a, b]}` a list of both;
+   *  - `{max: [a, b]}`, `{min: [a, b]}`                 the larger, the smaller;
+   *  - `{mod: "wis"}`                                   an ability's modifier, from the abilities step's scores (0 before);
+   *  - `{if: a, eq: x | in: [..] | has: x, then, else}` a condition (no `eq`/`in`/`has`: a's truth).
+   * Anything else is itself.
+   */
+  resolve(spec: Spec, step?: string): any {
+    if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return spec;
+    if ('from' in spec && 'path' in spec) return this.fromChoice(spec);
+    if ('pick' in spec) {
+      const [st, sec] = String(spec.pick).split('.');
+      const keys = (this.forms[st]?.[sec] || []).map((o: PickOption) => o?.key);
+      return spec.first ? keys[0] : keys;
+    }
+    if ('group' in spec) return this.groupKeys(spec.step || step || '', spec.group);
+    if ('labels' in spec) return Object.keys(this.ccdata?.labels?.[spec.labels] || {});
+    if ('add' in spec && Array.isArray(spec.add)) return spec.add.reduce((a: number, x: Spec) => a + (Number(this.resolve(x, step)) || 0), 0);
+    if ('concat' in spec && Array.isArray(spec.concat)) return spec.concat.flatMap((x: Spec) => { const v = this.resolve(x, step); return Array.isArray(v) ? v : v ? [v] : []; });
+    if ('max' in spec && Array.isArray(spec.max)) return Math.max(...spec.max.map((x: Spec) => Number(this.resolve(x, step)) || 0));
+    if ('min' in spec && Array.isArray(spec.min)) return Math.min(...spec.min.map((x: Spec) => Number(this.resolve(x, step)) || 0));
+    if ('mod' in spec) return this.abilityModOf(String(this.resolve(spec.mod, step) ?? ''));
+    if ('if' in spec) return this.test(spec, step) ? this.resolve(spec.then ?? true, step) : this.resolve(spec.else ?? (spec.then === undefined ? false : 0), step);
+    return spec;
+  }
+
+  /** A condition (`{if: a, eq | in | has}`): see resolve(). */
+  test(cond: Spec, step?: string): boolean {
+    if (cond === undefined || cond === null) return true;
+    if (typeof cond !== 'object' || !('if' in cond)) return !!this.resolve(cond, step);
+    const v = this.resolve(cond.if, step);
+    if ('eq' in cond) return Array.isArray(v) ? v.includes(cond.eq) : v === cond.eq;
+    if ('in' in cond) return Array.isArray(cond.in) && (Array.isArray(v) ? v.some((x) => cond.in.includes(x)) : cond.in.includes(v));
+    if ('has' in cond) { const w = this.resolve(cond.has, step); return Array.isArray(v) && v.includes(w); }
+    return Array.isArray(v) ? v.length > 0 : !!v;
+  }
+
+  // ------------------------------------------------------------------ abilities (5e)
+
+  abilityKeys(id: string): string[] {
+    return (this.ccdata?.steps?.[id]?.keys || []).map((k: any) => (typeof k === 'string' ? k : k.key));
+  }
+
+  /** An ability's modifier from the first abilities step's final scores (0 while it has none). */
+  abilityModOf(key: string): number {
+    const id = Object.keys(this.ccdata?.steps ?? {}).find((x) => this.ccdata.steps[x]?.mode === 'abilities');
+    const v = id ? this.finalAbilities(id)[key] : undefined;
+    return Number.isFinite(v) ? Math.floor((Number(v) - 10) / 2) : 0;
+  }
+
+  /** The fixed increases an earlier choice gives (a 2014 race's: {con: 2, wis: 1}). */
+  fixedIncreases(id: string): Record<string, number> {
+    const v = this.resolve(this.ccdata?.steps?.[id]?.increases?.fixed, id);
+    const out: Record<string, number> = {};
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, n] of Object.entries(v)) if (Number(n)) out[k] = Number(n);
+    return out;
+  }
+
+  /** Whether the increases ask for a choice: a list to raise and patterns to follow. */
+  increaseChoice(id: string): boolean {
+    const inc = this.ccdata?.steps?.[id]?.increases;
+    if (!inc) return false;
+    if (Array.isArray(inc.patterns) && !inc.patterns.length) return false;
+    return !('fixed' in inc) || this.increaseKeys(id).length > 0;
+  }
+
+  /** The scores before the increases: bought, or the pool's values as assigned. */
+  baseScores(id: string): Record<string, number> {
+    const f: any = this.forms[id] || {};
+    const keys = this.abilityKeys(id);
+    if (f.method === 'points') {
+      const out: Record<string, number> = {};
+      for (const k of keys) if (Number.isFinite(Number(f.points?.[k]))) out[k] = Number(f.points[k]);
+      return out;
+    }
+    return assignedScores(f.assign || {}, this.abilityPool(id), keys);
+  }
+
+  /** The values to assign: the standard array, or the rolled ones. */
+  abilityPool(id: string): number[] {
+    const st = this.ccdata?.steps?.[id];
+    const f: any = this.forms[id] || {};
+    if (f.method === 'roll') return Array.isArray(f.pool) ? f.pool.map(Number) : [];
+    return (st?.methods?.array || []).map(Number);
+  }
+
+  /** The abilities an earlier choice lets the increases go to (a 5e background's three). */
+  increaseKeys(id: string): string[] {
+    const v = this.resolve(this.ccdata?.steps?.[id]?.increases?.allowed, id);
+    return Array.isArray(v) ? v : [];
+  }
+
+  finalAbilities(id: string): Record<string, number> {
+    const st = this.ccdata?.steps?.[id];
+    const inc: Record<string, number> = { ...(this.increaseChoice(id) ? (this.forms[id] as any)?.inc || {} : {}) };
+    for (const [k, n] of Object.entries(this.fixedIncreases(id))) inc[k] = (Number(inc[k]) || 0) + n;
+    return finalScores(this.baseScores(id), inc, this.abilityKeys(id), st?.increases?.cap ?? 99);
+  }
+
+  /** Whether the six scores are all set as the method wants, and the increases are legal. */
+  abilitiesOk(id: string): boolean {
+    const st = this.ccdata?.steps?.[id];
+    const f: any = this.forms[id] || {};
+    const keys = this.abilityKeys(id);
+    if (!f.method) return false;
+    if (f.method === 'points') {
+      const pb = st?.methods?.pointBuy;
+      if (!pb || !pointCost(f.points || {}, keys, pb.costs || {}, pb.total).ok) return false;
+    } else if (!assignOk(f.assign || {}, this.abilityPool(id), keys)) return false;
+    const inc = st?.increases;
+    if (!inc || !this.increaseChoice(id)) return true;
+    // the fixed increases (a race's) count towards the cap of the chosen ones
+    const base = { ...this.baseScores(id) };
+    for (const [k, n] of Object.entries(this.fixedIncreases(id))) base[k] = (Number(base[k]) || 0) + n;
+    return increasesOk(f.inc || {}, this.increaseKeys(id), inc.patterns || [[2, 1], [1, 1, 1]], base, inc.cap ?? 99);
+  }
+
+  // ------------------------------------------------------------------ pick N from a list
+
+  /** A section's options from what its spec says (a list, an earlier choice, a data file filtered). */
+  private sectionOptions(step: string, spec: any): PickOption[] | null {
+    const labels = typeof spec.labels === 'string' ? this.ccdata?.labels?.[spec.labels] : spec.labels;
+    const o = spec.options;
+    if (o && typeof o === 'object' && !Array.isArray(o) && typeof o.ref === 'string') {
+      const all = this.loaded[o.ref];
+      if (!all) return null;
+      const list = all.filter((x) => (o.filter || []).every((f: any) => {
+        const v = getPath(x, f.field);
+        if ('eq' in f) return v === this.resolve(f.eq, step);
+        if ('in' in f) { const w = this.resolve(f.in, step); return Array.isArray(w) && w.includes(v); }
+        if ('has' in f) { const w = this.resolve(f.has, step); return Array.isArray(v) && (Array.isArray(w) ? w.some((y) => v.includes(y)) : v.includes(w)); }
+        return true;
+      }));
+      return pickOptions(list, labels);
+    }
+    return pickOptions(this.resolve(o, step), labels);
+  }
+
+  /** A `pick` step's sections, resolved from the choices so far (hidden ones too, `visible` false). */
+  pickSections(id: string): PickSection[] {
+    const st = this.ccdata?.steps?.[id];
+    return (st?.sections || []).map((raw: any) => {
+      // `source`: the section's label, help, count and options as an earlier choice gives them (a class's own option)
+      const src = raw.source ? this.resolve(raw.source, id) : undefined;
+      const spec = raw.source ? { ...raw, ...(src && typeof src === 'object' ? src : { count: 0 }), id: raw.id } : raw;
+      const count = Math.max(0, Math.floor(Number(this.resolve(spec.count ?? 0, id)) || 0));
+      const options = this.sectionOptions(id, spec);
+      const labels = typeof spec.labels === 'string' ? this.ccdata?.labels?.[spec.labels] : spec.labels;
+      const g = this.resolve(spec.granted, id);
+      let granted = pickOptions(Array.isArray(g) ? g : [], labels);
+      // a granted key the options describe (a spell): the option's own words and item
+      if (options) granted = granted.map((x) => options.find((o) => o.key === x.key) ?? x);
+      const visible = this.test(spec.when, id) && (count > 0 || granted.length > 0);
+      return { id: spec.id, label: this.resolve(spec.label, id) ?? spec.id, help: this.resolve(spec.help, id), count, group: spec.group, options, granted, visible, spec };
+    });
+  }
+
+  /** The options picked in a section (the objects, as they were when picked). */
+  picksOf(id: string, section: string): PickOption[] {
+    const v = (this.forms[id] as any)?.[section];
+    return Array.isArray(v) ? v : [];
+  }
+
+  /** The keys a group of a step holds: given by a visible section, or picked in one. */
+  groupKeys(id: string, group: string, except?: string): string[] {
+    const st = this.ccdata?.steps?.[id];
+    const out: string[] = [];
+    for (const spec of st?.sections || []) {
+      if (spec.group !== group) continue;
+      if (!this.test(spec.when, id)) continue;
+      const g = this.resolve(spec.granted, id);
+      for (const k of Array.isArray(g) ? g : []) out.push(typeof k === 'string' ? k : k?.key ?? k?.name);
+      if (spec.id !== except && Number(this.resolve(spec.count ?? 0, id)) > 0) for (const o of this.picksOf(id, spec.id)) out.push(o.key);
+    }
+    return out.filter(Boolean);
+  }
+
+  /** What a section may not pick: what its group has elsewhere in the step. */
+  blockedFor(id: string, sec: PickSection): Set<string> {
+    if (!sec.group) return new Set(sec.granted.map((g) => g.key));
+    return new Set(this.groupKeys(id, sec.group, sec.id));
+  }
+
+  sectionOk(id: string, sec: PickSection): boolean {
+    if (!sec.visible || sec.count === 0) return true;
+    const picked = this.picksOf(id, sec.id).map((o) => o.key);
+    return pickOk(picked, sec.count, sec.options ? sec.options.map((o) => o.key) : null, this.blockedFor(id, sec));
+  }
+
+  /** Puts a section's picks (the option objects) in the step's form. */
+  setPicks(id: string, section: string, picks: PickOption[]) {
+    this.forms[id] = { ...(this.forms[id] || {}), [section]: picks.map((p) => ({ ...p })) };
+  }
+
+  /** Drops picks no longer allowed (an earlier choice changed the list): run when a pick step opens. */
+  prunePicks(id: string) {
+    for (const sec of this.pickSections(id)) {
+      const picks = this.picksOf(id, sec.id);
+      if (!picks.length) continue;
+      if (!sec.visible) { this.setPicks(id, sec.id, []); continue; }
+      const blocked = this.blockedFor(id, sec);
+      let kept = picks.filter((p) => !blocked.has(p.key) && (!sec.options || sec.options.some((o) => o.key === p.key)));
+      if (kept.length > sec.count) kept = kept.slice(0, sec.count);
+      if (kept.length !== picks.length) this.setPicks(id, sec.id, kept);
+    }
+  }
+
+  /** Writes what a pick step gives: each key at the target, words appended, items, values added or set. */
+  private applyPicks(actor: any, id: string) {
+    for (const sec of this.pickSections(id)) {
+      if (!sec.visible) continue;
+      const spec = sec.spec;
+      const given = [...sec.granted.map((g) => ({ o: g, granted: true })), ...this.picksOf(id, sec.id).map((o) => ({ o, granted: false }))];
+      for (const { o, granted } of given) {
+        if (spec.target) setPath(actor, String(spec.target).replace('{key}', o.key), structuredClone(spec.value ?? 1));
+        if (spec.append) {
+          const cur = getPath(actor, spec.append);
+          const list = Array.isArray(cur) ? cur : [];
+          const word = spec.appendKey ? o.key : o.label ?? o.key;
+          if (!list.includes(word)) setPath(actor, spec.append, [...list, word]);
+        }
+        const extra = { ...(spec.itemSet || {}), ...(granted ? spec.grantedSet || {} : {}) };
+        const resolved = Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, this.resolve(v, id)]));
+        const items = spec.asItem ? [this.optionItem(o)] : (o.items || []).map((i: any) => structuredClone(i));
+        for (const it of items) {
+          for (const [k, v] of Object.entries(resolved)) if (v !== undefined && v !== null && v !== '') setPath(it, k, structuredClone(v));
+          actor.items ??= [];
+          actor.items.push(it);
+        }
+        for (const [path, n] of Object.entries(o.add || {})) setPath(actor, path, (Number(getPath(actor, path)) || 0) + (Number(n) || 0));
+        for (const [path, v] of Object.entries(o.set || {})) setPath(actor, path, structuredClone(v));
+      }
+    }
+  }
+
+  /** An option that is an item itself (a spell): without the wizard's own fields. */
+  private optionItem(o: PickOption): any {
+    const { key, label, text, template, add, set, ...item } = structuredClone(o) as any;
+    void key; void label; void text; void template; void add; void set;
+    if (item.system?.aotm) { const { classes, ...rest } = item.system.aotm; void classes; item.system.aotm = rest; }
+    return item;
   }
 
   /** Steps that still need input. */
@@ -203,6 +512,20 @@ export class CharacterCreationService {
           if (v !== undefined) setPath(actor, target, structuredClone(v));
         }
       }
+      // `setEach`: for each key a list of the pick has (a class's saving throws), a value at a path
+      if (st?.mode === 'choice' && picked && st.setEach) {
+        for (const [target, how] of Object.entries<any>(st.setEach)) {
+          const keys = getPath(picked, how.from);
+          for (const k of Array.isArray(keys) ? keys : []) setPath(actor, target.replace('{key}', k), structuredClone(how.value ?? true));
+        }
+      }
+      // `items`: the items a pick brings along (a class's level 1 features, a background's feat)
+      if (st?.mode === 'choice' && st.items) {
+        for (const p of this.choices[id] || []) {
+          const list = getPath(p, st.items);
+          if (Array.isArray(list)) { actor.items ??= []; actor.items.push(...list.map((i: any) => structuredClone(i))); }
+        }
+      }
     }
     for (const [id, form] of Object.entries(this.forms)) {
       const st = steps[id];
@@ -229,6 +552,11 @@ export class CharacterCreationService {
         for (const [k, v] of Object.entries(mods)) setPath(actor, String(st.target).replace('{key}', k), v);
         continue;
       }
+      if (st?.mode === 'abilities') {
+        for (const [k, v] of Object.entries(this.finalAbilities(id))) setPath(actor, String(st.target).replace('{key}', k), v);
+        continue;
+      }
+      if (st?.mode === 'pick') { this.applyPicks(actor, id); continue; }
       if (st?.mode === 'points' || st?.mode === 'summary') continue;
       const paths = Object.fromEntries((st?.fields || []).filter((f: any) => f.path).map((f: any) => [f.name, f.path]));
       for (const [k, v] of Object.entries(form)) {
@@ -255,12 +583,28 @@ export class CharacterCreationService {
     }
   }
 
+  /**
+   * A picked item as the sheet keeps it: without the card's words (`template`) and without what
+   * only the wizard reads (creation.json `strip`: paths such as `system.aotm`).
+   */
+  stripped(item: any): any {
+    const out = { ...structuredClone(item), template: undefined };
+    for (const p of this.ccdata?.strip || []) {
+      const parts = String(p).split('.');
+      const last = parts.pop()!;
+      const parent = parts.length ? getPath(out, parts.join('.')) : out;
+      if (parent && typeof parent === 'object' && !Array.isArray(parent)) delete parent[last];
+    }
+    return out;
+  }
+
   /** Builds the actor and saves it; resolves to the saved character (with `aotm` id). */
   async build(): Promise<any> {
+    for (const [id, st] of Object.entries<any>(this.ccdata?.steps ?? {})) if (st?.mode === 'pick') await this.loadRefs(id);
     const base: any = await firstValueFrom(
       this.h.get('/assets/templates/' + this.game + '/' + this.type + '/template.json')
     );
-    const actor = structuredClone(base);
+    const actor = localize(structuredClone(base), lang());
     actor.game = this.game;
     actor.type = this.type;
     actor.system = actor.system ?? {};
@@ -269,7 +613,7 @@ export class CharacterCreationService {
     const chosen = Object.values(this.choices).flat();
     const chosenTypes = new Set(chosen.map((i: any) => i.type).filter(Boolean));
     actor.items = (actor.items ?? []).filter((i: any) => !chosenTypes.has(i.type));
-    actor.items.push(...chosen.map((i: any) => ({ ...structuredClone(i), template: undefined })));
+    actor.items.push(...chosen.map((i: any) => this.stripped(i)));
 
     // A fresh character: the template's sample values (stress, xp, coin...) back to zero.
     for (const [path, value] of Object.entries(this.ccdata?.reset ?? {})) setPath(actor, path, structuredClone(value));

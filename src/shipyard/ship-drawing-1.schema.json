@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://starships.ofthemultiverse.org/schema/ship-drawing-1.schema.json",
+  "title": "ship-drawing/1",
+  "description": "A drawing of a ship (or any vehicle or one-building holding): a hull from a kit, its parameters, parts placed on decks in grid squares and linked to a sheet's fields or a holding's places, optional 3D generator parameters, renders by reference, and the licences of everything it is made of. Made by the Starships editor (Agents of the Multiverse) and shared by its hosts: AOTM ship sheets, OpenBastion holdings, any page that embeds it. docs/FORMAT.md describes every field.",
+  "type": "object",
+  "required": ["format", "id", "name", "kit", "params", "grid", "decks", "parts", "licence"],
+  "properties": {
+    "format": { "const": "ship-drawing/1" },
+    "id": { "type": "string", "maxLength": 64 },
+    "name": { "type": "string", "maxLength": 120 },
+    "kit": {
+      "type": "object",
+      "required": ["id", "version", "licence"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "namespace/name, e.g. generic/wedge. Kits are data with their own licence." },
+        "version": { "type": "integer", "minimum": 1 },
+        "licence": { "type": "string", "description": "SPDX id of the kit's outline/geometry, e.g. CC0-1.0" },
+        "source": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "params": { "type": "object", "description": "The kit's parameters (numbers, booleans, short strings), e.g. {length, beam, nose}. A kit says which: numbers in a range, a word among its choices, yes or no. docs/FORMAT.md lists them.", "additionalProperties": { "type": ["number", "boolean", "string"] } },
+    "grid": {
+      "type": "object",
+      "required": ["cell", "unit"],
+      "properties": {
+        "cell": { "type": "number", "exclusiveMinimum": 0, "description": "Size of one square in `unit`." },
+        "unit": { "enum": ["square", "m", "ft"] }
+      },
+      "additionalProperties": false
+    },
+    "decks": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "integer", "description": "Like OpenBastion's storeys: -1 below, 0 main, 1 and up above." }, "name": { "type": "string", "maxLength": 60 } }, "additionalProperties": false }
+    },
+    "parts": {
+      "type": "array", "maxItems": 400,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "deck", "rects", "label"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 32 },
+          "kind": { "enum": ["module", "weapon", "station", "system", "engine", "cargo", "other"] },
+          "deck": { "type": "integer" },
+          "rects": { "type": "array", "minItems": 1, "maxItems": 16, "description": "Union of [x, y, w, h] in squares, x towards the bow. Same shape as OpenBastion blueprint rooms.", "items": { "type": "array", "prefixItems": [{ "type": "integer" }, { "type": "integer" }, { "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "minItems": 4, "maxItems": 4 } },
+          "label": { "type": "string", "maxLength": 80 },
+          "link": {
+            "description": "What the part stands for. The linked record is the truth; label and meta are a snapshot for display.",
+            "oneOf": [
+              { "type": "object", "required": ["sheet", "field"], "properties": { "sheet": { "type": "string", "description": "The sheet kind, <game>/<type>, e.g. coriolis2e/ship" }, "field": { "type": "string", "pattern": "^[A-Za-z0-9_.]+$", "description": "Foundry-style path on the sheet, e.g. system.modules.m3" } }, "additionalProperties": false },
+              { "type": "object", "required": ["holding", "place"], "properties": { "holding": { "type": "string" }, "place": { "type": "string", "description": "OpenBastion GlassBox place, e.g. r:3" } }, "additionalProperties": false }
+            ]
+          },
+          "meta": { "type": "object", "additionalProperties": { "type": ["number", "boolean", "string"] } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "openings": {
+      "type": "array",
+      "description": "Doors, hatches, airlocks: OpenBastion's plan.open shape ({s: deck, x, y, d: e|s, t}).",
+      "items": { "type": "object", "required": ["s", "x", "y", "d", "t"], "properties": { "s": { "type": "integer" }, "x": { "type": "integer" }, "y": { "type": "integer" }, "d": { "enum": ["e", "s"] }, "t": { "enum": ["door", "hatch", "airlock", "window", "gate"] } }, "additionalProperties": false }
+    },
+    "model3d": {
+      "type": "object",
+      "description": "Optional parameters of a 3D generator that renders the same ship. With the editor's own generator, starships/procedural, the model is always made again from the drawing and these parameters ($defs/procedural); another generator's parameters are kept as they are.",
+      "required": ["generator", "version", "params", "licence"],
+      "properties": {
+        "generator": { "type": "string" },
+        "version": { "type": "string" },
+        "params": { "type": "object" },
+        "licence": { "type": "string" },
+        "glb": { "type": "string", "format": "uri" }
+      },
+      "allOf": [
+        { "if": { "type": "object", "properties": { "generator": { "const": "starships/procedural" } }, "required": ["generator"] },
+          "then": { "type": "object", "properties": { "version": { "type": "string", "pattern": "^1(\\.[0-9]+)*$" }, "params": { "$ref": "#/$defs/procedural" } } } }
+      ],
+      "additionalProperties": false
+    },
+    "renders": {
+      "type": "array",
+      "description": "Pictures (and 3D models) made from the drawing, by URL (never inline in a sheet). The newest top view is the sheet's portrait; a 3d render may be a glTF binary model (model/gltf-binary).",
+      "items": { "type": "object", "required": ["view", "type", "url"], "properties": { "view": { "enum": ["top", "side", "3d"] }, "deck": { "type": "integer" }, "type": { "enum": ["image/svg+xml", "image/png", "image/webp", "model/gltf-binary"] }, "url": { "type": "string" }, "made": { "type": "string", "format": "date-time" } }, "additionalProperties": false,
+        "allOf": [{ "if": { "type": "object", "properties": { "type": { "const": "model/gltf-binary" } }, "required": ["type"] }, "then": { "type": "object", "properties": { "view": { "const": "3d" } } } }] }
+    },
+    "sheet": { "type": "object", "properties": { "kind": { "type": "string" } }, "additionalProperties": true },
+    "licence": {
+      "type": "object",
+      "required": ["drawing", "kit"],
+      "properties": {
+        "drawing": { "type": "string", "description": "SPDX id the author gives the drawing (default CC-BY-4.0)" },
+        "kit": { "type": "string" },
+        "model3d": { "type": "string" },
+        "attribution": { "type": "string", "maxLength": 400 }
+      },
+      "additionalProperties": false
+    },
+    "provenance": { "type": "object", "properties": { "app": { "type": "string" }, "version": { "type": "string" }, "updated": { "type": "string", "format": "date-time" }, "by": { "type": "string" } }, "additionalProperties": false }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "procedural": {
+      "type": "object",
+      "description": "The parameters of starships/procedural, all optional (a missing one takes its default): palette {hull, accent, glow, window} as #rrggbb, detail, greebles, weathering, windows (0 to 1), engine (the nozzles' style), seed (the small details; else one from the drawing's id).",
+      "properties": {
+        "palette": { "type": "object", "properties": { "hull": { "$ref": "#/$defs/colour" }, "accent": { "$ref": "#/$defs/colour" }, "glow": { "$ref": "#/$defs/colour" }, "window": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+        "detail": { "enum": ["low", "medium", "high"] },
+        "greebles": { "type": "number", "minimum": 0, "maximum": 1 },
+        "weathering": { "type": "number", "minimum": 0, "maximum": 1 },
+        "windows": { "type": "number", "minimum": 0, "maximum": 1 },
+        "engine": { "enum": ["bell", "ring", "slot"] },
+        "deckHeight": { "type": "number", "minimum": 0.75, "maximum": 3, "description": "Old drawings only: the deck height is now the kit's params.deckHeight; normalize moves it there." },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+      },
+      "additionalProperties": false
+    },
+    "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
+}

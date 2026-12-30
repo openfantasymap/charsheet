@@ -20,8 +20,10 @@ export class DiceTowerService {
   public rolling: EventEmitter<boolean> = new EventEmitter<boolean>();
   /** Raw dice-box result of the last roll. */
   public result: EventEmitter<any> = new EventEmitter<any>();
-  /** {field, result} after a sheet roll was evaluated (sent to the party). */
+  /** {field, result} after a sheet roll was evaluated (sent to the party); `label`: the button's words, `damage`: a damage roll. */
   public rolled: EventEmitter<any> = new EventEmitter<any>();
+  /** {title, roll, words} after a roll the live table asked for was sent there (live-player: a requested roll, a team sheet's). */
+  public tableRolled: EventEmitter<any> = new EventEmitter<any>();
 
   constructor(private gr: GamerulesService) {}
 

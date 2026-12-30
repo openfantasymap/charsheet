@@ -1,0 +1,41 @@
+/* D&D Beyond characters (src/app/ddb): the status chip, the linked-character panel on a sheet, the
+   page "Use D&D Beyond with AOTM". Loaded with that part, not in the initial bundle. */
+app-ddb-styles { display: none; }
+.ddb-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--line-strong); background: var(--paper-sunk); color: var(--ink-2); white-space: nowrap; }
+.ddb-chip .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.ddb-chip.on { background: var(--ok-wash); border-color: var(--ok); color: var(--ok); }
+
+.ddb-panel { margin: 0 8px 16px; padding: 14px 16px; border: 1px solid var(--line-strong); border-left: 4px solid var(--gold-deep);
+  border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink); }
+.ddb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ddb-top h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 6px; }
+.ddb-top .spacer { flex: 1; }
+.ddb-when { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
+.ddb-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ddb-stats li { display: flex; gap: 6px; align-items: baseline; }
+.ddb-stats b { font-size: 17px; }
+.ddb-stats small, .ddb-k { color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.ddb-conds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.ddb-cond { padding: 1px 8px; border-radius: 999px; background: var(--stamp-wash); border: 1px solid var(--stamp-border); font-size: 14px; }
+.ddb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ddb-note { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+.ddb-rolls { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.ddb-rolls li { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.ddb-rolls .ddb-state { color: var(--ink-3); }
+.ddb-rolls .ddb-state.bad { color: var(--stamp); }
+
+.ddb-page .section { margin: 24px 0; }
+.ddb-steps { padding-left: 1.4em; display: grid; gap: 10px; }
+.ddb-steps li { padding-left: 4px; }
+.ddb-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.ddb-line code { font-family: var(--font-type); font-size: 15px; padding: 6px 10px; background: var(--paper-sunk); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); overflow-wrap: anywhere; user-select: all; }
+.ddb-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ddb-item { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper-raised); display: grid; gap: 6px; }
+.ddb-item h3 { margin: 0; font-size: 17px; }
+.ddb-item p { margin: 0; }
+.ddb-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.ddb-form label { display: grid; gap: 4px; flex: 1 1 320px; font-weight: 600; }
+.ddb-form input { font: inherit; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); color: var(--ink); min-width: 0; }
+.ddb-err { color: var(--stamp); margin: 6px 0 0; }

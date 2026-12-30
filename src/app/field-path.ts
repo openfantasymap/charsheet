@@ -35,13 +35,17 @@ function setAttr(data: any, path: string, value: any): boolean {
 export function getPath(data: any, path: string, asList = true): any {
   if (path.startsWith('@')) return getAttr(data, path);
   let ret = data;
-  for (const step of path.split('.')) {
+  const steps = path.split('.');
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
     if (ret === null || ret === undefined) return undefined;
     if (Array.isArray(ret) && /^\d+$/.test(step)) {
       ret = ret[parseInt(step, 10)];
     } else if (Array.isArray(ret)) {
       const matches = ret.filter((x: any) => x?.type === step);
-      if (matches.length === 1) ret = matches[0];
+      // `items.weapon.0`: the first of the weapons, also when there is only one
+      if (/^\d+$/.test(steps[i + 1] ?? '')) ret = matches;
+      else if (matches.length === 1) ret = matches[0];
       else ret = asList ? matches : Object.fromEntries(matches.map((x: any) => [x.name, x]));
     } else if (typeof ret === 'object') {
       ret = ret[step];
@@ -67,6 +71,8 @@ export function setPath(data: any, path: string, value: any): boolean {
       if (cur === null || typeof cur !== 'object') return false;
     } else if (Array.isArray(cur)) {
       const matches = cur.filter((x: any) => x?.type === step);
+      const nth = /^\d+$/.test(steps[i + 1]) && i + 1 < steps.length - 1 ? matches[parseInt(steps[i + 1], 10)] : undefined;
+      if (nth && typeof nth === 'object') { cur = nth; i++; continue; }
       if (matches.length !== 1) return false;
       cur = matches[0];
     } else {

@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CharacterService } from '../character.service';
@@ -26,7 +27,20 @@ import { SheetStageComponent } from './sheet-stage.component';
 import { PlayerSignalsComponent } from '../safety/player-signals.component';
 import { TeamCrewComponent, TeamFrameComponent } from '../team/team-frame.component';
 import { kindLabel, kindOf, TeamRow } from '../team/team';
+import { PrepKind, preparedKind, prepLabel } from '../team/prep';
+import { TeamPrepComponent } from '../team/team-prep.component';
+import { ShipPlanComponent } from '../team/ship-plan.component';
+import { planKind } from '../team/ship-plan';
+import '../team/plan-strings';
 import '../essential/essential-strings';
+import { ConfigService } from '../config.service';
+import { ddbOn, isLinked, isSyncedField } from '../ddb/beyond20';
+import '../ddb/ddb-strings';
+import { undoLabel, undoLevelUp } from '../dnd5e-levelup';
+import '../char-creation/level-up/level-up-strings';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { ConfirmDialog } from '../ui/confirm.dialog';
 
 const PING_MS = 5000;
 
@@ -40,12 +54,13 @@ const PING_MS = 5000;
  * In a party, the master also opens here the NPCs they brought to the table (copies of the
  * adventure's prep sheets, held for the party): theirs to edit, and never a seat. And everyone
  * seated opens the party's team sheets (its starship: `party.team`), with who edits them, the crew
- * roster and the changes around them (`<app-team-frame>`, `<app-team-crew>`).
+ * roster and the changes around them (`<app-team-frame>`, `<app-team-crew>`). One of my own ships or
+ * crews, prepared for a party (team/prep.ts), says so and offers "Give it to a party…" (`<app-team-prep>`).
  */
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent, ShipPlanComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {
@@ -63,7 +78,14 @@ export class CharViewComponent implements OnInit, OnDestroy {
   npc = false;
   /** One of the party's team sheets (its starship): the party's, not one player's. */
   team?: TeamRow;
+  /** One of my own ships or crews, not in a party yet (its kind). */
+  prep?: PrepKind;
+  /** ?give=1 (the archive's ⋮ menu): "Give it to a party" opens at once. */
+  giveNow = false;
+  @ViewChild(TeamPrepComponent) prepBox?: TeamPrepComponent;
   @ViewChild(TeamCrewComponent) crew?: TeamCrewComponent;
+  /** A ship's deck plan (team/ship-plan.component.ts): a party's ship, or one of mine prepared for a party. */
+  @ViewChild(ShipPlanComponent) plan?: ShipPlanComponent;
   readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
@@ -74,8 +96,17 @@ export class CharViewComponent implements OnInit, OnDestroy {
   /** The character uses the essential sheet (its ruleset has no sheet of its own). */
   essential = false;
   private liveStarted = false;
+  private destroyed = false;
   /** The system's rules.json (the compendium's lists come from it). */
   rules: any;
+  /** A character linked to D&D Beyond (src/app/ddb): its panel, loaded on demand. */
+  showDdb = false;
+  @ViewChild('ddbHost', { read: ViewContainerRef, static: true }) ddbHost?: ViewContainerRef;
+  private ddbLoading = false;
+  /** "Send my rolls to my VTT (via Beyond20)" (src/app/ddb/vtt-bar): loaded once Beyond20 runs in the page. */
+  @ViewChild('vttHost', { read: ViewContainerRef, static: true }) vttHost?: ViewContainerRef;
+  private vttLoading = false;
+  private vttUnwatch?: () => void;
 
   private pinger?: ReturnType<typeof setInterval>;
   private legacy = false;
@@ -95,9 +126,13 @@ export class CharViewComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef,
     public theme: ThemeService,
     private host: EssentialHost,
+    private config: ConfigService,
+    private dialog: MatDialog,
+    private sb: MatSnackBar,
   ) {
     this.charId = ar.snapshot.paramMap.get('character');
     this.partyId = ar.snapshot.paramMap.get('party');
+    this.giveNow = ar.snapshot.queryParamMap.get('give') === '1';
   }
 
   ngOnInit() {
@@ -134,8 +169,16 @@ export class CharViewComponent implements OnInit, OnDestroy {
         // Yours, a pregen you sit with, (the master) an NPC of this table, a team sheet you may edit: editable. Anything else (the master looking): read only.
         this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId) || npc || !!this.team?.can_edit;
         this.char.readOnly = !this.editable;
+        // a character synced from D&D Beyond: the fields it fills are D&D Beyond's (read-only here)
+        this.showDdb = isLinked(data) && ddbOn(this.config.config);
+        if (this.showDdb) this.ddbUp();
+        if (this.editable && ddbOn(this.config.config)) this.vttWatch();
+        this.char.locked = (p) => isSyncedField(this.char.getData(), p);
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
+        // my own ship or crew, prepared for a party (not seated, not in one yet)
+        const own = (mine as any[]).some((c) => c.id === charId);
+        this.systems.list().then((all) => (this.prep = own && !this.partyId ? preparedKind(all, data.game, data.type) : undefined));
         // the sheet renders now (<app-sheet-stage>), with the service's sheet and its read-only say
         this.charData = data;
       },
@@ -209,6 +252,23 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.charData = this.char.getData();
     this.rerender();
     this.crew?.build();
+    this.plan?.refresh();
+  }
+
+  /** The shipyard's adapter for this sheet (`coriolis2e/ship`…), when it is a ship of a party or prepared for one. */
+  get planKind(): string | null {
+    return (this.team || this.prep) && this.charData ? planKind(this.charData.game, this.charData.type) : null;
+  }
+
+  /** The deck plan was saved: the portrait and the sheet show it. */
+  onPlanSaved() {
+    this.charData = this.char.getData();
+    this.rerender();
+  }
+
+  /** "Starship" (a prepared sheet's kind). */
+  get prepKind(): string {
+    return this.prep ? prepLabel(this.prep, this.prep.id, this.i18n.lang()) : '';
   }
 
   /** "The party's Starship" (a team sheet's kind, in the page's language). */
@@ -254,6 +314,83 @@ export class CharViewComponent implements OnInit, OnDestroy {
     await lp.ask([effect], entry.name);
     return true;
   };
+
+  /** The D&D Beyond panel of a linked character (its own chunk): synced numbers, rolls to the table. */
+  private ddbUp() {
+    if (this.ddbLoading || !this.ddbHost) return;
+    this.ddbLoading = true;
+    import('../ddb/ddb-panel.component').then((m) => {
+      if (this.destroyed) return;
+      const ref = this.ddbHost!.createComponent(m.DdbPanelComponent);
+      ref.setInput('charId', this.charId || '');
+      ref.setInput('editable', this.editable && !this.team && !this.npc);
+      ref.setInput('player', () => this.livePlayer);
+      ref.setInput('onRerender', () => this.rerender());
+    });
+  }
+
+  /**
+   * Beyond20 in this page (its Loaded event, kept by src/main.ts, or the hub already made): the
+   * sheet offers to send its rolls to the player's VTT. Not before: nothing of it loads without Beyond20.
+   */
+  private vttWatch() {
+    const w = window as any;
+    if (w.__b20hub?.connected || (Array.isArray(w.__b20?.q) && w.__b20.q.length)) { this.vttUp(); return; }
+    if (this.vttUnwatch) return;
+    const heard = () => { this.vttUnwatch?.(); this.vttUp(); };
+    document.addEventListener('Beyond20_Loaded', heard);
+    this.vttUnwatch = () => { document.removeEventListener('Beyond20_Loaded', heard); this.vttUnwatch = undefined; };
+  }
+
+  private vttUp() {
+    if (this.vttLoading || !this.vttHost || !this.charId) return;
+    this.vttLoading = true;
+    const cid = this.charId;
+    import('../ddb/vtt-bar.component').then((m) => {
+      if (this.destroyed) return;
+      const ref = this.vttHost!.createComponent(m.VttBarComponent);
+      ref.setInput('charId', cid);
+      ref.setInput('url', `${window.location.origin}/sheets/${encodeURIComponent(cid)}`);
+      this.cd.detectChanges();
+    });
+  }
+
+  /** A fifth-edition character of yours not linked yet: the ⋮ menu offers "Use with D&D Beyond". */
+  get ddbOffer(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !this.showDdb && ddbOn(this.config.config);
+  }
+
+  /** A fifth-edition character of yours, not synced from D&D Beyond: "Level up" (src/app/char-creation/level-up). */
+  get levelUpOffer(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !isLinked(this.charData);
+  }
+
+  /** A linked one: its levels come from D&D Beyond (said in the ⋮ menu instead). */
+  get levelUpLinked(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && isLinked(this.charData);
+  }
+
+  get levelUpLink(): any[] {
+    return this.partyId ? ['/parties', this.partyId, this.charId, 'level-up'] : ['/sheets', this.charId, 'level-up'];
+  }
+
+  /** The last level-up this sheet can undo ("Fighter 5"), or ''. */
+  get undoText(): string {
+    return this.levelUpOffer ? undoLabel(this.char.getData() || this.charData) : '';
+  }
+
+  /** Undoes the last level-up (after a confirm): the sheet as it was before it, saved now. */
+  async undoLevel() {
+    const label = this.undoText;
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialog, { data: { title: this.i18n.t('lvl.undoTitle', { label }), text: this.i18n.t('lvl.undoText'), confirm: this.i18n.t('lvl.undoDo'), danger: true }, autoFocus: 'first-tabbable' }).afterClosed());
+    if (!ok) return;
+    const back = undoLevelUp(this.char.getData());
+    if (!back) return;
+    await this.char.replace(back);
+    this.charData = this.char.getData();
+    this.rerender();
+    this.sb.open(this.i18n.t('lvl.undone', { label }), this.i18n.t('action.ok'), { duration: 4000 });
+  }
 
   /** Sheets are dark now, but this one has paper only (said in the ⋮ menu). */
   get paperOnly(): boolean {
@@ -305,6 +442,9 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.host.compendium = this.host.read = this.host.structureChanged = this.host.liveAdd = undefined;
     this.char.flush();
     this.char.readOnly = false;
+    this.char.locked = undefined;
+    this.destroyed = true;
+    this.vttUnwatch?.();
     this.destroy$.next();
     this.destroy$.complete();
     clearInterval(this.pinger);

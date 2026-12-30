@@ -29,10 +29,14 @@ export const routes: Routes = [
   // The archive: characters ("dossiers").
   { path: 'sheets', title: 'title.archive', canActivate: [AuthGuard], loadComponent: () => import('./char-list/char-list.component').then((m) => m.CharListComponent) },
   { path: 'sheets/new', title: 'title.newCharacter', canActivate: [AuthGuard], loadComponent: () => import('./add-dialog/add-dialog.component').then((m) => m.AddDialogComponent) },
+  // A 5e character's next level (src/app/char-creation/level-up), from the sheet's ⋮ menu.
+  { path: 'sheets/:character/level-up', title: 'title.levelUp', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/level-up/level-up.component').then((m) => m.LevelUpComponent) },
   { path: 'sheets/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
   { path: 'create/:game/:type', title: 'title.creation', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/char-creation.component').then((m) => m.CharCreationComponent) },
   { path: 'create/:game', redirectTo: 'sheets/new' },
   { path: 'create', redirectTo: 'sheets/new' },
+  // D&D Beyond characters through Beyond20: set it up, link a character (src/app/ddb).
+  { path: 'ddb', title: 'title.ddb', canActivate: [AuthGuard], loadComponent: () => import('./ddb/ddb-page.component').then((m) => m.DdbPageComponent) },
   { path: 'import', title: 'title.import', canActivate: [AuthGuard], loadComponent: () => import('./char-importer/char-importer.component').then((m) => m.CharImporterComponent) },
 
   // Missions: parties.
@@ -45,6 +49,7 @@ export const routes: Routes = [
   // The party's compendium: its ruleset's entries as this table may read them, and one entry.
   { path: 'parties/:party/compendium', title: 'title.compendium', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
   { path: 'parties/:party/compendium/:entry', title: 'title.compendiumEntry', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
+  { path: 'parties/:party/:character/level-up', title: 'title.levelUp', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/level-up/level-up.component').then((m) => m.LevelUpComponent) },
   { path: 'parties/:party/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
 
   // The GM's workshop (gm-central): adventures, writing one, and the marketplace library.

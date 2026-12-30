@@ -7,7 +7,7 @@
 .live-page h2 { font-size: 16px; margin: 20px 0 8px; }
 .live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .live-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.live-head-actions { display: flex; align-items: center; gap: 4px; }
+.live-top-actions { display: flex; align-items: center; gap: 4px; }
 .live-chip { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: var(--paper-sunk); color: var(--live-muted); }
 .live-chip.on { background: var(--ok-wash); color: var(--live-ok); }
 .live-chip.warn { background: var(--warn-wash); color: var(--live-warn); }
@@ -86,8 +86,8 @@
 .live-state-declined { color: var(--live-bad); }
 /* Phones: the master view's header buttons wrap whole, and nothing hides behind the bottom bar. */
 .live-page { padding-bottom: calc(48px + var(--bottom-h)); }
-.live-head-actions { flex-wrap: wrap; }
-.live-head-actions .mat-mdc-button-base { white-space: nowrap; }
+.live-top-actions { flex-wrap: wrap; }
+.live-top-actions .mat-mdc-button-base { white-space: nowrap; }
 
 /* The scribe: the master's panel (party-master) and "Listen for my voice" (sheets). */
 .scribe-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }
@@ -134,6 +134,30 @@
 .scribe-who-0 { color: var(--scribe-c0); } .scribe-who-1 { color: var(--scribe-c1); } .scribe-who-2 { color: var(--scribe-c2); } .scribe-who-3 { color: var(--scribe-c3); }
 .scribe-who-4 { color: var(--scribe-c4); } .scribe-who-5 { color: var(--scribe-c5); } .scribe-who-6 { color: var(--scribe-c6); } .scribe-who-7 { color: var(--scribe-c7); }
 .scribe-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* Names for the scribe, and the names it put right in the transcript. */
+.scribe-names { align-self: stretch; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--live-line); border-radius: 10px; }
+.scribe-names-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.scribe-names-head h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; }
+.scribe-names-head .scribe-langs-note { display: inline; }
+.scribe-names-toggle { margin-left: auto; }
+.scribe-names-edit { margin-top: 6px; }
+.scribe-names-add { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 14px; }
+.scribe-names-add-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.scribe-names-add input { flex: 1 1 220px; min-width: 0; min-height: 36px; padding: 4px 10px; font: inherit; border: 1px solid var(--live-line); border-radius: 8px; background: var(--paper-raised); color: var(--live-ink); }
+.scribe-names-group h4 { font-size: 13px; margin: 8px 0 4px; color: var(--live-muted); font-weight: 600; }
+.scribe-names-n { font-weight: normal; }
+.scribe-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.scribe-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; min-height: 30px; border-radius: 15px; border: 1px solid var(--live-line); background: var(--paper-raised); font-size: 14px; }
+.scribe-chip.mine { border-color: var(--live-accent); }
+.scribe-chip.skipped span { text-decoration: line-through; color: var(--live-muted); }
+.scribe-chip.fixed { padding-right: 10px; color: var(--live-muted); }
+.scribe-chip-x { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--live-muted); cursor: pointer; padding: 0; }
+.scribe-chip-x:hover, .scribe-chip-x:focus-visible { background: var(--paper-sunk); color: var(--live-ink); }
+.scribe-chip-x mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.scribe-namefix { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-decoration: underline dotted var(--live-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; border-radius: 3px; }
+.scribe-namefix:hover, .scribe-namefix[aria-expanded="true"] { background: var(--paper-sunk); }
+.scribe-namefix.undoing { opacity: .6; }
+.scribe-undoing { display: inline; }
 .scribe-panel .scribe-listen { margin-top: 12px; }
 
 .scribe-listen { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: var(--paper-raised); border: 1px solid var(--live-line); color: var(--live-ink); }

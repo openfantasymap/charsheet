@@ -9,6 +9,8 @@ import {
   teamKinds, teamOf, tracksOf,
 } from './team';
 import { TEAM_EN, TEAM_IT } from './team-strings';
+import { destinations, onlyCharacters, onlyPrepared, preparedKind, prepCreate, prepKinds, prepNewName } from './prep';
+import { PREP_EN, PREP_IT } from './prep-strings';
 import { canPush, clampPool, diceThrown, GENERIC_PUSH, isPoolRoll, judgePool, onesOf, poolOptions, pushCost, pushedLine, pushFaces, pushLabel, pushOf, stationKey } from './team-pool';
 import { rollSlot, YZE_DICE } from '../live/slots';
 import { autoOn, darknessDue, keepsDarkness, lastSeq, pushesIn } from './darkness';
@@ -556,5 +558,71 @@ describe('Year Zero: the Darkness points added by themselves (the master’s swi
     expect(formatMessage(TEAM_EN['team.darkAdded'], { n: 1, name: 'Kite', total: 3 }, 'en')).toBe('+1 Darkness point, added automatically (a pushed roll): Kite has 3');
     expect(formatMessage(TEAM_IT['team.darkAdded'], { n: 2, name: 'Kite', total: 3 }, 'it')).toBe('+2 punti Oscurità, aggiunti automaticamente (un tiro forzato): Kite ne ha 3');
     expect(pathLabel('system.darkness_auto', ship, 'en')).toBe('Darkness points: added by themselves');
+  });
+});
+
+describe('prepared ships and crews (prep.ts)', () => {
+  const sys = (id: string) => systems.find((s: any) => s.id === id);
+
+  it('lists every team kind in systems.json with its words in both languages and an icon', () => {
+    for (const s of systems.filter((x: any) => x.teams?.length)) {
+      const kinds = prepKinds(s);
+      expect(kinds.map((k) => k.id)).toEqual(s.teams);
+      for (const k of kinds) {
+        for (const l of ['en', 'it']) {
+          expect(words(k.label, l)).withContext(`${s.id} ${k.id} label ${l}`).toBeTruthy();
+          expect(words(k.create, l)).withContext(`${s.id} ${k.id} create ${l}`).toBeTruthy();
+          expect(words(k.newName, l)).withContext(`${s.id} ${k.id} newName ${l}`).toBeTruthy();
+        }
+        expect(k.icon).toMatch(/^[a-z_]+$/);
+        // the kind's rules.json says the same (gen-systems.mjs copies it)
+        expect(k.create).toEqual(rulesOf(s.id).teams[k.id].create);
+      }
+    }
+    expect(prepCreate(prepKinds(sys('sta1e'))[0], (k) => `New ${k}`, 'it')).toBe('Nuova astronave');
+    expect(prepCreate({ id: 'lair', game: 'x', label: { en: 'Lair' }, icon: 'home' }, (k) => `New ${k}`, 'en')).toBe('New Lair');
+    expect(prepNewName(prepKinds(sys('bitd'))[0], 'en')).toBe('A new crew');
+    expect(prepKinds(sys('dnd5e'))).toEqual([]);
+    expect(prepKinds(undefined)).toEqual([]);
+  });
+
+  it('tells a prepared sheet from a character', () => {
+    expect(preparedKind(systems, 'sta1e', 'starship')?.id).toBe('starship');
+    expect(preparedKind(systems, 'coriolis2e', 'ship')?.icon).toBe('rocket');
+    expect(preparedKind(systems, 'sta1e', 'character')).toBeUndefined();
+    expect(preparedKind(systems, 'sta1e', 'crew')).toBeUndefined();        // not this game's kind
+    expect(preparedKind(systems, 'dnd5e', 'npc')).toBeUndefined();         // a Foundry NPC stays a character
+    expect(preparedKind(systems, 'sta1e', undefined)).toBeUndefined();
+    const list = [
+      { id: 'a', game: 'sta1e', character_type: 'character' }, { id: 'b', game: 'sta1e', character_type: 'starship' },
+      { id: 'c', game: 'bitd', character_type: 'crew' }, { id: 'd', game: 'dnd5e', character_type: 'npc' }, { id: 'e', game: 'sta1e' },
+    ];
+    expect(onlyCharacters(list, systems).map((c) => c.id)).toEqual(['a', 'd', 'e']);
+    expect(onlyPrepared(list, systems).map((c) => c.id)).toEqual(['b', 'c']);
+    expect(onlyPrepared(list, systems, 'sta1e').map((c) => c.id)).toEqual(['b']);
+  });
+
+  it('goes to a party of its game I run (at once) or play in (an offer)', () => {
+    const parties = [
+      { id: 'p1', name: 'Zeta', game: 'sta1e', is_master: false, role: 'player' },
+      { id: 'p2', name: 'Alpha', game: 'sta1e', is_master: false, role: 'pending' },
+      { id: 'p3', name: 'Beta', game: 'sta1e', is_master: true, role: 'master' },
+      { id: 'p4', name: 'Gamma', game: 'sta2e', is_master: true, role: 'master' },
+    ];
+    expect(destinations(parties, { game: 'sta1e' }).map((d) => [d.party.id, d.how])).toEqual([['p3', 'adopt'], ['p1', 'offer']]);
+    expect(destinations(parties, { game: 'bitd' })).toEqual([]);
+  });
+
+  it('has every key in both languages, each formatting, with the trail\'s new kind', () => {
+    expect(Object.keys(PREP_EN).filter((k) => !(k in PREP_IT))).toEqual([]);
+    expect(Object.keys(PREP_IT).filter((k) => !(k in PREP_EN))).toEqual([]);
+    for (const [l, d] of Object.entries({ en: PREP_EN, it: PREP_IT })) {
+      for (const [k, m] of Object.entries(d)) {
+        const out = formatMessage(m, { name: 'X', kind: 'K', party: 'P', game: 'G', who: 'W', by: 'B', why: 'Z', about: 'A' }, l);
+        expect(`${k}: ${/[{}]/.test(out) ? out : 'ok'}`).toBe(`${k}: ok`);
+        if (l === 'it') expect(m).withContext(k).not.toMatch(/'/);
+      }
+    }
+    expect(formatMessage(PREP_EN['team.change.brought'], { who: 'Ana' }, 'en')).toBe('Ana brought it to the party');
   });
 });

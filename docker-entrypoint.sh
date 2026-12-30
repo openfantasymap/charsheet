@@ -12,6 +12,8 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
   emit archivesUrl "$AOTM_ARCHIVES_URL"
   emit publicUrl "$AOTM_PUBLIC_URL"
   emit grapesLicenseKey "$AOTM_GRAPES_LICENSE_KEY"
+  # D&D Beyond characters through Beyond20 (src/app/ddb); "off" turns them off.
+  emit beyond20 "$AOTM_BEYOND20"
   if [ -n "$AOTM_AUTH_ISSUER$AOTM_AUTH_CLIENT_ID$AOTM_AUTH_DISABLED" ]; then
     printf '%s"auth": {' "$sep"; sep=''
     emit issuer "$AOTM_AUTH_ISSUER"; emit clientId "$AOTM_AUTH_CLIENT_ID"

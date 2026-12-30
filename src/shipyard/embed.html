@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shipyard · Starships</title>
+<style>body { margin: 0; background: #f6f1e6; color: #1e1a15; font: 15px system-ui, sans-serif; } @media (prefers-color-scheme: dark) { body { background: #16171d; color: #ede6d6; } }</style>
+<script>
+// The editor for an iframe: the same page as index.html with ?embed=1 (the address's own query,
+// such as lang, theme or host, goes along). The postMessage contract is in README.md.
+(function () {
+  var q = new URLSearchParams(location.search);
+  q.set('embed', '1');
+  location.replace('index.html?' + q.toString() + location.hash);
+})();
+</script>
+</head>
+<body><noscript>The deck-plan editor needs JavaScript.</noscript></body>
+</html>

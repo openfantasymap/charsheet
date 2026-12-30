@@ -111,7 +111,7 @@ describe('dark sheets never filter character pictures', () => {
     expect(main).toMatch(/\.sheet-night-lens\s*\{[^}]*backdrop-filter: invert\(1\)/);
     // The placeholder is marked by the component, not by its file name.
     expect(scss).not.toMatch(/src\*=/);
-    expect(readFileSync('src/app/imagefield/imagefield.component.html', 'utf8')).toContain('[class.sheet-line-art]="placeholder"');
+    expect(readFileSync('src/app/imagefield/imagefield.component.html', 'utf8')).toContain('[class.sheet-line-art]="isPlaceholder"');
   });
 
   for (const s of systems) {

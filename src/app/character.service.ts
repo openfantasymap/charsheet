@@ -6,6 +6,7 @@ import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
 import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
 import { derivedValues, derivedWins } from './derive';
+import { withCleanDdb } from './ddb/link-shape';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -44,6 +45,8 @@ export class CharacterService {
   guard?: (field: string, value: any, old: any) => boolean;
   /** Someone else's sheet (e.g. the master reading a player's): nothing is changed or saved. */
   readOnly = false;
+  /** Fields another place owns (a character synced from D&D Beyond): shown, never edited here. */
+  locked?: (path: string) => boolean;
   /** Set by a page whose sheet is not an archive character: saves go there (no `aotm` id is needed), never to the API. */
   store?: SheetStore;
 
@@ -101,20 +104,22 @@ export class CharacterService {
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
   setField(field: string, value: any): boolean {
-    if (this.readOnly) return false;
+    if (this.readOnly || this.locked?.(field)) return false;
     const target = this.data ? writeTarget(this.paths, this.data, field, value) : null;
     if (!target) {
       console.warn('Cannot set field', field);
       return false;
     }
+    if (this.locked?.(target.path)) return false;
     // The live table's guard sees the sheet's own path (`@stress` on a Roll20 sheet), as its slots do.
     if (this.guard && !this.guard(target.path, value, getPath(this.data, target.path))) return false;
     if (!setPath(this.data, target.path, target.value)) {
       console.warn('Cannot set field', field);
       return false;
     }
-    this.changed.emit({ field: target.path, value: target.value });
+    // the derived values are worked out again before anyone hears of the change (totals that follow a score)
     this.derivedCache = undefined;
+    this.changed.emit({ field: target.path, value: target.value });
     this.dirty = true;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
@@ -143,6 +148,8 @@ export class CharacterService {
 
   /** The save of the sheet as it is now: to the page's store when it set one, else to the API. */
   private saving(): Observable<unknown> {
+    // a character linked to D&D Beyond: its `ddb` block saved in its checked shape (src/app/ddb/link-shape.ts)
+    if (this.data && 'ddb' in this.data) this.data = withCleanDdb(this.data);
     return this.store ? from(this.store.save(this.data)) : this.aotm.saveCharacter(this.data.aotm, this.data);
   }
 

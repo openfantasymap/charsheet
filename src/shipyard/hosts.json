@@ -1,0 +1,11 @@
+{
+  "$comment": "AOTM's vendored copy of Starships (scripts/vendor-starships.sh). The page's own origin always may embed it; these origins may too.",
+  "hosts": [
+    "https://agents.ofthemultiverse.org",
+    "https://charsheet-demo.netlify.app",
+    "https://*--charsheet-demo.netlify.app",
+    "https://aotm.justplaybo.it",
+    "http://localhost:4200",
+    "http://127.0.0.1:4200"
+  ]
+}

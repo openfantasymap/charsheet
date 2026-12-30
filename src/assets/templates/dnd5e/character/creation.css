@@ -1,0 +1,15 @@
+/* 5e: the creation wizard's cards (inside the app's selectable .choice frame), app tokens so they
+   read in light and dark. */
+.d5c { padding: 0 14px 12px; background: var(--paper-raised); color: var(--ink); min-height: 100%; }
+.d5c .choice-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 44px 10px 14px; margin: 0 -14px 10px;
+  background: var(--ink); color: var(--paper-raised); font: 700 19px/1.2 Georgia, serif; }
+.d5c .choice-title small { font: 400 13px/1.2 system-ui, sans-serif; opacity: .85; }
+.choice.checked .d5c .choice-title { background: var(--stamp); color: var(--paper-raised); }
+.d5c-lead { margin: 0 0 10px; line-height: 1.4; font-style: italic; color: var(--ink-2); }
+.d5c dl { display: grid; gap: 4px; margin: 0; }
+.d5c dl > div { display: grid; grid-template-columns: minmax(84px, 34%) 1fr; gap: 8px; font-size: 14px; line-height: 1.35; }
+.d5c dt { font-weight: 700; color: var(--ink-2); }
+.d5c dd { margin: 0; }
+.d5c dl > div:has(dt:empty) { grid-template-columns: 1fr; }
+.d5c dt:empty { display: none; }
+.d5c dt:empty + dd { color: var(--ink-2); font-size: 13px; }

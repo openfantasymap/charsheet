@@ -149,3 +149,5 @@
     --cs-edit-line: rgba(231, 236, 243, .4); --cs-edit-focus-bg: rgba(140, 184, 236, .18); --cs-edit-focus-line: #8cb8ec;
   }
 }
+.ss-boxes-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: -4px 0 10px; }
+.ss-boxes-row .ss-boxes-n .cs-edit { min-width: 3ch; min-height: 32px; font-size: 16px; }

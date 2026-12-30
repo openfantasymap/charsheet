@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -68,6 +68,8 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
   @Input() live?: LiveTable;
   /** Why there is no live table: `old` (the old channel), `offline` (its server is away). */
   @Input() noLive: '' | 'old' | 'offline' = '';
+  /** The roster's names, each time it is read (the scribe spells them right). */
+  @Output() names = new EventEmitter<string[]>();
 
   /** The adventure's NPCs that have a sheet. */
   nodes: SheetNode[] = [];
@@ -191,6 +193,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
       if (this.gone) return;
       this.rows = rows;
       this.loaded = true;
+      this.names.emit(rows.map((r) => r.name));
     } catch (e) {
       this.rosterError = this.apiWhy(e);
       this.loaded = true;
@@ -278,6 +281,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     try {
       await firstValueFrom(this.aotm.removeNpc(this.partyId, row.id));
       this.rows = this.rows.filter((r) => r !== row);
+      this.names.emit(this.rows.map((r) => r.name));
       this.note = this.i18n.t('npc.removed', { name: row.name });
     } catch (e) {
       row.error = this.apiWhy(e);

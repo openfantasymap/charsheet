@@ -87,6 +87,15 @@ saved JSON and keeps it as it is (the VtM 5 sheet uses Progeny's field names: `a
 Progeny's code or data is used). Its Foundry export gets a message saying which file to pick. The
 sheet's ⋮ menu has "Export for Progeny" (the same JSON back). Progeny is VtM 5's external builder.
 
+**Roll20** characters come from the VTT Enhancement Suite's character export (justas-d/roll20-enhancement-suite,
+CharacterIO; only its file formats are read, `src/app/import/roll20.ts`): schema versions 1 and 2 (and older
+files without a version) keep the character at the top (`name`, `avatar`, `bio`, `attribs: [{name, current, max,
+id}]`, `abilities`); version 3 wraps it (`{schema_version: 3, type: "character", character: {oldId, name, avatar,
+bio, gmnotes, defaulttoken, tags, controlledby, inplayerjournals, attribs, abilities}}`). Every version lands the same
+way: the Roll20 character object as it is (sheets read its `attribs` with `@name` paths) and the game picked on the
+import page. A v3 handout, an abilities or components bundle, a version AOTM doesn't know (it names it) or a file cut
+short each get their own message.
+
 ## The live table (master ↔ sheets)
 
 A party talks over one of two channels, chosen per party by its master (`GET/PUT /api/parties/{pid}/table`):
@@ -261,7 +270,7 @@ a Forged in the Dark crew (Blades in the Dark, Nocturne), a Scum and Villainy sh
 its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A system names its kinds in rules.json
 `teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`; optionally `stations`, the posts the
 crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lists them as
-`teams` in systems.json and leaves them out of `sheets` (never a "New character" choice). Logic in `src/app/team/team.ts`
+`teams` (and `teamInfo`) in systems.json and leaves them out of `sheets` (not a character type: "New character" has a "New starship" button of its own, below). Logic in `src/app/team/team.ts`
 (pure), strings in `team/team-strings.ts` (EN, IT, loaded with the pages that use them).
 
 - **Party page** (`team/team-section.component.ts`): "The party's sheets": everyone seated sees and opens them; the
@@ -341,7 +350,135 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   "Crew", each with a role (the playbooks' names, or the party's own word). Tracks at the table: tier, rep, heat,
   wanted, gambits, coin. Field names and numbers only: no text of the book, so no credit (Scum and Villainy is Evil
   Hat's, under no open licence that we know of; the Blades SRD credit is for reused SRD text, and this sheet reuses none).
-- **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship.
+- **Prepared ships and crews** (`team/prep.ts`, pure; words in `team/prep-strings.ts`; the sheet page's
+  `team/team-prep.component.ts`): anyone may make a ship or a crew of their own before there is a party for it, from
+  **New → New ship or crew** (`/sheets/new?teams=1`: only the games with a team kind) or the "New starship" button
+  on its game's card of "New character" (the kind's `blank.json`, named with its `newName`). It is one of their
+  characters (`type` the kind, no party): in the archive with the kind's icon and name (systems.json `teamInfo`:
+  `label`, `create` "New starship", `icon`, `newName`, copied from rules.json by `gen-systems.mjs`), opened on the
+  kind's template, edited and rolled like the others, never a seat (the join page leaves it out; the API answers 400)
+  nor a pregen. Its page says it is not with a party yet and offers **Give it to a party…** (also in the ⋮ menus;
+  `?give=1` opens it at once): the parties of its game I run (it goes in at once: `POST /parties/{pid}/team/adopt`,
+  data kept, the trail starting with "… brought it to the party") or play in (an **offer**: `POST
+  /parties/{pid}/team/offers`; the master accepts or declines it on the party page; the player may withdraw
+  it), or, with none, **Create a party with it** (`/parties/new?game=&bring=`). Removing a sheet a player brought
+  also offers **Give it back to …** (`DELETE …/team/{cid}?back=true`). The Foundry importer recognises an actor of a
+  team kind of its game (Foundry STA's `starship`) and says so ("Starship: open it and give it to a party").
+- **The party page** shows the master, while the party has no sheet and its game has a kind, a card near the top
+  ("This game has a sheet for the whole party", the kind's `about`, **Add the party's ship** and **Use USS
+  Kestrel from your archive**); a seated player sees **Offer Dart to the party** for their prepared ones, or how
+  to prepare one. **New party** offers, for a game with a kind, the kind's **Add the party's crew** with its name, and
+  **Use … from your archive** for each prepared one (made right after the party; a failure is said, the party stays).
+- **Deck plans: the shipyard** (`src/shipyard/`, served at **`/shipyard/`**: a static page of its own, plain ES modules,
+  copied by `angular.json`'s assets and never in the app's bundle; a page anyone may open to try it and download the plan).
+  It is **vendored from Starships** (github.com/agents-of-the-multiverse/starships, MIT code, CC0 kits and format; also
+  live at https://starships.ofthemultiverse.org/): `sh scripts/vendor-starships.sh [<commit>]` copies its `web/` at the
+  pinned commit with AOTM's own `src/shipyard/hosts.json` (the origins besides this one that may embed it). Don't edit
+  `src/shipyard/`: change Starships and vendor again.
+  A ship sheet (Coriolis ship, S&V ship, STA 1e/2e starship; a party's or one prepared for a party) has a **Deck plan**
+  section above the sheet (`team/ship-plan.component.ts`, logic in `team/ship-plan.ts`, words in `team/plan-strings.ts`):
+  **Draw the ship** / **Edit the plan** for who may edit the sheet (also in the ⋮ menu), **Open the plan** (read-only)
+  for the others. It opens the shipyard in a dialog (`team/shipyard.dialog.ts`, its own chunk; an iframe on the same
+  origin): six original hull kits (wedge freighter, needle courier, long cruiser, brick hauler, lifting body, station
+  ring; CC0 outlines of our own, `src/shipyard/kits.js`) with their sliders, decks (add above/below, rename, reorder,
+  remove), the sheet's parts through adapters (`adapters.js`: Coriolis 8 modules, 4 weapons, 5 posts; S&V 4 systems and
+  the named upgrades; STA 6 systems, 6 departments, the weapons, each small craft), rooms of one's own, doors, hatches,
+  airlocks, windows and cargo gates on the squares' edges, undo/redo, touch, arrow keys (Shift: size), EN/IT, dark.
+  A part never leaves the hull nor covers another (`geometry.js`); a smaller hull takes off what no longer fits
+  (Undo brings it back). **The sheet is the truth**: a linked part takes its label from its field each time the plan
+  is drawn (a module renamed on the sheet is renamed on the plan; one emptied is marked, for the player to remove).
+  Saving uploads a 4:3 PNG (the portrait) and the whole plan as SVG (`PUT /api/characters/{cid}/render`, aotm
+  `core/render_views.py`), writes `system.drawing` (ship-drawing/1, `src/shipyard/ship-drawing-1.schema.json`)
+  through the team sheet's PATCH or the ordinary save, and points `img` at the PNG unless the sheet has a picture of
+  the player's own (asked once: "Keep my picture" / "Use the plan", kept as the drawing's `sheet.portrait`). The inline
+  plan is drawn from the stored drawing by the shipyard's own `/shipyard/plan.js`, loaded at run time.
+  The **postMessage contract** (version 1; the comment at the top of `src/shipyard/app.js`): the editor says
+  `{type:'ship-drawing:ready'}`; the host answers `{type:'ship-drawing:open', version:1, drawing?, sheet:{kind, name,
+  data}, lang, theme, readOnly}` (`data` the fields snapshot: the sheet's name, `system`, imported weapons; or
+  `sheet.items`, a host's own `[{field|place, kind, label}]`); the editor sends `{type:'ship-drawing:save', version:1,
+  drawing, svg, png}` (png a data URL) and `ship-drawing:dirty` / `ship-drawing:cancel`; the host answers
+  `ship-drawing:saved` or `{type:'ship-drawing:error', message}`. Only the parent window, only from this origin and
+  those in `src/shipyard/hosts.json`. Format: Starships' `docs/FORMAT.md`. Specs: `scripts/shipyard.test.mjs` (kits, inside the hull, overlap, prune, openings, the
+  schema with ajv, hostile drawings, adapters, relabelling), `src/app/team/ship-plan.spec.ts`.
+- **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
+  knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.
+
+## D&D Beyond characters (Beyond20)
+
+A fifth-edition character kept on D&D Beyond can be played at an AOTM table through
+[Beyond20](https://github.com/kakaroto/Beyond20), the player's own browser extension (desktop Chrome, Edge or
+Firefox). AOTM never calls D&D Beyond, reads no cookies and scrapes nothing: it only takes the DOM events
+Beyond20 sends to a page of a site the player added to its **custom domains** (Beyond20's docs/api.md, "The DOM
+API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure logic and its spec, `hub.ts`,
+`ddb-panel.component.ts`, `ddb-page.component.ts`, `testing/fake-beyond20.ts` for tests only).
+
+- **Events used** (Beyond20 `src/common/utils.js` forwardMessageToDOM, generic-site content script):
+  `Beyond20_Loaded` (Beyond20 runs here: "Beyond20 connected"; its settings, which may hold Discord secrets, are
+  dropped), `Beyond20_UpdateHP(request, name, hp, max, temp)`, `Beyond20_UpdateConditions(request, name,
+  conditions, exhaustion)` and `Beyond20_RenderedRoll(request)` (a `rendered-roll`: Beyond20's roll, either D&D
+  Beyond's digital dice or rolled by Beyond20 in this page, `rendered: "fallback"`). Each carries the whole
+  character (`character.js` getDict). Not used: `UpdateCombat`, `NewSettings`. `Beyond20_SendMessage` is used the
+  other way, for AOTM's own rolls (below).
+  `src/main.ts` listens from the start (a few bytes) and keeps early events in `window.__b20` until the lazy part
+  loads.
+- **Linked character**: an AOTM `dnd5e` character with a `ddb` block (`source: "ddb"`, D&D Beyond's character
+  `id` and `url`, `sync`, `syncedAt`, and the snapshot: name, level, classes, species, AC, HP current/max/temp,
+  speed, proficiency, abilities, conditions, exhaustion, spell save DC/attack/modifier per class, edition, the
+  portrait's https address as a link). Numbers and names only: never feature, spell, item or action texts, nor
+  feature names. The numbers are also written where the dnd5e sheet and the live table read them
+  (`system.attributes.hp`, `ac.value`, `movement.walk`, `prof`, `exhaustion`, `system.abilities.*.value`,
+  `system.conditions.*`, class items with `system.levels`; coins start at 0 so the Tabula dnd5e format knows the
+  sheet). Everything else (coins, notes, equipment typed in AOTM) stays AOTM's. While syncing, those fields are
+  read-only on the sheet (`CharacterService.locked`). No API change: it is the character's JSON; before every save
+  the `ddb` block is checked against its shape (`src/app/ddb/link-shape.ts`: known keys, numbers and short names only).
+- **Linking**: `/ddb` ("Use D&D Beyond with AOTM": status chip, setup steps, "Heard from D&D Beyond" with "Link
+  this D&D Beyond character", linking by pasting the D&D Beyond address, the player's linked characters). Also
+  from New character → D&D 5e → "From D&D Beyond", and the ⋮ menu of an unlinked dnd5e sheet. AOTM matches
+  by the D&D Beyond id (the number in the address), not by name.
+- **Syncing** happens on the player's own sheet page (and on `/ddb` while it is open): each event about the
+  character writes its numbers (saved) and, at a live table, tells the room (`aotm-sheet`, not the log) so the
+  master's view reads the sheet again: HP and conditions update in the master's grid live. "Stop syncing" on the
+  sheet stops it (fields editable again, rolls not sent).
+- **Rolls**: at a live table, each roll made on D&D Beyond is a `roll.result` of the character's seat (declared
+  dice: the d20s of the check or attack, both for advantage, read highest/lowest; a modifier; the total; outcome
+  `critical`/`fumble`/`rolled`; damage by type and Beyond20's totals, a target's save DC, in `text`). Beyond20's
+  whisper goes `to: ['master', 'seat:<s>']` (other players get a redacted stub); otherwise `['table']`. A roll
+  that matches an open request of the master for this seat (same slot: Stealth for `roll.stealth`, a save for
+  `roll.save-dex`) answers it, judged against its DC. The entry id is derived from the roll, so two AOTM tabs of
+  the same sheet make one entry. Cards (spells, items, features) are never sent.
+- **Switch**: env.json `beyond20: "off"` (container `AOTM_BEYOND20=off`) turns it all off; default on.
+- **Setup** (the page says it): install Beyond20; its Options → Advanced Options → "List of custom domains to load
+  Beyond20" gets `https://agents.ofthemultiverse.org/*` (this site's origin), then Apply and allow the permission;
+  reload; open the character on D&D Beyond in another tab of the same browser (reload it); link it; at the table
+  open it from the party's page. Beyond20's "Select the VTT tab or Game to send rolls to" must not be "D&D Beyond
+  Dice Roller & Discord".
+- **AOTM rolls to Roll20 or Foundry** (AOTM as a Beyond20 *character sheet site*; `src/app/ddb/vtt.ts`, pure, its
+  spec `vtt.spec.ts`; `vtt-bar.component.ts`): any game's sheet, once Beyond20 runs in the page, shows "Send my rolls
+  to my VTT (via Beyond20)", off until the player turns it on, per character, in this browser (`localStorage`
+  `aotm:b20-send:<cid>`; also on `/ddb#vtt`, "Use AOTM rolls in Roll20 or Foundry via Beyond20", for every character
+  of the player). When on, every roll made on the sheet (`DiceTowerService.rolled`: d20 with advantage, 2d20, V5
+  with Hunger dice, pools and Year Zero with the push, Forged in the Dark, d100 with bonus dice, damage, essential
+  sheet rolls) and every roll the live table asked of it (`DiceTowerService.tableRolled`: requested rolls, team ship
+  rolls) is dispatched as `Beyond20_SendMessage` with a `rendered-roll` (docs/api.md "rendered-roll"; the generic-site
+  content script passes it on): `title`, `character` (the name), AOTM's dice as Beyond20 Rolls in `attack_rolls`
+  (`dice.js` toJSON shape: `formula`, `parts` with `rolls`, `total`, `critical-success`/`-failure`, `discarded` for the
+  other die of an advantage roll), `damage_rolls` for a damage roll, the outcome in words in `roll_info`, AOTM's own
+  escaped `html` card, `whisper: 0` (AOTM rolls are never whispers), `request` a `custom` roll whose character is
+  `{source: "AOTM", type: "Character", id: "aotm-<cid>", url, settings: {}}` and which carries `aotm: {sheet, id}`.
+  Roll20 (`roll20/content-script.js` handleRenderedRoll) posts a default-template table titled with the character's
+  name, the roll's inline results and the `roll_info` rows (with the OGL 5e sheet, its simple/atkdmg templates);
+  Foundry (`fvtt/page-script.js` postHTML) posts the `html` as a chat message speaking as the actor of that name, with
+  the dice as Foundry rolls. A total without its dice is sent as that total; only a bare notation (no dice, no
+  total) falls back to `roll` type `custom` (`name`, `roll`), which the VTT rolls itself. Titles and words are made
+  safe for Roll20's chat (`{{`, `[[`, `@{`, `%{`, `?{` broken; no `=` in a row's name). Beyond20 returns nothing to a sending page, but hands the message back
+  to every custom-domain tab, this one too: that copy (known by `request.aotm`) confirms "Handed to Beyond20" (only that:
+  Beyond20 hands it back even with no VTT tab open); none within 3 s (Beyond20's VTT choice "D&D Beyond Dice Roller
+  & Discord", or Beyond20 gone), the sheet says what to check. `hub.ts` keeps such copies out of its D&D Beyond events, so they never
+  reach a live table (which already has the roll).
+- **Limits**: desktop only; the AOTM tab must be open (Beyond20 talks to open tabs); no spell slots, inventory or
+  feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond (the master's
+  action bar says so for a linked character, without blocking it); the dnd5e
+  template shows one class (a multiclass character's classes are on the D&D Beyond panel).
 
 ## Licences and credits
 
@@ -358,6 +495,32 @@ licence page (bladesinthedark.com/licensing) asks for, shown under the character
 
 Scum and Villainy's and Nocturne's sheets carry field names only (no SRD text), so no credit is shown there. The
 old sample sheets in `src/assets/character/` are left as they are for now.
+
+**5e (SRD 5.2)** (`templates/dnd5e/`): the guided creation's data (`character/data/`, generated by
+`scripts/gen-dnd5e-creation.mjs` from the open dataset openfantasymap/srd52-ontorag) and the sheet's game terms come
+from the System Reference Document 5.2 under CC BY 4.0, SRD content only. The attribution the SRD's legal page asks
+for is shown under the creation wizard and the character sheet and quoted in its `LICENSE.md`; no other attribution
+to Wizards of the Coast, and no logo. The sheet (`character/sheet.html`) and the wizard (`character/creation.json`)
+are written by `scripts/dnd5e/gen-sheet.py` and `gen-creation.py`: edit those and run them (see `scripts/dnd5e/README.md`).
+
+## Guided creation: step types
+
+`creation.json` lists `steps` and their `sequence`. Words may be `{en, it}` (the page's language is picked when the
+file and its data files load). Step modes: `choice` (cards from a data file; `set`, `setEach`, `items` write what the
+pick brings), `form`, `dots`, `scores`, `points`, `boosts`, `summary` (rows of `{path}`/`{path|signed}` words, lists,
+headings, hints), and two added for 5e that any system can use:
+
+- `abilities`: six scores from a fixed array, a point cost table (`methods.pointBuy.costs`) or rolled sets
+  (`"4d6kh3"`: keep the highest three), each value assigned once (`suggest`: a layout from an earlier choice), then
+  `increases` from an earlier choice (patterns such as +2/+1 or +1/+1/+1) under a `cap`.
+- `pick`: sections of "choose N from a list". A section's `count`, `options`, `granted` (given, shown ticked, never
+  counted), `label` and `help` can come from earlier choices (`{from: "class", path: …}`, `{pick: "step.section"}`,
+  `{group: …}`, `{add: […]}`, `{concat: […]}`, `{if: …, eq|in|has, then, else}`) or from a data file filtered
+  (`options.ref` + `filter`); `source` takes the whole section from an earlier choice. Keys of one `group` are taken
+  once across the step's sections. What a pick gives: `target` (a value at a path per key), `append` (words to a
+  list), `asItem`/option `items` (items, with `itemSet`), option `add`/`set` (numbers and values).
+
+A step with `after: [steps]` is done only once those are (its lists come from them).
 
 ## Player safety
 
@@ -407,6 +570,9 @@ English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
   messages: `{name}` arguments, `{n, plural, one {...} other {...}}`, `{x, select, ...}`
   (`format.ts`, a small formatter with `Intl.PluralRules`; no dependency). In Italian use the
   typographic apostrophe (’): a straight one before `{` is an ICU escape.
+- Strings of lazily loaded parts live with them and join the dictionaries when their chunk loads
+  (`addStrings`): e.g. `live/scribe-tavern-strings.ts` (the scribe and the tavern), `ddb/ddb-strings.ts`,
+  the workshop's, safety's. The first bundle keeps only what the shell and the titles need.
 - `i18n.ts` is plain TypeScript (no Angular), so logic modules translate too (`live/messages.ts`,
   snackbars, dialogs): `t('key', params)`. `I18nService` adds a signal, keeps `<html lang>` and the
   tab title in step; templates use the `t` and `ldate` pipes (dates follow the language).
@@ -484,7 +650,9 @@ it, so the signed-out landing page can be seen too.
 `field-path`, `sheet-paths`, `roll-eval`, `roll-2d20`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
 the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
 gm-central client, the viewer bridge, zip, imports, strings; `passages.spec.ts`: a lookup's citation), the sheet
-summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), and the slot generator's tests
+summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), D&D Beyond through Beyond20
+(`src/app/ddb/beyond20.spec.ts`, with the fake Beyond20 payloads of `src/app/ddb/testing/fake-beyond20.ts`; `vtt.spec.ts`:
+AOTM's rolls to a VTT, per roll mode), the Roll20 import (`src/app/import/roll20.spec.ts`), and the slot generator's tests
 (`scripts/gen-slots.test.mjs`).
 
 ---

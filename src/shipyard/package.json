@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "description": "Lets Node load the shipyard modules as ES modules in tests; not published (angular.json ignores it)." }

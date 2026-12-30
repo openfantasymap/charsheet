@@ -9,6 +9,9 @@ import { CommonModule } from '@angular/common';
 import { evalTarget } from '../field-path';
 import { boxResult, pickFor, PickRule } from '../roll-2d20';
 import { open2d20 } from './roll-2d20.dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { evaluate } from '../roll-eval';
+import { rollLine } from './roll-line';
 
 /** A d10 from WebCrypto (the extra tens dice of a d100 roll). */
 const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return 1 + (a[0] % 10); };
@@ -26,6 +29,10 @@ const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomVal
  *   With a `pick` in the rules (roll-2d20.ts) the click opens the 2d20 dialog instead: the rating
  *   clicked is picked, the player picks its partner, the dice, the difficulty; a rollable with a
  *   `target` (a weapon's TN) rolls that target in the dialog. `pick="off"` keeps the one-click roll.
+ * - sum="true": the roll (`roll`, e.g. "1d8+3") is a total, whatever the game's rule (damage).
+ * - d20 games: advantage or disadvantage when the sheet's switch at `advantageAt`/`disadvantageAt`
+ *   (rules) is on (2d20, the higher or lower kept; the switch goes off after the roll), and every
+ *   roll adds the number at `modifierAt` (5e's Exhaustion).
  * Values are read when the roll is made, so what was just typed in (or derived from it) counts.
  */
 @Component({
@@ -54,6 +61,10 @@ export class RollableComponent {
   @Input() pool: string = "";
   /** Vampire 5e: "true" makes this a Rouse check (one die, Hunger up on a miss). */
   @Input() rouse: string = "";
+  /** "true": the roll is a total (a weapon's damage, "1d8+3"), whatever the game's roll rule. */
+  @Input() sum: string = "";
+  /** "true": the roll's result is shown with the button's words in front. */
+  @Input() label: string = "";
   public value: string = "";
 
   highlight = false;
@@ -67,7 +78,13 @@ export class RollableComponent {
     private dialog: MatDialog,
     private el: ElementRef<HTMLElement>,
     private zone: NgZone,
+    private sb: MatSnackBar,
   ) {}
+
+  /** The result in a toast: what was rolled (`label`), the dice kept with advantage, a damage roll's modifier. */
+  private show(result: any, rule: any) {
+    this.sb.open(rollLine(rule, result, this.label === 'true' ? this.shownLabel() : ''), 'OK', { duration: 6000 });
+  }
 
   ngOnInit() {
     this.value = this.char.getField(this.field);
@@ -119,7 +136,7 @@ export class RollableComponent {
       dice: r2.diceAt ? this.sheetNumber(r2.diceAt, 2, pick.minDice === 1 ? 1 : 2, 5) : undefined,
       complicationAt: this.sheetNumber(r2.complicationAt ?? pick.complicationAt, typeof pick.complicationAt === 'number' ? pick.complicationAt : 20, 2, 20),
       diceSet: this.char.getDice(),
-      onRolled: (r) => this.dt.rolled.emit({ field: this.field, result: boxResult(r.result, r.line) }),
+      onRolled: (r) => this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: boxResult(r.result, r.line) }),
     }));
   }
 
@@ -135,7 +152,7 @@ export class RollableComponent {
       diceSet: this.char.getDice(),
       onRolled: async (r) => {
         const { boxResultV5 } = await import('../roll-v5');
-        this.dt.rolled.emit({ field: this.field || this.pool, result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
+        this.dt.rolled.emit({ field: this.field || this.pool, label: this.shownLabel(), result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
       },
     }));
   }
@@ -164,7 +181,7 @@ export class RollableComponent {
       autoDarkness: dark,
       onRolled: (r, p) => {
         if (dark && p.line) this.char.setField('system.darkness', (Number(this.char.getField('system.darkness')) || 0) + 1);
-        this.dt.rolled.emit({ field: this.field, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } });
+        this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } });
       },
     }));
   }
@@ -191,26 +208,61 @@ export class RollableComponent {
       extra2d20.difficulty = this.sheetNumber(r2.difficultyAt, 1, 0, 5);
     }
 
-    // d100 games: bonus (+) or penalty (−) dice the sheet set for this roll, as extra tens dice.
     const rule = this.gr.rollRule;
+    // d100 games: bonus (+) or penalty (−) dice the sheet set for this roll, as extra tens dice.
     const bonus = rule.mode === 'percentile' && rule.bonusDiceAt ? Math.max(-2, Math.min(2, Math.trunc(Number(this.char.getField(rule.bonusDiceAt)) || 0))) : 0;
 
     // Vampire 5e: that many of the pool's dice are Hunger dice.
     const hunger = rule.mode === 'v5' && rule.hungerAt ? Math.max(0, Math.trunc(Number(this.char.getField(rule.hungerAt)) || 0)) : 0;
 
+    // A damage roll (`sum`): the dice and the modifier, added up.
+    if (this.sum === 'true') {
+      this.dt.initialize();
+      this.dt.result.pipe(take(1)).subscribe((result) => {
+        if (!result) return;
+        const sumRule = { mode: 'sum' as const };
+        result.results = evaluate(sumRule, result, 0);
+        this.show(result, sumRule);
+        this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), damage: true, result });
+      });
+      this.dt.roll(notation, this.char.getDice());
+      return;
+    }
+
+    // d20 tests (5e): advantage or disadvantage from the sheet's switches (both, or neither: one die),
+    // and a modifier every d20 test takes (Exhaustion's −2 per level).
+    let keep: 'advantage' | 'disadvantage' | '' = '';
+    let d20mod = 0;
+    if (rule.mode === 'd20') {
+      const on = (p: unknown) => typeof p === 'string' && p !== '' && [true, 'true', 1, '1', 'on'].includes(this.char.getField(p));
+      const adv = on(rule['advantageAt']);
+      const dis = on(rule['disadvantageAt']);
+      if (adv !== dis) { keep = adv ? 'advantage' : 'disadvantage'; notation = '2d20'; }
+      if (typeof rule['modifierAt'] === 'string') d20mod = Math.trunc(Number(this.char.getField(rule['modifierAt'])) || 0);
+    }
+
     this.dt.initialize();
     this.dt.result.pipe(take(1)).subscribe(result => {
+      if (keep && result && Array.isArray(result.rolls) && result.rolls.length >= 2) {
+        const faces = result.rolls.map((x: any) => Number(x.value));
+        result.rolls = [...result.rolls].sort((a: any, b: any) => (keep === 'advantage' ? b.value - a.value : a.value - b.value));
+        result.keep = `${keep}: ${faces.join(', ')}`;
+        // one roll each time the switch is on: it goes off again (rules.json `advantageOnce: false` keeps it)
+        if (rule['advantageOnce'] !== false) for (const p of [rule['advantageAt'], rule['disadvantageAt']]) if (typeof p === 'string' && this.char.getField(p)) this.char.setField(p, false);
+      }
       if (r2 && result) Object.assign(result, extra2d20);
       if (hunger && result) result.hunger = hunger;
       if (bonus && result) {
         result.bonus = bonus;
         result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];
       }
-      this.gr.evaluateRoll(result, target);
+      this.gr.evaluateRoll(result, target + d20mod);
       // Year Zero (a pool rule with `push`): the result in the pool dialog, to push it
       if (rule.mode === 'pool' && rule['push'] && result) this.openPush(result, poolSize ?? value);
+      // `label="true"`: the toast says what was rolled ("Athletics: Rolled 12 + 5 = 17")
+      else if (keep || this.label === 'true') this.show(result, rule);
       else this.gr.display(result);
-      this.dt.rolled.emit({ field: this.field, result: result });
+      this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: result });
     });
     this.dt.roll(notation, this.char.getDice());
   }

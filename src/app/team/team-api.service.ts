@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../config.service';
-import { TeamRow } from './team';
+import { TeamOffer, TeamRow } from './team';
 
 /**
  * The party's team sheets in the AotM API (aotm core/team_views.py). Only the team pages use it,
@@ -33,13 +33,42 @@ export class TeamApiService {
     return this.h.patch<{ data: any; updated: string }>(this.url(pid, '/' + encodeURIComponent(cid)), body);
   }
 
-  /** Deletes it, or (keep) makes it the master's own character. */
-  remove(pid: string, cid: string, keep: boolean): Observable<{ result: string; character?: string }> {
-    return this.h.delete<{ result: string; character?: string }>(this.url(pid, '/' + encodeURIComponent(cid)), keep ? { params: { keep: 'true' } } : {});
+  /** Deletes it, or (keep) makes it the master's own character, or (back) gives it back to whoever brought it. */
+  remove(pid: string, cid: string, how: 'delete' | 'keep' | 'back'): Observable<{ result: string; character?: string }> {
+    return this.h.delete<{ result: string; character?: string }>(this.url(pid, '/' + encodeURIComponent(cid)), how === 'delete' ? {} : { params: { [how]: 'true' } });
+  }
+
+  /** The master brings one of their own prepared ships or crews into the party (prep.ts). */
+  adopt(pid: string, character: string): Observable<TeamRow> {
+    return this.h.post<TeamRow>(this.url(pid, '/adopt'), { character });
+  }
+
+  /** A seated player offers one of theirs; the answer is their offers to this party. */
+  offer(pid: string, character: string): Observable<TeamOffer[]> {
+    return this.h.post<TeamOffer[]>(this.url(pid, '/offers'), { character });
+  }
+
+  acceptOffer(pid: string, oid: number): Observable<TeamRow> {
+    return this.h.post<TeamRow>(this.url(pid, '/offers/' + oid + '/accept'), {});
+  }
+
+  /** Declined (the master) or withdrawn (the player who offered it). */
+  dropOffer(pid: string, oid: number): Observable<{ result: string }> {
+    return this.h.delete<{ result: string }>(this.url(pid, '/offers/' + oid));
   }
 
   changes(pid: string, cid: string): Observable<{ at: string; first: string; by: string; kind: string; paths: string[]; you: boolean }[]> {
     return this.h.get<any[]>(this.url(pid, '/' + encodeURIComponent(cid) + '/changes'));
+  }
+
+  /** Uploads the pictures of a sheet's deck plan (aotm core/render_views.py): their addresses, relative to the API. */
+  putRender(cid: string, body: { png?: string; svg?: string }): Observable<{ png: string | null; svg: string | null; updated: string }> {
+    return this.h.put<{ png: string | null; svg: string | null; updated: string }>(this.config.api('characters/' + encodeURIComponent(cid) + '/render'), body);
+  }
+
+  /** The API's root, for the addresses it answers relative to it. */
+  apiRoot(): string {
+    return this.config.api('');
   }
 
   sheet(cid: string): Observable<any> {

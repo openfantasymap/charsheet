@@ -12,9 +12,11 @@
  * attribute boosts and proficiency), facts of Call of Cthulhu 7e (half and fifth values,
  * hit points, magic points, damage bonus and build, movement) and of the Fallout 2d20 game
  * (health, defence, initiative, melee bonus, carry weight, the next level's XP, skills with their
- * attribute, the critical range of tag skills), and ArmaKitten's 2d20 pick (attribute + discipline).
+ * attribute, the critical range of tag skills), ArmaKitten's 2d20 pick (attribute + discipline), and
+ * 5e's (SRD 5.2, CC BY 4.0) modifiers, saves, skills, AC, hit points, spell DC and slots, attacks (derive-dnd5e.ts).
  */
 import { getPath, setPath } from './field-path';
+import { dnd5e } from './derive-dnd5e';
 
 /** Reads a template path on the sheet in hand (through the slot table for a Roll20 sheet). */
 export type Get = (path: string) => any;
@@ -582,7 +584,7 @@ export const armakitten: Deriver = (_sheet, get) => {
   };
 };
 
-export const DERIVERS: Record<string, Deriver> = { pf1e, pf2e, coc7, fallout, armakitten };
+export const DERIVERS: Record<string, Deriver> = { pf1e, pf2e, coc7, fallout, armakitten, dnd5e };
 
 /**
  * Values a system's Foundry data model computes each time it loads an actor and never stores: its

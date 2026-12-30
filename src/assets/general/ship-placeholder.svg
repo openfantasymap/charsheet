@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="No picture of the ship">
+  <rect width="160" height="120" rx="6" fill="#ece5d6"/>
+  <path d="M30 46 L92 38 L136 57 L136 63 L92 82 L30 74 Z" fill="#b9ad95"/>
+  <path d="M30 50 L20 50 L20 70 L30 70" fill="#b9ad95"/>
+  <path d="M50 52 H84 M50 60 H96 M50 68 H84" stroke="#ece5d6" stroke-width="3" stroke-linecap="round"/>
+  <rect x="1" y="1" width="158" height="118" rx="6" fill="none" stroke="#9c8f74" stroke-width="2" stroke-dasharray="6 4"/>
+</svg>

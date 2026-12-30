@@ -3,8 +3,9 @@
   <header class="page-head">
     <div>
       <span class="eyebrow">{{ 'newChar.eyebrow' | t }}</span>
-      <h1>{{ 'action.newCharacter' | t }}</h1>
-      <p class="lede">{{ (essentialFor ? 'newChar.ledeEssential' : 'newChar.lede') | t }}</p>
+      <h1>{{ (teams ? 'prep.titleTeams' : 'action.newCharacter') | t }}</h1>
+      <p class="lede">{{ (teams ? 'prep.ledeTeams' : essentialFor ? 'newChar.ledeEssential' : 'newChar.lede') | t }}</p>
+      <p *ngIf="teams"><a routerLink="/sheets/new" [queryParams]="{ party: party || null, game: game || null }" data-show-all>{{ 'prep.showAll' | t }}</a></p>
     </div>
   </header>
 
@@ -32,16 +33,33 @@
         <h2>{{ s.name }}</h2>
         <span class="badge badge-player" *ngIf="s.id === game">{{ 'newChar.forParty' | t }}</span>
       </div>
-      <div class="system-ways">
+      <div class="system-ways" *ngIf="!teams && s.sheets.length">
         <a *ngIf="s.guided.length" mat-flat-button color="primary" [routerLink]="['/create', s.id, s.guided[0]]"><mat-icon>auto_stories</mat-icon> {{ 'newChar.guided' | t }}</a>
         <button mat-stroked-button type="button" (click)="blank(s)" [disabled]="!!creating"><mat-icon>note_add</mat-icon> {{ creating === s.id ? ('newChar.creating' | t) : ('newChar.blank' | t) }}</button>
-        <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: s.id, party: party || null }"><mat-icon>upload_file</mat-icon> {{ 'newChar.import' | t }}</a>
-        <a *ngIf="s.external" mat-stroked-button [href]="s.external" target="_blank" rel="noopener" [attr.aria-label]="'newChar.externalLabel' | t: { name: host(s.external) }">
-          <mat-icon>open_in_new</mat-icon> {{ 'newChar.external' | t }} ↗
+        <a *ngIf="s.external" mat-stroked-button [href]="s.external" target="_blank" rel="noopener" [attr.aria-label]="'newChar.externalLabel' | t: { name: host(s.external) }" data-new-external>
+          <mat-icon>open_in_new</mat-icon> {{ s.externalLabel ? w(s.externalLabel) : ('newChar.external' | t) }} ↗
         </a>
+        <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: s.id, party: party || null }" data-new-import><mat-icon>upload_file</mat-icon> {{ s.importLabel ? w(s.importLabel) : ('newChar.import' | t) }}</a>
+        <a *ngIf="s.id === 'dnd5e' && ddb" mat-stroked-button routerLink="/ddb" data-ddb-new><mat-icon>link</mat-icon> {{ 'newChar.fromDdb' | t }}</a>
       </div>
-      <p class="hint" *ngIf="!s.guided.length && !s.external">{{ 'newChar.noGuided' | t }}</p>
-      <p class="hint" *ngIf="s.external">{{ 'newChar.externalHint' | t: { name: host(s.external) } }}</p>
+      <ng-container *ngIf="!teams && s.sheets.length">
+        <p class="hint" *ngIf="!s.guided.length && !s.external">{{ 'newChar.noGuided' | t }}</p>
+        <p class="hint" *ngIf="s.external" data-external-how>{{ s.externalHow ? w(s.externalHow) : ('newChar.externalHint' | t: { name: host(s.external) }) }}</p>
+      </ng-container>
+      <!-- A sheet for the whole party (a starship, a crew): one of mine for now, given to a party later. -->
+      <div class="system-ways system-teams" *ngIf="kindsOf(s).length" data-new-team>
+        <ng-container *ngFor="let k of kindsOf(s)">
+          <button *ngIf="teams || !s.sheets.length" mat-flat-button color="primary" type="button" (click)="newTeam(s, k)" [disabled]="!!creating" [attr.data-new-team-kind]="k.id">
+            <mat-icon>{{ k.icon }}</mat-icon> {{ creating === s.id + ':' + k.id ? ('newChar.creating' | t) : newKindLabel(k) }}</button>
+          <button *ngIf="!teams && s.sheets.length" mat-stroked-button type="button" (click)="newTeam(s, k)" [disabled]="!!creating" [attr.data-new-team-kind]="k.id">
+            <mat-icon>{{ k.icon }}</mat-icon> {{ creating === s.id + ':' + k.id ? ('newChar.creating' | t) : newKindLabel(k) }}</button>
+        </ng-container>
+        <!-- "New ship or crew": a ship made elsewhere (the STA generator, Foundry) comes in by Import too -->
+        <a *ngIf="(teams || !s.sheets.length) && s.external" mat-stroked-button [href]="s.external" target="_blank" rel="noopener" [attr.aria-label]="'newChar.externalLabel' | t: { name: host(s.external) }"><mat-icon>open_in_new</mat-icon> {{ s.externalLabel ? w(s.externalLabel) : ('newChar.external' | t) }} ↗</a>
+        <a *ngIf="teams || !s.sheets.length" mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: s.id }" data-new-team-import><mat-icon>upload_file</mat-icon> {{ s.importLabel ? w(s.importLabel) : ('newChar.import' | t) }}</a>
+      </div>
+      <p class="hint" *ngIf="(teams || !s.sheets.length) && s.externalHow">{{ w(s.externalHow) }}</p>
+      <p class="hint" *ngFor="let k of kindsOf(s)">{{ 'prep.cardHint' | t: { kind: kindLabel(k) } }}</p>
     </li>
   </ul>
 
