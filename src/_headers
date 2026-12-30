@@ -1,0 +1,5 @@
+# Netlify response headers. The systems' slot tables are public data that other apps read from
+# their own pages (the AOTM extension for Owlbear Rodeo reads <game>/rules.json to draw a
+# character's card): any origin may GET them, never with credentials.
+/assets/templates/*
+  Access-Control-Allow-Origin: *
