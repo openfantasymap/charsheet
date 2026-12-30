@@ -209,6 +209,10 @@
         "en": "Ship",
         "it": "Nave"
       },
+      "create": {
+        "en": "New ship",
+        "it": "Nuova nave"
+      },
       "add": {
         "en": "Add the party’s ship",
         "it": "Aggiungi la nave del gruppo"

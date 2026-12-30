@@ -15,6 +15,7 @@ import { SystemNamePipe, SystemsService } from '../systems.service';
 import { LiveService } from '../live/live.service';
 import { ESSENTIAL } from '../essential';
 import { SheetSummary, summarize, trackText } from '../sheet-summary';
+import { onlyCharacters } from '../team/prep';
 
 /** A ready-made character the adventure offers at this table, with a short summary of its sheet. */
 interface Offered { id: string; name: string; summary?: SheetSummary }
@@ -44,7 +45,7 @@ export class PartyJoinComponent implements OnInit {
   joinError = '';
   joining?: string;
 
-  constructor(ar: ActivatedRoute, private aotm: AotmService, private router: Router, private i18n: I18nService, private liveSvc: LiveService) {
+  constructor(ar: ActivatedRoute, private aotm: AotmService, private router: Router, private i18n: I18nService, private liveSvc: LiveService, private systems: SystemsService) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
 
@@ -63,10 +64,11 @@ export class PartyJoinComponent implements OnInit {
         forkJoin({
           pregens: p.pregens?.length ? forkJoin(p.pregens.map((id: string) => this.aotm.getCharacters(id).pipe(catchError(() => of(null))))) : of([]),
           mine: p.bringyourownchar ? this.aotm.getCharactersFor(p.game).pipe(catchError(() => of([]))) : of([]),
-        }).subscribe(({ pregens, mine }) => {
+        }).subscribe(async ({ pregens, mine }) => {
           this.pregens = (pregens as any[]).filter(Boolean);
           const taken = new Set([...(p.my_seats || []), ...(p.my_pending || [])]);
-          this.mine = (mine as any[]).filter((c) => !taken.has(c.id));
+          // a ship or a crew of mine doesn't take a seat (it goes to the party's sheets: team/prep.ts)
+          this.mine = onlyCharacters((mine as any[]).filter((c) => !taken.has(c.id)), await this.systems.list());
         });
       },
       error: (e) => (this.error = e?.status === 404 ? this.i18n.t('join.notFound') : errorText(e, (k, x) => this.i18n.t(k, x))),

@@ -26,6 +26,8 @@ import { SheetStageComponent } from './sheet-stage.component';
 import { PlayerSignalsComponent } from '../safety/player-signals.component';
 import { TeamCrewComponent, TeamFrameComponent } from '../team/team-frame.component';
 import { kindLabel, kindOf, TeamRow } from '../team/team';
+import { PrepKind, preparedKind, prepLabel } from '../team/prep';
+import { TeamPrepComponent } from '../team/team-prep.component';
 import '../essential/essential-strings';
 
 const PING_MS = 5000;
@@ -40,12 +42,13 @@ const PING_MS = 5000;
  * In a party, the master also opens here the NPCs they brought to the table (copies of the
  * adventure's prep sheets, held for the party): theirs to edit, and never a seat. And everyone
  * seated opens the party's team sheets (its starship: `party.team`), with who edits them, the crew
- * roster and the changes around them (`<app-team-frame>`, `<app-team-crew>`).
+ * roster and the changes around them (`<app-team-frame>`, `<app-team-crew>`). One of my own ships or
+ * crews, prepared for a party (team/prep.ts), says so and offers "Give it to a party…" (`<app-team-prep>`).
  */
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {
@@ -63,6 +66,11 @@ export class CharViewComponent implements OnInit, OnDestroy {
   npc = false;
   /** One of the party's team sheets (its starship): the party's, not one player's. */
   team?: TeamRow;
+  /** One of my own ships or crews, not in a party yet (its kind). */
+  prep?: PrepKind;
+  /** ?give=1 (the archive's ⋮ menu): "Give it to a party" opens at once. */
+  giveNow = false;
+  @ViewChild(TeamPrepComponent) prepBox?: TeamPrepComponent;
   @ViewChild(TeamCrewComponent) crew?: TeamCrewComponent;
   readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
@@ -98,6 +106,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
   ) {
     this.charId = ar.snapshot.paramMap.get('character');
     this.partyId = ar.snapshot.paramMap.get('party');
+    this.giveNow = ar.snapshot.queryParamMap.get('give') === '1';
   }
 
   ngOnInit() {
@@ -136,6 +145,9 @@ export class CharViewComponent implements OnInit, OnDestroy {
         this.char.readOnly = !this.editable;
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
+        // my own ship or crew, prepared for a party (not seated, not in one yet)
+        const own = (mine as any[]).some((c) => c.id === charId);
+        this.systems.list().then((all) => (this.prep = own && !this.partyId ? preparedKind(all, data.game, data.type) : undefined));
         // the sheet renders now (<app-sheet-stage>), with the service's sheet and its read-only say
         this.charData = data;
       },
@@ -209,6 +221,11 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.charData = this.char.getData();
     this.rerender();
     this.crew?.build();
+  }
+
+  /** "Starship" (a prepared sheet's kind). */
+  get prepKind(): string {
+    return this.prep ? prepLabel(this.prep, this.prep.id, this.i18n.lang()) : '';
   }
 
   /** "The party's Starship" (a team sheet's kind, in the page's language). */

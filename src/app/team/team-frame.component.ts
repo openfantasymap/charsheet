@@ -13,6 +13,7 @@ import { ago, CrewMember, kindLabel, kindOf, PatchQueue, pathsText, rosterOf, Te
 import { stationKey } from './team-pool';
 import { TeamApiService } from './team-api.service';
 import './team-strings';
+import './prep-strings';
 
 /** How often an open team sheet asks whether someone else changed it. */
 const POLL_MS = 12000;
@@ -245,6 +246,7 @@ export class TeamCrewComponent implements OnInit {
     const names = Object.fromEntries(this.crew.map((c) => [c.cid, c.name]));
     const what = pathsText(ch.paths || [], kindOf(this.rules, this.row?.type), this.i18n.lang(), 3, names);
     if (ch.kind === 'create') return this.i18n.t('team.change.create', { who });
+    if (ch.kind === 'brought') return this.i18n.t('team.change.brought', { who });
     return this.i18n.t('team.change.edit', { who, what });
   }
 
