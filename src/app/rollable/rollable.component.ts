@@ -136,7 +136,7 @@ export class RollableComponent {
       dice: r2.diceAt ? this.sheetNumber(r2.diceAt, 2, pick.minDice === 1 ? 1 : 2, 5) : undefined,
       complicationAt: this.sheetNumber(r2.complicationAt ?? pick.complicationAt, typeof pick.complicationAt === 'number' ? pick.complicationAt : 20, 2, 20),
       diceSet: this.char.getDice(),
-      onRolled: (r) => this.dt.rolled.emit({ field: this.field, result: boxResult(r.result, r.line) }),
+      onRolled: (r) => this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: boxResult(r.result, r.line) }),
     }));
   }
 
@@ -152,7 +152,7 @@ export class RollableComponent {
       diceSet: this.char.getDice(),
       onRolled: async (r) => {
         const { boxResultV5 } = await import('../roll-v5');
-        this.dt.rolled.emit({ field: this.field || this.pool, result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
+        this.dt.rolled.emit({ field: this.field || this.pool, label: this.shownLabel(), result: r.result ? boxResultV5(r.result, r.line) : { notation: '1d10', value: r.rouse?.face, line: r.line } });
       },
     }));
   }
@@ -181,7 +181,7 @@ export class RollableComponent {
       autoDarkness: dark,
       onRolled: (r, p) => {
         if (dark && p.line) this.char.setField('system.darkness', (Number(this.char.getField('system.darkness')) || 0) + 1);
-        this.dt.rolled.emit({ field: this.field, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } });
+        this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } });
       },
     }));
   }
@@ -223,7 +223,7 @@ export class RollableComponent {
         const sumRule = { mode: 'sum' as const };
         result.results = evaluate(sumRule, result, 0);
         this.show(result, sumRule);
-        this.dt.rolled.emit({ field: this.field, result });
+        this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), damage: true, result });
       });
       this.dt.roll(notation, this.char.getDice());
       return;
@@ -262,7 +262,7 @@ export class RollableComponent {
       // `label="true"`: the toast says what was rolled ("Athletics: Rolled 12 + 5 = 17")
       else if (keep || this.label === 'true') this.show(result, rule);
       else this.gr.display(result);
-      this.dt.rolled.emit({ field: this.field, result: result });
+      this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: result });
     });
     this.dt.roll(notation, this.char.getDice());
   }

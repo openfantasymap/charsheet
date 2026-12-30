@@ -41,6 +41,9 @@
   <!-- A character linked to D&D Beyond: its panel (src/app/ddb), loaded on demand. -->
   <ng-container #ddbHost></ng-container>
 
+  <!-- Beyond20 in this page: "Send my rolls to my VTT (via Beyond20)" (src/app/ddb/vtt-bar), loaded on demand. -->
+  <ng-container #vttHost></ng-container>
+
   <app-team-frame *ngIf="team && charData && party" [party]="party" [row]="team" [rules]="rules" (refreshed)="onTeamRefreshed()"></app-team-frame>
 
   <app-team-prep *ngIf="prep && charId && charData" [kind]="prep" [cid]="charId" [name]="charData.name" [gameName]="systemName" [openNow]="giveNow"></app-team-prep>

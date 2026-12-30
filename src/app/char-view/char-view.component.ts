@@ -97,6 +97,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
   showDdb = false;
   @ViewChild('ddbHost', { read: ViewContainerRef, static: true }) ddbHost?: ViewContainerRef;
   private ddbLoading = false;
+  /** "Send my rolls to my VTT (via Beyond20)" (src/app/ddb/vtt-bar): loaded once Beyond20 runs in the page. */
+  @ViewChild('vttHost', { read: ViewContainerRef, static: true }) vttHost?: ViewContainerRef;
+  private vttLoading = false;
+  private vttUnwatch?: () => void;
 
   private pinger?: ReturnType<typeof setInterval>;
   private legacy = false;
@@ -160,6 +164,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
         // a character synced from D&D Beyond: the fields it fills are D&D Beyond's (read-only here)
         this.showDdb = isLinked(data) && ddbOn(this.config.config);
         if (this.showDdb) this.ddbUp();
+        if (this.editable && ddbOn(this.config.config)) this.vttWatch();
         this.char.locked = (p) => isSyncedField(this.char.getData(), p);
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
@@ -316,6 +321,32 @@ export class CharViewComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Beyond20 in this page (its Loaded event, kept by src/main.ts, or the hub already made): the
+   * sheet offers to send its rolls to the player's VTT. Not before: nothing of it loads without Beyond20.
+   */
+  private vttWatch() {
+    const w = window as any;
+    if (w.__b20hub?.connected || (Array.isArray(w.__b20?.q) && w.__b20.q.length)) { this.vttUp(); return; }
+    if (this.vttUnwatch) return;
+    const heard = () => { this.vttUnwatch?.(); this.vttUp(); };
+    document.addEventListener('Beyond20_Loaded', heard);
+    this.vttUnwatch = () => { document.removeEventListener('Beyond20_Loaded', heard); this.vttUnwatch = undefined; };
+  }
+
+  private vttUp() {
+    if (this.vttLoading || !this.vttHost || !this.charId) return;
+    this.vttLoading = true;
+    const cid = this.charId;
+    import('../ddb/vtt-bar.component').then((m) => {
+      if (this.destroyed) return;
+      const ref = this.vttHost!.createComponent(m.VttBarComponent);
+      ref.setInput('charId', cid);
+      ref.setInput('url', `${window.location.origin}/sheets/${encodeURIComponent(cid)}`);
+      this.cd.detectChanges();
+    });
+  }
+
   /** A fifth-edition character of yours not linked yet: the ⋮ menu offers "Use with D&D Beyond". */
   get ddbOffer(): boolean {
     return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !this.showDdb && ddbOn(this.config.config);
@@ -373,6 +404,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.char.readOnly = false;
     this.char.locked = undefined;
     this.destroyed = true;
+    this.vttUnwatch?.();
     this.destroy$.next();
     this.destroy$.complete();
     clearInterval(this.pinger);

@@ -87,6 +87,15 @@ saved JSON and keeps it as it is (the VtM 5 sheet uses Progeny's field names: `a
 Progeny's code or data is used). Its Foundry export gets a message saying which file to pick. The
 sheet's ⋮ menu has "Export for Progeny" (the same JSON back). Progeny is VtM 5's external builder.
 
+**Roll20** characters come from the VTT Enhancement Suite's character export (justas-d/roll20-enhancement-suite,
+CharacterIO; only its file formats are read, `src/app/import/roll20.ts`): schema versions 1 and 2 (and older
+files without a version) keep the character at the top (`name`, `avatar`, `bio`, `attribs: [{name, current, max,
+id}]`, `abilities`); version 3 wraps it (`{schema_version: 3, type: "character", character: {oldId, name, avatar,
+bio, gmnotes, defaulttoken, tags, controlledby, inplayerjournals, attribs, abilities}}`). Every version lands the same
+way: the Roll20 character object as it is (sheets read its `attribs` with `@name` paths) and the game picked on the
+import page. A v3 handout, an abilities or components bundle, a version AOTM doesn't know (it names it) or a file cut
+short each get their own message.
+
 ## The live table (master ↔ sheets)
 
 A party talks over one of two channels, chosen per party by its master (`GET/PUT /api/parties/{pid}/table`):
@@ -408,7 +417,8 @@ API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure
   dropped), `Beyond20_UpdateHP(request, name, hp, max, temp)`, `Beyond20_UpdateConditions(request, name,
   conditions, exhaustion)` and `Beyond20_RenderedRoll(request)` (a `rendered-roll`: Beyond20's roll, either D&D
   Beyond's digital dice or rolled by Beyond20 in this page, `rendered: "fallback"`). Each carries the whole
-  character (`character.js` getDict). Not used: `UpdateCombat`, `NewSettings`, `Beyond20_SendMessage`.
+  character (`character.js` getDict). Not used: `UpdateCombat`, `NewSettings`. `Beyond20_SendMessage` is used the
+  other way, for AOTM's own rolls (below).
   `src/main.ts` listens from the start (a few bytes) and keeps early events in `window.__b20` until the lazy part
   loads.
 - **Linked character**: an AOTM `dnd5e` character with a `ddb` block (`source: "ddb"`, D&D Beyond's character
@@ -442,6 +452,27 @@ API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure
   reload; open the character on D&D Beyond in another tab of the same browser (reload it); link it; at the table
   open it from the party's page. Beyond20's "Select the VTT tab or Game to send rolls to" must not be "D&D Beyond
   Dice Roller & Discord".
+- **AOTM rolls to Roll20 or Foundry** (AOTM as a Beyond20 *character sheet site*; `src/app/ddb/vtt.ts`, pure, its
+  spec `vtt.spec.ts`; `vtt-bar.component.ts`): any game's sheet, once Beyond20 runs in the page, shows "Send my rolls
+  to my VTT (via Beyond20)", off until the player turns it on, per character, in this browser (`localStorage`
+  `aotm:b20-send:<cid>`; also on `/ddb#vtt`, "Use AOTM rolls in Roll20 or Foundry via Beyond20", for every character
+  of the player). When on, every roll made on the sheet (`DiceTowerService.rolled`: d20 with advantage, 2d20, V5
+  with Hunger dice, pools and Year Zero with the push, Forged in the Dark, d100 with bonus dice, damage, essential
+  sheet rolls) and every roll the live table asked of it (`DiceTowerService.tableRolled`: requested rolls, team ship
+  rolls) is dispatched as `Beyond20_SendMessage` with a `rendered-roll` (docs/api.md "rendered-roll"; the generic-site
+  content script passes it on): `title`, `character` (the name), AOTM's dice as Beyond20 Rolls in `attack_rolls`
+  (`dice.js` toJSON shape: `formula`, `parts` with `rolls`, `total`, `critical-success`/`-failure`, `discarded` for the
+  other die of an advantage roll), `damage_rolls` for a damage roll, the outcome in words in `roll_info`, AOTM's own
+  escaped `html` card, `whisper: 0` (AOTM rolls are never whispers), `request` a `custom` roll whose character is
+  `{source: "AOTM", type: "Character", id: "aotm-<cid>", url, settings: {}}` and which carries `aotm: {sheet, id}`.
+  Roll20 (`roll20/content-script.js` handleRenderedRoll) posts a default-template table titled with the character's
+  name, the roll's inline results and the `roll_info` rows (with the OGL 5e sheet, its simple/atkdmg templates);
+  Foundry (`fvtt/page-script.js` postHTML) posts the `html` as a chat message speaking as the actor of that name, with
+  the dice as Foundry rolls. Only a roll with no dice to show (a bare notation) falls back to `roll` type `custom`
+  (`name`, `roll`), which the VTT rolls itself. Beyond20 returns nothing to a sending page, but hands the message back
+  to every custom-domain tab, this one too: that copy (known by `request.aotm`) confirms "passed on by Beyond20"; none
+  within 3 s, the sheet says what to check. `hub.ts` keeps such copies out of its D&D Beyond events, so they never
+  reach a live table (which already has the roll).
 - **Limits**: desktop only; the AOTM tab must be open (Beyond20 talks to open tabs); no spell slots, inventory or
   feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond (the master's
   action bar says so for a linked character, without blocking it); the dnd5e
@@ -618,7 +649,8 @@ it, so the signed-out landing page can be seen too.
 the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
 gm-central client, the viewer bridge, zip, imports, strings; `passages.spec.ts`: a lookup's citation), the sheet
 summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), D&D Beyond through Beyond20
-(`src/app/ddb/beyond20.spec.ts`, with the fake Beyond20 payloads of `src/app/ddb/testing/fake-beyond20.ts`), and the slot generator's tests
+(`src/app/ddb/beyond20.spec.ts`, with the fake Beyond20 payloads of `src/app/ddb/testing/fake-beyond20.ts`; `vtt.spec.ts`:
+AOTM's rolls to a VTT, per roll mode), the Roll20 import (`src/app/import/roll20.spec.ts`), and the slot generator's tests
 (`scripts/gen-slots.test.mjs`).
 
 ---
