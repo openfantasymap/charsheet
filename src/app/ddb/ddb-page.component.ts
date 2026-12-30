@@ -159,6 +159,8 @@ export class DdbPageComponent implements OnInit, OnDestroy {
       const list: any[] = (await firstValueFrom(this.aotm.getCharactersFor('dnd5e'))) || [];
       const sheets = await Promise.all(list.slice(0, 60).map((c) => firstValueFrom(this.aotm.getCharacters(c.id)).catch(() => null)));
       this.mine = sheets.filter((s) => isLinked(s)).map((s) => ({ id: s.aotm, sheet: s }));
+      // what Beyond20 said while the list was loading
+      for (const { snap } of this.hub.seen.values()) this.sync(snap);
     } catch {
       this.mine = [];
     }
@@ -170,11 +172,14 @@ export class DdbPageComponent implements OnInit, OnDestroy {
 
   private take(e: B20Event) {
     this.refreshHeard();
-    const c = e.character;
-    const m = c && this.mine?.find((x) => x.sheet.ddb.id === c.id);
-    if (!c || !m || !isSyncing(m.sheet) || !snapshotChanges(m.sheet, c)) return;
+    if (e.character) this.sync(e.character);
+  }
+
+  /** A linked character Beyond20 told about: its numbers written and saved (several in a row: one save). */
+  private sync(c: DdbSnapshot) {
+    const m = this.mine?.find((x) => x.sheet.ddb.id === c.id);
+    if (!m || !isSyncing(m.sheet) || !snapshotChanges(m.sheet, c)) return;
     m.sheet = applySnapshot(m.sheet, c, new Date().toISOString());
-    // several events in a row (HP, then conditions): one save
     clearTimeout(this.saving.get(m.id));
     this.saving.set(m.id, setTimeout(() => {
       this.saving.delete(m.id);
