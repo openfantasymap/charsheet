@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipyard · Agents of the Multiverse</title>
-<meta name="description" content="Draw a ship’s deck plan for its sheet: a hull, decks, modules, weapons and posts linked to the sheet.">
+<title>Shipyard · Starships · Agents of the Multiverse</title>
+<meta name="description" content="Draw a ship’s deck plan: a hull, decks, rooms, modules, weapons and posts, doors and airlocks. Save it as ship-drawing/1 JSON, export SVG or PNG, or embed the editor in your own page.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
@@ -20,9 +20,20 @@
     <div><h1 data-i18n="title">Shipyard</h1><p class="lede" data-i18n="lede">Draw the ship’s deck plan</p></div>
   </div>
   <label class="name-field"><span data-i18n="name">Ship’s name</span><input id="ship-name" type="text" maxlength="120" autocomplete="off"></label>
+  <div class="file-actions" id="file-actions" hidden>
+    <button type="button" class="btn small" id="fa-new" data-i18n="newShort">New</button>
+    <button type="button" class="btn small" id="fa-open" data-i18n="openJson">Open JSON</button>
+    <button type="button" class="btn small" id="fa-save" data-i18n="saveJson">Save JSON</button>
+    <button type="button" class="btn small" id="fa-svg" data-i18n="exportSvg">Export SVG</button>
+    <button type="button" class="btn small" id="fa-png" data-i18n="exportPng">Export PNG</button>
+  </div>
   <div class="bar-actions">
     <button type="button" class="icon-btn" id="undo" data-tip="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh" data-i18n="undo">Undo</span></button>
     <button type="button" class="icon-btn" id="redo" data-tip="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vh" data-i18n="redo">Redo</span></button>
+    <div class="prefs" id="prefs" hidden>
+      <select id="lang-pick" data-tip="language" aria-label="Language"><option value="en">EN</option><option value="it">IT</option></select>
+      <button type="button" class="icon-btn" id="theme-pick" data-tip="theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="vh" data-i18n="theme">Light or dark</span></button>
+    </div>
     <button type="button" class="btn" id="close" hidden data-i18n="close">Close</button>
     <button type="button" class="btn primary" id="save" hidden data-i18n="save">Save to the sheet</button>
   </div>
@@ -106,6 +117,10 @@
     </details>
   </aside>
 </main>
+<footer class="foot" id="foot" hidden>
+  <span data-i18n="foot">Starships, by Agents of the Multiverse. Code MIT; hull outlines CC0; your plan CC BY 4.0.</span>
+  <a href="https://github.com/agents-of-the-multiverse/starships" data-i18n="source">Source code and file format</a>
+</footer>
 <dialog id="ask" aria-labelledby="ask-text">
   <form method="dialog">
     <p id="ask-text"></p>

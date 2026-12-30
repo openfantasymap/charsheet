@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://openfantasymap.org/schemas/ship-drawing-1.schema.json",
+  "$id": "https://starships.ofthemultiverse.org/schema/ship-drawing-1.schema.json",
   "title": "ship-drawing/1",
-  "description": "A drawing of a ship (or any vehicle or one-building holding): a hull from a kit, its parameters, parts placed on decks in grid squares and linked to a sheet's fields or a holding's places, optional 3D generator parameters, renders by reference, and the licences of everything it is made of. Shared by AOTM team sheets and OpenBastion.",
+  "description": "A drawing of a ship (or any vehicle or one-building holding): a hull from a kit, its parameters, parts placed on decks in grid squares and linked to a sheet's fields or a holding's places, optional 3D generator parameters, renders by reference, and the licences of everything it is made of. Made by the Starships editor (Agents of the Multiverse) and shared by its hosts: AOTM ship sheets, OpenBastion holdings, any page that embeds it. docs/FORMAT.md describes every field.",
   "type": "object",
   "required": ["format", "id", "name", "kit", "params", "grid", "decks", "parts", "licence"],
   "properties": {
@@ -48,7 +48,7 @@
           "link": {
             "description": "What the part stands for. The linked record is the truth; label and meta are a snapshot for display.",
             "oneOf": [
-              { "type": "object", "required": ["sheet", "field"], "properties": { "sheet": { "type": "string", "description": "AOTM <system>/<kind>, e.g. coriolis2e/ship" }, "field": { "type": "string", "pattern": "^[A-Za-z0-9_.]+$", "description": "Foundry-style path on the sheet, e.g. system.modules.m3" } }, "additionalProperties": false },
+              { "type": "object", "required": ["sheet", "field"], "properties": { "sheet": { "type": "string", "description": "The sheet kind, <game>/<type>, e.g. coriolis2e/ship" }, "field": { "type": "string", "pattern": "^[A-Za-z0-9_.]+$", "description": "Foundry-style path on the sheet, e.g. system.modules.m3" } }, "additionalProperties": false },
               { "type": "object", "required": ["holding", "place"], "properties": { "holding": { "type": "string" }, "place": { "type": "string", "description": "OpenBastion GlassBox place, e.g. r:3" } }, "additionalProperties": false }
             ]
           },

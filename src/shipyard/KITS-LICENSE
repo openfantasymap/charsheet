@@ -1,0 +1,32 @@
+Hull kits: CC0 1.0 Universal (public domain dedication)
+
+The hull kits of Starships, by Agents of the Multiverse:
+
+  generic/wedge         Wedge freighter
+  generic/needle        Needle courier
+  generic/cruiser       Long cruiser
+  generic/hauler        Brick hauler
+  generic/lifting-body  Lifting body
+  generic/ring          Station ring
+
+that is, their outlines, the parameters that size them and the functions that
+draw them (web/kits.js: the KITS data and its `shape` functions), and every hull
+outline drawn from them (in the editor, in the SVG and PNG it exports, in a
+ship-drawing/1 document's `kit`), together with the ship-drawing/1 schema
+(schema/ship-drawing-1.schema.json), its description (docs/FORMAT.md) and the
+example drawings (examples/).
+
+To the extent possible under law, Agents of the Multiverse has waived all
+copyright and related or neighboring rights to these works. They are original
+shapes drawn for this project (wedges, needles, bricks and rings, which anyone
+draws); none is copied from a franchise, a published ship or another ship
+creator.
+
+You can copy, modify, distribute and perform them, even for commercial
+purposes, all without asking permission. Credit ("hull kits by Agents of the
+Multiverse") is welcome, not required.
+
+The full legal code of CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+SPDX-License-Identifier: CC0-1.0

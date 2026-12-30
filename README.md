@@ -362,6 +362,10 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   **Use … from your archive** for each prepared one (made right after the party; a failure is said, the party stays).
 - **Deck plans: the shipyard** (`src/shipyard/`, served at **`/shipyard/`**: a static page of its own, plain ES modules,
   copied by `angular.json`'s assets and never in the app's bundle; a page anyone may open to try it and download the plan).
+  It is **vendored from Starships** (github.com/agents-of-the-multiverse/starships, MIT code, CC0 kits and format; also
+  live at https://starships.ofthemultiverse.org/): `sh scripts/vendor-starships.sh [<commit>]` copies its `web/` at the
+  pinned commit with AOTM's own `src/shipyard/hosts.json` (the origins besides this one that may embed it). Don't edit
+  `src/shipyard/`: change Starships and vendor again.
   A ship sheet (Coriolis ship, S&V ship, STA 1e/2e starship; a party's or one prepared for a party) has a **Deck plan**
   section above the sheet (`team/ship-plan.component.ts`, logic in `team/ship-plan.ts`, words in `team/plan-strings.ts`):
   **Draw the ship** / **Edit the plan** for who may edit the sheet (also in the ⋮ menu), **Open the plan** (read-only)
@@ -384,8 +388,8 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   data}, lang, theme, readOnly}` (`data` the fields snapshot: the sheet's name, `system`, imported weapons; or
   `sheet.items`, a host's own `[{field|place, kind, label}]`); the editor sends `{type:'ship-drawing:save', version:1,
   drawing, svg, png}` (png a data URL) and `ship-drawing:dirty` / `ship-drawing:cancel`; the host answers
-  `ship-drawing:saved` or `{type:'ship-drawing:error', message}`. Only the parent window, only from the origins in
-  `HOSTS` (this origin). Specs: `scripts/shipyard.test.mjs` (kits, inside the hull, overlap, prune, openings, the
+  `ship-drawing:saved` or `{type:'ship-drawing:error', message}`. Only the parent window, only from this origin and
+  those in `src/shipyard/hosts.json`. Format: Starships' `docs/FORMAT.md`. Specs: `scripts/shipyard.test.mjs` (kits, inside the hull, overlap, prune, openings, the
   schema with ajv, hostile drawings, adapters, relabelling), `src/app/team/ship-plan.spec.ts`.
 - **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
   knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.

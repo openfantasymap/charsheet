@@ -1,4 +1,4 @@
-/* The shipyard: AOTM's own tokens (styles/_tokens.scss), light and dark. */
+/* Starships, the deck-plan editor: Agents of the Multiverse's tokens, light and dark. */
 :root {
   color-scheme: light;
   --paper: #f6f1e6; --paper-raised: #fffcf5; --paper-sunk: #ece4d3;
@@ -88,6 +88,19 @@ details.empties summary { cursor: pointer; min-height: 40px; display: flex; alig
 #export-card summary::-webkit-details-marker { display: none; }
 #export-card summary h2::after { content: ' ▾'; font-size: 14px; color: var(--ink-3); }
 .notice { margin: 10px 16px 0; padding: 10px 14px; border-radius: var(--radius); background: var(--warn-wash); color: var(--warn); }
+
+/* standalone: the file buttons, language and theme, the credits */
+.file-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.prefs { display: flex; gap: 6px; align-items: center; }
+.prefs select { min-height: 44px; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); font-weight: 600; }
+#theme-pick[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 16px 24px; font-size: 13px; color: var(--ink-3); }
+.foot a { color: var(--gold-ink); }
+/* a part of one's own */
+.own-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.own-form input { grid-column: 1 / -1; min-height: 40px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); font-size: 15px; }
+.own-form select { min-height: 36px; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); min-width: 0; }
+.own-form button[aria-pressed="true"] { outline: 2px solid var(--gold); outline-offset: 1px; }
 
 /* ---------------------------------------------------------------- the three columns */
 .yard { display: grid; grid-template-columns: 300px minmax(0, 1fr) 290px; gap: 14px; padding: 14px 16px 24px; align-items: start; }
@@ -195,6 +208,8 @@ dialog p { margin: 0 0 12px; font-size: 16px; }
   .brand .lede { display: none; }
   .brand h1 { font-size: 19px; }
   .name-field { order: 3; flex-basis: 100%; max-width: none; }
+  .file-actions { order: 4; flex-basis: 100%; }
+  .file-actions .btn { flex: 1 1 28%; padding: 4px 8px; }
   .bar-actions { margin-left: auto; }
   .btn { padding: 8px 12px; }
   .steps { padding: 6px 12px; font-size: 13px; gap: 4px 14px; }

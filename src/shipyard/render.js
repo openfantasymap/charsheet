@@ -29,7 +29,7 @@ export const OPENING_WORDS = {
 };
 const WORDS = {
   deck: { en: 'Deck', it: 'Ponte' }, parts: { en: 'Parts', it: 'Parti' }, square: { en: 'one square', it: 'un quadretto' },
-  drawn: { en: 'Deck plan drawn in the AOTM shipyard', it: 'Pianta dei ponti disegnata nel cantiere di AOTM' }, hull: { en: 'hull', it: 'scafo' },
+  drawn: { en: 'Deck plan drawn with Starships (Agents of the Multiverse)', it: 'Pianta dei ponti disegnata con Starships (Agents of the Multiverse)' }, hull: { en: 'hull', it: 'scafo' },
   missing: { en: 'no longer on the sheet', it: 'non è più sulla scheda' }, openings: { en: 'Openings', it: 'Aperture' },
 };
 const say = (w, lang) => (w && (w[lang] || w.en)) || '';

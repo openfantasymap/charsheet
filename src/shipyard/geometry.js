@@ -1,6 +1,6 @@
 // The shipyard's geometry and its document (ship-drawing/1), without a page: what is inside the
 // hull, what fits where, what a change of hull leaves out, the openings' edges, a drawing made safe
-// to show. Pure functions on plain data, tested in Node (shipyard.spec.mjs).
+// to show. Pure functions on plain data, tested in Node (test/shipyard.test.mjs).
 
 import { KITS, DEFAULT_KIT } from './kits.js';
 import { linkKey } from './adapters.js';
@@ -180,7 +180,7 @@ export function nextPartId(d) {
   return 'p' + (d.parts.reduce((m, p) => Math.max(m, parseInt(String(p.id).replace(/\D/g, ''), 10) || 0), 0) + 1);
 }
 
-export function newDrawing({ name = '', sheetKind = '', kitId = DEFAULT_KIT, deckName = 'Main deck', app = 'aotm-shipyard', version = '1' } = {}) {
+export function newDrawing({ name = '', sheetKind = '', kitId = DEFAULT_KIT, deckName = 'Main deck', app = 'starships', version = '1' } = {}) {
   const kit = kitOf(kitId) || KITS[DEFAULT_KIT];
   const id = kitOf(kitId) ? kitId : DEFAULT_KIT;
   return {
@@ -276,7 +276,7 @@ export function normalize(raw) {
     d.sheet = s;
   }
   const pv = raw.provenance && typeof raw.provenance === 'object' ? raw.provenance : {};
-  d.provenance = { app: text(pv.app, 60) || 'aotm-shipyard', version: text(pv.version, 20) || '1', updated: text(pv.updated, 40) || new Date().toISOString(), ...(pv.by ? { by: text(pv.by, 120) } : {}) };
+  d.provenance = { app: text(pv.app, 60) || 'starships', version: text(pv.version, 20) || '1', updated: text(pv.updated, 40) || new Date().toISOString(), ...(pv.by ? { by: text(pv.by, 120) } : {}) };
   return d;
 }
 

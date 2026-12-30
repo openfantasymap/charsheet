@@ -1,6 +1,7 @@
-// The shipyard: AOTM's 2D deck-plan editor (/shipyard/). A page of its own, outside the app's
-// bundle; standalone (try it, download the plan) or inside a host's iframe (AOTM's sheet page,
-// later OpenBastion), which opens it with a sheet and gets the plan back.
+// Starships: a 2D deck-plan editor for ships (ship-drawing/1), by Agents of the Multiverse. Plain
+// ES modules, no build. Standalone (index.html: draw, open and save the JSON, export SVG and PNG,
+// a draft kept in the browser) or inside a host's iframe (`?embed=1`, or embed.html): AOTM's sheet
+// page, OpenBastion, any page in hosts.json, which opens it with a sheet and gets the plan back.
 //
 // The embedding contract (postMessage, version 1). Messages are objects with a `type`:
 //   editor → host  {type: 'ship-drawing:ready', version: 1}               on load (no data in it)
@@ -8,7 +9,8 @@
 //                   drawing?,                  a ship-drawing/1 document to edit (else a new one)
 //                   sheet: {kind, name?, data?, items?},
 //                                              kind `<game>/<type>` (coriolis2e/ship, snv/ship,
-//                                              sta1e/starship, sta2e/starship) picks the adapter;
+//                                              sta1e/starship, sta2e/starship) picks the adapter,
+//                                              `free` (or none) no sheet: parts of the user's own;
 //                                              data is the fields snapshot (the sheet's own
 //                                              {name, system, items}, read only); items, instead of
 //                                              an adapter, the host's own [{field|place, kind, label}]
@@ -19,16 +21,23 @@
 //                                              legend); png: the 4:3 portrait as a data:image/png URL
 //   host → editor  {type: 'ship-drawing:saved'} | {type: 'ship-drawing:error', message}
 //   editor → host  {type: 'ship-drawing:cancel'}                         closed without saving
-// The editor answers only its parent window, and only from the origins in HOSTS. Linked parts take
-// their labels from the snapshot each time the plan opens: the sheet's field is the truth.
+// The editor answers only its parent window, and only from the allowed origins: its own and those
+// in hosts.json next to the page (hosts.js; `?host=<origin>` narrows them to that one, which must
+// be listed). Linked parts take their labels from the snapshot each time the plan opens: the
+// sheet's field is the truth. The `ready` message carries no data, so it goes to any parent ('*')
+// unless `?host=` named one.
 
 import { KITS, KIT_IDS } from './kits.js';
 import { ADAPTERS, itemsFor, groupLabel, adapterLabel, linkKey } from './adapters.js';
 import * as G from './geometry.js';
 import { PALETTES, KIND_WORDS, OPENING_WORDS, renderPlan, renderSheet, renderPortrait, kitThumb, esc } from './render.js';
 import { STRINGS, ROOMS, t as tr } from './i18n.js';
+import { allowedHosts, isHost } from './hosts.js';
 
-const HOSTS = [location.origin];
+let HOSTS = null;       // the allowed origins, once hosts.json is read (null: not yet)
+const early = [];       // messages that came before it was read
+const FREE = 'free';    // the sheet kind of a plan with no sheet: parts of one's own
+const APP = 'starships';
 const VERSION = '1';
 const C = 24;
 const PNG_MAX = 1024 * 1024;
@@ -51,6 +60,7 @@ const st = {
   selected: null, drag: null, cursor: null, hover: null,
   zoom: 1, panel: 'hull', left: 'hull',
   history: [], at: -1, baseline: '', saving: false, opened: !EMBED,
+  free: { label: '', kind: 'other' },   // the part of one's own being typed
 };
 const t = (k, p) => tr(st.lang, k, p);
 const say = (w) => (w && (w[st.lang] || w.en)) || '';
@@ -197,6 +207,7 @@ function tryPlace(rect) {
   const p = partFrom(a.item, [rect], st.deck);
   st.selected = p.id;
   st.armed = null;
+  if (a.key === 'free') st.free = { ...st.free, label: '' };
   setDrawing({ ...st.d, parts: [...st.d.parts, p] }, t('placedMsg', { label: p.label, deck: deckName(st.deck) }));
   drawTool();
   return true;
@@ -410,8 +421,9 @@ function draw() {
 function drawHeader() {
   const name = $('ship-name');
   if (document.activeElement !== name) name.value = st.d.name;
-  name.readOnly = EMBED || st.readOnly;
-  name.title = EMBED ? t('nameFromSheet') : '';
+  const fromSheet = EMBED && !!st.sheetName;
+  name.readOnly = fromSheet || st.readOnly;
+  name.title = fromSheet ? t('nameFromSheet') : '';
   $('undo').disabled = st.at <= 0 || st.readOnly;
   $('redo').disabled = st.at >= st.history.length - 1 || st.readOnly;
   const steps = $('steps').children;
@@ -512,6 +524,13 @@ function drawPalette() {
     }
     out.push('</div>');
   }
+  const kindOpts = G.KINDS.map((k) => `<option value="${k}"${k === st.free.kind ? ' selected' : ''}>${esc(say(KIND_WORDS[k]))}</option>`).join('');
+  const freeGroup = `<div class="group own"><h3>${esc(t('freeParts'))}</h3><p class="muted">${esc(t('freeLede'))}</p>`
+    + `<form class="own-form" id="free-form"><input type="text" id="free-label" maxlength="80" autocomplete="off" value="${esc(st.free.label)}" placeholder="${esc(t('labelPh'))}" aria-label="${esc(t('freeLabel'))}"${st.readOnly ? ' disabled' : ''}>`
+    + `<select id="free-kind" aria-label="${esc(t('kind'))}"${st.readOnly ? ' disabled' : ''}>${kindOpts}</select>`
+    + `<button type="submit" class="btn small primary" id="free-place" aria-pressed="${armedKey === 'free'}"${st.readOnly ? ' disabled' : ''}>${esc(t('freePlace'))}</button></form></div>`;
+  // with no sheet, one's own parts come first; with a sheet, after the sheet's
+  if (st.kind || st.hostItems) out.push(freeGroup); else out.unshift(freeGroup);
   out.push(`<div class="group"><h3>${esc(t('rooms'))}</h3>`);
   ROOMS.forEach(([kind, w], i) => out.push(pickBtn('r:' + i, kind, say(w), '')));
   out.push('</div>');
@@ -523,8 +542,20 @@ function drawPalette() {
   out.push('</div>');
   const box = $('palette');
   const keep = document.activeElement?.closest?.('#palette') ? document.activeElement.dataset.key : null;
+  const keepFree = document.activeElement?.closest?.('#free-form') ? document.activeElement.id : null;
   box.innerHTML = out.join('');
   if (keep) box.querySelector(`[data-key="${CSS.escape(keep)}"]`)?.focus();
+  if (keepFree) $(keepFree)?.focus();
+  $('free-label').oninput = (e) => { st.free = { ...st.free, label: e.target.value.slice(0, 80) }; };
+  $('free-kind').onchange = (e) => { st.free = { ...st.free, kind: G.KINDS.includes(e.target.value) ? e.target.value : 'other' }; };
+  $('free-form').onsubmit = (e) => {
+    e.preventDefault();
+    if (st.readOnly) return;
+    const kind = st.free.kind;
+    const label = st.free.label.trim().slice(0, 80) || say(KIND_WORDS[kind]);
+    arm({ type: 'part', key: 'free', item: { kind, label, meta: {}, link: false } });
+    status(t('placingHow'));
+  };
   for (const b of box.querySelectorAll('[data-key]')) {
     b.onclick = () => {
       const key = b.dataset.key;
@@ -847,11 +878,11 @@ $('file').onchange = async (e) => {
   const f = e.target.files?.[0];
   e.target.value = '';
   if (!f) return;
-  try { load(JSON.parse(await f.text())); commit(); } catch { status(t('notDrawing'), { bad: true }); }
+  try { load(JSON.parse(await f.text())); commit(); autosave(); status(t('opened', { name: st.d.name })); } catch { status(t('notDrawing'), { bad: true }); }
 };
 $('restart').onclick = async () => {
   if (!(await ask(t('newAsk'), t('newYes')))) return;
-  const d = G.newDrawing({ name: st.d.name, sheetKind: st.kind, deckName: t('deckMain') });
+  const d = G.newDrawing({ name: EMBED ? st.d.name : st.sheet?.name || t('newShip'), sheetKind: st.kind, deckName: t('deckMain'), app: APP });
   st.selected = null;
   st.deck = 0;
   setDrawing(d);
@@ -860,7 +891,7 @@ $('restart').onclick = async () => {
 
 /** The drawing as it goes out: provenance stamped. */
 function finished() {
-  return { ...st.d, provenance: { ...(st.d.provenance || {}), app: 'aotm-shipyard', version: VERSION, updated: new Date().toISOString() } };
+  return { ...st.d, provenance: { ...(st.d.provenance || {}), app: APP, version: VERSION, updated: new Date().toISOString() } };
 }
 
 $('save').onclick = async () => {
@@ -889,8 +920,9 @@ $('close').onclick = async () => {
   post({ type: 'ship-drawing:cancel' });
 };
 
-$('ship-name').oninput = (e) => { if (!EMBED) { st.d = { ...st.d, name: e.target.value.slice(0, 120) }; drawPlan(); } };
-$('ship-name').onchange = () => { if (!EMBED) commit(); };
+const nameFree = () => !st.readOnly && !(EMBED && st.sheetName);
+$('ship-name').oninput = (e) => { if (nameFree()) { st.d = { ...st.d, name: e.target.value.slice(0, 120) }; drawPlan(); } };
+$('ship-name').onchange = () => { if (nameFree()) commit(); };
 $('cell').onchange = (e) => { const v = Number(e.target.value); if (v > 0) setDrawing({ ...st.d, grid: { ...st.d.grid, cell: Math.min(1000, v) } }); drawSliders(); };
 $('unit').onchange = (e) => { setDrawing({ ...st.d, grid: { ...st.d.grid, unit: e.target.value } }); drawSliders(); };
 $('undo').onclick = undo;
@@ -904,7 +936,13 @@ function post(msg) {
 }
 
 window.addEventListener('message', (ev) => {
-  if (!EMBED || ev.source !== window.parent || !HOSTS.includes(ev.origin)) return;
+  if (!EMBED || ev.source !== window.parent) return;
+  if (HOSTS === null) { if (early.length < 8) early.push(ev); return; }
+  onMessage(ev);
+});
+
+function onMessage(ev) {
+  if (!isHost(HOSTS, ev.origin)) return;
   const m = ev.data;
   if (!m || typeof m !== 'object') return;
   if (m.type === 'ship-drawing:open') {
@@ -912,13 +950,14 @@ window.addEventListener('message', (ev) => {
     setLang(m.lang);
     setTheme(m.theme);
     st.readOnly = !!m.readOnly;
-    st.kind = typeof m.sheet?.kind === 'string' && ADAPTERS[m.sheet.kind] ? m.sheet.kind : '';
+    // an adapter's kind; `free`, an unknown kind or none: no sheet, parts of one's own
+    st.kind = typeof m.sheet?.kind === 'string' && m.sheet.kind !== FREE && ADAPTERS[m.sheet.kind] ? m.sheet.kind : '';
     st.sheet = m.sheet?.data && typeof m.sheet.data === 'object' ? m.sheet.data : null;
     st.hostItems = Array.isArray(m.sheet?.items) ? m.sheet.items : null;
     st.sheetName = String(m.sheet?.name || st.sheet?.name || '').slice(0, 120);
     let raw = null;
     try { if (m.drawing) raw = G.normalize(m.drawing); } catch { raw = null; }
-    load(raw || G.newDrawing({ name: st.sheetName, sheetKind: st.kind, deckName: t('deckMain') }), { fresh: !raw });
+    load(raw || G.newDrawing({ name: st.sheetName, sheetKind: st.kind, deckName: t('deckMain'), app: APP }), { fresh: !raw });
     st.opened = true;
     chrome();
     status('');
@@ -927,27 +966,42 @@ window.addEventListener('message', (ev) => {
   } else if (m.type === 'ship-drawing:error') {
     saveDone(String(m.message || '').slice(0, 300) || '?');
   }
-});
+}
+
+/** Reads hosts.json (next to the page) and answers the hosts the editor talks to. */
+async function loadHosts() {
+  let config = null;
+  try {
+    const r = await fetch(new URL('hosts.json', location.href), { cache: 'no-cache', credentials: 'omit' });
+    if (r.ok) config = await r.json();
+  } catch { config = null; }
+  return allowedHosts(config, location.origin, params.get('host'));
+}
 
 // ---------------------------------------------------------------- language, theme, the page's frame
 
 function setLang(l) {
-  const saved = (() => { try { return localStorage.getItem('aotm:lang'); } catch { return null; } })();
+  const saved = stored('starships:lang') || stored('aotm:lang');
   const want = l || params.get('lang') || saved || (navigator.language || 'en').slice(0, 2);
   st.lang = STRINGS[want] ? want : 'en';
   document.documentElement.lang = st.lang;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-tip]')) el.title = t(el.dataset.tip);
-  document.title = `${t('title')} · Agents of the Multiverse`;
+  document.title = `${t('title')} · Starships · Agents of the Multiverse`;
+  if ($('lang-pick')) $('lang-pick').value = st.lang;
   $('steps').setAttribute('aria-label', t('help'));
 }
 
 function setTheme(th) {
-  const saved = (() => { try { return localStorage.getItem('aotm:theme'); } catch { return null; } })();
+  const saved = stored('starships:theme') || stored('aotm:theme');
   const want = th || params.get('theme') || saved || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   st.theme = want === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = st.theme;
+  $('theme-pick')?.setAttribute('aria-pressed', String(st.theme === 'dark'));
 }
+
+function stored(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function keep(k, v) { try { localStorage.setItem(k, v); } catch { /* private window, blocked storage */ } }
 
 function chrome() {
   $('save').hidden = !EMBED || st.readOnly;
@@ -956,6 +1010,11 @@ function chrome() {
   $('ro-note').hidden = !st.readOnly;
   $('file-row').hidden = EMBED;
   $('sample-row').hidden = EMBED;
+  // standalone: the file buttons in the bar, the language and theme, the credits; a host has its own
+  $('file-actions').hidden = EMBED;
+  $('prefs').hidden = EMBED;
+  $('export-card').hidden = !EMBED;
+  $('foot').hidden = EMBED;
   $('left-tabs').hidden = st.readOnly;
   showLeft(st.left);
   $('steps').hidden = st.readOnly;
@@ -964,7 +1023,7 @@ function chrome() {
 
 // ---------------------------------------------------------------- standalone: a sample sheet, a draft kept
 
-const DRAFT = 'aotm:shipyard:draft';
+const DRAFT = 'starships:draft';
 let draftTimer;
 function autosave() {
   if (EMBED) return;
@@ -972,22 +1031,53 @@ function autosave() {
   draftTimer = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify({ kind: st.kind, drawing: st.d })); } catch { /* private window */ } }, 400);
 }
 
-function standalone() {
+function sampleOptions() {
   const sel = $('sample');
   sel.innerHTML = `<option value="">${esc(t('sampleNone'))}</option>` + Object.keys(SAMPLES).map((k) => `<option value="${k}">${esc(adapterLabel(k, st.lang))} · ${esc(SAMPLES[k].name)}</option>`).join('');
+  sel.value = st.kind;
+}
+
+function standalone() {
+  const sel = $('sample');
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch { draft = null; }
-  st.kind = draft?.kind && SAMPLES[draft.kind] ? draft.kind : 'coriolis2e/ship';
-  st.sheet = SAMPLES[st.kind];
-  sel.value = st.kind;
+  // free (no sheet) unless the draft was drawn against a sample sheet
+  st.kind = typeof draft?.kind === 'string' && SAMPLES[draft.kind] ? draft.kind : '';
+  st.sheet = SAMPLES[st.kind] || null;
+  sampleOptions();
   let raw = null;
   try { if (draft?.drawing) raw = G.normalize(draft.drawing); } catch { raw = null; }
-  load(raw || G.newDrawing({ name: st.sheet?.name, sheetKind: st.kind, deckName: t('deckMain') }), { fresh: true });
+  load(raw || G.newDrawing({ name: st.sheet?.name || t('newShip'), sheetKind: st.kind, deckName: t('deckMain'), app: APP }), { fresh: true });
+  if (raw) status(t('draftKept'));
   sel.onchange = () => {
     st.kind = sel.value;
     st.sheet = SAMPLES[st.kind] || null;
-    load(G.newDrawing({ name: st.sheet?.name || st.d.name, sheetKind: st.kind, deckName: t('deckMain') }), { fresh: true });
+    load(G.newDrawing({ name: st.sheet?.name || st.d.name, sheetKind: st.kind, deckName: t('deckMain'), app: APP }), { fresh: true });
+    showLeft('parts');   // the picker is on the parts' card: stay there
     autosave();
+  };
+  // the bar: New, Open JSON, Save JSON, Export SVG, Export PNG; language; light or dark
+  $('fa-new').onclick = () => $('restart').click();
+  $('fa-open').onclick = () => $('file').click();
+  $('fa-save').onclick = () => $('dl-json').click();
+  $('fa-svg').onclick = () => $('dl-svg').click();
+  $('fa-png').onclick = () => $('dl-png').click();
+  // a choice made here wins over the address's ?lang= / ?theme= (taken off it) and is remembered
+  const unparam = (k) => { if (!params.has(k)) return; params.delete(k); try { history.replaceState(null, '', location.pathname + (params.size ? '?' + params : '') + location.hash); } catch { /* sandboxed */ } };
+  $('lang-pick').onchange = (e) => {
+    unparam('lang');
+    keep('starships:lang', e.target.value);
+    setLang(e.target.value);
+    chrome();
+    sampleOptions();
+    draw();
+  };
+  $('theme-pick').onclick = () => {
+    const next = st.theme === 'dark' ? 'light' : 'dark';
+    unparam('theme');
+    keep('starships:theme', next);
+    setTheme(next);
+    draw();
   };
 }
 
@@ -996,10 +1086,21 @@ setTheme();
 chrome();
 if (EMBED) {
   status(t('waiting'));
-  window.parent.postMessage({ type: 'ship-drawing:ready', version: 1 }, '*');
+  loadHosts().then(({ hosts, target, refused }) => {
+    HOSTS = hosts;
+    if (refused || !hosts.length) {
+      early.length = 0;
+      $('ro-note').textContent = t('hostRefused', { host: refused || '' });
+      $('ro-note').hidden = false;
+      status('');
+      return;
+    }
+    for (const ev of early.splice(0)) onMessage(ev);
+    window.parent.postMessage({ type: 'ship-drawing:ready', version: 1 }, target);
+  });
 } else {
   standalone();
 }
 
 // for the walk-through tests (scripted checks only read it)
-window.__shipyard = { st, G, exportSvg, portraitPng, finished };
+window.__shipyard = window.__starships = { st, G, exportSvg, portraitPng, finished, hosts: () => HOSTS };

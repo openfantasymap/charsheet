@@ -1,5 +1,6 @@
-// For hosts (AOTM's sheet page): a stored drawing as a picture, with the labels the sheet has now.
-// Loaded at run time from /shipyard/plan.js, so none of the shipyard is in the app's own download.
+// For hosts (AOTM's sheet page, any page): a stored drawing as a picture, with the labels the sheet
+// has now. A host loads it at run time (`import('<editor>/plan.js')`), so none of the editor is in
+// its own download.
 
 import { normalize, relabel, decksTopDown, mainDeck } from './geometry.js';
 import { itemsFor } from './adapters.js';
