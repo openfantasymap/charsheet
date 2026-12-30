@@ -36,6 +36,11 @@
         <input type="checkbox" [(ngModel)]="logIt" name="logIt">
         <span>{{ 'scribe.logIt' | t }}<span class="scribe-langs-note">{{ (logIt ? 'scribe.logOn' : 'scribe.logOff') | t }}</span></span>
       </label>
+      <label class="live-check scribe-log">
+        <input type="checkbox" [ngModel]="prefs.fix" (ngModelChange)="setNameFix($event)" name="nameFix">
+        <span>{{ 'scribe.nameFix' | t }}<span class="scribe-langs-note">{{ (prefs.fix ? 'scribe.nameFixOn' : 'scribe.nameFixOff') | t }}</span></span>
+      </label>
+      <ng-container *ngTemplateOutlet="namesBox"></ng-container>
       <button mat-flat-button color="primary" type="submit" [disabled]="!!busy || !live"><mat-icon>mic</mat-icon> {{ 'scribe.start' | t }}</button>
     </form>
 
@@ -74,6 +79,8 @@
         </div>
       </div>
 
+      <ng-container *ngTemplateOutlet="namesBox"></ng-container>
+
       <app-scribe-listen [master]="true" [listen]="s.listen" [session]="s.session" [pid]="partyId"></app-scribe-listen>
 
       <div class="scribe-transcript">
@@ -83,18 +90,29 @@
         <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>
         <p class="live-hint" *ngIf="!lines.length">{{ 'scribe.noLines' | t }}</p>
         <p class="live-hint scribe-fix-hint" *ngIf="lines.length">{{ 'scribe.fixHint' | t }}</p>
+        <p class="live-hint scribe-fix-hint" *ngIf="anyFixes">{{ 'scribe.fixedHint' | t }}</p>
+        <p class="scribe-problem" *ngIf="undoError" role="alert">{{ undoError }} <button mat-button type="button" (click)="undoError = ''">{{ 'action.dismiss' | t }}</button></p>
         <ol class="scribe-lines" aria-live="polite">
           <li *ngFor="let l of lines; trackBy: trackLine" class="scribe-line" [class.unsure]="l.unsure">
             <button type="button" class="scribe-who scribe-who-{{ colour(l) }}" (click)="fix(l)" [attr.aria-expanded]="fixing === l.id"
               [attr.aria-label]="'scribe.whoLabel' | t: { name: l.label }">
               {{ l.pending ? labelOf(l.pending) : l.label }}<span class="scribe-unsure" *ngIf="l.unsure && !l.pending" [attr.title]="'scribe.unsureTip' | t">?</span>
             </button>
-            <span class="scribe-text">{{ l.text }}<span class="scribe-overlap" *ngIf="l.overlap"> · {{ 'scribe.overlap' | t }}</span></span>
+            <span class="scribe-text"><ng-container *ngFor="let p of parts(l)"><ng-container *ngIf="p.fix === undefined">{{ p.text }}</ng-container><button *ngIf="p.fix !== undefined" type="button" class="scribe-namefix" [class.undoing]="l.undoing === p.fix || l.undoing === 'all'" [attr.title]="'scribe.fixedTip' | t: { was: p.was }" [attr.aria-label]="'scribe.fixedLabel' | t: { now: p.text, was: p.was }" [attr.aria-expanded]="fixOpen === fixKey(l, p.fix!)" (click)="openFix(l, p.fix!)">{{ p.text }}</button></ng-container><span class="scribe-overlap" *ngIf="l.overlap"> · {{ 'scribe.overlap' | t }}</span><span class="scribe-langs-note scribe-undoing" *ngIf="l.undoing !== undefined" role="status"> {{ 'scribe.undoing' | t }}</span></span>
             <div class="scribe-fix" *ngIf="fixing === l.id" role="group" [attr.aria-label]="'scribe.whoWas' | t">
               <span class="scribe-langs-note">{{ 'scribe.whoWas' | t }}</span>
               <button type="button" class="live-target" *ngFor="let p of seatsForFix" [class.active]="p.key === l.key" (click)="correct(l, p.key)">{{ p.label }}</button>
               <button mat-button type="button" (click)="fixing = ''">{{ 'action.cancel' | t }}</button>
             </div>
+            <ng-container *ngIf="openFixOf(l) as fx">
+              <div class="scribe-fix scribe-namefix-menu" role="group" [attr.aria-label]="'scribe.undoFix' | t">
+                <span class="scribe-langs-note">{{ 'scribe.fixedWhat' | t: { was: l.fixes[fx.i].was, now: l.fixes[fx.i].now } }}</span>
+                <button mat-stroked-button type="button" (click)="undoFix(l, fx.i)"><mat-icon>undo</mat-icon> {{ 'scribe.undoFix' | t }}</button>
+                <button mat-button type="button" *ngIf="liveFixes(l) > 1" (click)="undoFix(l)">{{ 'scribe.undoAll' | t: { n: liveFixes(l) } }}</button>
+                <button mat-button type="button" *ngIf="canStop(l.fixes[fx.i].name)" (click)="stopName(l, fx.i)">{{ 'scribe.stopName' | t: { name: l.fixes[fx.i].name } }}</button>
+                <button mat-button type="button" (click)="fixOpen = ''">{{ 'scribe.keepFix' | t }}</button>
+              </div>
+            </ng-container>
           </li>
         </ol>
       </div>
@@ -105,3 +123,21 @@
     </div>
   </div>
 </section>
+
+<!-- Names for the scribe: what it spells right (characters, NPCs, places, the master's own); the editor loads when opened. -->
+<ng-template #namesBox>
+  <div class="scribe-names">
+    <div class="scribe-names-head">
+      <h3><mat-icon inline aria-hidden="true">spellcheck</mat-icon> {{ 'scribe.names.title' | t }}</h3>
+      <span class="scribe-langs-note">{{ (advPending ? 'scribe.names.countAdv' : 'scribe.names.count') | t: { n: gathered.names.length } }}<ng-container *ngIf="running && nameFixOn"> · {{ namesStateText }}</ng-container></span>
+      <button mat-button type="button" class="scribe-names-toggle" (click)="toggleNames()" [attr.aria-expanded]="namesOpen" aria-controls="scribe-names-edit">
+        <mat-icon>{{ namesOpen ? 'expand_less' : 'edit' }}</mat-icon> {{ (namesOpen ? 'scribe.names.close' : 'scribe.names.edit') | t }}
+      </button>
+    </div>
+    <p class="live-hint" *ngIf="running && !nameFixOn">{{ 'scribe.names.offRunning' | t }}</p>
+    @defer (when namesOpen) {
+      <app-scribe-names *ngIf="namesOpen" [list]="gathered" [characters]="characters" [advState]="advState" [advError]="advError"
+        (add)="addName($event)" (remove)="removeName($event)" (skip)="skipName($event)" (unskip)="unskipName($event)"></app-scribe-names>
+    }
+  </div>
+</ng-template>

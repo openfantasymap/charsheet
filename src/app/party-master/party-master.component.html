@@ -192,7 +192,7 @@
     </section>
 
     <!-- The scribe: live transcripts that know who speaks (TTT, the players' devices). -->
-    <app-scribe-panel *ngIf="tabula" [live]="live" [partyId]="partyId"></app-scribe-panel>
+    <app-scribe-panel *ngIf="tabula" [live]="live" [partyId]="partyId" [adventure]="advLink.adventure" [npcNames]="rosterNames" [characters]="characterNames"></app-scribe-panel>
 
     <!-- The tavern: an evening with an underlying story, run with OpenIzakaya's GM runner (live table only). -->
     <app-tavern-panel *ngIf="tabula" [live]="live" [partyId]="partyId"></app-tavern-panel>
@@ -205,7 +205,7 @@
 
     <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
     <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
-      [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'"></app-npc-roster>
+      [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'" (names)="rosterNames = $event"></app-npc-roster>
 
     <!-- The party's own sheets (its starship): their tracks, and a roll with them asked of the table. -->
     <app-team-panel *ngIf="party?.is_master" [party]="party" [live]="tabula ? live : undefined" [whom]="whomText" (ask)="askTeamRoll($event)"></app-team-panel>
