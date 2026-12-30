@@ -185,18 +185,24 @@ export class LevelUpComponent implements OnInit {
 
   setHp(mode: 'avg' | 'roll') { this.ch.hp = { ...this.ch.hp, mode }; this.refresh(); }
 
+  /** Counts the rolls and the faces typed: a roll that lands after a face was typed is not used. */
+  private rollSeq = 0;
+
   async rollHp() {
     if (!this.plan) return;
     this.rolling = true;
+    const seq = ++this.rollSeq;
     const sides = this.plan.hd;
     const faces = await this.dice.rollGroups([{ qty: 1, sides }]).catch(() => undefined);
+    this.rolling = false;
+    if (seq !== this.rollSeq) return;
     const face = faces?.[0]?.[0];
     this.ch.hp = { mode: 'roll', roll: Number.isFinite(face) && face! >= 1 && face! <= sides ? face : cryptoDie(sides) };
-    this.rolling = false;
     this.refresh();
   }
 
   typeRoll(v: any) {
+    this.rollSeq++;
     const n = Math.trunc(Number(v));
     this.ch.hp = { mode: 'roll', roll: Number.isFinite(n) ? n : undefined };
     this.refresh();
@@ -297,6 +303,7 @@ export class LevelUpComponent implements OnInit {
   ability(k: string): string { return (ABIL_WORDS[k] || [k, k])[this.it ? 1 : 0]; }
   skill(k: string): string { return (SKILL_WORDS[k] || [k, k])[this.it ? 1 : 0]; }
   words(x: any): string { return typeof x === 'string' ? x : x?.[this.i18n.lang()] ?? x?.en ?? ''; }
+  get featureNames(): string { return (this.plan?.features || []).map((f) => f.name).join(', '); }
   get multiclassGains(): string { return this.words(this.plan?.multiclass?.text); }
 
   // ------------------------------------------------------------------ review and apply

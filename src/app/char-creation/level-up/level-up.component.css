@@ -22,3 +22,6 @@
 .lvl-review td,.lvl-review th{text-align:left}
 .lvl-changed td:last-child{color:var(--stamp)}
 .abl-method:disabled{opacity:.5;cursor:not-allowed}
+.wizard-credit{max-width:900px;margin:18px auto 0;padding:8px 16px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink-3);overflow-wrap:anywhere}
+.wizard-credit a{color:inherit}
+.lvl{overflow-wrap:anywhere}

@@ -51,7 +51,7 @@
               <span class="pick-body"><b>{{ o.cd.name }}</b><small>d{{ o.cd.hd }} · {{ words(o.cd.multiclass.text) }}</small><small class="pick-note" *ngIf="!o.check.ok">{{ needsText(o.check) }}</small></span>
             </button>
           </div>
-          <p class="lvl-sum" *ngIf="plan?.newClass" role="status">{{ 'lvl.firstLevel' | t: { cls: plan!.cls.name, gains: multiclassGains } }}</p>
+          <p class="lvl-sum" *ngIf="plan?.newClass" role="status">{{ 'lvl.firstLevel' | t: { cls: plan!.cls.name, gains: multiclassGains, features: featureNames } }}</p>
         </ng-container>
 
         <!-- 2. Hit points -->
