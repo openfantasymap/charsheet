@@ -37,6 +37,7 @@
         <a *ngIf="s.guided.length" mat-flat-button color="primary" [routerLink]="['/create', s.id, s.guided[0]]"><mat-icon>auto_stories</mat-icon> {{ 'newChar.guided' | t }}</a>
         <button mat-stroked-button type="button" (click)="blank(s)" [disabled]="!!creating"><mat-icon>note_add</mat-icon> {{ creating === s.id ? ('newChar.creating' | t) : ('newChar.blank' | t) }}</button>
         <a mat-stroked-button [routerLink]="['/import']" [queryParams]="{ game: s.id, party: party || null }"><mat-icon>upload_file</mat-icon> {{ 'newChar.import' | t }}</a>
+        <a *ngIf="s.id === 'dnd5e' && ddb" mat-stroked-button routerLink="/ddb" data-ddb-new><mat-icon>link</mat-icon> {{ 'newChar.fromDdb' | t }}</a>
         <a *ngIf="s.external" mat-stroked-button [href]="s.external" target="_blank" rel="noopener" [attr.aria-label]="'newChar.externalLabel' | t: { name: host(s.external) }">
           <mat-icon>open_in_new</mat-icon> {{ 'newChar.external' | t }} ↗
         </a>

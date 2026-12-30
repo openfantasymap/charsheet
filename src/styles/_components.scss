@@ -166,7 +166,7 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
 .pick-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: var(--paper-raised); font-weight: 600; }
 .pick input:focus-visible + .pick-btn { outline: 3px solid var(--focus); outline-offset: 2px; }
 .ok-icon { color: var(--ok); }
-.bad-icon { color: var(--stamp); }
+.err-icon { color: var(--stamp); }
 
 /* ---------------------------------------------------------------- the creation wizard */
 .wizard { padding-bottom: calc(96px + var(--bottom-h)); }

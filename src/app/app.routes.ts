@@ -33,6 +33,8 @@ export const routes: Routes = [
   { path: 'create/:game/:type', title: 'title.creation', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/char-creation.component').then((m) => m.CharCreationComponent) },
   { path: 'create/:game', redirectTo: 'sheets/new' },
   { path: 'create', redirectTo: 'sheets/new' },
+  // D&D Beyond characters through Beyond20: set it up, link a character (src/app/ddb).
+  { path: 'ddb', title: 'title.ddb', canActivate: [AuthGuard], loadComponent: () => import('./ddb/ddb-page.component').then((m) => m.DdbPageComponent) },
   { path: 'import', title: 'title.import', canActivate: [AuthGuard], loadComponent: () => import('./char-importer/char-importer.component').then((m) => m.CharImporterComponent) },
 
   // Missions: parties.

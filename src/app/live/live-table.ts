@@ -9,6 +9,12 @@ import { receiptKey } from './messages';
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'error' | 'closed';
 
+/**
+ * A word in the live room (not the log): "this character's sheet changed outside the table, read it
+ * again" (a sheet synced from D&D Beyond). Only a hint: the master's view reads the sheet from AOTM.
+ */
+export const SHEET_HINT = 'aotm-sheet';
+
 export interface LiveOptions {
   url: string;
   pid: string;
@@ -29,6 +35,8 @@ export class LiveTable {
   readonly decisions = new Map<string, any>();
   readonly changed = new Subject<any>();
   readonly statusChanged = new Subject<LiveStatus>();
+  /** A character whose sheet changed outside the table (its id), from the live room's SHEET_HINT. */
+  readonly sheetHint = new Subject<string>();
   status: LiveStatus = 'connecting';
   /** Who is in the live room now: peer id → name, connected. */
   private readonly peers = new Map<number, { name: string; on: boolean }>();
@@ -65,6 +73,7 @@ export class LiveTable {
       for (const [id, peer] of rt?.peers || []) this.peers.set(id, { name: peer.name, on: peer.on !== false });
       rt?.on('presence', (p: any) => { this.peers.set(p.id, { name: p.name, on: p.on !== false }); this.changed.next(null); });
       rt?.on('event', (e: any) => {
+        if (e.type === SHEET_HINT) { if (typeof e.data?.character === 'string') this.sheetHint.next(e.data.character); return; }
         if (e.type === 'join') this.peers.set(e.from, { name: e.data?.name, on: true });
         else if (e.type === 'leave') this.peers.delete(e.from);
         else return;
@@ -103,6 +112,11 @@ export class LiveTable {
     }
     if (e.type === 'accept' || e.type === 'reject') this.decisions.set(e.body.ref, e);
     this.changed.next(e);
+  }
+
+  /** Tells the room that a character's sheet changed outside the table (SHEET_HINT). */
+  hintSheet(character: string) {
+    try { this.table?.rt?.send(SHEET_HINT, { character }); } catch { /* not in the room: the next reload reads it */ }
   }
 
   send(type: string, body: any, opts: any = {}): Promise<any> { return this.table.send(type, body, opts); }

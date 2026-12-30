@@ -37,7 +37,7 @@ import './adv-rulesets-strings';
   <article class="card col-card" [class.col-wide]="c.adventures.length > 3" [attr.data-collection]="c.id" [attr.data-kind]="c.kind">
     <header class="col-head">
       <mat-icon aria-hidden="true">collections_bookmark</mat-icon>
-      <div class="col-head-text">
+      <div class="col-title-text">
         <span class="col-badges">
           <span class="badge" [class.badge-pending]="c.platform" [class.badge-player]="!c.platform" data-col-badge>{{ ('col.badge.' + badge) | t }}</span>
           <span class="wk-chip" data-col-kind [title]="('col.kindHelp.' + c.kind) | t">{{ ('col.kind.' + c.kind) | t }}</span>

@@ -15,7 +15,7 @@
           {{ offline ? ('master.chipOffline' | t) : tabula ? (live?.status === 'live' ? ('master.chipOn' | t) : ('master.chipStatus' | t: { status: live?.status })) : link?.transport === 'tabula' ? ('master.chipConnecting' | t) : ('glossary.oldChannel' | t) }}
         </span>
       </div>
-      <div class="live-head-actions">
+      <div class="live-top-actions">
         <button mat-stroked-button *ngIf="link && link.transport !== 'tabula'" (click)="switchTo('tabula')" [disabled]="!!busy">
           <mat-icon>bolt</mat-icon> {{ 'master.start' | t }}
         </button>
@@ -174,6 +174,7 @@
         <mat-icon>send</mat-icon> {{ preview || ('action.send' | t) }}
       </button>
       <p class="live-hint" *ngIf="missing">{{ missing }}</p>
+      <p class="live-hint" *ngIf="ddbWarn" role="note" data-ddb-master-warn>{{ ddbWarn }}</p>
     </section>
 
     <!-- The players' requests: changes they made to slots you control. -->

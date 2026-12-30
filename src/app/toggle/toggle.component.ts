@@ -59,7 +59,8 @@ export class ToggleComponent {
 
   toggle(){
     this.value = !this.value;
-    this.char.setField(this.field, this.value);
+    // not taken (a field the sheet does not own, or one the live table makes a request of): as it was
+    if (!this.char.setField(this.field, this.value)) { this.value = !this.value; return; }
     if (this.value && this.group) {
       for (const other of GROUPS.get(this.group) ?? []) {
         if (other !== this && other.value) { other.value = false; this.char.setField(other.field, false); }

@@ -363,6 +363,59 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
 - **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
   knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.
 
+## D&D Beyond characters (Beyond20)
+
+A fifth-edition character kept on D&D Beyond can be played at an AOTM table through
+[Beyond20](https://github.com/kakaroto/Beyond20), the player's own browser extension (desktop Chrome, Edge or
+Firefox). AOTM never calls D&D Beyond, reads no cookies and scrapes nothing: it only takes the DOM events
+Beyond20 sends to a page of a site the player added to its **custom domains** (Beyond20's docs/api.md, "The DOM
+API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure logic and its spec, `hub.ts`,
+`ddb-panel.component.ts`, `ddb-page.component.ts`, `testing/fake-beyond20.ts` for tests only).
+
+- **Events used** (Beyond20 `src/common/utils.js` forwardMessageToDOM, generic-site content script):
+  `Beyond20_Loaded` (Beyond20 runs here: "Beyond20 connected"; its settings, which may hold Discord secrets, are
+  dropped), `Beyond20_UpdateHP(request, name, hp, max, temp)`, `Beyond20_UpdateConditions(request, name,
+  conditions, exhaustion)` and `Beyond20_RenderedRoll(request)` (a `rendered-roll`: Beyond20's roll, either D&D
+  Beyond's digital dice or rolled by Beyond20 in this page, `rendered: "fallback"`). Each carries the whole
+  character (`character.js` getDict). Not used: `UpdateCombat`, `NewSettings`, `Beyond20_SendMessage`.
+  `src/main.ts` listens from the start (a few bytes) and keeps early events in `window.__b20` until the lazy part
+  loads.
+- **Linked character**: an AOTM `dnd5e` character with a `ddb` block (`source: "ddb"`, D&D Beyond's character
+  `id` and `url`, `sync`, `syncedAt`, and the snapshot: name, level, classes, species, AC, HP current/max/temp,
+  speed, proficiency, abilities, conditions, exhaustion, spell save DC/attack/modifier per class, edition, the
+  portrait's https address as a link). Numbers and names only: never feature, spell, item or action texts, nor
+  feature names. The numbers are also written where the dnd5e sheet and the live table read them
+  (`system.attributes.hp`, `ac.value`, `movement.walk`, `prof`, `exhaustion`, `system.abilities.*.value`,
+  `system.conditions.*`, class items with `system.levels`; coins start at 0 so the Tabula dnd5e format knows the
+  sheet). Everything else (coins, notes, equipment typed in AOTM) stays AOTM's. While syncing, those fields are
+  read-only on the sheet (`CharacterService.locked`). No API change: it is the character's JSON; before every save
+  the `ddb` block is checked against its shape (`src/app/ddb/link-shape.ts`: known keys, numbers and short names only).
+- **Linking**: `/ddb` ("Use D&D Beyond with AOTM": status chip, setup steps, "Heard from D&D Beyond" with "Link
+  this D&D Beyond character", linking by pasting the D&D Beyond address, the player's linked characters). Also
+  from New character → D&D 5e → "From D&D Beyond", and the ⋮ menu of an unlinked dnd5e sheet. AOTM matches
+  by the D&D Beyond id (the number in the address), not by name.
+- **Syncing** happens on the player's own sheet page (and on `/ddb` while it is open): each event about the
+  character writes its numbers (saved) and, at a live table, tells the room (`aotm-sheet`, not the log) so the
+  master's view reads the sheet again: HP and conditions update in the master's grid live. "Stop syncing" on the
+  sheet stops it (fields editable again, rolls not sent).
+- **Rolls**: at a live table, each roll made on D&D Beyond is a `roll.result` of the character's seat (declared
+  dice: the d20s of the check or attack, both for advantage, read highest/lowest; a modifier; the total; outcome
+  `critical`/`fumble`/`rolled`; damage by type and Beyond20's totals, a target's save DC, in `text`). Beyond20's
+  whisper goes `to: ['master', 'seat:<s>']` (other players get a redacted stub); otherwise `['table']`. A roll
+  that matches an open request of the master for this seat (same slot: Stealth for `roll.stealth`, a save for
+  `roll.save-dex`) answers it, judged against its DC. The entry id is derived from the roll, so two AOTM tabs of
+  the same sheet make one entry. Cards (spells, items, features) are never sent.
+- **Switch**: env.json `beyond20: "off"` (container `AOTM_BEYOND20=off`) turns it all off; default on.
+- **Setup** (the page says it): install Beyond20; its Options → Advanced Options → "List of custom domains to load
+  Beyond20" gets `https://agents.ofthemultiverse.org/*` (this site's origin), then Apply and allow the permission;
+  reload; open the character on D&D Beyond in another tab of the same browser (reload it); link it; at the table
+  open it from the party's page. Beyond20's "Select the VTT tab or Game to send rolls to" must not be "D&D Beyond
+  Dice Roller & Discord".
+- **Limits**: desktop only; the AOTM tab must be open (Beyond20 talks to open tabs); no spell slots, inventory or
+  feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond (the master's
+  action bar says so for a linked character, without blocking it); the dnd5e
+  template shows one class (a multiclass character's classes are on the D&D Beyond panel).
+
 ## Licences and credits
 
 Each template folder that carries a game's open-licence text says so in its `LICENSE.md` (coc7, daggerheart,
@@ -453,6 +506,9 @@ English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
   messages: `{name}` arguments, `{n, plural, one {...} other {...}}`, `{x, select, ...}`
   (`format.ts`, a small formatter with `Intl.PluralRules`; no dependency). In Italian use the
   typographic apostrophe (’): a straight one before `{` is an ICU escape.
+- Strings of lazily loaded parts live with them and join the dictionaries when their chunk loads
+  (`addStrings`): e.g. `live/scribe-tavern-strings.ts` (the scribe and the tavern), `ddb/ddb-strings.ts`,
+  the workshop's, safety's. The first bundle keeps only what the shell and the titles need.
 - `i18n.ts` is plain TypeScript (no Angular), so logic modules translate too (`live/messages.ts`,
   snackbars, dialogs): `t('key', params)`. `I18nService` adds a signal, keeps `<html lang>` and the
   tab title in step; templates use the `t` and `ldate` pipes (dates follow the language).
@@ -530,7 +586,8 @@ it, so the signed-out landing page can be seen too.
 `field-path`, `sheet-paths`, `roll-eval`, `roll-2d20`, `sheet-style`, the live table (`src/app/live/live.spec.ts`),
 the i18n formatter and dictionaries, the workshop (`src/app/workshop/workshop.spec.ts`: the
 gm-central client, the viewer bridge, zip, imports, strings; `passages.spec.ts`: a lookup's citation), the sheet
-summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), and the slot generator's tests
+summaries (`src/app/sheet-summary.spec.ts`: the card, the prep sheet's data), D&D Beyond through Beyond20
+(`src/app/ddb/beyond20.spec.ts`, with the fake Beyond20 payloads of `src/app/ddb/testing/fake-beyond20.ts`), and the slot generator's tests
 (`scripts/gen-slots.test.mjs`).
 
 ---

@@ -51,7 +51,7 @@ export class FieldComponent implements OnInit {
       this.value = Math.trunc((parseFloat(this.value)*this.modifier)).toString();
     }
     const v: any = this.value;
-    this.editable = this.readonly !== 'true' && !this.char.readOnly && !this.modifier && !this.list && (v === undefined || v === null || typeof v === 'string' || typeof v === 'number');
+    this.editable = this.readonly !== 'true' && !this.char.readOnly && !this.char.locked?.(this.field) && !this.modifier && !this.list && (v === undefined || v === null || typeof v === 'string' || typeof v === 'number');
     this.label = this.field.split('.').filter((x) => !/^(system|value|\d+)$/.test(x)).join(' ').replace(/^@/, '') || this.field;
     if (this.live === 'true') this.sub = this.char.changed.subscribe((e) => {
       if (e?.field === this.field) return;

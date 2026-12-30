@@ -35,6 +35,8 @@ import '../honours/strings';
 import { MasterSignalsComponent } from '../safety/master-signals.component';
 import { TeamPanelComponent } from '../team/team-panel.component';
 import { teamCheck, TeamRow } from '../team/team';
+import { isSyncedField } from '../ddb/beyond20';
+import '../ddb/ddb-strings';
 
 type Action = BarAction;
 
@@ -217,6 +219,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       this.live = await this.liveSvc.open(this.link, this.book!.model);
       this.subs.push(this.live.changed.subscribe((e) => this.zone.run(() => this.onEntry(e))));
       this.subs.push(this.live.statusChanged.subscribe(() => this.zone.run(() => this.refreshRows())));
+      // a seat's sheet changed outside the log (synced from D&D Beyond): its slots, read again
+      this.subs.push(this.live.sheetHint.subscribe((cid) => this.zone.run(() => { if (this.seats.some((s) => s.cid === cid)) this.reload(cid); })));
       this.rebuildTimeline();
     } finally {
       this.busy = '';
@@ -477,6 +481,19 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   private whom(): string {
     return this.targets.size ? this.chosen.map((s) => s.name).join(', ') : t('msg.everyone');
+  }
+
+  /**
+   * A change to a number D&D Beyond keeps (hit points, a condition) of a character linked to it:
+   * said, not blocked — the player's next change on D&D Beyond overwrites it (src/app/ddb).
+   */
+  get ddbWarn(): string {
+    if (this.action !== 'change' && this.action !== 'condition') return '';
+    const slot = this.book?.slot(this.slotId);
+    const path = slot?.at?.['aotm'] || slot?.at?.['foundry'];
+    if (typeof path !== 'string') return '';
+    const names = this.chosen.filter((s) => isSyncedField(s.sheet, path)).map((s) => s.name);
+    return names.length ? t('ddb.masterWarn', { names: names.join(', ') }) : '';
   }
 
   /** Who the action bar's targets are, in words (the team panel's "Ask … for a roll"). */

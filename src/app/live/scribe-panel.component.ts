@@ -1,4 +1,5 @@
 import { Component, Input, NgZone, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import './scribe-tavern-strings';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
