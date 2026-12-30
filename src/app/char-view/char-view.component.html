@@ -17,6 +17,7 @@
       <button mat-menu-item *ngIf="editable" (click)="rename()"><mat-icon>edit</mat-icon>{{ 'action.rename' | t }}</button>
       <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>{{ 'action.duplicate' | t }}</button>
       <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
+      <a mat-menu-item *ngIf="ddbOffer" routerLink="/ddb" data-ddb-menu><mat-icon>link</mat-icon>{{ 'ddb.menu' | t }}</a>
       <button mat-menu-item *ngIf="charData?.game === 'vtm5'" (click)="exportProgeny()" data-export-progeny><mat-icon>download</mat-icon>{{ 'action.exportProgeny' | t }}</button>
       <div class="menu-section" role="presentation">{{ 'sheetTheme.title' | t }}</div>
       <button mat-menu-item *ngFor="let st of sheetThemes" (click)="theme.useSheet(st.id)" role="menuitemradio" [attr.aria-checked]="theme.sheetChoice() === st.id">
@@ -34,6 +35,9 @@
   <app-player-signals *ngIf="partyId && charId && party?.my_seats?.includes(charId)" [partyId]="partyId" [party]="party"></app-player-signals>
 
   <app-live-player *ngIf="link && partyId && charId" [partyId]="partyId" [charId]="charId" [link]="link" (rerender)="rerender()"></app-live-player>
+
+  <!-- A character linked to D&D Beyond: its panel (src/app/ddb), loaded on demand. -->
+  <ng-container #ddbHost></ng-container>
 
   <app-team-frame *ngIf="team && charData && party" [party]="party" [row]="team" [rules]="rules" (refreshed)="onTeamRefreshed()"></app-team-frame>
 

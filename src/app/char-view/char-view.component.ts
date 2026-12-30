@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -27,6 +27,9 @@ import { PlayerSignalsComponent } from '../safety/player-signals.component';
 import { TeamCrewComponent, TeamFrameComponent } from '../team/team-frame.component';
 import { kindLabel, kindOf, TeamRow } from '../team/team';
 import '../essential/essential-strings';
+import { ConfigService } from '../config.service';
+import { ddbOn, isLinked, isSyncedField } from '../ddb/beyond20';
+import '../ddb/ddb-strings';
 
 const PING_MS = 5000;
 
@@ -74,8 +77,13 @@ export class CharViewComponent implements OnInit, OnDestroy {
   /** The character uses the essential sheet (its ruleset has no sheet of its own). */
   essential = false;
   private liveStarted = false;
+  private destroyed = false;
   /** The system's rules.json (the compendium's lists come from it). */
   rules: any;
+  /** A character linked to D&D Beyond (src/app/ddb): its panel, loaded on demand. */
+  showDdb = false;
+  @ViewChild('ddbHost', { read: ViewContainerRef, static: true }) ddbHost?: ViewContainerRef;
+  private ddbLoading = false;
 
   private pinger?: ReturnType<typeof setInterval>;
   private legacy = false;
@@ -95,6 +103,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef,
     public theme: ThemeService,
     private host: EssentialHost,
+    private config: ConfigService,
   ) {
     this.charId = ar.snapshot.paramMap.get('character');
     this.partyId = ar.snapshot.paramMap.get('party');
@@ -134,6 +143,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
         // Yours, a pregen you sit with, (the master) an NPC of this table, a team sheet you may edit: editable. Anything else (the master looking): read only.
         this.editable = (mine as any[]).some((c) => c.id === charId) || !!(party?.my_seats || []).includes(charId) || npc || !!this.team?.can_edit;
         this.char.readOnly = !this.editable;
+        // a character synced from D&D Beyond: the fields it fills are D&D Beyond's (read-only here)
+        this.showDdb = isLinked(data) && ddbOn(this.config.config);
+        if (this.showDdb) this.ddbUp();
+        this.char.locked = (p) => isSyncedField(this.char.getData(), p);
         this.i18n.setTitle('title.sheet', undefined, data.name);
         this.systems.get(data.game).then((s) => (this.systemName = s?.name || party?.game_label || data.game_label || data.game));
         // the sheet renders now (<app-sheet-stage>), with the service's sheet and its read-only say
@@ -255,6 +268,25 @@ export class CharViewComponent implements OnInit, OnDestroy {
     return true;
   };
 
+  /** The D&D Beyond panel of a linked character (its own chunk): synced numbers, rolls to the table. */
+  private ddbUp() {
+    if (this.ddbLoading || !this.ddbHost) return;
+    this.ddbLoading = true;
+    import('../ddb/ddb-panel.component').then((m) => {
+      if (this.destroyed) return;
+      const ref = this.ddbHost!.createComponent(m.DdbPanelComponent);
+      ref.setInput('charId', this.charId || '');
+      ref.setInput('editable', this.editable && !this.team && !this.npc);
+      ref.setInput('player', () => this.livePlayer);
+      ref.setInput('onRerender', () => this.rerender());
+    });
+  }
+
+  /** A fifth-edition character of yours not linked yet: the ⋮ menu offers "Use with D&D Beyond". */
+  get ddbOffer(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !this.showDdb && ddbOn(this.config.config);
+  }
+
   /** Sheets are dark now, but this one has paper only (said in the ⋮ menu). */
   get paperOnly(): boolean {
     return !!this.stage?.paperOnly;
@@ -305,6 +337,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.host.compendium = this.host.read = this.host.structureChanged = this.host.liveAdd = undefined;
     this.char.flush();
     this.char.readOnly = false;
+    this.char.locked = undefined;
+    this.destroyed = true;
     this.destroy$.next();
     this.destroy$.complete();
     clearInterval(this.pinger);

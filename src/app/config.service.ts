@@ -34,6 +34,8 @@ export interface AppConfig {
    */
   gmCentral: { url: string };
   grapesLicenseKey: string;
+  /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
+  beyond20?: string;
 }
 
 const secure = window.location.protocol === 'https:';

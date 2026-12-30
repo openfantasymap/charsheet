@@ -217,6 +217,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       this.live = await this.liveSvc.open(this.link, this.book!.model);
       this.subs.push(this.live.changed.subscribe((e) => this.zone.run(() => this.onEntry(e))));
       this.subs.push(this.live.statusChanged.subscribe(() => this.zone.run(() => this.refreshRows())));
+      // a seat's sheet changed outside the log (synced from D&D Beyond): its slots, read again
+      this.subs.push(this.live.sheetHint.subscribe((cid) => this.zone.run(() => { if (this.seats.some((s) => s.cid === cid)) this.reload(cid); })));
       this.rebuildTimeline();
     } finally {
       this.busy = '';

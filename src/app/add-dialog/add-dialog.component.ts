@@ -14,6 +14,9 @@ import { blankEssential, blankFrom, ESSENTIAL, templateOf } from '../essential';
 import { GmCentralService } from '../workshop/gm-central.service';
 import '../essential/essential-strings';
 import '../compendium/rulesets-strings';
+import '../ddb/ddb-strings';
+import { ddbOn } from '../ddb/beyond20';
+import { ConfigService } from '../config.service';
 
 /**
  * "New character": one screen, only the systems that have a sheet, each with the ways it
@@ -34,6 +37,8 @@ export class AddDialogComponent implements OnInit {
   creating = '';
   /** ?game= names a ruleset with no sheet of its own: its characters use the essential sheet. */
   essentialFor: { id: string; name: string; preset?: any; from?: string | null } | null = null;
+  /** D&D Beyond characters are offered (src/app/ddb): a fifth-edition character "From D&D Beyond". */
+  readonly ddb: boolean;
 
   constructor(
     private sys: SystemsService,
@@ -43,7 +48,9 @@ export class AddDialogComponent implements OnInit {
     private i18n: I18nService,
     private gmc: GmCentralService,
     ar: ActivatedRoute,
+    config: ConfigService,
   ) {
+    this.ddb = ddbOn(config.config);
     this.game = ar.snapshot.queryParamMap.get('game') || '';
     this.party = ar.snapshot.queryParamMap.get('party') || '';
   }

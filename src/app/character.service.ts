@@ -44,6 +44,8 @@ export class CharacterService {
   guard?: (field: string, value: any, old: any) => boolean;
   /** Someone else's sheet (e.g. the master reading a player's): nothing is changed or saved. */
   readOnly = false;
+  /** Fields another place owns (a character synced from D&D Beyond): shown, never edited here. */
+  locked?: (path: string) => boolean;
   /** Set by a page whose sheet is not an archive character: saves go there (no `aotm` id is needed), never to the API. */
   store?: SheetStore;
 
@@ -101,12 +103,13 @@ export class CharacterService {
 
   /** Updates a field and schedules a save. Returns false if the path can't be written. */
   setField(field: string, value: any): boolean {
-    if (this.readOnly) return false;
+    if (this.readOnly || this.locked?.(field)) return false;
     const target = this.data ? writeTarget(this.paths, this.data, field, value) : null;
     if (!target) {
       console.warn('Cannot set field', field);
       return false;
     }
+    if (this.locked?.(target.path)) return false;
     // The live table's guard sees the sheet's own path (`@stress` on a Roll20 sheet), as its slots do.
     if (this.guard && !this.guard(target.path, value, getPath(this.data, target.path))) return false;
     if (!setPath(this.data, target.path, target.value)) {
