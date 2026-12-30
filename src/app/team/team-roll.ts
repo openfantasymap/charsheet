@@ -29,7 +29,9 @@ export async function openTeamRoll(dialog: MatDialog, api: TeamApiService, sheet
   if (isPoolRoll(rule)) {
     const { openTeamPool } = await import('./team-pool.dialog');
     const held = o.character ? getPath(sheet, stationPath(o.character)) : '';
-    openTeamPool(dialog, { title: o.title, rule: rule as any, sheet, mine: stationKey(kind, typeof held === 'string' ? held : ''), onRolled: o.onRolled });
+    // the master's view adds the push's Darkness point when the ship says so (team/darkness.ts)
+    const { autoOn, keepsDarkness } = await import('./darkness');
+    openTeamPool(dialog, { title: o.title, rule: rule as any, sheet, mine: stationKey(kind, typeof held === 'string' ? held : ''), autoDarkness: keepsDarkness(kind) && autoOn(sheet), onRolled: o.onRolled });
     return;
   }
   const pick = rule?.pick;

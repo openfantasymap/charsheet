@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
+import type { LiveTable } from '../live/live-table';
+import { AUTO_AT, autoOn, DARKNESS_AT, darknessDue, keepsDarkness, lastSeq, SEQ_AT } from './darkness';
 import { setPath } from '../field-path';
 import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
@@ -66,6 +68,11 @@ interface PanelRow {
           <div class="npc-chips" *ngIf="r.sheet && flags(r).length">
             <button type="button" class="live-target" *ngFor="let f of flags(r)" [class.active]="f.on" [attr.aria-pressed]="f.on" (click)="toggle(r, f)" [attr.data-team-flag]="f.id"><mat-icon aria-hidden="true">{{ f.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> {{ f.label }}</button>
           </div>
+          <div class="npc-chips" *ngIf="r.sheet && keepsDarkness(r.kind)">
+            <button type="button" class="live-target" [class.active]="autoOn(r.sheet)" [attr.aria-pressed]="autoOn(r.sheet)" (click)="setAuto(r)" data-team-dark-auto>
+              <mat-icon aria-hidden="true">{{ autoOn(r.sheet) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> {{ 'team.darkAuto' | t }}</button>
+          </div>
+          <p class="live-hint" *ngIf="r.sheet && keepsDarkness(r.kind)" data-team-dark-help>{{ (autoOn(r.sheet) ? 'team.darkAutoOn' : 'team.darkAutoOff') | t: { name: r.row.name } }}</p>
           <p class="live-hint live-problem" *ngIf="r.error" role="alert">{{ r.error }}
             <button mat-button type="button" (click)="save(r)" [disabled]="r.saving">{{ 'action.retry' | t }}</button></p>
           <div class="npc-actions">
@@ -96,11 +103,25 @@ export class TeamPanelComponent implements OnChanges, OnDestroy {
     for (const r of this.rows) if (!r.saving && !Object.keys(r.pending).length) void this.load(r);
   }, 15000);
 
-  constructor(private api: TeamApiService, private i18n: I18nService) {}
+  private liveSub?: Subscription;
+  private darkTimer?: ReturnType<typeof setTimeout>;
+  private counting = false;
+  readonly keepsDarkness = keepsDarkness;
+  readonly autoOn = autoOn;
+
+  constructor(private api: TeamApiService, private i18n: I18nService, private zone: NgZone) {}
+
+  private get table(): LiveTable | undefined { return this.live as LiveTable | undefined; }
 
   get partyId(): string { return String(this.party?.id || ''); }
 
-  ngOnChanges() {
+  ngOnChanges(ch?: SimpleChanges) {
+    if (!ch || ch['live']) {
+      // the pushes at the table: the GM's Darkness points, when the master lets them add themselves
+      this.liveSub?.unsubscribe();
+      this.liveSub = this.table?.changed?.subscribe(() => this.zone.run(() => this.soon()));
+      this.soon();
+    }
     const list: TeamRow[] = this.party?.team || [];
     const known = new Map(this.rows.map((r) => [r.row.id, r]));
     this.rows = list.map((row) => known.get(row.id) || { row, sheet: null, tracks: [], pending: {}, saving: false, error: '' });
@@ -120,8 +141,53 @@ export class TeamPanelComponent implements OnChanges, OnDestroy {
       r.error = '';
       r.kind = kindOf(rules, r.row.type);
       r.tracks = tracksOf(r.kind, sheet, this.i18n.lang());
+      if (keepsDarkness(r.kind)) this.soon();
     } catch (e) {
       r.error = errorText(e, (k, p) => this.i18n.t(k, p));
+    }
+  }
+
+  /** The master's switch: each push at the table adds a Darkness point by itself (counted from now on). */
+  setAuto(r: PanelRow) {
+    const v = !autoOn(r.sheet);
+    setPath(r.sheet, AUTO_AT, v);
+    r.pending[AUTO_AT] = v;
+    // pushes already in the log are not counted: from the last entry on (none yet: from the first table)
+    const seq = v && this.table ? lastSeq(this.table.entries) : null;
+    setPath(r.sheet, SEQ_AT, seq);
+    r.pending[SEQ_AT] = seq;
+    void this.save(r);
+  }
+
+  private soon() {
+    clearTimeout(this.darkTimer);
+    this.darkTimer = setTimeout(() => void this.countDarkness(), 700);
+  }
+
+  /**
+   * The pushes in the log since the last counted, as Darkness points on the first ship that keeps
+   * them by itself (the GM has one pool), with a line in the log; read fresh, so a player's change
+   * to the counter meanwhile is kept.
+   */
+  private async countDarkness() {
+    const live = this.table;
+    const r = this.rows.find((x) => x.sheet && keepsDarkness(x.kind) && autoOn(x.sheet));
+    if (!live || !r || this.counting || r.saving || Object.keys(r.pending).length) return;
+    this.counting = true;
+    try {
+      const fresh = await firstValueFrom(this.api.sheet(r.row.id));
+      const due = darknessDue(r.kind, fresh, live.entries);
+      if (!due || (!due.add && Number(fresh?.system?.darkness_seq) === due.seq)) return;
+      const total = (Number(fresh?.system?.darkness) || 0) + due.add;
+      const got = await firstValueFrom(this.api.patch(this.partyId, r.row.id, { set: { [SEQ_AT]: due.seq, ...(due.add ? { [DARKNESS_AT]: total } : {}) } }));
+      r.sheet = got.data;
+      r.row.updated = got.updated;
+      r.tracks = tracksOf(r.kind, r.sheet, this.i18n.lang());
+      if (due.add) await live.send('chat.message', { text: this.i18n.t('team.darkAdded', { n: due.add, name: r.row.name, total }) }, { to: ['table'] }).catch(() => undefined);
+    } catch (e) {
+      r.error = errorText(e, (k, p) => this.i18n.t(k, p));
+    } finally {
+      this.counting = false;
     }
   }
 
@@ -187,6 +253,8 @@ export class TeamPanelComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy() {
     clearInterval(this.refresher);
+    clearTimeout(this.darkTimer);
+    this.liveSub?.unsubscribe();
     for (const r of this.rows) if (Object.keys(r.pending).length) void this.save(r);
   }
 }

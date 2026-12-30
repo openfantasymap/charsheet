@@ -155,11 +155,17 @@ export class RollableComponent {
   /** A Year Zero roll's result (team/team-pool.dialog.ts, its own chunk): both rolls after a push, which is sent as a roll too. */
   private async openPush(result: any, dice: number): Promise<void> {
     const { openTeamPool } = await import('../team/team-pool.dialog');
+    // a sheet that keeps the GM's Darkness points by itself (the Coriolis ship, its master's switch): the push adds one here
+    const dark = this.gr.rollRule['push']?.onPush === 'darkness' && !this.char.readOnly && this.char.getField('system.darkness_auto') === true && this.char.getField('system.darkness') !== undefined;
     this.zone.run(() => openTeamPool(this.dialog, {
       title: this.shownLabel(), rule: this.gr.rollRule, send: false, options: [{ key: 'roll', label: '', dice }],
       faces: (result.rolls ?? []).map((r: any) => Number(r.value)),
       throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
-      onRolled: (r, p) => this.dt.rolled.emit({ field: this.field, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } }),
+      autoDarkness: dark,
+      onRolled: (r, p) => {
+        if (dark && p.line) this.char.setField('system.darkness', (Number(this.char.getField('system.darkness')) || 0) + 1);
+        this.dt.rolled.emit({ field: this.field, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } });
+      },
     }));
   }
 

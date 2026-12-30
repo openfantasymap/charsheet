@@ -11,6 +11,7 @@ import {
 import { TEAM_EN, TEAM_IT } from './team-strings';
 import { canPush, clampPool, diceThrown, GENERIC_PUSH, isPoolRoll, judgePool, onesOf, poolOptions, pushCost, pushedLine, pushFaces, pushLabel, pushOf, stationKey } from './team-pool';
 import { rollSlot, YZE_DICE } from '../live/slots';
+import { autoOn, darknessDue, keepsDarkness, lastSeq, pushesIn } from './darkness';
 import { blankEssential, essentialRules, ROLL_MODES, freeSlots } from '../essential';
 import { evaluate } from '../roll-eval';
 import { usesEssential } from '../essential';
@@ -176,7 +177,7 @@ describe('team sheets: words', () => {
     expect(Object.keys(TEAM_IT).filter((k) => !(k in TEAM_EN))).toEqual([]);
     for (const [l, d] of Object.entries({ en: TEAM_EN, it: TEAM_IT })) {
       for (const [k, m] of Object.entries(d)) {
-        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z', roll: 'R', label: 'Q', before: '1, 2', after: '6, 3', ones: 1 }, l);
+        const out = formatMessage(m, { n: 2, name: 'X', kind: 'K', party: 'P', all: 'yes', who: 'W', when: 'now', what: 'w', whom: 'Y', list: 'L', a: 'A', b: 'B', why: 'Z', roll: 'R', label: 'Q', before: '1, 2', after: '6, 3', ones: 1, total: 3 }, l);
         expect(`${k}: ${/[{}]/.test(out) ? out : 'ok'}`).toBe(`${k}: ok`);
         if (l === 'it') expect(m).withContext(k).not.toMatch(/'/);
       }
@@ -504,5 +505,56 @@ describe('Year Zero: the push', () => {
     const ess = { id: 'essential', slots: [] };
     expect(essentialRules(ess, cor, [c]).rules.roll.default.push.onPush).toBe('darkness');
     expect(essentialRules(ess, rulesOf('bitd'), [c]).rules).toBeUndefined();
+  });
+});
+
+describe('Year Zero: the Darkness points added by themselves (the master’s switch)', () => {
+  const cor = rulesOf('coriolis2e');
+  const ship = kindOf(cor, 'ship')!;
+  const res = (seq: number, request: string, seat: string) => ({ seq, type: 'roll.result', from: { seat }, body: { request, seat, roll: {} } });
+  const log = [
+    { seq: 1, type: 'roll.request', body: {} },
+    res(2, 'q1', 's1'), res(3, 'q1', 's2'),   // two players answer one request: no push
+    res(4, 'q1', 's1'),                       // s1 pushes
+    res(5, 'q2', 's1'), res(6, 'q2', 's1'),   // another roll, pushed
+    { seq: 7, type: 'chat.message', body: { text: 'hi' } },
+  ];
+
+  it('is the Coriolis ship’s only (its pushes cost Darkness, it keeps the counter); off unless switched on', () => {
+    expect(keepsDarkness(ship)).toBeTrue();
+    expect(keepsDarkness(kindOf(rulesOf('snv'), 'ship'))).toBeFalse();
+    expect(keepsDarkness(kindOf(rulesOf('bitd'), 'crew'))).toBeFalse();
+    const blank = blankFrom(blankOf('coriolis2e', 'ship'), 'Kite', 'coriolis2e', 'ship');
+    expect(autoOn(blank)).toBeFalse();
+    expect(darknessDue(ship, blank, log)).toBeNull();
+    expect(autoOn({ system: { darkness_auto: true } })).toBeTrue();
+    expect(autoOn({ system: { darkness_auto: 'false' } })).toBeFalse();
+  });
+
+  it('finds a push as a second answer of the same seat to the same request', () => {
+    expect(pushesIn(log).map((e) => e.seq)).toEqual([4, 6]);
+    expect(pushesIn([...log].reverse()).map((e) => e.seq)).toEqual([4, 6]);
+    expect(lastSeq(log)).toBe(7);
+    expect(lastSeq([])).toBe(0);
+  });
+
+  it('counts the pushes after the last counted, never twice, none from before it was switched on', () => {
+    // just switched on, before any count: from the log as it is, nothing added
+    expect(darknessDue(ship, { system: { darkness_auto: true } }, log)).toEqual({ add: 0, seq: 7 });
+    // switched on at entry 3: the two pushes after it
+    expect(darknessDue(ship, { system: { darkness_auto: true, darkness_seq: 3 } }, log)).toEqual({ add: 2, seq: 7 });
+    // counted up to 5: the one after
+    expect(darknessDue(ship, { system: { darkness_auto: true, darkness_seq: 5 } }, log)).toEqual({ add: 1, seq: 7 });
+    // all counted: nothing more on a page opened again
+    expect(darknessDue(ship, { system: { darkness_auto: true, darkness_seq: 7 } }, log)).toEqual({ add: 0, seq: 7 });
+    expect(darknessDue(ship, { system: { darkness_auto: false, darkness_seq: 0 } }, log)).toBeNull();
+  });
+
+  it('says so, in both languages', () => {
+    setLang('en', false);
+    expect(pushCost(pushOf(cor.rules.roll.default), 0, true)).toBe('+1 Darkness point for the GM, added automatically');
+    expect(formatMessage(TEAM_EN['team.darkAdded'], { n: 1, name: 'Kite', total: 3 }, 'en')).toBe('+1 Darkness point, added automatically (a pushed roll): Kite has 3');
+    expect(formatMessage(TEAM_IT['team.darkAdded'], { n: 2, name: 'Kite', total: 3 }, 'it')).toBe('+2 punti Oscurità, aggiunti automaticamente (un tiro forzato): Kite ne ha 3');
+    expect(pathLabel('system.darkness_auto', ship, 'en')).toBe('Darkness points: added by themselves');
   });
 });

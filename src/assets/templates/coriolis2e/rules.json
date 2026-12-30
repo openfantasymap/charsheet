@@ -226,6 +226,14 @@
         "system.darkness": {
           "en": "The GM’s Darkness points",
           "it": "Punti Oscurità del master"
+        },
+        "system.darkness_auto": {
+          "en": "Darkness points: added by themselves",
+          "it": "Punti Oscurità: aggiunti da sé"
+        },
+        "system.darkness_seq": {
+          "en": "The GM’s Darkness points",
+          "it": "Punti Oscurità del master"
         }
       },
       "slots": [

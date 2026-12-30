@@ -113,9 +113,9 @@ export function pushFaces(faces: number[], fresh: () => number, threshold = 6): 
 export const onesOf = (faces: number[]): number => faces.filter((f) => f === 1).length;
 
 /** What the push costs, in words for the player and the table ('' when the game says nothing). */
-export function pushCost(p: PushRule | null, ones: number): string {
+export function pushCost(p: PushRule | null, ones: number, auto = false): string {
   if (!p || p.onPush === 'none' || !p.onPush) return '';
-  return p.onPush === 'darkness' ? t('yze.darkness') : t('yze.stress', { n: ones });
+  return p.onPush === 'darkness' ? t(auto ? 'yze.darkAuto' : 'yze.darkness') : t('yze.stress', { n: ones });
 }
 
 /** The push's name: the game's own word, else "Push the roll". */
@@ -124,7 +124,7 @@ export function pushLabel(p: PushRule | null, l: string = lang()): string {
 }
 
 /** The line the table's log gets with a pushed roll (roll.result `text`). */
-export function pushedLine(p: PushRule | null, before: number[], after: number[], l: string = lang()): string {
-  const cost = pushCost(p, onesOf(after));
+export function pushedLine(p: PushRule | null, before: number[], after: number[], l: string = lang(), auto = false): string {
+  const cost = pushCost(p, onesOf(after), auto);
   return t('yze.logPushed', { label: pushLabel(p, l), before: before.join(', '), after: after.join(', '), ones: onesOf(after) }) + (cost ? ` · ${cost}` : '');
 }

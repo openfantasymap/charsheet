@@ -108,6 +108,11 @@ export const TEAM_EN: Record<string, string> = {
   'team.pool.result': 'The roll',
 
   // ------------------------------------------------------------ Year Zero: the push (team-pool.ts)
+  'team.darkAuto': 'Each pushed roll adds a Darkness point by itself',
+  'team.darkAutoOff': 'Off: you add the Darkness points by hand (the log tells you of each push).',
+  'team.darkAutoOn': 'On: each roll pushed at this table adds one to {name}’s Darkness points, and the log says so. Pushes made before are not counted.',
+  'team.darkAdded': '{n, plural, one {+1 Darkness point} other {+# Darkness points}}, added automatically (a pushed roll): {name} has {total}',
+  'yze.darkAuto': '+1 Darkness point for the GM, added automatically',
   'yze.push': 'Push the roll',
   'yze.pushHelp': 'Not enough? Push: every die that isn’t a 6 is rolled again, once. The 6s stay.',
   'yze.pushCost.darkness': 'Pushing gives the GM a Darkness point.',
@@ -223,6 +228,11 @@ export const TEAM_IT: Record<string, string> = {
   'team.pool.rollOnly': 'Tira {n, plural, one {# dado} other {# dadi}}',
   'team.pool.result': 'Il tiro',
 
+  'team.darkAuto': 'Ogni tiro forzato aggiunge da sé un punto Oscurità',
+  'team.darkAutoOff': 'Spento: i punti Oscurità li aggiungi tu a mano (il registro ti dice di ogni tiro forzato).',
+  'team.darkAutoOn': 'Acceso: ogni tiro forzato a questo tavolo aggiunge un punto Oscurità a {name}, e il registro lo dice. I tiri forzati prima non contano.',
+  'team.darkAdded': '{n, plural, one {+1 punto Oscurità, aggiunto} other {+# punti Oscurità, aggiunti}} automaticamente (un tiro forzato): {name} ne ha {total}',
+  'yze.darkAuto': '+1 punto Oscurità per il master, aggiunto automaticamente',
   'yze.push': 'Forza il tiro',
   'yze.pushHelp': 'Non basta? Forza il tiro: ogni dado che non è un 6 si tira di nuovo, una volta. I 6 restano.',
   'yze.pushCost.darkness': 'Forzare il tiro dà al master un punto Oscurità.',

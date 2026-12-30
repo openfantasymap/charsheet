@@ -290,8 +290,16 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   too), and the essential sheet (below). At the live table the pushed roll is a second `roll.result` for the same
   request, the push in its `text` ("Pray to the Icons: 2, 5, 1 → 6, 5, 1 (one 1) · +1 Darkness point for the GM");
   Tabula's state keeps the latest, the player's card shows it. Forged in the Dark (`highest`) is never pushed. The
-  Coriolis ship keeps **the GM's Darkness points** (`system.darkness`, a counter on the master's panel), moved by
-  hand: a push tells the table, it doesn't change the sheet.
+  Coriolis ship keeps **the GM's Darkness points** (`system.darkness`, a counter on the master's panel). By default
+  the master moves it by hand (a push tells the table). The master's panel has a switch per ship, off by default:
+  **Each pushed roll adds a Darkness point by itself** (`system.darkness_auto`; logic in `team/darkness.ts`). On, the
+  master's view counts the pushes in the party's log (a second `roll.result` of the same seat for the same request),
+  from the entry it was switched on at (`system.darkness_seq`, so a page opened again never counts twice and pushes
+  made before don't count), adds them to the first ship that has it on (the GM has one pool) and says so in the log
+  ("+1 Darkness point, added automatically (a pushed roll): Kite has 3"); a push made while the master's view is
+  closed is counted when it opens. A push on the ship sheet's own buttons (not in the log) adds it on the sheet when
+  the one rolling may edit it. Without a Coriolis ship sheet there is no counter: nothing is added, the push's line
+  still tells the master.
 - **The essential sheet's Year Zero dice**: the roll `pool:d6>=6` ("as many d6 as the stat, each 6 a success";
   `pool:d6` stays Forged in the Dark's highest die). The sheet gets a **Roll a stat** button (pick a number stat, add
   dice for a skill or gear, roll, push); at the live table a stat's slot (`dice: "pool:d6>=6"`, `live/slots.ts`

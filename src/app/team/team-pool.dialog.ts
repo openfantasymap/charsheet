@@ -21,6 +21,8 @@ export interface TeamPoolData {
   faces?: number[];
   /** false: a roll on the sheet, not one the table asked for (nothing is said about sending). */
   send?: boolean;
+  /** The push's Darkness point is added by itself (the ship's switch, team/darkness.ts): say so. */
+  autoDarkness?: boolean;
   /** Throws `n` six-sided dice on the 3D dice; undefined when it can't (WebCrypto then). */
   throwDice?: (n: number) => Promise<number[] | undefined>;
   /**
@@ -211,8 +213,8 @@ export class TeamPoolDialog {
       this.pushed = p.faces;
       this.again = p.rerolled;
       this.read = this.readOf(r, p.faces);
-      this.cost = pushCost(this.push, onesOf(p.faces));
-      this.data.onRolled(r, { what: this.what, line: pushedLine(this.push, this.faces, p.faces), ones: onesOf(p.faces) });
+      this.cost = pushCost(this.push, onesOf(p.faces), !!this.data.autoDarkness);
+      this.data.onRolled(r, { what: this.what, line: pushedLine(this.push, this.faces, p.faces, lang(), !!this.data.autoDarkness), ones: onesOf(p.faces) });
     } finally { this.busy = false; }
   }
 }
