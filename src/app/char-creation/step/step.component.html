@@ -89,8 +89,108 @@
 
 <!-- What the choices so far work out to. -->
 <div class="summary-step" *ngIf="stepData.mode === 'summary'">
-  <dl><ng-container *ngFor="let r of summary"><div><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></div></ng-container></dl>
+  <dl><ng-container *ngFor="let r of summary"><h3 *ngIf="r.heading" class="summary-head">{{ r.label }}</h3><div *ngIf="!r.heading"><dt>{{ r.label }}</dt><dd>{{ r.value }}<small class="summary-hint" *ngIf="r.hint">{{ r.hint }}</small></dd></div></ng-container></dl>
   <p class="hint">{{ 'wizard.summaryNote' | t }}</p>
+</div>
+
+<!-- Six ability scores (5e): a method, the values on the abilities, then the background's increases. -->
+<div class="abl-step" *ngIf="stepData.mode === 'abilities'">
+  <section class="abl-part">
+    <h3><span class="abl-n" aria-hidden="true">1</span> {{ 'cc5.method' | t }}</h3>
+    <div class="abl-methods" role="radiogroup" [attr.aria-label]="'cc5.method' | t">
+      <button type="button" role="radio" class="abl-method" *ngIf="stepData.methods?.array" [attr.aria-checked]="ablMethod === 'array'" [class.on]="ablMethod === 'array'" (click)="setAblMethod('array')">
+        <b>{{ 'cc5.array' | t }}</b><small>{{ stepData.methods.array.join(', ') }}</small><small>{{ 'cc5.arrayHelp' | t }}</small></button>
+      <button type="button" role="radio" class="abl-method" *ngIf="stepData.methods?.pointBuy" [attr.aria-checked]="ablMethod === 'points'" [class.on]="ablMethod === 'points'" (click)="setAblMethod('points')">
+        <b>{{ 'cc5.points' | t }}</b><small>{{ 'cc5.pointsShort' | t: { n: stepData.methods.pointBuy.total } }}</small><small>{{ 'cc5.pointsHelp' | t }}</small></button>
+      <button type="button" role="radio" class="abl-method" *ngIf="stepData.methods?.roll" [attr.aria-checked]="ablMethod === 'roll'" [class.on]="ablMethod === 'roll'" (click)="setAblMethod('roll')">
+        <b>{{ 'cc5.roll' | t }}</b><small>{{ 'cc5.rollShort' | t }}</small><small>{{ 'cc5.rollHelp' | t }}</small></button>
+    </div>
+  </section>
+
+  <section class="abl-part" *ngIf="ablMethod">
+    <h3><span class="abl-n" aria-hidden="true">2</span> {{ (ablMethod === 'points' ? 'cc5.buyTitle' : 'cc5.assignTitle') | t }}</h3>
+    <ng-container *ngIf="ablMethod === 'roll'">
+      <button mat-flat-button color="primary" type="button" (click)="rollAbilities()"><mat-icon>casino</mat-icon> {{ (ablPool.length ? 'cc5.rollAgain' : 'cc5.rollSix') | t }}</button>
+      <ul class="abl-rolls" *ngIf="data['rolls']?.length"><li *ngFor="let r of data['rolls']">{{ r }}</li></ul>
+    </ng-container>
+    <p class="hint" *ngIf="ablMethod !== 'points' && ablPool.length">{{ 'cc5.assignHelp' | t }}</p>
+    <p *ngIf="ablMethod !== 'points' && ablPool.length && suggestion">
+      <button mat-stroked-button type="button" (click)="applySuggestion()"><mat-icon>auto_fix_high</mat-icon> {{ 'cc5.suggest' | t }}</button>
+    </p>
+    <p class="dots-left" role="status" *ngIf="ablMethod === 'points'" [class.done]="pbLeft === 0">{{ 'cc5.pointsLeft' | t: { n: pbLeft } }}</p>
+    <div class="abl-grid" *ngIf="ablMethod === 'points' || ablPool.length">
+      <div class="abl-row" *ngFor="let k of ablKeys" [attr.data-key]="k.key">
+        <label class="abl-name" [for]="'abl-' + k.key">{{ k.label }}<small *ngIf="k.hint">{{ k.hint }}</small></label>
+        <select *ngIf="ablMethod !== 'points'" class="abl-select" [id]="'abl-' + k.key" [ngModel]="assignOf(k.key)" (ngModelChange)="assignValue(k.key, $event)">
+          <option value="">—</option>
+          <option *ngFor="let v of ablPool; let i = index" [value]="'' + i">{{ v }}{{ usedBy(i) && assignOf(k.key) !== '' + i ? ' (' + usedBy(i) + ')' : '' }}</option>
+        </select>
+        <span *ngIf="ablMethod === 'points'" class="abl-buy">
+          <button mat-icon-button type="button" (click)="addPb(k.key, -1)" [disabled]="!canPb(k.key, -1)" [attr.aria-label]="'cc5.less' | t: { name: k.label }"><mat-icon>remove</mat-icon></button>
+          <output class="abl-val" [id]="'abl-' + k.key">{{ pbValue(k.key) }}</output>
+          <button mat-icon-button type="button" (click)="addPb(k.key, 1)" [disabled]="!canPb(k.key, 1)" [attr.aria-label]="'cc5.more' | t: { name: k.label }"><mat-icon>add</mat-icon></button>
+          <small class="abl-cost">{{ 'cc5.cost' | t: { n: pbCost(k.key) } }}</small>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="abl-part" *ngIf="ablMethod && stepData.increases">
+    <h3><span class="abl-n" aria-hidden="true">3</span> {{ 'cc5.incTitle' | t }}</h3>
+    <p class="hint" *ngIf="!incKeys.length">{{ 'cc5.incNeedBackground' | t }}</p>
+    <ng-container *ngIf="incKeys.length">
+      <p>{{ 'cc5.incHelp' | t: { list: incList } }}</p>
+      <div class="abl-methods abl-patterns" role="radiogroup" [attr.aria-label]="'cc5.incTitle' | t">
+        <button type="button" role="radio" class="abl-method" [attr.aria-checked]="incPattern === '2-1'" [class.on]="incPattern === '2-1'" (click)="setIncPattern('2-1')"><b>+2 / +1</b><small>{{ 'cc5.inc21' | t }}</small></button>
+        <button type="button" role="radio" class="abl-method" [attr.aria-checked]="incPattern === '1-1-1'" [class.on]="incPattern === '1-1-1'" (click)="setIncPattern('1-1-1')"><b>+1 / +1 / +1</b><small>{{ 'cc5.inc111' | t }}</small></button>
+      </div>
+      <div class="abl-incs" style="max-width:420px" *ngIf="incPattern === '2-1'">
+        <div class="abl-inc" *ngFor="let k of incKeys" [attr.data-key]="k">
+          <span class="abl-name">{{ labelOfAbility(k) }}</span>
+          <button type="button" class="abl-pill" [class.on]="incOf(k) === 2" [attr.aria-pressed]="incOf(k) === 2" (click)="setInc(k, 2)">+2</button>
+          <button type="button" class="abl-pill" [class.on]="incOf(k) === 1" [attr.aria-pressed]="incOf(k) === 1" (click)="setInc(k, 1)">+1</button>
+        </div>
+      </div>
+    </ng-container>
+  </section>
+
+  <section class="abl-part abl-result" *ngIf="ablMethod">
+    <h3>{{ 'cc5.result' | t }}</h3>
+    <div style="overflow-x:auto"><table class="abl-table">
+      <thead><tr style="font-size:12px;overflow-wrap:anywhere"><th scope="col">{{ 'cc5.ability' | t }}</th><th scope="col">{{ 'cc5.base' | t }}</th><th scope="col">{{ 'cc5.bonus' | t }}</th><th scope="col">{{ 'cc5.score' | t }}</th><th scope="col">{{ 'cc5.modifier' | t }}</th></tr></thead>
+      <tbody><tr *ngFor="let k of ablKeys"><th scope="row">{{ k.label }}</th><td>{{ ablBase(k.key) ?? '—' }}</td><td>{{ incOf(k.key) ? '+' + incOf(k.key) : '' }}</td><td><b>{{ ablFinal(k.key) ?? '—' }}</b></td><td><b>{{ modOf(ablFinal(k.key)) }}</b></td></tr></tbody>
+    </table></div>
+    <p class="hint">{{ 'cc5.modHelp' | t }}</p>
+  </section>
+</div>
+
+<!-- Pick N from lists (skills, languages, class and species options, packages, spells). -->
+<div class="pick-step" *ngIf="stepData.mode === 'pick'">
+  <p class="loading" *ngIf="loading" role="status">{{ 'state.loading' | t }}</p>
+  <div class="notice error" *ngIf="loadError" role="alert">
+    <mat-icon aria-hidden="true">report</mat-icon>
+    <p>{{ 'wizard.loadError' | t }}</p>
+    <button mat-stroked-button type="button" (click)="openPick()">{{ 'action.retry' | t }}</button>
+  </div>
+  <p class="pick-empty" *ngIf="!loading && !sections.length">{{ stepData.empty || ('cc5.nothingHere' | t) }}</p>
+  <section class="pick-sec" *ngFor="let sec of sections" [attr.aria-labelledby]="'ps-' + sec.id" [attr.data-section]="sec.id">
+    <h3 [id]="'ps-' + sec.id">{{ sec.label }}
+      <small class="pick-left" *ngIf="sec.count" [class.done]="pickLeft(sec) === 0" role="status">{{ (pickLeft(sec) === 0 ? 'cc5.pickDone' : 'cc5.pickLeft') | t: { n: pickLeft(sec), of: sec.count } }}</small>
+    </h3>
+    <p class="hint" *ngIf="sec.help">{{ sec.help }}</p>
+    <div class="pick-options" [class.pick-wide]="sec.spec.wide" role="group" [attr.aria-labelledby]="'ps-' + sec.id">
+      <button type="button" class="pick-opt" *ngFor="let o of shownOptions(sec); trackBy: trackKey" [attr.data-key]="o.key"
+        [class.on]="isPicked(sec, o) || isGranted(sec, o)" [class.granted]="isGranted(sec, o)" [class.taken]="takenElsewhere(sec, o)"
+        [attr.aria-pressed]="isPicked(sec, o) || isGranted(sec, o)"
+        [disabled]="isGranted(sec, o) || takenElsewhere(sec, o) || (!isPicked(sec, o) && sec.count > 1 && pickLeft(sec) <= 0)"
+        (click)="togglePick(sec, o)">
+        <mat-icon aria-hidden="true">{{ isGranted(sec, o) ? 'lock' : isPicked(sec, o) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+        <span class="pick-body"><b>{{ o.label }}</b><small *ngIf="o.text">{{ o.text }}</small>
+          <small class="pick-note" *ngIf="isGranted(sec, o)">{{ sec.spec.grantedNote || ('cc5.granted' | t) }}</small>
+          <small class="pick-note" *ngIf="takenElsewhere(sec, o)">{{ 'cc5.takenIn' | t: { list: takenIn(sec, o) } }}</small></span>
+      </button>
+    </div>
+  </section>
 </div>
 
 <!-- Dots (Blades' actions). -->

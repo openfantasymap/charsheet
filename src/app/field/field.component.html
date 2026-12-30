@@ -1,2 +1,2 @@
-<span *ngIf="!editable">{{ value }}</span><span *ngIf="editable" class="cs-edit" role="textbox" [attr.aria-label]="label" contenteditable="plaintext-only" spellcheck="false"
+<span *ngIf="!editable">{{ shown }}</span><span *ngIf="editable" class="cs-edit" role="textbox" [attr.aria-label]="label" contenteditable="plaintext-only" spellcheck="false"
   (blur)="commit($event)" (keydown.enter)="$any($event.target).blur(); $event.preventDefault()" [textContent]="value ?? ''"></span>

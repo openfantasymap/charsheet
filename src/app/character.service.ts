@@ -113,8 +113,9 @@ export class CharacterService {
       console.warn('Cannot set field', field);
       return false;
     }
-    this.changed.emit({ field: target.path, value: target.value });
+    // the derived values are worked out again before anyone hears of the change (totals that follow a score)
     this.derivedCache = undefined;
+    this.changed.emit({ field: target.path, value: target.value });
     this.dirty = true;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);

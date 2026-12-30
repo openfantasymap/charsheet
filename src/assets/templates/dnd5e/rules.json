@@ -2,6 +2,84 @@
   "id": "dnd5e",
   "name": "D&D 5e",
   "sheetDark": "tuned",
+  "about": "AOTM's own sheet for fifth edition (SRD 5.2, CC BY 4.0, see LICENSE.md): the numbers are worked out from the scores (derive-dnd5e.ts); a stored value always wins.",
+  "derive": "dnd5e",
+  "style": {
+    "dice": {
+      "default": "#7a2e1d"
+    }
+  },
+  "characterCreation": {
+    "mode": "internal",
+    "types": [
+      "character"
+    ]
+  },
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "d20",
+        "degrees": "simple",
+        "advantageAt": "system.aotm.roll.adv",
+        "disadvantageAt": "system.aotm.roll.dis",
+        "modifierAt": "system.aotm.roll.d20"
+      }
+    }
+  },
+  "master": [
+    {
+      "field": "name",
+      "pinned": "left"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "HP",
+      "field": "system.attributes.hp.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Temp HP",
+      "field": "system.attributes.hp.temp"
+    },
+    {
+      "width": 110,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Exhaustion",
+      "field": "system.attributes.exhaustion"
+    },
+    {
+      "width": 110,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Inspiration",
+      "field": "system.attributes.inspiration"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "GP",
+      "field": "system.currency.gp"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "XP",
+      "field": "system.details.xp.value"
+    }
+  ],
   "tabula": {
     "model": "dnd-5.2",
     "foundry": "dnd5e",

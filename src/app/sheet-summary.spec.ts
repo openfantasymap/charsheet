@@ -264,7 +264,10 @@ describe('copies at a table', () => {
     const book = SlotBook.fromRules('dnd5e', dndRules, dnd);
     const blinded = book.slot('conditions.blinded')!;
     const bare = { name: 'Quay Goblin', game: 'dnd5e', type: 'character', system: {}, items: [] };
-    expect(() => book.apply(bare, [book.effect(blinded, { op: 'on' }, 'c1')])).toThrow();
+    // 5e derives its numbers now (rules.json `derive`): the book makes the objects the path needs itself
+    expect(book.read(book.apply(bare, [book.effect(blinded, { op: 'on' }, 'c1')]).sheet, blinded)).toBeTrue();
+    const plain = SlotBook.fromRules('dnd5e', { ...dndRules, derive: undefined }, dnd);
+    expect(() => plain.apply(bare, [plain.effect(blinded, { op: 'on' }, 'c1')])).toThrow();
     const ready = withParents(bare, blinded.at['aotm']);
     expect(ready).not.toBe(bare);
     expect(bare.system).toEqual({});   // a copy: the sheet on the page is not touched

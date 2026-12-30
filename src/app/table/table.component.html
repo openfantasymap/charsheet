@@ -6,6 +6,8 @@
 </div>
 
 
+<div *ngIf="empty && !items?.length" class="table-empty">{{ empty }}</div>
+
 <div *ngIf="templateMode">
     <div *ngFor="let row of items" class="item" [ngClass]="getFields(classfields.split(','), row)" >
         <div [innerHTML]="getTemplated(row)"></div>

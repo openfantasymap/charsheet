@@ -69,13 +69,13 @@ export class GamerulesService {
     return diceNotation(this.rule(), value, die);
   }
 
-  /** Annotates a dice-box result in place with `results` according to the game's rules. */
-  evaluateRoll(roll: any, value: number) {
-    roll.results = evaluate(this.rule(), roll, value);
+  /** Annotates a dice-box result in place with `results` according to the game's rules (or `rule`: a damage roll's sum). */
+  evaluateRoll(roll: any, value: number, rule = this.rule()) {
+    roll.results = evaluate(rule, roll, value);
     return roll.results;
   }
 
-  display(roll: any) {
-    this.sb.open(describe(this.rule(), roll), 'OK', { duration: 6000 });
+  display(roll: any, rule = this.rule()) {
+    this.sb.open((roll.label ? roll.label + ': ' : '') + describe(rule, roll), 'OK', { duration: 6000 });
   }
 }

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Injector, Input, OnInit, TemplateRef, ViewChild, ViewEncapsulation, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation, ElementRef } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CharacterService } from '../character.service';
 import { fillTemplate } from '../field-path';
 import { CommonModule } from '@angular/common';
@@ -13,7 +14,7 @@ import { DomSanitizer } from '@angular/platform-browser';
   styleUrl: './table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TableComponent implements OnInit {
+export class TableComponent implements OnInit, OnDestroy {
   @Input() field: string = "";
 
   @Input() namefield: string="";
@@ -24,6 +25,11 @@ export class TableComponent implements OnInit {
   @Input() templatefields?: string;
 
   @Input() mode:string="objects"
+  /** "true": the rows are read again when the sheet changes (a list the system works out: attacks from the scores). */
+  @Input() live = "";
+  /** Text shown when there are no rows. */
+  @Input() empty = "";
+  private sub?: Subscription;
 
   public items?: any[];
 
@@ -35,9 +41,34 @@ export class TableComponent implements OnInit {
     private char: CharacterService,
     private ds: DomSanitizer,
     private el: ElementRef,
+    private cd: ChangeDetectorRef,
   ){}
 
+  private readRows() {
+    if (this.mode === "kvp"){
+      this.items = [];
+      for(let e of Object.entries(this.char.getField(this.field) ?? {})){
+        this.items.push({key:e[0], value:e[1]});
+      }
+    } else {
+      const items = this.char.getField(this.field);
+      this.items = Array.isArray(items) ? items : (items ? [items] : []);
+    }
+  }
+
+  ngOnDestroy() {
+    this.sub?.unsubscribe();
+  }
+
   ngOnInit(){
+    if (this.live === 'true') {
+      this.sub = this.char.changed.subscribe(() => {
+        // what a row's own widget wrote (a note being typed) keeps its row: no re-render under the cursor
+        const before = JSON.stringify(this.items);
+        this.readRows();
+        if (JSON.stringify(this.items) !== before) this.cd.markForCheck();
+      });
+    }
     if (this.mode === "kvp"){
       this.items = [];
       for(let e of Object.entries(this.char.getField(this.field) ?? {})){
