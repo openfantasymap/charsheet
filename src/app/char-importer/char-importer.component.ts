@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { AotmService } from '../aotm.service';
 import { fromProgeny, isProgeny, isProgenyFoundry } from '../import/progeny';
 import { fromStaGenerator, isStaGeneratorFoundry, isStaGeneratorRoll20 } from '../import/sta-generator';
+import { readRoll20 } from '../import/roll20';
 import '../import/import-strings';
 import '../import/importer-strings';
 import { preparedKind, prepLabel } from '../team/prep';
@@ -33,7 +34,8 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Import character exports by drag & drop or file picker: Foundry VTT actors (they name their
- * system), Roll20 characters (they don't: the game picked here), Progeny saves and the STA
+ * system), Roll20 characters (they don't: the game picked here; import/roll20.ts reads the VTT
+ * Enhancement Suite's files, schema versions 1 to 3), Progeny saves and the STA
  * character generator's Foundry files (import/sta-generator.ts: characters and starships, their
  * edition read from the file). An actor of a team kind its game has (Foundry STA's `starship`)
  * lands as one of my prepared ships (team/prep.ts).
@@ -127,10 +129,12 @@ export class CharImporterComponent implements OnInit {
       const what = t(r.kind === 'starship' ? 'import.staShip' : 'import.staCharacter');
       source = t(!r.detected ? 'import.staChosen' : picked && picked !== r.sheet.game ? 'import.staOther' : 'import.staDone', { game, what });
     }
-    if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.attribs) && !data.game && !data._stats?.systemId) {
-      // A Roll20 export: it doesn't say its game.
+    // A Roll20 export (the VTT Enhancement Suite's, schema versions 1 to 3): it doesn't say its game.
+    const r20 = readRoll20(data);
+    if (r20 && !r20.ok) return { file: file.name, error: t(`import.r20.${r20.why}`, { version: r20.version ?? '', type: r20.type ?? '' }) };
+    if (r20?.ok) {
       if (!this.game) return { file: file.name, error: t('import.pickGame') };
-      data.game = this.game;
+      data = { ...r20.character, game: this.game };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data) || !data.name || !(data.game || data._stats?.systemId)) {
       return { file: file.name, error: t('import.notCharacter') };
