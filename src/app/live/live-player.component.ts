@@ -23,6 +23,7 @@ import { liveOutcome, pickFor } from '../roll-2d20';
 import { open2d20 } from '../rollable/roll-2d20.dialog';
 import { teamOf } from '../team/team';
 import { TeamApiService } from '../team/team-api.service';
+import { DiceTowerService } from '../dice-tower.service';
 
 interface Card extends Line {
   kind: 'change' | 'roll' | 'handout' | 'chat' | 'decision' | 'request' | 'result';
@@ -97,6 +98,7 @@ export class LivePlayerComponent implements OnDestroy {
     private zone: NgZone,
     private dialog: MatDialog,
     private team: TeamApiService,
+    private dt: DiceTowerService,
   ) {}
 
   private get dismissKey() { return `aotm:live-dismissed:${this.partyId}:${this.charId}`; }
@@ -388,6 +390,8 @@ export class LivePlayerComponent implements OnDestroy {
         ...(words ? { text: words.slice(0, 2000) } : {}),
         total: r.total, ...(e.body.dc !== undefined ? { dc: e.body.dc } : {}), outcome: r.outcome,
       }, { to: ['table'], causes: [e.id] });
+      // the sheet may pass it on to the player's VTT too (ddb/vtt-bar: Beyond20), never to this table again
+      this.dt.tableRolled.emit({ title: e.body.check?.label || t('master.aRoll'), roll: r, extra: pushed || '' });
     } catch (x: any) {
       this.sb.open(t('live.notSent', { why: x?.body?.why || x?.message || '' }), t('action.ok'), { duration: 6000 });
     } finally {

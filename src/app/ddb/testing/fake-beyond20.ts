@@ -155,3 +155,28 @@ export function fakeConditionsDetail(conditions: string[], exhaustion = 0): any[
 export function dispatch(name: string, detail: any[]) {
   document.dispatchEvent(new CustomEvent('Beyond20_' + name, { detail }));
 }
+
+/** The actions a custom domain may send (Beyond20's generic-site content script passes these on, no other). */
+export const SENDABLE = ['roll', 'rendered-roll', 'hp-update', 'conditions-update', 'update-combat'];
+
+/**
+ * A fake Beyond20 relay, for a page acting as a character sheet: it takes every `Beyond20_SendMessage`
+ * the page dispatches (the request in `detail[0]`, as the generic-site content script reads it), keeps a
+ * copy of each, and, as Beyond20's background does for every custom-domain tab, hands a `rendered-roll`
+ * back to the page as `Beyond20_RenderedRoll` (a `roll` comes back rendered, `rendered: "fallback"`).
+ * `echo: false` plays a Beyond20 whose VTT choice is "D&D Beyond Dice Roller & Discord" (nothing passed on).
+ */
+export function relay(o: { echo?: boolean; delay?: number } = {}): { sent: any[]; refused: any[]; stop: () => void } {
+  const sent: any[] = []; const refused: any[] = [];
+  const on = (e: Event) => {
+    const req = (e as CustomEvent).detail?.[0];
+    if (!req || !SENDABLE.includes(req.action)) { refused.push(req); return; }
+    const copy = JSON.parse(JSON.stringify(req));
+    sent.push(copy);
+    if (o.echo === false) return;
+    const back = copy.action === 'rendered-roll' ? copy : fakeRendered(copy, { rendered: 'fallback', title: copy.name || '' });
+    if (copy.action === 'rendered-roll' || copy.action === 'roll') setTimeout(() => dispatch('RenderedRoll', [back]), o.delay ?? 30);
+  };
+  document.addEventListener('Beyond20_SendMessage', on);
+  return { sent, refused, stop: () => document.removeEventListener('Beyond20_SendMessage', on) };
+}

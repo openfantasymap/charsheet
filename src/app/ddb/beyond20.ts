@@ -172,6 +172,18 @@ export function snapshotOf(c: any): DdbSnapshot | null {
   });
 }
 
+/** The `source` of the character in a roll AOTM itself sends through Beyond20 (vtt.ts). */
+export const AOTM_SOURCE = 'AOTM';
+
+/**
+ * Whether a Beyond20 `rendered-roll` (or `roll`) is one AOTM sent (vtt.ts: marked `request.aotm`,
+ * its character's source AOTM): Beyond20 hands it back to every custom-domain tab, this one too.
+ */
+export function isAotmEcho(r: any): boolean {
+  const req = r?.action === 'rendered-roll' ? r?.request : r;
+  return !!req && typeof req === 'object' && ((!!req.aotm && typeof req.aotm === 'object') || req.character?.source === AOTM_SOURCE);
+}
+
 /** The character a Beyond20 DOM event is about (each carries the whole character), or null. */
 export function characterOfEvent(name: string, detail: any): DdbSnapshot | null {
   const req = Array.isArray(detail) ? detail[0] : null;
@@ -362,7 +374,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
  * gives its first kind of dice. Never its description or its html.
  */
 export function rollOf(r: any): TableRoll | null {
-  if (!r || typeof r !== 'object' || r.action !== 'rendered-roll') return null;
+  if (!r || typeof r !== 'object' || r.action !== 'rendered-roll' || isAotmEcho(r)) return null;
   const req = r.request && typeof r.request === 'object' ? r.request : {};
   const who = snapshotOf(req.character);
   if (!who || NOT_ROLLS.has(req.type)) return null;

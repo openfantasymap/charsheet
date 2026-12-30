@@ -1,7 +1,8 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -16,7 +17,9 @@ import { applySnapshot, ddbIdOf, DdbSnapshot, isLinked, isSyncing, pendingSheet,
 import { B20Event, Beyond20Hub, ddbOn, touchOnly } from './hub';
 import { DdbStylesComponent } from './ddb-styles.component';
 import { withCleanDdb } from './link-shape';
+import { sendOn, setSendOn } from './vtt';
 import './ddb-strings';
+import './vtt-strings';
 
 interface Mine { id: string; sheet: any }
 
@@ -30,7 +33,12 @@ interface Mine { id: string; sheet: any }
 @Component({
   selector: 'app-ddb-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, DdbStylesComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatIconModule, MatButtonModule, MatSnackBarModule, MatSlideToggleModule, TranslatePipe, LocalDatePipe, DdbStylesComponent],
+  styles: [`
+    .vtt-mine { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+    .vtt-mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); }
+    .vtt-game { color: var(--ink-3); font-size: 14px; }
+  `],
   template: `<app-ddb-styles></app-ddb-styles>
   <div class="page page-narrow ddb-page" data-ddb-page>
     <header class="page-head"><div>
@@ -100,6 +108,35 @@ interface Mine { id: string; sheet: any }
       </ol>
     </section>
 
+    <section class="section" id="vtt" data-vtt-section>
+      <h2>{{ 'vtt.pageTitle' | t }}</h2>
+      <p>{{ 'vtt.pageLede' | t }}</p>
+      <ol class="ddb-steps">
+        <li>{{ 'vtt.step1' | t }}
+          <div class="ddb-line">
+            <a mat-stroked-button href="https://chromewebstore.google.com/detail/beyond-20/gnblbpbepfbfmoobegdogkglpbhcjofh" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon>{{ 'ddb.storeChrome' | t }}</a>
+            <a mat-stroked-button href="https://addons.mozilla.org/firefox/addon/beyond-20/" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon>{{ 'ddb.storeFirefox' | t }}</a>
+          </div>
+          <div class="ddb-line"><code>{{ domain }}</code>
+            <button mat-stroked-button type="button" (click)="copy()"><mat-icon>{{ copied ? 'check' : 'content_copy' }}</mat-icon>{{ (copied ? 'ddb.copied' : 'ddb.copy') | t }}</button></div></li>
+        <li>{{ 'vtt.step2' | t }}</li>
+        <li>{{ 'vtt.step3' | t }}</li>
+        <li>{{ 'vtt.step4' | t }}</li>
+        <li>{{ 'vtt.step5' | t }}</li>
+      </ol>
+      <p class="hint">{{ 'vtt.shows' | t }}</p>
+      <h3>{{ 'vtt.mineTitle' | t }}</h3>
+      <p class="muted" *ngIf="all === null">{{ 'vtt.mineLoading' | t }}</p>
+      <p class="muted" *ngIf="all && !all.length">{{ 'vtt.mineNone' | t }}</p>
+      <ul class="vtt-mine" *ngIf="all?.length" data-vtt-mine>
+        <li *ngFor="let c of all" [attr.data-vtt-char]="c.id">
+          <mat-slide-toggle [checked]="sendsRolls(c.id)" (change)="sendRolls(c.id, $event.checked)">{{ 'vtt.toggle' | t }}</mat-slide-toggle>
+          <a [routerLink]="['/sheets', c.id]">{{ c.name }}</a><span class="vtt-game">{{ c.game_label || c.game }}</span>
+        </li>
+      </ul>
+      <p class="hint" *ngIf="all?.length">{{ 'vtt.mineHint' | t }}</p>
+    </section>
+
     <section class="section" data-ddb-byurl>
       <h2>{{ 'ddb.byAddress' | t }}</h2>
       <form class="ddb-form" (ngSubmit)="paste()" data-ddb-paste>
@@ -136,6 +173,8 @@ export class DdbPageComponent implements OnInit, OnDestroy {
   /** The characters heard that are not linked yet (a linked one is in "Your linked characters"). */
   get heardUnlinked(): DdbSnapshot[] { return this.heard.filter((h) => !this.linkedId(h.id)); }
   mine: Mine[] | null = null;
+  /** All my characters (any game), for "Send my rolls to my VTT (via Beyond20)". */
+  all: { id: string; name: string; game?: string; game_label?: string }[] | null = null;
   url = '';
   pasteError = '';
   busy = '';
@@ -143,15 +182,21 @@ export class DdbPageComponent implements OnInit, OnDestroy {
   private sub?: Subscription;
   private saving = new Map<string, ReturnType<typeof setTimeout>>();
 
-  constructor(private aotm: AotmService, private config: ConfigService, private zone: NgZone, private sb: MatSnackBar, private router: Router) {}
+  constructor(private aotm: AotmService, private config: ConfigService, private zone: NgZone, private sb: MatSnackBar, private router: Router, private route: ActivatedRoute) {}
 
   async ngOnInit() {
     this.on = ddbOn(this.config.config);
     if (!this.on) return;
     this.refreshHeard();
     this.sub = this.hub.events.subscribe((e) => this.zone.run(() => this.take(e)));
+    // /ddb#vtt (the sheet's "How to set it up"): that part in view
+    if (this.route.snapshot.fragment === 'vtt') setTimeout(() => document.getElementById('vtt')?.scrollIntoView({ block: 'start' }), 50);
+    this.aotm.getCharacters().subscribe({ next: (l: any[]) => (this.all = (Array.isArray(l) ? l : []).filter((c) => c?.id).slice(0, 200)), error: () => (this.all = []) });
     await this.loadMine();
   }
+
+  sendsRolls(id: string): boolean { return sendOn(id); }
+  sendRolls(id: string, on: boolean) { setSendOn(id, on); }
 
   /** The player's dnd5e characters that are linked to D&D Beyond (their sheets read once). */
   private async loadMine() {

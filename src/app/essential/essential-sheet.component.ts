@@ -196,7 +196,7 @@ export class EssentialSheetComponent implements OnInit, OnDestroy {
     this.zone.run(() => openTeamPool(this.dialog, {
       title: t('ess.yze.roll'), rule: { mode: 'pool', threshold: 6, push }, options, send: false,
       throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
-      onRolled: (r, p) => this.dt.rolled.emit({ field: '', result: { notation: r.dice, value: r.value, line: line(r, p), rolls: r.results.map((value: number) => ({ value, sides: 6 })),
+      onRolled: (r, p) => this.dt.rolled.emit({ field: '', label: p.what || t('ess.yze.roll'), result: { notation: r.dice, value: r.value, line: line(r, p), rolls: r.results.map((value: number) => ({ value, sides: 6 })),
         results: { successes: r.value, outcome: r.outcome, ...(p.line ? { pushed: true, ones: p.ones } : {}) } } }),
     }));
   }

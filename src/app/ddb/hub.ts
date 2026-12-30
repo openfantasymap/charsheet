@@ -6,7 +6,7 @@
  * Discord secrets). One hub per page.
  */
 import { Subject } from 'rxjs';
-import { characterOfEvent, DdbSnapshot } from './beyond20';
+import { characterOfEvent, DdbSnapshot, isAotmEcho } from './beyond20';
 export { ddbOn } from './beyond20';
 
 export type B20Name = 'Loaded' | 'RenderedRoll' | 'UpdateHP' | 'UpdateConditions';
@@ -26,6 +26,11 @@ export class Beyond20Hub {
   /** When Beyond20 last said something here (ms). */
   lastAt = 0;
   readonly events = new Subject<B20Event>();
+  /**
+   * AOTM's own rolls, as Beyond20 hands them back to this page after passing them on (vtt.ts):
+   * never in `events` (they are not D&D Beyond's, and the live table has them already).
+   */
+  readonly echoes = new Subject<any>();
   /** D&D Beyond characters heard of since this page loaded, by their id. */
   readonly seen = new Map<string, { snap: DdbSnapshot; at: number }>();
 
@@ -48,6 +53,7 @@ export class Beyond20Hub {
     this.connected = true;
     this.lastAt = at;
     const args = name === 'Loaded' || !Array.isArray(detail) ? [] : detail;
+    if (name === 'RenderedRoll' && isAotmEcho(args[0])) { this.echoes.next(args[0]); return; }
     const character = characterOfEvent(name, args);
     if (character) this.seen.set(character.id, { snap: character, at });
     this.events.next({ name, detail: args, character, at });
