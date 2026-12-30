@@ -383,7 +383,8 @@ old sample sheets in `src/assets/character/` are left as they are for now.
 `scripts/gen-dnd5e-creation.mjs` from the open dataset openfantasymap/srd52-ontorag) and the sheet's game terms come
 from the System Reference Document 5.2 under CC BY 4.0, SRD content only. The attribution the SRD's legal page asks
 for is shown under the creation wizard and the character sheet and quoted in its `LICENSE.md`; no other attribution
-to Wizards of the Coast, and no logo.
+to Wizards of the Coast, and no logo. The sheet (`character/sheet.html`) and the wizard (`character/creation.json`)
+are written by `scripts/dnd5e/gen-sheet.py` and `gen-creation.py`: edit those and run them (see `scripts/dnd5e/README.md`).
 
 ## Guided creation: step types
 
