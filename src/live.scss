@@ -7,7 +7,7 @@
 .live-page h2 { font-size: 16px; margin: 20px 0 8px; }
 .live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .live-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.live-head-actions { display: flex; align-items: center; gap: 4px; }
+.live-top-actions { display: flex; align-items: center; gap: 4px; }
 .live-chip { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 12px; background: var(--paper-sunk); color: var(--live-muted); }
 .live-chip.on { background: var(--ok-wash); color: var(--live-ok); }
 .live-chip.warn { background: var(--warn-wash); color: var(--live-warn); }
@@ -86,8 +86,8 @@
 .live-state-declined { color: var(--live-bad); }
 /* Phones: the master view's header buttons wrap whole, and nothing hides behind the bottom bar. */
 .live-page { padding-bottom: calc(48px + var(--bottom-h)); }
-.live-head-actions { flex-wrap: wrap; }
-.live-head-actions .mat-mdc-button-base { white-space: nowrap; }
+.live-top-actions { flex-wrap: wrap; }
+.live-top-actions .mat-mdc-button-base { white-space: nowrap; }
 
 /* The scribe: the master's panel (party-master) and "Listen for my voice" (sheets). */
 .scribe-panel { margin-top: 12px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }

@@ -6,6 +6,7 @@ import { getPath, setPath } from './field-path';
 import { t } from './i18n/i18n';
 import { PathTable, pathTable, readField, writeTarget } from './sheet-paths';
 import { derivedValues, derivedWins } from './derive';
+import { withCleanDdb } from './ddb/link-shape';
 
 const SAVE_DELAY_MS = 1000;
 
@@ -146,6 +147,8 @@ export class CharacterService {
 
   /** The save of the sheet as it is now: to the page's store when it set one, else to the API. */
   private saving(): Observable<unknown> {
+    // a character linked to D&D Beyond: its `ddb` block saved in its checked shape (src/app/ddb/link-shape.ts)
+    if (this.data && 'ddb' in this.data) this.data = withCleanDdb(this.data);
     return this.store ? from(this.store.save(this.data)) : this.aotm.saveCharacter(this.data.aotm, this.data);
   }
 

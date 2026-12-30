@@ -3,6 +3,7 @@ import {
   rollEntryId, rollOf, rollWords, sheetFrom, slotForRequest, snapshotChanges, snapshotOf, withSync,
 } from './beyond20';
 import { DDB_EN, DDB_IT } from './ddb-strings';
+import { cleanDdbBlock, withCleanDdb } from './link-shape';
 import {
   FAKE_ID, fakeAttack, fakeCharacter, fakeConditionsDetail, fakeHitDice, fakeHpDetail, fakeSave, fakeSpellCard, fakeStealth,
 } from './testing/fake-beyond20';
@@ -233,6 +234,30 @@ describe('D&D Beyond through Beyond20: rolls to the live table', () => {
     expect(fb(3).fallback).toBeTrue();
     expect(rollEntryId(fb(3), 'c1', t)).toBe(rollEntryId(fb(17), 'c1', t + 500));
     expect(rollEntryId(fb(3), 'c1', t)).not.toBe(rollEntryId(rollOf({ ...fakeSave(3), rendered: 'fallback' })!, 'c1', t));
+  });
+});
+
+describe('D&D Beyond: the ddb block, checked before a save', () => {
+  it('keeps a linked character’s block as it is', () => {
+    const s = sheetFrom(snapshotOf(fakeCharacter({ conditions: ['Prone'], 'temp-hp': 2 }))!, NOW);
+    expect(cleanDdbBlock(s.ddb)).toEqual(s.ddb);
+    expect(withCleanDdb(s)).toEqual(s);
+    expect(withCleanDdb(pendingSheet('987654', 'x')).ddb).toEqual({ source: 'ddb', id: '987654', url: 'https://www.dndbeyond.com/characters/987654', sync: true });
+  });
+  it('drops texts, unknown keys and wrong kinds; removes a block that is no D&D Beyond link', () => {
+    const s = sheetFrom(snapshotOf(fakeCharacter())!, NOW);
+    const bad = { ...s.ddb, features: ['A LONG TEXT'], description: 'TEXT', name: '<b>x</b>', hp: '27', url: 'https://evil.example', avatar: 'javascript:alert(1)', conditions: ['Prone', 5, 'x'.repeat(300)], abilities: { str: { score: 10, mod: 0 }, dex: { score: 'x', mod: 1 } } };
+    const c = cleanDdbBlock(bad);
+    expect(c.features).toBeUndefined();
+    expect(c.description).toBeUndefined();
+    expect(c.name).toBeUndefined();
+    expect(c.hp).toBeUndefined();
+    expect(c.url).toBe(`https://www.dndbeyond.com/characters/${FAKE_ID}`);
+    expect(c.avatar).toBeUndefined();
+    expect(c.conditions).toEqual(['Prone']);
+    expect(c.abilities).toEqual({ str: { score: 10, mod: 0 } });
+    expect(withCleanDdb({ name: 'a', ddb: { source: 'other', id: '1' } })).toEqual({ name: 'a' });
+    expect(withCleanDdb({ name: 'a' })).toEqual({ name: 'a' });
   });
 });
 

@@ -32,7 +32,7 @@ export const CARD_CSS = `
 .col-card { display: flex; flex-direction: column; gap: 10px; }
 .col-head { display: flex; gap: 12px; align-items: flex-start; }
 .col-head > .mat-icon { color: var(--gold-deep); font-size: 30px; width: 30px; height: 30px; flex: none; }
-.col-head-text { min-width: 0; }
+.col-title-text { min-width: 0; }
 .col-head h3 { margin: 4px 0 2px; font-size: 19px; overflow-wrap: anywhere; }
 .col-head p { margin: 0; }
 `;

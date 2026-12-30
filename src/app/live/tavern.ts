@@ -8,6 +8,7 @@
  *   knows it from the public credits handout, whose only cause is the attach.
  */
 import { isTavernOutput, notebookFrom, proposalBody, TAVERN_ENGINE } from './tabula/index.js';
+import './scribe-tavern-strings';
 
 /** The tavern modules AOTM ships (src/assets/openizakaya/<dir>, scripts/vendor-openizakaya.sh). */
 export const TAVERN_MODULES = [

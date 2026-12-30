@@ -39,7 +39,7 @@
         <a *ngIf="party && !r.kind" mat-stroked-button [routerLink]="['/parties', party, 'join']">{{ 'import.joinWith' | t }}</a>
       </ng-container>
       <ng-template #failed>
-        <mat-icon class="bad-icon" aria-hidden="true">error</mat-icon>
+        <mat-icon class="err-icon" aria-hidden="true">error</mat-icon>
         <span class="row-main"><span><span class="row-title">{{ r.file }}</span><br><span class="row-sub">{{ r.error }}</span></span></span>
       </ng-template>
     </li>

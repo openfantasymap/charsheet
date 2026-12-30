@@ -388,7 +388,8 @@ API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure
   (`system.attributes.hp`, `ac.value`, `movement.walk`, `prof`, `exhaustion`, `system.abilities.*.value`,
   `system.conditions.*`, class items with `system.levels`; coins start at 0 so the Tabula dnd5e format knows the
   sheet). Everything else (coins, notes, equipment typed in AOTM) stays AOTM's. While syncing, those fields are
-  read-only on the sheet (`CharacterService.locked`). No API change: it is the character's JSON.
+  read-only on the sheet (`CharacterService.locked`). No API change: it is the character's JSON; before every save
+  the `ddb` block is checked against its shape (`src/app/ddb/link-shape.ts`: known keys, numbers and short names only).
 - **Linking**: `/ddb` ("Use D&D Beyond with AOTM": status chip, setup steps, "Heard from D&D Beyond" with "Link
   this D&D Beyond character", linking by pasting the D&D Beyond address, the player's linked characters). Also
   from New character → D&D 5e → "From D&D Beyond", and the ⋮ menu of an unlinked dnd5e sheet. AOTM matches
@@ -411,7 +412,8 @@ API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure
   open it from the party's page. Beyond20's "Select the VTT tab or Game to send rolls to" must not be "D&D Beyond
   Dice Roller & Discord".
 - **Limits**: desktop only; the AOTM tab must be open (Beyond20 talks to open tabs); no spell slots, inventory or
-  feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond; the dnd5e
+  feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond (the master's
+  action bar says so for a linked character, without blocking it); the dnd5e
   template shows one class (a multiclass character's classes are on the D&D Beyond panel).
 
 ## Licences and credits
@@ -478,6 +480,9 @@ English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
   messages: `{name}` arguments, `{n, plural, one {...} other {...}}`, `{x, select, ...}`
   (`format.ts`, a small formatter with `Intl.PluralRules`; no dependency). In Italian use the
   typographic apostrophe (’): a straight one before `{` is an ICU escape.
+- Strings of lazily loaded parts live with them and join the dictionaries when their chunk loads
+  (`addStrings`): e.g. `live/scribe-tavern-strings.ts` (the scribe and the tavern), `ddb/ddb-strings.ts`,
+  the workshop's, safety's. The first bundle keeps only what the shell and the titles need.
 - `i18n.ts` is plain TypeScript (no Angular), so logic modules translate too (`live/messages.ts`,
   snackbars, dialogs): `t('key', params)`. `I18nService` adds a signal, keeps `<html lang>` and the
   tab title in step; templates use the `t` and `ldate` pipes (dates follow the language).

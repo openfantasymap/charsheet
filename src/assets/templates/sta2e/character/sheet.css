@@ -1654,10 +1654,6 @@
   content: "ïŠ™"
 }
 
-.bi-cloud-download-fill:before {
-  content: "ïŠš"
-}
-
 .bi-cloud-download:before {
   content: "ïŠ›"
 }
@@ -1796,10 +1792,6 @@
 
 .bi-cloud-sun:before {
   content: "ïŠ¾"
-}
-
-.bi-cloud-upload-fill:before {
-  content: "ïŠ¿"
 }
 
 .bi-cloud-upload:before {
@@ -5656,10 +5648,6 @@
   content: "ïš…"
 }
 
-.bi-dpad-fill:before {
-  content: "ïš†"
-}
-
 .bi-dpad:before {
   content: "ïš‡"
 }
@@ -7316,14 +7304,6 @@
   content: "ï¡Ž"
 }
 
-.bi-sign-dead-end-fill:before {
-  content: "ï¡"
-}
-
-.bi-sign-dead-end:before {
-  content: "ï¡"
-}
-
 .bi-sign-do-not-enter-fill:before {
   content: "ï¡‘"
 }
@@ -7402,10 +7382,6 @@
 
 .bi-sign-no-right-turn:before {
   content: "ï¡¤"
-}
-
-.bi-sign-railroad-fill:before {
-  content: "ï¡¥"
 }
 
 .bi-sign-railroad:before {

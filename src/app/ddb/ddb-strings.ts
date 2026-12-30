@@ -108,6 +108,7 @@ export const DDB_EN: Record<string, string> = {
   'ddb.total.Critical 2-Handed Damage': 'Critical two-handed damage',
   'ddb.total.Conditional': 'If it applies',
   'newChar.fromDdb': 'From D&D Beyond',
+  'ddb.masterWarn': '{names}: synced from D&D Beyond: the player’s next change there overwrites this.',
 };
 
 export const DDB_IT: Record<string, string> = {
@@ -217,6 +218,7 @@ export const DDB_IT: Record<string, string> = {
   'ddb.total.Critical 2-Handed Damage': 'Danni critici a due mani',
   'ddb.total.Conditional': 'Se si applica',
   'newChar.fromDdb': 'Da D&D Beyond',
+  'ddb.masterWarn': '{names}: sincronizzato da D&D Beyond: la prossima modifica del giocatore lì sovrascrive questa.',
 };
 
 addStrings({ en: DDB_EN, it: DDB_IT });

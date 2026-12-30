@@ -15,6 +15,7 @@ import { errorText } from '../ui/state.component';
 import { applySnapshot, ddbIdOf, DdbSnapshot, isLinked, isSyncing, pendingSheet, sheetFrom, snapshotChanges } from './beyond20';
 import { B20Event, Beyond20Hub, ddbOn, touchOnly } from './hub';
 import { DdbStylesComponent } from './ddb-styles.component';
+import { withCleanDdb } from './link-shape';
 import './ddb-strings';
 
 interface Mine { id: string; sheet: any }
@@ -177,7 +178,7 @@ export class DdbPageComponent implements OnInit, OnDestroy {
     clearTimeout(this.saving.get(m.id));
     this.saving.set(m.id, setTimeout(() => {
       this.saving.delete(m.id);
-      this.aotm.saveCharacter(m.id, m.sheet).subscribe({ error: (x) => this.sb.open(t('ddb.syncFailed', { why: errorText(x, t) }), t('action.ok'), { duration: 6000 }) });
+      this.aotm.saveCharacter(m.id, withCleanDdb(m.sheet)).subscribe({ error: (x) => this.sb.open(t('ddb.syncFailed', { why: errorText(x, t) }), t('action.ok'), { duration: 6000 }) });
     }, 800));
   }
 
@@ -212,7 +213,7 @@ export class DdbPageComponent implements OnInit, OnDestroy {
   private async create(id: string, sheet: any) {
     this.busy = id;
     try {
-      const made: any = await firstValueFrom(this.aotm.createCharacter(sheet));
+      const made: any = await firstValueFrom(this.aotm.createCharacter(withCleanDdb(sheet)));
       this.mine = [...(this.mine || []), { id: made.aotm, sheet: made }];
       const ref = this.sb.open(t('ddb.linkedOk', { name: made.name }), t('ddb.openAotm'), { duration: 8000 });
       ref.onAction().subscribe(() => this.router.navigate(['/sheets', made.aotm]));
@@ -233,7 +234,7 @@ export class DdbPageComponent implements OnInit, OnDestroy {
     for (const [id, timer] of this.saving) {
       clearTimeout(timer);
       const m = this.mine?.find((x) => x.id === id);
-      if (m) this.aotm.saveCharacter(m.id, m.sheet).subscribe({ error: () => {} });
+      if (m) this.aotm.saveCharacter(m.id, withCleanDdb(m.sheet)).subscribe({ error: () => {} });
     }
   }
 }
