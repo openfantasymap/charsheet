@@ -345,7 +345,7 @@ export function messageFor(r: VttRoll, who: VttWho, id: string): any {
 /** A one-line summary of a roll for the sheet's confirmation ("Athletics 17"). */
 export function shortOf(r: VttRoll): string {
   const p = r.primary.find((x) => !x.discarded) || r.damages[0];
-  return p ? `${r.title} ${p.total}` : r.title;
+  return p ? `${r.title} — ${p.total}` : r.title;
 }
 
 // ------------------------------------------------------------------------------- the switch

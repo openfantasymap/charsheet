@@ -185,7 +185,7 @@ describe('AOTM rolls to a VTT through Beyond20: payloads per roll mode', () => {
     expect(roll.total).toBe(9);
     expect(roll.type).toBe('damage');
     expect(m.request.roll).toBe('1d8+3');
-    expect(shortOf(r)).toBe('Longsword damage 9');
+    expect(shortOf(r)).toBe('Longsword damage — 9');
   });
 
   it('a plain total (a game without a roll rule)', () => {

@@ -112,7 +112,13 @@ interface Mine { id: string; sheet: any }
       <h2>{{ 'vtt.pageTitle' | t }}</h2>
       <p>{{ 'vtt.pageLede' | t }}</p>
       <ol class="ddb-steps">
-        <li>{{ 'vtt.step1' | t }}</li>
+        <li>{{ 'vtt.step1' | t }}
+          <div class="ddb-line">
+            <a mat-stroked-button href="https://chromewebstore.google.com/detail/beyond-20/gnblbpbepfbfmoobegdogkglpbhcjofh" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon>{{ 'ddb.storeChrome' | t }}</a>
+            <a mat-stroked-button href="https://addons.mozilla.org/firefox/addon/beyond-20/" target="_blank" rel="noopener noreferrer"><mat-icon>open_in_new</mat-icon>{{ 'ddb.storeFirefox' | t }}</a>
+          </div>
+          <div class="ddb-line"><code>{{ domain }}</code>
+            <button mat-stroked-button type="button" (click)="copy()"><mat-icon>{{ copied ? 'check' : 'content_copy' }}</mat-icon>{{ (copied ? 'ddb.copied' : 'ddb.copy') | t }}</button></div></li>
         <li>{{ 'vtt.step2' | t }}</li>
         <li>{{ 'vtt.step3' | t }}</li>
         <li>{{ 'vtt.step4' | t }}</li>
