@@ -14,9 +14,15 @@ import { SrdReferenceComponent } from './srd-reference.component';
 import { formToSrd, SrdForm, srdProblem, srdToForm } from './srd';
 import { RulesetProposalsComponent } from './ruleset-proposals.component';
 import { RulesetSuggestionsComponent } from './ruleset-suggestions.component';
+import { RulesetDuplicatesComponent } from './ruleset-duplicates.component';
+import { RulesetFamiliesComponent } from './ruleset-families.component';
+import { RulesetMergePanelComponent } from './ruleset-merge-panel.component';
+import { RulesetTombstoneComponent } from './ruleset-tombstone.component';
+import { Merge } from './ruleset-merge';
 import '../workshop/books-strings';
 import './compendium-strings';
 import './rulesets-strings';
+import './ruleset-merge-strings';
 
 /**
  * The platform's editors: rulesets (gm-central's /editorial/rulesets). Each one's title, the AOTM
@@ -27,13 +33,14 @@ import './rulesets-strings';
 @Component({
   selector: 'app-editorial-rulesets',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent, RulesetProposalsComponent, NewRulesetFormComponent, SrdReferenceComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, RulesetSuggestionsComponent, RulesetProposalsComponent, NewRulesetFormComponent, SrdReferenceComponent,
+    RulesetDuplicatesComponent, RulesetFamiliesComponent, RulesetMergePanelComponent, RulesetTombstoneComponent],
   template: `
   <div class="page page-narrow ed-page">
     <header class="page-head"><div>
       <span class="eyebrow">{{ 'ed.eyebrow' | t }} · {{ 'rs.eyebrow' | t }}</span>
-      <h1>{{ d ? d.title : ('title.rulesets' | t) }}</h1>
-      <p class="lede" *ngIf="!forbidden">{{ 'rs.lede' | t }}</p></div></header>
+      <h1>{{ d ? (d.tombstone ? ('rsmg.tomb.heading' | t: { title: d.title, id: d.id }) : d.title) : ('title.rulesets' | t) }}</h1>
+      <p class="lede" *ngIf="!forbidden && !d?.tombstone">{{ 'rs.lede' | t }}</p></div></header>
 
     <div class="state" *ngIf="forbidden" role="alert" data-forbidden>
       <mat-icon aria-hidden="true">lock</mat-icon><h2>{{ 'ed.forbiddenTitle' | t }}</h2><p>{{ 'ed.forbiddenText' | t }}</p>
@@ -53,6 +60,8 @@ import './rulesets-strings';
             <button mat-button type="button" (click)="showNew = false">{{ 'action.cancel' | t }}</button></app-new-ruleset-form>
         </section>
         <app-ruleset-proposals (changed)="load()"></app-ruleset-proposals>
+        <app-ruleset-duplicates (changed)="load()"></app-ruleset-duplicates>
+        <app-ruleset-families (changed)="load()"></app-ruleset-families>
         <app-ruleset-suggestions (changed)="load()"></app-ruleset-suggestions>
         <ng-container *ngFor="let g of groups">
         <h3 class="rs-family-head" *ngIf="groups.length > 1" [attr.data-rs-family-group]="g.base || 'none'">{{ g.base ? ('bas.familyGroup' | t: { base: g.title }) : ('bas.noFamily' | t) }}</h3>
@@ -73,7 +82,8 @@ import './rulesets-strings';
         </ng-container>
       </ng-container>
 
-      <ng-container *ngIf="id && d">
+      <app-ruleset-tombstone *ngIf="id && d?.tombstone" [t]="d" (undone)="load()"></app-ruleset-tombstone>
+      <ng-container *ngIf="id && d && !d.tombstone">
         <p class="row-sub"><code>{{ d.id }}</code><ng-container *ngIf="d.origin"> · {{ 'rsb.origin.' + d.origin | t }}</ng-container>
           <ng-container *ngIf="d.tabula"> · Tabula: <code>{{ d.tabula }}</code></ng-container>
           <span class="wk-chip" *ngIf="d.own">{{ 'rsb.ownGame' | t }}</span></p>
@@ -222,6 +232,18 @@ import './rulesets-strings';
 
         <details class="section ed-audit" *ngIf="d.audit?.length"><summary>{{ 'rs.audit' | t }} ({{ d.audit.length }})</summary>
           <ul class="plain-list"><li *ngFor="let a of d.audit">{{ a.at }} · {{ a.by }} · {{ a.action }}</li></ul></details>
+        <section class="section card ed-block" aria-labelledby="rs-merge-into" data-rs-merge-into>
+          <h3 id="rs-merge-into">{{ 'rsmg.into.title' | t }}</h3>
+          <p class="hint">{{ 'rsmg.into.help' | t }}</p>
+          <div class="lib-add-row" *ngIf="!mergeDup">
+            <label class="wk-field"><span>{{ 'rsmg.into.pick' | t }}</span>
+              <select name="mergedup" [(ngModel)]="pickDup" data-rs-merge-pick><option value=""></option>
+                <option *ngFor="let r of d.rulesets" [value]="r.id">{{ r.title }} ({{ r.id }})</option></select></label>
+            <button mat-stroked-button type="button" (click)="mergeDup = pickDup" [disabled]="!pickDup || busy" data-rs-merge-pick-go><mat-icon>merge</mat-icon> {{ 'rsmg.into.preview' | t }}</button>
+          </div>
+          <app-ruleset-merge-panel *ngIf="mergeDup" [survivor]="d.id" [duplicates]="[mergeDup]" [titles]="titleMap"
+            (merged)="mergedHere($event)" (familySet)="mergeDup = ''; load()" (cancelled)="mergeDup = ''"></app-ruleset-merge-panel>
+        </section>
         <p *ngIf="!d.seeded"><button mat-button class="wk-danger" type="button" (click)="remove()" [disabled]="busy">{{ 'rs.delete' | t }}</button></p>
       </ng-container>
     </ng-container>
@@ -261,7 +283,11 @@ export class EditorialRulesetsComponent implements OnInit {
   async load() {
     this.note = undefined;
     try {
-      if (this.id) this.set(await this.gmc.edRuleset(this.id, this.i18n.lang()));
+      if (this.id) {
+        const d = await this.gmc.edRuleset(this.id, this.i18n.lang());
+        if (d?.tombstone) this.d = d;  // a ruleset merged into another (gm-central §7.29)
+        else this.set(d);
+      }
       else {
         this.list = [...(await this.gmc.edRulesets(this.i18n.lang()))].sort((a: any, b: any) => String(a.title).localeCompare(String(b.title)));
         // in families (§7.18): each base first, then the games extending it; the others last
@@ -391,6 +417,17 @@ export class EditorialRulesetsComponent implements OnInit {
     } catch (e: any) {
       this.newError = e?.message || String(e);
     } finally { this.busy = false; }
+  }
+
+  // ---- merging a duplicate into this ruleset (gm-central §7.29)
+  pickDup = '';
+  mergeDup = '';
+  get titleMap(): Record<string, string> { return Object.fromEntries([[this.d?.id, this.d?.title], ...(this.d?.rulesets || []).map((r: any) => [r.id, r.title])]); }
+  async mergedHere(m: Merge) {
+    this.mergeDup = '';
+    this.pickDup = '';
+    await this.load();
+    this.note = { tone: 'ok', text: this.i18n.t('rsmg.done', { dup: m.duplicates.map((x) => `${x.title} (${x.id})`).join(', '), keep: m.survivor.title }) };
   }
 
   async remove() {
