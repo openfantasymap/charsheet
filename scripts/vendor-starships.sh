@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 PIN=c1552f69cde4226104a5a55191f0dd94ca2e94ec
 REV=${1:-$PIN}
 # The local checkout for now; it becomes https://github.com/agents-of-the-multiverse/starships.git
-REPO=${2:-${STARSHIPS_REPO:-/srv/ofm/starships}}
+REPO=${2:-${STARSHIPS_REPO:-https://github.com/agents-of-the-multiverse/starships.git}}
 dst=src/shipyard
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
