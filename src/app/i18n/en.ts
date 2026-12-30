@@ -79,6 +79,7 @@ export const EN: Record<string, string> = {
   // ------------------------------------------------------------ common actions and states
   'action.signIn': 'Sign in',
   'action.newCharacter': 'New character',
+  'action.newTeam': 'New ship or crew',
   'action.importCharacter': 'Import a character',
   'action.newParty': 'New party',
   'action.ok': 'OK',

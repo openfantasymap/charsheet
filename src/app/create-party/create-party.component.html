@@ -47,6 +47,20 @@
       <textarea name="description" [(ngModel)]="party.description" matInput rows="3"></textarea>
     </mat-form-field>
 
+    <!-- The party's own sheet (a starship, a crew), when its game has one: made now, or one I prepared brought in. -->
+    <fieldset *ngIf="teamNew.length" data-party-team>
+      <legend>{{ 'prep.partyLegend' | t }}</legend>
+      <p class="hint">{{ 'prep.partyHint' | t: { kind: teamKindNames } }}</p>
+      <ng-container *ngFor="let n of teamNew; let i = index">
+        <mat-slide-toggle [name]="'teamOn' + i" [(ngModel)]="n.on" [attr.data-party-team-new]="n.kind.id">{{ n.add }}</mat-slide-toggle>
+        <mat-form-field *ngIf="n.on" class="mt">
+          <mat-label>{{ 'prep.nameLabel' | t }}</mat-label>
+          <input matInput [name]="'teamName' + i" [(ngModel)]="n.name" maxlength="200" [attr.data-party-team-name]="n.kind.id">
+        </mat-form-field>
+      </ng-container>
+      <mat-slide-toggle *ngFor="let c of prepared" [name]="'bring-' + c.id" [ngModel]="bring.includes(c.id)" (ngModelChange)="toggleBring(c.id, $event)" [attr.data-party-bring]="c.id">{{ 'prep.bringOne' | t: { name: c.name } }}</mat-slide-toggle>
+    </fieldset>
+
     <fieldset>
       <legend>{{ 'createParty.whoGetsIn' | t }}</legend>
       <mat-slide-toggle name="approve" [(ngModel)]="party.approve">{{ 'createParty.approve' | t }}</mat-slide-toggle>

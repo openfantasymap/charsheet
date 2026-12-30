@@ -2,7 +2,9 @@ import { CommonModule } from '@angular/common';
 import { COMMA, ENTER } from '@angular/cdk/keycodes';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { firstValueFrom } from 'rxjs';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,8 +26,17 @@ import { ESSENTIAL, templateOf } from '../essential';
 import { SafetyService } from '../safety/safety.service';
 import { AUDIENCES, rulesText } from '../safety/safety';
 import '../safety/strings';
+import { onlyCharacters, onlyPrepared, prepAdd, PrepKind, prepKinds, prepLabel, prepNewName } from '../team/prep';
+import { TeamApiService } from '../team/team-api.service';
+import { blankFrom } from '../essential';
+import '../team/prep-strings';
 
-/** "New party": name, system, who gets in (anyone with the link, or the master accepts), seats, pregens. */
+/**
+ * "New party": name, system, who gets in (anyone with the link, or the master accepts), seats,
+ * pregens; and, when the game has a sheet for the whole party (a starship, a crew: team/prep.ts),
+ * "Also create the party's starship" with its name, and "Bring USS Kestrel" for the ones I
+ * prepared (?game=&bring= from a prepared sheet's "Give it to a party", "Create a party with it").
+ */
 @Component({
   selector: 'app-create-party',
   standalone: true,
@@ -41,6 +52,13 @@ export class CreatePartyComponent implements OnInit {
   /** gm-central's rulesets an AOTM sheet plays (D&D 2014 on the D&D 5e sheet): the sheet, then the edition. */
   editionRulesets: { id: string; title: string; sheet: string; sheetName: string }[] = [];
   myCharacters: any[] = [];
+  /** The chosen game's kinds of party sheet, each with "also create it" and its name. */
+  teamNew: { kind: PrepKind; label: string; add: string; on: boolean; name: string }[] = [];
+  /** My prepared ships and crews of the chosen game, and the ones to bring in. */
+  prepared: any[] = [];
+  bring: string[] = [];
+  /** ?bring=: the prepared sheet this page was opened for. */
+  private bringFirst = '';
   readonly separatorKeysCodes = [ENTER, COMMA] as const;
   readonly tags = signal<string[]>([]);
   party: any = { open: false, approve: false, bring_your_own: true, pregens: [], min_players: 1, soft_max_players: 4, hard_max_players: 6,
@@ -60,6 +78,9 @@ export class CreatePartyComponent implements OnInit {
     private i18n: I18nService,
     private gmc: GmCentralService,
     private safety: SafetyService,
+    private team: TeamApiService,
+    private sb: MatSnackBar,
+    private ar: ActivatedRoute,
   ) {}
 
   /** gm-central's answer for the chosen game: the books you own for its ruleset (+ compatible ones). */
@@ -84,6 +105,13 @@ export class CreatePartyComponent implements OnInit {
     this.all = all;
     this.withSheet = all.filter((s) => s.sheets.length);
     this.withoutSheet = all.filter((s) => !s.sheets.length);
+    // from a prepared ship's "Create a party with it": its game, and bring it in
+    const q = this.ar.snapshot.queryParamMap;
+    if (q.get('game') && all.some((s) => s.id === q.get('game'))) {
+      this.party.game = q.get('game');
+      this.bringFirst = q.get('bring') || '';
+      this.gameChanged();
+    }
     if (!this.gmc.enabled) return;
     try {
       const rs: any[] = await this.gmc.compendiumRulesets(this.i18n.lang());
@@ -111,8 +139,44 @@ export class CreatePartyComponent implements OnInit {
   gameChanged() {
     this.party.pregens = [];
     this.myCharacters = [];
-    if (this.party.game) this.aotm.getCharactersFor(this.party.game).subscribe((list) => (this.myCharacters = list));
-    this.loadBooks(this.party.game);
+    this.prepared = [];
+    this.bring = [];
+    const game = this.party.game;
+    const sys = this.all.find((s) => s.id === game);
+    const l = this.i18n.lang();
+    this.teamNew = prepKinds(sys).map((k) => ({ kind: k, label: prepLabel(k, k.id, l).toLocaleLowerCase(l), add: prepAdd(k, (kind) => this.i18n.t('prep.alsoCreate', { kind }), l), on: false, name: prepNewName(k, l) }));
+    if (game) this.aotm.getCharactersFor(game).subscribe((list) => {
+      if (this.party.game !== game) return;
+      // a ship or a crew is not a pregen: it may come in as the party's sheet
+      this.myCharacters = onlyCharacters(list, this.all);
+      this.prepared = onlyPrepared(list, this.all, game);
+      if (this.bringFirst && this.prepared.some((c) => c.id === this.bringFirst)) this.bring = [this.bringFirst];
+      this.bringFirst = '';
+    });
+    this.loadBooks(game);
+  }
+
+  /** "Its starship" (the kinds of the chosen game, for the hint). */
+  get teamKindNames(): string { return this.teamNew.map((n) => n.label).join(' / '); }
+
+  toggleBring(id: string, on: boolean) {
+    this.bring = on ? [...this.bring.filter((x) => x !== id), id] : this.bring.filter((x) => x !== id);
+  }
+
+  /** After the party: its new sheets (from each kind's blank.json) and the prepared ones brought in. Says what failed. */
+  private async addTeam(pid: string, game: string) {
+    const fails: string[] = [];
+    for (const n of this.teamNew.filter((x) => x.on)) {
+      try {
+        const name = n.name.trim() || prepNewName(n.kind, this.i18n.lang());
+        const base = await firstValueFrom(this.team.blank(game, n.kind.id)).catch(() => undefined);
+        await firstValueFrom(this.team.add(pid, { type: n.kind.id, name, data: blankFrom(base, name, game, n.kind.id) }));
+      } catch (e) { fails.push(errorText(e, (k, x) => this.i18n.t(k, x))); }
+    }
+    for (const id of this.bring) {
+      try { await firstValueFrom(this.team.adopt(pid, id)); } catch (e) { fails.push(errorText(e, (k, x) => this.i18n.t(k, x))); }
+    }
+    if (fails.length) this.sb.open(this.i18n.t('prep.partyTeamFailed', { why: fails[0] }), this.i18n.t('action.ok'), { duration: 8000 });
   }
 
   add(event: MatChipInputEvent): void {
@@ -170,6 +234,7 @@ export class CreatePartyComponent implements OnInit {
     }).subscribe({
       next: async (created: any) => {
         if (edition) { try { await this.gmc.setPartyRuleset(created.id, edition.id, this.i18n.lang()); } catch { /* the master picks it on the party page */ } }
+        if (!edition) await this.addTeam(created.id, created.game);
         this.r.navigate(['/parties', created.id]);
       },
       error: (e) => {

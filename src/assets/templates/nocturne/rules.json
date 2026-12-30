@@ -157,6 +157,10 @@
         "en": "Crew",
         "it": "Banda"
       },
+      "create": {
+        "en": "New crew",
+        "it": "Nuova banda"
+      },
       "add": {
         "en": "Add the party’s crew",
         "it": "Aggiungi la banda del gruppo"

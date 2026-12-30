@@ -13,6 +13,8 @@ import { firstValueFrom } from 'rxjs';
 import { AotmService } from '../aotm.service';
 import { fromProgeny, isProgeny, isProgenyFoundry } from '../import/progeny';
 import '../import/import-strings';
+import { preparedKind, prepLabel } from '../team/prep';
+import '../team/prep-strings';
 
 interface ImportResult {
   file: string;
@@ -20,6 +22,8 @@ interface ImportResult {
   source?: string;
   name?: string;
   id?: string;
+  /** A ship or a crew (a Foundry STA starship): its kind's name; it goes to a party from its sheet. */
+  kind?: string;
   error?: string;
 }
 
@@ -27,7 +31,8 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Import character exports by drag & drop or file picker: Foundry VTT actors (they name their
- * system) and Roll20 characters (they don't: the game picked here).
+ * system) and Roll20 characters (they don't: the game picked here). An actor of a team kind its
+ * game has (Foundry STA's `starship`) lands as one of my prepared ships (team/prep.ts).
  */
 @Component({
   selector: 'app-char-importer',
@@ -108,7 +113,8 @@ export class CharImporterComponent implements OnInit {
     delete data.aotm; // always import as a new character
     try {
       const saved: any = await firstValueFrom(this.aotm.createCharacter(data));
-      return { file: file.name, name: saved.name, id: saved.aotm, source };
+      const k = preparedKind(this.systems, saved.game, saved.type);
+      return { file: file.name, name: saved.name, id: saved.aotm, source, kind: k ? prepLabel(k, k.id) : undefined };
     } catch (e: any) {
       return { file: file.name, error: e?.status === 0 ? t('error.offline') : e?.error?.detail || t('import.failed') };
     }
