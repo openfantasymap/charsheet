@@ -29,7 +29,8 @@
               "src/favicon.ico",
               "src/assets",
               "src/_redirects",
-              "src/agent-card.js"
+              "src/agent-card.js",
+              { "glob": "**/*", "input": "src/shipyard", "output": "shipyard", "ignore": ["package.json"] }
             ],
             "styles": [
               "src/styles.scss",

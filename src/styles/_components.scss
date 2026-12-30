@@ -276,3 +276,10 @@ details summary { color: var(--gold-ink); gap: 4px; }
 details[open] summary .mat-icon { transform: rotate(180deg); }
 .menu-note { display: flex; align-items: center; gap: 8px; padding: 4px 16px 10px; max-width: 260px; font-size: 13px; color: var(--ink-2); }
 .menu-note .mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; color: var(--ink-3); }
+
+/* The shipyard's dialog (team/shipyard.dialog.ts): the whole screen on a phone, nearly on a desktop. */
+.shipyard-panel .mat-mdc-dialog-surface { border-radius: 0; overflow: hidden; }
+@media (min-width: 900px) {
+  .cdk-overlay-pane.shipyard-panel { width: calc(100vw - 32px) !important; height: calc(100dvh - 32px) !important; }
+  .shipyard-panel .mat-mdc-dialog-surface { border-radius: var(--radius-lg); }
+}

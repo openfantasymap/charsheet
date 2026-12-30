@@ -360,6 +360,33 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   Kestrel from your archive**); a seated player sees **Offer Dart to the party** for their prepared ones, or how
   to prepare one. **New party** offers, for a game with a kind, the kind's **Add the party's crew** with its name, and
   **Use … from your archive** for each prepared one (made right after the party; a failure is said, the party stays).
+- **Deck plans: the shipyard** (`src/shipyard/`, served at **`/shipyard/`**: a static page of its own, plain ES modules,
+  copied by `angular.json`'s assets and never in the app's bundle; a page anyone may open to try it and download the plan).
+  A ship sheet (Coriolis ship, S&V ship, STA 1e/2e starship; a party's or one prepared for a party) has a **Deck plan**
+  section above the sheet (`team/ship-plan.component.ts`, logic in `team/ship-plan.ts`, words in `team/plan-strings.ts`):
+  **Draw the ship** / **Edit the plan** for who may edit the sheet (also in the ⋮ menu), **Open the plan** (read-only)
+  for the others. It opens the shipyard in a dialog (`team/shipyard.dialog.ts`, its own chunk; an iframe on the same
+  origin): six original hull kits (wedge freighter, needle courier, long cruiser, brick hauler, lifting body, station
+  ring; CC0 outlines of our own, `src/shipyard/kits.js`) with their sliders, decks (add above/below, rename, reorder,
+  remove), the sheet's parts through adapters (`adapters.js`: Coriolis 8 modules, 4 weapons, 5 posts; S&V 4 systems and
+  the named upgrades; STA 6 systems, 6 departments, the weapons, each small craft), rooms of one's own, doors, hatches,
+  airlocks, windows and cargo gates on the squares' edges, undo/redo, touch, arrow keys (Shift: size), EN/IT, dark.
+  A part never leaves the hull nor covers another (`geometry.js`); a smaller hull takes off what no longer fits
+  (Undo brings it back). **The sheet is the truth**: a linked part takes its label from its field each time the plan
+  is drawn (a module renamed on the sheet is renamed on the plan; one emptied is marked, for the player to remove).
+  Saving uploads a 4:3 PNG (the portrait) and the whole plan as SVG (`PUT /api/characters/{cid}/render`, aotm
+  `core/render_views.py`), writes `system.drawing` (ship-drawing/1, `src/shipyard/ship-drawing-1.schema.json`)
+  through the team sheet's PATCH or the ordinary save, and points `img` at the PNG unless the sheet has a picture of
+  the player's own (asked once: "Keep my picture" / "Use the plan", kept as the drawing's `sheet.portrait`). The inline
+  plan is drawn from the stored drawing by the shipyard's own `/shipyard/plan.js`, loaded at run time.
+  The **postMessage contract** (version 1; the comment at the top of `src/shipyard/app.js`): the editor says
+  `{type:'ship-drawing:ready'}`; the host answers `{type:'ship-drawing:open', version:1, drawing?, sheet:{kind, name,
+  data}, lang, theme, readOnly}` (`data` the fields snapshot: the sheet's name, `system`, imported weapons; or
+  `sheet.items`, a host's own `[{field|place, kind, label}]`); the editor sends `{type:'ship-drawing:save', version:1,
+  drawing, svg, png}` (png a data URL) and `ship-drawing:dirty` / `ship-drawing:cancel`; the host answers
+  `ship-drawing:saved` or `{type:'ship-drawing:error', message}`. Only the parent window, only from the origins in
+  `HOSTS` (this origin). Specs: `scripts/shipyard.test.mjs` (kits, inside the hull, overlap, prune, openings, the
+  schema with ajv, hostile drawings, adapters, relabelling), `src/app/team/ship-plan.spec.ts`.
 - **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
   knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.
 

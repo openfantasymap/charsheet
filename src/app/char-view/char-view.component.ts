@@ -28,6 +28,9 @@ import { TeamCrewComponent, TeamFrameComponent } from '../team/team-frame.compon
 import { kindLabel, kindOf, TeamRow } from '../team/team';
 import { PrepKind, preparedKind, prepLabel } from '../team/prep';
 import { TeamPrepComponent } from '../team/team-prep.component';
+import { ShipPlanComponent } from '../team/ship-plan.component';
+import { planKind } from '../team/ship-plan';
+import '../team/plan-strings';
 import '../essential/essential-strings';
 import { ConfigService } from '../config.service';
 import { ddbOn, isLinked, isSyncedField } from '../ddb/beyond20';
@@ -51,7 +54,7 @@ const PING_MS = 5000;
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent, ShipPlanComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {
@@ -75,6 +78,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
   giveNow = false;
   @ViewChild(TeamPrepComponent) prepBox?: TeamPrepComponent;
   @ViewChild(TeamCrewComponent) crew?: TeamCrewComponent;
+  /** A ship's deck plan (team/ship-plan.component.ts): a party's ship, or one of mine prepared for a party. */
+  @ViewChild(ShipPlanComponent) plan?: ShipPlanComponent;
   readonly sheetThemes = SHEET_THEMES;
   /** The party's live table, when its master switched it to Tabula (else the old channel). */
   link?: TableLinkInfo;
@@ -234,6 +239,18 @@ export class CharViewComponent implements OnInit, OnDestroy {
     this.charData = this.char.getData();
     this.rerender();
     this.crew?.build();
+    this.plan?.refresh();
+  }
+
+  /** The shipyard's adapter for this sheet (`coriolis2e/ship`…), when it is a ship of a party or prepared for one. */
+  get planKind(): string | null {
+    return (this.team || this.prep) && this.charData ? planKind(this.charData.game, this.charData.type) : null;
+  }
+
+  /** The deck plan was saved: the portrait and the sheet show it. */
+  onPlanSaved() {
+    this.charData = this.char.getData();
+    this.rerender();
   }
 
   /** "Starship" (a prepared sheet's kind). */

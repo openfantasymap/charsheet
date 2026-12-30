@@ -15,6 +15,7 @@
     <mat-menu #sheetMenu="matMenu">
       <a mat-menu-item *ngIf="partyId" [routerLink]="['/parties', partyId]"><mat-icon>assignment</mat-icon>{{ 'sheet.openParty' | t }}</a>
       <button mat-menu-item *ngIf="prep" (click)="prepBox?.give()" data-menu-give><mat-icon>group_add</mat-icon>{{ 'prep.give' | t }}</button>
+      <button mat-menu-item *ngIf="planKind && editable" (click)="plan?.open()" data-menu-plan><mat-icon>architecture</mat-icon>{{ (plan?.drawing ? 'plan.edit' : 'plan.draw') | t }}</button>
       <button mat-menu-item *ngIf="editable" (click)="rename()"><mat-icon>edit</mat-icon>{{ 'action.rename' | t }}</button>
       <button mat-menu-item (click)="duplicate()"><mat-icon>content_copy</mat-icon>{{ 'action.duplicate' | t }}</button>
       <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
@@ -43,6 +44,8 @@
   <app-team-frame *ngIf="team && charData && party" [party]="party" [row]="team" [rules]="rules" (refreshed)="onTeamRefreshed()"></app-team-frame>
 
   <app-team-prep *ngIf="prep && charId && charData" [kind]="prep" [cid]="charId" [name]="charData.name" [gameName]="systemName" [openNow]="giveNow"></app-team-prep>
+
+  <app-ship-plan *ngIf="planKind && charId" [cid]="charId" [kind]="planKind" [editable]="editable" (changed)="onPlanSaved()"></app-ship-plan>
 
   <div class="notice ro-notice" *ngIf="charData && !editable && !team">
     <mat-icon aria-hidden="true">lock</mat-icon><p>{{ 'sheet.readOnlyText' | t }}</p>

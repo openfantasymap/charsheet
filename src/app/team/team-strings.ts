@@ -44,7 +44,7 @@ export const TEAM_EN: Record<string, string> = {
 
   // ------------------------------------------------------------ the sheet page
   'team.eyebrow': 'The party’s {kind}',
-  'team.frameNote': '{kind} of {party}: a sheet the whole party shares. Everyone seated sees it; {all, select, yes {the master and the seated players edit it} other {only the master edits it}}.',
+  'team.frameNote': '{kind} of {party}: a sheet the whole party shares. Everyone seated sees it; {all, select, yes {the game master and the seated players edit it} other {only the game master edits it}}.',
   'team.crew': 'Crew',
   'team.crewLede': 'The party’s characters aboard, each with a station or a role.',
   'team.crewNone': 'Nobody is seated yet.',

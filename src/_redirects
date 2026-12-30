@@ -4,5 +4,8 @@
 /api/*        https://aotm-api.fantasymaps.org/api/:splat   200
 /archives/*   https://aotm-archives.fantasymaps.org/:splat  200
 
+# The shipyard (deck plans) is a static page of its own, outside the app.
+/shipyard     /shipyard/                                     301
+
 # SPA fallback
 /*            /index.html                                    200

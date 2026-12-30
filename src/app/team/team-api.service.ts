@@ -61,6 +61,16 @@ export class TeamApiService {
     return this.h.get<any[]>(this.url(pid, '/' + encodeURIComponent(cid) + '/changes'));
   }
 
+  /** Uploads the pictures of a sheet's deck plan (aotm core/render_views.py): their addresses, relative to the API. */
+  putRender(cid: string, body: { png?: string; svg?: string }): Observable<{ png: string | null; svg: string | null; updated: string }> {
+    return this.h.put<{ png: string | null; svg: string | null; updated: string }>(this.config.api('characters/' + encodeURIComponent(cid) + '/render'), body);
+  }
+
+  /** The API's root, for the addresses it answers relative to it. */
+  apiRoot(): string {
+    return this.config.api('');
+  }
+
   sheet(cid: string): Observable<any> {
     return this.h.get(this.config.api('characters/' + encodeURIComponent(cid)));
   }
