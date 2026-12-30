@@ -20,7 +20,7 @@
       },
       "additionalProperties": false
     },
-    "params": { "type": "object", "description": "The kit's parameters (numbers, booleans, short strings), e.g. {length, beam, nose}. A kit says which.", "additionalProperties": { "type": ["number", "boolean", "string"] } },
+    "params": { "type": "object", "description": "The kit's parameters (numbers, booleans, short strings), e.g. {length, beam, nose}. A kit says which: numbers in a range, a word among its choices, yes or no. docs/FORMAT.md lists them.", "additionalProperties": { "type": ["number", "boolean", "string"] } },
     "grid": {
       "type": "object",
       "required": ["cell", "unit"],
@@ -64,7 +64,7 @@
     },
     "model3d": {
       "type": "object",
-      "description": "Optional parameters of a 3D generator that renders the same ship (e.g. a parametric creator's own JSON).",
+      "description": "Optional parameters of a 3D generator that renders the same ship. With the editor's own generator, starships/procedural, the model is always made again from the drawing and these parameters ($defs/procedural); another generator's parameters are kept as they are.",
       "required": ["generator", "version", "params", "licence"],
       "properties": {
         "generator": { "type": "string" },
@@ -73,12 +73,17 @@
         "licence": { "type": "string" },
         "glb": { "type": "string", "format": "uri" }
       },
+      "allOf": [
+        { "if": { "type": "object", "properties": { "generator": { "const": "starships/procedural" } }, "required": ["generator"] },
+          "then": { "type": "object", "properties": { "version": { "type": "string", "pattern": "^1(\\.[0-9]+)*$" }, "params": { "$ref": "#/$defs/procedural" } } } }
+      ],
       "additionalProperties": false
     },
     "renders": {
       "type": "array",
-      "description": "Pictures made from the drawing, by URL (never inline in a sheet). The newest top view is the sheet's portrait.",
-      "items": { "type": "object", "required": ["view", "type", "url"], "properties": { "view": { "enum": ["top", "side", "3d"] }, "deck": { "type": "integer" }, "type": { "enum": ["image/svg+xml", "image/png", "image/webp"] }, "url": { "type": "string" }, "made": { "type": "string", "format": "date-time" } }, "additionalProperties": false }
+      "description": "Pictures (and 3D models) made from the drawing, by URL (never inline in a sheet). The newest top view is the sheet's portrait; a 3d render may be a glTF binary model (model/gltf-binary).",
+      "items": { "type": "object", "required": ["view", "type", "url"], "properties": { "view": { "enum": ["top", "side", "3d"] }, "deck": { "type": "integer" }, "type": { "enum": ["image/svg+xml", "image/png", "image/webp", "model/gltf-binary"] }, "url": { "type": "string" }, "made": { "type": "string", "format": "date-time" } }, "additionalProperties": false,
+        "allOf": [{ "if": { "type": "object", "properties": { "type": { "const": "model/gltf-binary" } }, "required": ["type"] }, "then": { "type": "object", "properties": { "view": { "const": "3d" } } } }] }
     },
     "sheet": { "type": "object", "properties": { "kind": { "type": "string" } }, "additionalProperties": true },
     "licence": {
@@ -94,5 +99,23 @@
     },
     "provenance": { "type": "object", "properties": { "app": { "type": "string" }, "version": { "type": "string" }, "updated": { "type": "string", "format": "date-time" }, "by": { "type": "string" } }, "additionalProperties": false }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "procedural": {
+      "type": "object",
+      "description": "The parameters of starships/procedural, all optional (a missing one takes its default): palette {hull, accent, glow, window} as #rrggbb, detail, greebles, weathering, windows (0 to 1), engine (the nozzles' style), seed (the small details; else one from the drawing's id).",
+      "properties": {
+        "palette": { "type": "object", "properties": { "hull": { "$ref": "#/$defs/colour" }, "accent": { "$ref": "#/$defs/colour" }, "glow": { "$ref": "#/$defs/colour" }, "window": { "$ref": "#/$defs/colour" } }, "additionalProperties": false },
+        "detail": { "enum": ["low", "medium", "high"] },
+        "greebles": { "type": "number", "minimum": 0, "maximum": 1 },
+        "weathering": { "type": "number", "minimum": 0, "maximum": 1 },
+        "windows": { "type": "number", "minimum": 0, "maximum": 1 },
+        "engine": { "enum": ["bell", "ring", "slot"] },
+        "deckHeight": { "type": "number", "minimum": 0.75, "maximum": 3, "description": "Old drawings only: the deck height is now the kit's params.deckHeight; normalize moves it there." },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+      },
+      "additionalProperties": false
+    },
+    "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
 }

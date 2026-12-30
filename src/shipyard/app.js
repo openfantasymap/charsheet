@@ -21,6 +21,13 @@
 //                                              legend); png: the 4:3 portrait as a data:image/png URL
 //   host → editor  {type: 'ship-drawing:saved'} | {type: 'ship-drawing:error', message}
 //   editor → host  {type: 'ship-drawing:cancel'}                         closed without saving
+// Version 1.1 adds, optionally (`ready` says {minor: 1, features: ['render3d']}; a v1 host ignores it):
+//   host → editor  {type: 'ship-drawing:render3d', version: 1, id?, drawing?, model3d?,
+//                   what?: ['glb', 'png', 'sprite'], detail?, width?, height?, transparent?, size?}
+//                                              drawing: else the one open; model3d: its parameters
+//   editor → host  {type: 'ship-drawing:rendered3d', version: 1, minor: 1, id, metres,
+//                   glb?: ArrayBuffer (transferred), png?: data URL, sprite?: {png, width, height,
+//                   metresPerPixel}} | {type: 'ship-drawing:rendered3d', id, error}
 // The editor answers only its parent window, and only from the allowed origins: its own and those
 // in hosts.json next to the page (hosts.js; `?host=<origin>` narrows them to that one, which must
 // be listed). Linked parts take their labels from the snapshot each time the plan opens: the
@@ -33,6 +40,7 @@ import * as G from './geometry.js';
 import { PALETTES, KIND_WORDS, OPENING_WORDS, renderPlan, renderSheet, renderPortrait, kitThumb, esc } from './render.js';
 import { STRINGS, ROOMS, t as tr } from './i18n.js';
 import { allowedHosts, isHost } from './hosts.js';
+import * as M3 from './model3d.js';
 
 let HOSTS = null;       // the allowed origins, once hosts.json is read (null: not yet)
 const early = [];       // messages that came before it was read
@@ -58,12 +66,13 @@ const st = {
   d: null, deck: 0,
   armed: null,          // {type: 'part', item} | {type: 'opening', t} | {type: 'area', id}
   selected: null, drag: null, cursor: null, hover: null,
-  zoom: 1, panel: 'hull', left: 'hull',
+  zoom: 1, panel: 'hull', left: 'hull', view: 'plan', openGroups: new Set(['saucer']),
   history: [], at: -1, baseline: '', saving: false, opened: !EMBED,
   free: { label: '', kind: 'other' },   // the part of one's own being typed
 };
 const t = (k, p) => tr(st.lang, k, p);
 const say = (w) => (w && (w[st.lang] || w.en)) || '';
+const partsN = (n) => (n === 1 ? t('nPart') : t('nParts', { n }));
 const pal = () => (st.theme === 'dark' ? PALETTES.dark : PALETTES.light);
 const deckName = (id) => st.d.decks.find((x) => x.id === id)?.name || '';
 const partOf = (id) => st.d.parts.find((p) => p.id === id) || null;
@@ -462,29 +471,69 @@ function drawKits() {
 function chooseKit(id) {
   if (st.readOnly || id === st.d.kit.id || !KITS[id]) return;
   const kit = KITS[id];
-  changeHull((d) => ({ ...d, kit: { id, version: kit.version, licence: kit.licence }, params: G.paramsFor(id, {}), licence: { ...d.licence, kit: kit.licence } }));
+  changeHull((d) => ({ ...d, kit: { id, version: kit.version, licence: kit.licence }, params: G.paramsFor(id, kit.presets ? kit.presets[0].params : {}), licence: { ...d.licence, kit: kit.licence } }));
+  // a kit of solids on a plan of one empty deck: the decks its hull has room for
+  if (kit.sections && st.d.decks.length <= 1 && !st.d.parts.length) {
+    const ids = G.suggestDecks(st.d) || [];
+    if (ids.length) {
+      st.d = { ...st.d, decks: ids.map((x, i) => ({ id: x, name: x === 0 && st.d.decks[0]?.id === 0 ? st.d.decks[0].name : t('deckNumbered', { n: i + 1 }) })) };
+      st.deck = ids.includes(0) ? 0 : ids[0];
+      status(t('decksMade', { n: ids.length }));
+    }
+  }
   commit();
   drawKits();
   drawSliders();
+  draw();
   fit();
 }
 
 function drawSliders() {
   const box = $('sliders');
   const kit = KITS[st.d.kit.id];
-  if (box.dataset.for !== st.d.kit.id + st.lang) {
-    box.innerHTML = kit.params.map((p) => `<label class="slider"><span>${esc(say(p.label))}</span><output id="o-${p.key}"></output><input type="range" data-p="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}"></label>`).join('');
-    box.dataset.for = st.d.kit.id + st.lang;
-    for (const inp of box.querySelectorAll('input')) {
-      inp.oninput = () => { changeHull((d) => { d.params[inp.dataset.p] = Number(inp.value); d.params = G.paramsFor(d.kit.id, d.params); return d; }); showValue(inp); };
+  if (box.dataset.for !== st.d.kit.id + st.lang + st.readOnly) {
+    const control = (p) => {
+      if (p.type === 'choice') return `<label class="field param"><span>${esc(say(p.label))}</span><select data-p="${p.key}">${p.options.map((o) => `<option value="${esc(o.v)}">${esc(say(o.label))}</option>`).join('')}</select></label>`;
+      if (p.type === 'bool') return `<label class="check param"><input type="checkbox" data-p="${p.key}"> <span>${esc(say(p.label))}</span></label>`;
+      return `<label class="slider"><span>${esc(say(p.label))}</span><output id="o-${p.key}"></output><input type="range" data-p="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}"></label>`;
+    };
+    let html = '';
+    if (kit.presets) {
+      html += `<div class="presets"><label class="field"><span>${esc(t('presetPick'))}</span><select id="preset-pick"></select></label>`
+        + `<div class="row"><button type="button" class="btn small" id="preset-save">${esc(t('presetSave'))}</button><button type="button" class="btn small" id="preset-open">${esc(t('presetOpen'))}</button><input type="file" id="preset-file" accept=".json,application/json" hidden></div>`
+        + `<p class="hint">${esc(t('presetLede'))}</p></div>`;
+    }
+    if (kit.groups) {
+      for (const g of kit.groups) {
+        const ps = kit.params.filter((p) => p.group === g.id);
+        html += `<details class="pgroup" data-group="${g.id}"${st.openGroups.has(g.id) ? ' open' : ''}><summary>${esc(say(g.label))}</summary>${ps.map(control).join('')}</details>`;
+      }
+    } else html += kit.params.map(control).join('');
+    if (kit.sections) html += `<div class="decks-hint"><p class="hint">${esc(t('sectionsLede'))}</p><button type="button" class="btn small" id="make-decks">${esc(t('makeDecks'))}</button></div>`;
+    box.innerHTML = html;
+    box.dataset.for = st.d.kit.id + st.lang + st.readOnly;
+    for (const det of box.querySelectorAll('details.pgroup')) det.ontoggle = () => { if (det.open) st.openGroups.add(det.dataset.group); else st.openGroups.delete(det.dataset.group); };
+    const setParam = (key, v) => changeHull((d) => { d.params[key] = v; d.params = G.paramsFor(d.kit.id, d.params); return d; });
+    for (const inp of box.querySelectorAll('[data-p]')) {
+      const def = kit.params.find((p) => p.key === inp.dataset.p);
+      if (def.type === 'choice' || def.type === 'bool') {
+        inp.onchange = () => { setParam(def.key, def.type === 'bool' ? inp.checked : inp.value); commit(); fit(); drawHeader(); drawSliders(); };
+        continue;
+      }
+      inp.oninput = () => { setParam(def.key, Number(inp.value)); showValue(inp); };
       inp.onchange = () => { commit(); fit(); drawHeader(); };
     }
+    if (kit.presets) wirePresets(kit);
+    if ($('make-decks')) $('make-decks').onclick = makeDecks;
   }
-  for (const inp of box.querySelectorAll('input')) {
-    if (document.activeElement !== inp) inp.value = st.d.params[inp.dataset.p];
+  for (const inp of box.querySelectorAll('[data-p]')) {
+    const def = kit.params.find((p) => p.key === inp.dataset.p);
+    if (def.type === 'bool') inp.checked = !!st.d.params[def.key];
+    else if (document.activeElement !== inp) inp.value = st.d.params[def.key];
     inp.disabled = st.readOnly;
-    showValue(inp);
+    if (!def.type) showValue(inp);
   }
+  if ($('preset-pick')) presetOptions(kit);
   $('cell').value = st.d.grid.cell;
   $('unit').value = st.d.grid.unit;
   $('cell').disabled = $('unit').disabled = st.readOnly;
@@ -493,9 +542,87 @@ function drawSliders() {
 function showValue(inp) {
   const p = KITS[st.d.kit.id].params.find((x) => x.key === inp.dataset.p);
   const v = st.d.params[p.key];
-  const sized = ['length', 'beam', 'diameter', 'ring', 'hub'].includes(p.key);
-  $('o-' + p.key).textContent = p.step < 1 ? Math.round(v * 100) + '%' : sized && st.d.grid.unit !== 'square' ? t('sliderSq', { v, m: +(v * st.d.grid.cell).toFixed(1), u: st.d.grid.unit }) : sized ? t('squares', { n: v }) : String(v);
+  const fmt = p.fmt || (['length', 'beam', 'diameter', 'ring', 'hub'].includes(p.key) ? 'sq' : p.step < 1 ? 'pct' : 'n');
+  const sq = (n) => (st.d.grid.unit !== 'square' ? t('sliderSq', { v: n, m: +(n * st.d.grid.cell).toFixed(1), u: st.d.grid.unit }) : t('squares', { n }));
+  $('o-' + p.key).textContent = fmt === 'pct' ? Math.round(v * 100) + '%' : fmt === 'deg' ? v + '°' : fmt === 'sq' ? sq(v) : String(v);
   inp.setAttribute('aria-valuetext', $('o-' + p.key).textContent);
+}
+
+// ---------------------------------------------------------------- presets (kits that have them)
+
+const PRESETS = 'starships:presets';
+const PRESET_FORMAT = 'starships-preset/1';
+function myPresets(kitId) {
+  try { return (JSON.parse(localStorage.getItem(PRESETS) || '[]') || []).filter((x) => x && x.kit === kitId && typeof x.name === 'string' && x.params && typeof x.params === 'object').slice(0, 50); } catch { return []; }
+}
+function keepPreset(pr) {
+  try {
+    const all = (JSON.parse(localStorage.getItem(PRESETS) || '[]') || []).filter((x) => !(x.kit === pr.kit && x.name === pr.name));
+    all.unshift(pr);
+    localStorage.setItem(PRESETS, JSON.stringify(all.slice(0, 50)));
+  } catch { /* private window: the file is still saved */ }
+}
+function presetOptions(kit) {
+  const sel = $('preset-pick');
+  const mine = myPresets(st.d.kit.id);
+  const key = JSON.stringify(st.d.params);
+  const match = kit.presets.find((p) => JSON.stringify(G.paramsFor(st.d.kit.id, p.params)) === key);
+  const mineMatch = mine.find((p) => JSON.stringify(G.paramsFor(st.d.kit.id, p.params)) === key);
+  sel.innerHTML = `<option value="">${esc(t('presetNone'))}</option><optgroup label="${esc(t('presetOurs'))}">${kit.presets.map((p) => `<option value="k:${esc(p.id)}">${esc(say(p.label))}</option>`).join('')}</optgroup>`
+    + (mine.length ? `<optgroup label="${esc(t('presetMine'))}">${mine.map((p, i) => `<option value="m:${i}">${esc(p.name)}</option>`).join('')}</optgroup>` : '');
+  sel.value = match ? 'k:' + match.id : mineMatch ? 'm:' + mine.indexOf(mineMatch) : '';
+  sel.disabled = st.readOnly;
+  $('preset-save').disabled = st.readOnly;
+  $('preset-open').disabled = st.readOnly;
+}
+function applyParams(params, msg) {
+  changeHull((d) => ({ ...d, params: G.paramsFor(d.kit.id, params) }));
+  commit();
+  drawSliders();
+  fit();
+  if (msg) status(msg);
+}
+function wirePresets(kit) {
+  $('preset-pick').onchange = (e) => {
+    const v = e.target.value;
+    if (v.startsWith('k:')) { const p = kit.presets.find((x) => x.id === v.slice(2)); if (p) applyParams(p.params, t('presetApplied', { name: say(p.label) })); }
+    else if (v.startsWith('m:')) { const p = myPresets(st.d.kit.id)[+v.slice(2)]; if (p) applyParams(p.params, t('presetApplied', { name: p.name })); }
+  };
+  $('preset-save').onclick = () => {
+    const name = (st.d.name || t('newShip')).slice(0, 80);
+    const pr = { format: PRESET_FORMAT, kit: st.d.kit.id, name, params: { ...st.d.params }, licence: st.d.licence?.drawing || 'CC-BY-4.0' };
+    keepPreset(pr);
+    download(`${fileName()}.starships-preset.json`, JSON.stringify(pr, null, 2), 'application/json');
+    presetOptions(kit);
+    status(t('presetSaved', { name }));
+  };
+  $('preset-open').onclick = () => $('preset-file').click();
+  $('preset-file').onchange = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const pr = JSON.parse(await f.text());
+      if (pr?.format !== PRESET_FORMAT || !KITS[pr.kit]?.presets || !pr.params || typeof pr.params !== 'object') throw new Error('preset');
+      const name = String(pr.name || f.name).replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
+      keepPreset({ format: PRESET_FORMAT, kit: pr.kit, name, params: G.paramsFor(pr.kit, pr.params) });
+      if (pr.kit !== st.d.kit.id) chooseKit(pr.kit);
+      applyParams(pr.params, t('presetApplied', { name }));
+    } catch { status(t('presetBad'), { bad: true }); }
+  };
+}
+
+/** A kit of solids: one deck for each height the hull has room at (the decks already drawn keep their names). */
+function makeDecks() {
+  if (st.readOnly) return;
+  const ids = G.suggestDecks(st.d);
+  if (!ids?.length) return;
+  const keepIds = new Set(st.d.decks.map((x) => x.id));
+  const all = [...new Set([...ids, ...st.d.decks.filter((x) => G.deckCount(st.d, x.id)).map((x) => x.id)])].sort((a, b) => b - a).slice(0, G.LIMITS.decks);
+  const decks = all.map((id, i) => st.d.decks.find((x) => x.id === id) || { id, name: t('deckNumbered', { n: i + 1 }) });
+  const added = decks.filter((x) => !keepIds.has(x.id)).length;
+  if (!decks.some((x) => x.id === st.deck)) st.deck = decks.find((x) => x.id === 0)?.id ?? decks[0].id;
+  setDrawing({ ...st.d, decks }, t('decksMade', { n: added }));
 }
 
 function swatch(kind) { return `<span class="sw" style="background:${pal().kind[kind] || pal().kind.other}" aria-hidden="true"></span>`; }
@@ -585,7 +712,7 @@ function openingIcon(o) {
 function drawDecks() {
   const tabs = $('deck-tabs');
   tabs.setAttribute('aria-label', t('deckTabs'));
-  tabs.innerHTML = G.decksTopDown(st.d).map((dk) => `<button type="button" role="tab" class="tab" data-deck="${dk.id}" aria-selected="${dk.id === st.deck}" tabindex="${dk.id === st.deck ? 0 : -1}">${esc(dk.name)}<span class="ct">${esc(t('nParts', { n: G.deckCount(st.d, dk.id) }))}</span></button>`).join('');
+  tabs.innerHTML = G.decksTopDown(st.d).map((dk) => `<button type="button" role="tab" class="tab" data-deck="${dk.id}" aria-selected="${dk.id === st.deck}" tabindex="${dk.id === st.deck ? 0 : -1}">${esc(dk.name)}<span class="ct">${esc(partsN(G.deckCount(st.d, dk.id)))}</span></button>`).join('');
   for (const b of tabs.querySelectorAll('[data-deck]')) b.onclick = () => { st.deck = +b.dataset.deck; st.selected = null; draw(); };
   tabs.onkeydown = (ev) => {
     const order = G.decksTopDown(st.d).map((x) => x.id), i = order.indexOf(st.deck);
@@ -600,7 +727,7 @@ function drawDecks() {
   const box = $('decks');
   const order = G.decksTopDown(st.d);
   const ro = st.readOnly ? ' disabled' : '';
-  box.innerHTML = `<ul class="list decks">${order.map((dk, i) => `<li data-deck="${dk.id}"><input type="text" maxlength="60" value="${esc(dk.name)}" aria-label="${esc(t('deckName'))}"${ro}><span class="ct">${esc(t('nParts', { n: G.deckCount(st.d, dk.id) }))}</span>`
+  box.innerHTML = `<ul class="list decks">${order.map((dk, i) => `<li data-deck="${dk.id}"><input type="text" maxlength="60" value="${esc(dk.name)}" aria-label="${esc(t('deckName'))}"${ro}><span class="ct">${esc(partsN(G.deckCount(st.d, dk.id)))}</span>`
     + `<button type="button" class="icon-btn small" data-up aria-label="${esc(t('deckUp', { deck: dk.name }))}"${i === 0 || st.readOnly ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>`
     + `<button type="button" class="icon-btn small" data-down aria-label="${esc(t('deckDown', { deck: dk.name }))}"${i === order.length - 1 || st.readOnly ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>`
     + `<button type="button" class="icon-btn small" data-del aria-label="${esc(t('deckRemove', { deck: dk.name }))}"${order.length < 2 || st.readOnly ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2"/></svg></button></li>`).join('')}</ul>`
@@ -693,7 +820,11 @@ function drawPlan() {
   wrap.setAttribute('aria-label', t('planLabel', { deck: deckName(st.deck), n: G.deckCount(st.d, st.deck) }));
   const empty = $('empty-plan');
   empty.hidden = st.readOnly || !!st.armed || G.deckCount(st.d, st.deck) > 0;
-  if (!empty.hidden) empty.textContent = t(st.d.parts.length ? 'emptyDeck' : 'emptyPlan');
+  const noFloor = G.deckHull(st.d, st.deck).cells.size === 0;
+  if (noFloor) empty.hidden = st.readOnly;
+  empty.dataset.left = noFloor ? 'hull' : 'parts';
+  if (!empty.hidden) empty.textContent = t(noFloor ? 'noFloor' : st.d.parts.length ? 'emptyDeck' : 'emptyPlan');
+  if (st.view === '3d') schedule3d();
   drawLegend();
   $('bow').textContent = st.d.kit.id === 'generic/ring' ? '' : (st.lang === 'it' ? 'prua →' : 'bow →');
 }
@@ -762,7 +893,9 @@ function drawLegend() {
   const kinds = [...new Set(ps.map((p) => p.kind))], types = [...new Set(ops.map((o) => o.t))];
   $('legend').innerHTML = kinds.map((k) => `<span>${swatch(k)}${esc(say(KIND_WORDS[k]))}</span>`).join('')
     + types.map((o) => `<span><svg class="op" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true">${openingIcon(o)}</svg>${esc(say(OPENING_WORDS[o]))}</span>`).join('');
-  $('legend').hidden = !kinds.length && !types.length;
+  const solids = G.hull(st.d).sections;
+  if (solids) $('legend').innerHTML += `<span><svg class="op" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><rect x="2" y="3" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-dasharray="3 2"/></svg>${esc(t('footprintLegend'))}</span>`;
+  $('legend').hidden = !kinds.length && !types.length && !solids;
 }
 
 function showLeft(which) {
@@ -863,7 +996,7 @@ async function portraitPng() {
 
 function download(name, data, type) {
   const a = document.createElement('a');
-  a.href = data.startsWith('data:') ? data : URL.createObjectURL(new Blob([data], { type }));
+  a.href = typeof data === 'string' && data.startsWith('data:') ? data : URL.createObjectURL(new Blob([data], { type }));
   a.download = name;
   document.body.appendChild(a);
   a.click();
@@ -928,6 +1061,84 @@ $('unit').onchange = (e) => { setDrawing({ ...st.d, grid: { ...st.d.grid, unit: 
 $('undo').onclick = undo;
 $('redo').onclick = redo;
 
+// ---------------------------------------------------------------- the 3D model (loaded on demand)
+
+let ui3d = null, ui3dLoading = null, t3d = 0;
+function load3d() {
+  if (!ui3dLoading) ui3dLoading = import('./ship3d-ui.js');
+  return ui3dLoading;
+}
+const api3d = {
+  drawing: () => st.d,
+  setModel: (params, keep) => {
+    st.d = { ...st.d, model3d: { ...M3.model3dBlock(st.d, params) } };
+    if (keep) commit();
+  },
+  t: (k, p) => t(k, p),
+  status: (m, o) => status(m, o),
+  download: (name, data, type) => download(name, data instanceof ArrayBuffer ? data : data, type),
+  fileName: () => fileName(),
+  readOnly: () => st.readOnly,
+};
+async function showView(which) {
+  st.view = which === '3d' ? '3d' : 'plan';
+  for (const [id, v] of [['view-plan', 'plan'], ['view-3d', '3d']]) { $(id).setAttribute('aria-selected', String(st.view === v)); $(id).tabIndex = st.view === v ? 0 : -1; }
+  document.body.classList.toggle('in3d', st.view === '3d');
+  $('view3d').hidden = st.view !== '3d';
+  $('plan-view').hidden = st.view === '3d';
+  if (st.view !== '3d') return;
+  if (!ui3d) {
+    $('view3d').innerHTML = `<p class="hint v3d-loading">${esc(t('v3dLoading'))}</p>`;
+    try {
+      const mod = await load3d();
+      if (st.view !== '3d' && ui3d) return;
+      if (!ui3d) ui3d = mod.mount3d($('view3d'), api3d);
+    } catch (e) {
+      $('view3d').innerHTML = `<p class="warn">${esc(t('v3dFailed', { why: String(e?.message || e) }))}</p>`;
+      ui3dLoading = null;
+      return;
+    }
+  }
+  ui3d.show();
+}
+function schedule3d() {
+  if (!ui3d) return;
+  clearTimeout(t3d);
+  t3d = setTimeout(() => ui3d?.update(), 60);
+}
+$('view-plan').onclick = () => showView('plan');
+$('view-3d').onclick = () => showView('3d');
+$('view-tabs').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+  showView(st.view === '3d' ? 'plan' : '3d');
+  $(st.view === '3d' ? 'view-3d' : 'view-plan').focus();
+});
+
+/**
+ * The host asks for a 3D model or pictures of a drawing (contract v1.1, optional): builds them off
+ * screen, answers {type: 'ship-drawing:rendered3d', id, glb?, png?, sprite?} or an error.
+ */
+async function render3dFor(m, origin) {
+  const id = typeof m.id === 'string' || typeof m.id === 'number' ? m.id : null;
+  const reply = (msg) => window.parent.postMessage({ type: 'ship-drawing:rendered3d', version: 1, minor: 1, id, ...msg }, origin);
+  try {
+    let d = m.drawing ? G.normalize(m.drawing) : st.d;
+    if (!d) throw new Error('no-drawing');
+    if (m.model3d && typeof m.model3d === 'object') d = { ...d, model3d: M3.model3dBlock(d, m.model3d) };
+    const want = new Set((Array.isArray(m.what) ? m.what : ['glb']).filter((w) => ['glb', 'png', 'sprite'].includes(w)));
+    const [{ buildShip, exportGLB }, view] = await Promise.all([import('./ship3d.js'), import('./ship3d-view.js')]);
+    const detail = ['low', 'medium', 'high'].includes(m.detail) ? m.detail : undefined;
+    const out = {}, transfer = [];
+    if (want.has('glb')) { out.glb = await exportGLB(buildShip(d, { detail, plumes: false })); transfer.push(out.glb); }
+    if (want.has('png')) { const w = Math.min(2048, Math.max(64, Number(m.width) || 1200)), h = Math.min(2048, Math.max(64, Number(m.height) || Math.round(w * 0.75))); out.png = view.renderPNG(buildShip(d, { detail }), { width: w, height: h, transparent: !!m.transparent }); }
+    if (want.has('sprite')) out.sprite = view.renderSprite(buildShip(d, { detail }), { size: Math.min(2048, Math.max(32, Number(m.size) || 512)) });
+    out.metres = buildShip(d, { detail: 'low', textures: false }).userData.metres;
+    window.parent.postMessage({ type: 'ship-drawing:rendered3d', version: 1, minor: 1, id, ...out }, origin, transfer);
+  } catch (e) {
+    reply({ error: String(e?.message || e).slice(0, 300) });
+  }
+}
+
 // ---------------------------------------------------------------- the host
 
 let hostOrigin = null;
@@ -961,6 +1172,8 @@ function onMessage(ev) {
     st.opened = true;
     chrome();
     status('');
+  } else if (m.type === 'ship-drawing:render3d') {
+    render3dFor(m, ev.origin);
   } else if (m.type === 'ship-drawing:saved') {
     saveDone('');
   } else if (m.type === 'ship-drawing:error') {
@@ -1096,11 +1309,11 @@ if (EMBED) {
       return;
     }
     for (const ev of early.splice(0)) onMessage(ev);
-    window.parent.postMessage({ type: 'ship-drawing:ready', version: 1 }, target);
+    window.parent.postMessage({ type: 'ship-drawing:ready', version: 1, minor: 1, features: ['render3d'] }, target);
   });
 } else {
   standalone();
 }
 
 // for the walk-through tests (scripted checks only read it)
-window.__shipyard = window.__starships = { st, G, exportSvg, portraitPng, finished, hosts: () => HOSTS };
+window.__shipyard = window.__starships = { st, G, exportSvg, portraitPng, finished, hosts: () => HOSTS, load, showView, ui3d: () => ui3d };

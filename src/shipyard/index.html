@@ -70,6 +70,11 @@
   </aside>
   <section class="col stage" id="stage" aria-labelledby="plan-h">
     <h2 class="vh" id="plan-h" data-i18n="plan">Deck plan</h2>
+    <div class="viewtabs" role="tablist" id="view-tabs">
+      <button type="button" role="tab" id="view-plan" aria-controls="plan-view" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 12h9M13 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i18n="viewPlan">Deck plan</span></button>
+      <button type="button" role="tab" id="view-3d" aria-controls="view3d" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-i18n="view3d">3D model</span></button>
+    </div>
+    <div id="plan-view">
     <div class="deckbar">
       <div class="tabs" id="deck-tabs" role="tablist"></div>
       <div class="zoom">
@@ -85,6 +90,8 @@
     </div>
     <button type="button" class="empty-plan" id="empty-plan" hidden data-left="parts"></button>
     <p class="legend" id="legend" aria-label="Legend"></p>
+    </div>
+    <div class="view3d" id="view3d" role="tabpanel" aria-labelledby="view-3d" hidden></div>
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </section>
   <aside class="col right" id="right">

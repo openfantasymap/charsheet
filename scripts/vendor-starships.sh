@@ -10,7 +10,7 @@
 # (ship-plan.component.ts); the postMessage contract (v1) is the README's of Starships.
 set -e
 cd "$(dirname "$0")/.."
-PIN=c1552f69cde4226104a5a55191f0dd94ca2e94ec
+PIN=d03280cfa5d5026a83c37edc897787bf40a9c7ae
 REV=${1:-$PIN}
 # The local checkout for now; it becomes https://github.com/agents-of-the-multiverse/starships.git
 REPO=${2:-${STARSHIPS_REPO:-https://github.com/agents-of-the-multiverse/starships.git}}

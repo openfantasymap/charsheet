@@ -3,6 +3,8 @@
 // to show. Pure functions on plain data, tested in Node (test/shipyard.test.mjs).
 
 import { KITS, DEFAULT_KIT } from './kits.js';
+import { contours } from './spaceframe.js';
+import { GENERATOR, procParams, model3dBlock } from './model3d.js';
 import { linkKey } from './adapters.js';
 
 export const FORMAT = 'ship-drawing/1';
@@ -10,19 +12,24 @@ export const MARGIN = 1;
 export const KINDS = ['module', 'weapon', 'station', 'system', 'engine', 'cargo', 'other'];
 export const OPENINGS = ['door', 'hatch', 'airlock', 'window', 'gate'];
 export const UNITS = ['square', 'm', 'ft'];
+/** What a render may be: a picture, or (view `3d`) a glTF binary model. */
+export const RENDER_TYPES = ['image/svg+xml', 'image/png', 'image/webp', 'model/gltf-binary'];
 /** The size a part gets when it is placed with a tap or "Place it for me". */
 export const DEFAULT_SIZE = { module: [4, 3], weapon: [2, 2], station: [3, 2], system: [3, 3], engine: [4, 3], cargo: [4, 3], other: [3, 3] };
 export const LIMITS = { parts: 400, rects: 16, decks: 12, openings: 600, label: 80, name: 120, deckName: 60 };
 
 export const kitOf = (id) => KITS[id] || null;
 
-/** The kit's parameters, each a number in its range (missing ones at their default). */
+/** The kit's parameters: each number in its range and on its step, each choice one of its options, each yes/no a boolean (missing or broken ones at their default). */
 export function paramsFor(kitId, params = {}) {
   const kit = kitOf(kitId) || KITS[DEFAULT_KIT];
   const out = {};
   for (const p of kit.params) {
-    let v = Number(params?.[p.key]);
-    if (!Number.isFinite(v)) v = p.def;
+    const raw = params?.[p.key];
+    if (p.type === 'choice') { out[p.key] = p.options.some((o) => o.v === raw) ? raw : p.def; continue; }
+    if (p.type === 'bool') { out[p.key] = typeof raw === 'boolean' ? raw : raw === 'true' ? true : raw === 'false' ? false : p.def; continue; }
+    let v = Number(raw);
+    if (raw === null || raw === '' || typeof raw === 'boolean' || !Number.isFinite(v)) v = p.def;
     v = Math.min(p.max, Math.max(p.min, v));
     out[p.key] = Math.round(v / p.step) * p.step;
     out[p.key] = Number(out[p.key].toFixed(4));
@@ -38,23 +45,84 @@ export function hull(d) {
   const k = key(d);
   if (cache.has(k)) return cache.get(k);
   const kit = kitOf(d.kit.id) || KITS[DEFAULT_KIT];
-  const raw = kit.shape(paramsFor(d.kit.id, d.params));
+  const p = paramsFor(d.kit.id, d.params);
+  const raw = kit.shape(p);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const r of raw) for (const [x, y] of r) { minX = Math.min(minX, x); minY = Math.min(minY, y); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
+  // a kit of solids is symmetric by construction: its traced outline may lose a point on one side
+  if (kit.sections) { const m = Math.max(-minY, maxY); minY = -m; maxY = m; }
   const w = Math.ceil(maxX - minX) + 2 * MARGIN, h = Math.ceil(maxY - minY) + 2 * MARGIN;
   // centred across the beam, so a symmetric hull stays symmetric on the squares
   const ox = MARGIN - minX, oy = (h - (maxY - minY)) / 2 - minY;
   const rings = raw.map((r) => r.map(([x, y]) => [x + ox, y + oy]));
-  const cells = new Set();
-  // a square's centre, a hair towards the keel line: a centre right on an edge counts the same on both sides
-  for (let y = 0; y < h; y++) {
-    const cy = y + 0.5 + (y + 0.5 < h / 2 ? 1e-7 : y + 0.5 > h / 2 ? -1e-7 : 0);
-    for (let x = 0; x < w; x++) if (inside(x + 0.5 + 1e-7, cy, rings)) cells.add(x + ',' + y);
-  }
-  const out = { rings, w, h, cells };
+  // a kit of solids: a square is hull when its centre is over (or under) a solid
+  const foot = kit.sections ? kit.footprintField(p) : null;
+  const cells = squares(w, h, foot ? (x, y) => foot(x - ox, y - oy) < 0 : (x, y) => inside(x, y, rings));
+  const out = { rings, w, h, cells, ox, oy, sections: !!kit.sections, params: p };
   if (cache.size > 64) cache.clear();
   cache.set(k, out);
   return out;
+}
+
+/** The squares of a w×h box whose centre passes the test (a centre right on an edge counts the same on both sides of the keel line). */
+function squares(w, h, test) {
+  const cells = new Set();
+  for (let y = 0; y < h; y++) {
+    const cy = y + 0.5 + (y + 0.5 < h / 2 ? 1e-7 : y + 0.5 > h / 2 ? -1e-7 : 0);
+    for (let x = 0; x < w; x++) if (test(x + 0.5 + 1e-7, cy)) cells.add(x + ',' + y);
+  }
+  return cells;
+}
+
+/** For a kit of solids, the height (in squares) where a deck is sliced, its middle: deck 0 at the disc's rim plane, one deck height per deck. */
+export const deckLevel = (d, deck) => deck * deckHeightOf(d);
+
+/** A deck's height in squares (every kit has it in its params; 1.5 by default). */
+export const deckHeightOf = (d) => paramsFor(d.kit.id, d.params).deckHeight || 1.5;
+
+const deckCache = new Map();
+/**
+ * One deck's hull: for most kits the same as hull(d) (every deck has the whole outline); for a
+ * kit of solids, the slice of the solids at the deck's height ({rings, cells, w, h, level}).
+ */
+export function deckHull(d, deck) {
+  const H = hull(d);
+  if (!H.sections) return H;
+  const k = key(d) + '|' + deck;
+  if (deckCache.has(k)) return deckCache.get(k);
+  const kit = kitOf(d.kit.id);
+  const level = deckLevel(d, deck);
+  const field = kit.sectionField(H.params, level);
+  const cells = squares(H.w, H.h, (x, y) => field(x - H.ox, y - H.oy) < 0);
+  // the outline only when it is drawn (finding the squares needs none)
+  let rings = null;
+  const out = {
+    cells, w: H.w, h: H.h, level, sections: true,
+    get rings() {
+      if (!rings) rings = cells.size ? contours(field, [-H.ox, -H.oy, H.w - H.ox, H.h - H.oy], 0.3).map((r) => r.map(([x, y]) => [x + H.ox, y + H.oy])) : [];
+      return rings;
+    },
+  };
+  if (deckCache.size > 256) deckCache.clear();
+  deckCache.set(k, out);
+  return out;
+}
+
+/**
+ * The decks a kit of solids has room for: the ids whose slice holds at least `min` squares, from
+ * the top down (at most LIMITS.decks, the biggest middle run). For other kits, null.
+ */
+export function suggestDecks(d, min = 6) {
+  const H = hull(d);
+  if (!H.sections) return null;
+  const dh = H.params.deckHeight;
+  const ids = [];
+  for (let id = Math.ceil(40 / dh); id >= -Math.ceil(40 / dh); id--) if (deckHull(d, id).cells.size >= min) ids.push(id);
+  while (ids.length > LIMITS.decks) {
+    const top = deckHull(d, ids[0]).cells.size, bottom = deckHull(d, ids[ids.length - 1]).cells.size;
+    if (top < bottom) ids.shift(); else ids.pop();
+  }
+  return ids;
 }
 
 /** Even-odd: inside an odd number of rings. */
@@ -78,7 +146,7 @@ export const area = (p) => p.rects.reduce((a, r) => a + r[2] * r[3], 0);
  * Answers null, or why not: {why: 'outside'} or {why: 'overlap', with: <part id>}.
  */
 export function check(d, rects, deck, ignoreId = null) {
-  const { cells } = hull(d);
+  const { cells } = deckHull(d, deck);
   const mine = new Set();
   for (const r of rects) {
     if (!(r[2] >= 1 && r[3] >= 1)) return { why: 'outside' };
@@ -139,7 +207,7 @@ export const edgeCells = (o) => (o.d === 'e' ? [[o.x, o.y], [o.x + 1, o.y]] : [[
 
 /** Whether an opening may go on its edge: doors and hatches inside the hull, airlocks and windows on its skin. */
 export function openingFits(d, o) {
-  const { cells } = hull(d);
+  const { cells } = deckHull(d, o.s);
   const [a, b] = edgeCells(o).map(([x, y]) => cells.has(x + ',' + y));
   if (o.t === 'airlock' || o.t === 'window') return a !== b;
   if (o.t === 'gate') return a || b;
@@ -162,9 +230,8 @@ export const sameEdge = (a, b) => a.s === b.s && a.x === b.x && a.y === b.y && a
 
 /** What a change of hull (a kit, a slider) leaves outside: those parts and openings go. */
 export function prune(d) {
-  const { cells } = hull(d);
   const keep = [], removed = [];
-  for (const p of d.parts) (partCells(p).every((c) => cells.has(c)) ? keep : removed).push(p);
+  for (const p of d.parts) { const { cells } = deckHull(d, p.deck); (partCells(p).every((c) => cells.has(c)) ? keep : removed).push(p); }
   const doors = (d.openings || []).filter((o) => openingFits(d, o));
   const lost = (d.openings || []).length - doors.length;
   return { drawing: { ...d, parts: keep, openings: doors }, removed, lostOpenings: lost };
@@ -224,7 +291,8 @@ export function normalize(raw) {
     id: text(raw.id, 64) || newId(),
     name: text(raw.name, LIMITS.name) || 'Unnamed',
     kit: { id: kitId, version: kit.version, licence: kit.licence, ...(typeof raw.kit?.source === 'string' && /^https?:\/\//.test(raw.kit.source) ? { source: raw.kit.source.slice(0, 300) } : {}) },
-    params: paramsFor(kitId, raw.params),
+    // the deck height was model3d's own before it was every kit's: carried over from there
+    params: paramsFor(kitId, { ...(raw.model3d?.generator === GENERATOR && raw.params?.deckHeight === undefined && raw.model3d?.params?.deckHeight !== undefined ? { deckHeight: raw.model3d.params.deckHeight } : {}), ...(raw.params || {}) }),
     grid: { cell: Number(raw.grid?.cell) > 0 ? Math.min(1000, Number(raw.grid.cell)) : 2, unit: UNITS.includes(raw.grid?.unit) ? raw.grid.unit : 'm' },
     decks,
     parts: [],
@@ -264,10 +332,14 @@ export function normalize(raw) {
     if (d.openings.some((q) => sameEdge(q, op))) continue;
     d.openings.push(op);
   }
-  if (raw.model3d && typeof raw.model3d === 'object' && raw.model3d.generator) {
+  if (raw.model3d && typeof raw.model3d === 'object' && raw.model3d.generator === GENERATOR) {
+    // our own generator: its parameters made safe (unknown keys dropped, numbers clamped)
+    const m = model3dBlock(d, procParams(raw.model3d.params));
+    d.model3d = { ...m, version: text(raw.model3d.version, 20) || m.version, licence: text(raw.model3d.licence, 40) || m.licence, ...(typeof raw.model3d.glb === 'string' && /^https?:\/\//.test(raw.model3d.glb) ? { glb: raw.model3d.glb.slice(0, 500) } : {}) };
+  } else if (raw.model3d && typeof raw.model3d === 'object' && raw.model3d.generator) {
     d.model3d = { generator: text(raw.model3d.generator, 80), version: text(raw.model3d.version, 20), params: raw.model3d.params && typeof raw.model3d.params === 'object' ? raw.model3d.params : {}, licence: text(raw.model3d.licence, 40) || 'NOASSERTION', ...(typeof raw.model3d.glb === 'string' && /^https?:\/\//.test(raw.model3d.glb) ? { glb: raw.model3d.glb.slice(0, 500) } : {}) };
   }
-  const renders = (Array.isArray(raw.renders) ? raw.renders : []).filter((r) => r && ['top', 'side', '3d'].includes(r.view) && ['image/svg+xml', 'image/png', 'image/webp'].includes(r.type) && typeof r.url === 'string' && /^(https?:\/\/|\/)/.test(r.url))
+  const renders = (Array.isArray(raw.renders) ? raw.renders : []).filter((r) => r && ['top', 'side', '3d'].includes(r.view) && RENDER_TYPES.includes(r.type) && (r.type !== 'model/gltf-binary' || r.view === '3d') && typeof r.url === 'string' && /^(https?:\/\/|\/)/.test(r.url))
     .slice(0, 8).map((r) => ({ view: r.view, type: r.type, url: r.url.slice(0, 500), ...(Number.isInteger(r.deck) ? { deck: r.deck } : {}), ...(typeof r.made === 'string' ? { made: r.made.slice(0, 40) } : {}) }));
   if (renders.length) d.renders = renders;
   if (raw.sheet && typeof raw.sheet === 'object') {

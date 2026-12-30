@@ -4,7 +4,7 @@
 // every number is a number: the drawing may come from someone else's sheet.
 
 import { KITS } from './kits.js';
-import { hull, decksTopDown, mainDeck } from './geometry.js';
+import { hull, deckHull, decksTopDown, mainDeck } from './geometry.js';
 
 export const PALETTES = {
   light: {
@@ -85,9 +85,12 @@ function openingSvg(o, C, pal) {
 
 /** The parts and openings of one deck, the hull under them, as SVG elements (no <svg> around them). */
 export function deckLayer(d, deck, { C = 24, pal = PALETTES.light, selected = null, grid = true, preview = null, uid = 'h' } = {}) {
-  const H = hull(d);
+  const H = deckHull(d, deck);
   const path = hullPath(H.rings, C);
-  let s = `<path d="${path}" fill="${pal.hull}" fill-rule="evenodd" stroke="none"/>`;
+  let s = '';
+  // a kit of solids: the whole ship seen from above, faint, under this deck's slice of it
+  if (H.sections) s += `<path d="${hullPath(hull(d).rings, C)}" fill="${pal.grid}" fill-opacity=".16" fill-rule="evenodd" stroke="${pal.hullLine}" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round"/>`;
+  s += `<path d="${path}" fill="${pal.hull}" fill-rule="evenodd" stroke="none"/>`;
   if (grid) s += `<clipPath id="${uid}-clip"><path d="${path}" clip-rule="evenodd"/></clipPath><path d="${gridPath(H.cells, C)}" fill="none" stroke="${pal.grid}" stroke-width="0.6" clip-path="url(#${uid}-clip)"/>`;
   s += `<path d="${path}" fill="none" fill-rule="evenodd" stroke="${pal.hullLine}" stroke-width="2.4" stroke-linejoin="round"/>`;
   for (const p of d.parts.filter((q) => q.deck === deck)) {

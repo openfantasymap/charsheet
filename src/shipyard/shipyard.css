@@ -226,3 +226,47 @@ dialog p { margin: 0 0 12px; font-size: 16px; }
 }
 /* the tabs above name the two cards: their own headings stay for screen readers only */
 .left .card > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- plan or 3D, the 3D tab */
+.viewtabs { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--paper-raised); align-self: flex-start; }
+.viewtabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 14px; border: 0; border-radius: 18px; background: none; cursor: pointer; font: 600 14px var(--font-ui); color: var(--ink-2); }
+.viewtabs button svg { width: 18px; height: 18px; }
+.viewtabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+#plan-view { display: flex; flex-direction: column; gap: inherit; }
+#plan-view[hidden], .view3d[hidden] { display: none; }
+.view3d { display: flex; flex-direction: column; gap: 8px; }
+.v3d-canvas { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: calc(100vh - 300px); min-height: 260px; border-radius: var(--radius-lg); overflow: hidden; background: #1a1d24; border: 1px solid var(--line-strong); }
+.v3d-hint { margin: 0; }
+.v3d-size { margin: 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.v3d-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; align-items: start; }
+.v3d-group { margin: 0; padding: 8px 12px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); min-width: 0; }
+.v3d-group legend { padding: 0 4px; font: 700 15px var(--font-head); }
+.v3d-colour { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-right: 14px; font-size: 14px; }
+.v3d-colour input { width: 40px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: none; cursor: pointer; }
+.view3d label.field, .sliders label.field { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+.view3d select, .sliders select { min-height: 40px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 14px; }
+label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+label.check input { width: 20px; height: 20px; accent-color: var(--gold-ink); }
+.v3d-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.v3d-loading { padding: 40px 0; text-align: center; }
+.view3d .warn { margin: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--warn-wash); color: var(--warn); }
+/* the hull card: the parameters in sections, the presets */
+details.pgroup { border-top: 1px solid var(--line); padding: 2px 0; }
+details.pgroup > summary { cursor: pointer; min-height: 42px; display: flex; align-items: center; font: 700 15px var(--font-head); color: var(--ink); }
+details.pgroup > summary::after { content: '▾'; margin-left: auto; color: var(--ink-3); font-size: 13px; }
+details.pgroup[open] > summary::after { content: '▴'; }
+details.pgroup > :not(summary) { margin-bottom: 4px; }
+.presets { padding: 8px 10px; margin-bottom: 6px; border-radius: var(--radius); background: var(--paper-sunk); }
+.presets .row { margin-top: 6px; }
+.presets .hint { margin: 6px 0 0; font-size: 12.5px; }
+.decks-hint { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.decks-hint .hint { margin: 0 0 6px; font-size: 12.5px; }
+@media (max-width: 760px) {
+  .v3d-canvas { aspect-ratio: 4 / 3; max-height: 56vh; }
+  .viewtabs { align-self: stretch; }
+  .viewtabs button { flex: 1; justify-content: center; }
+}
+.in3d .stage { position: static; }
+.v3d-reset { position: absolute; top: 8px; right: 8px; z-index: 1; background: rgba(255, 252, 245, .92); color: #1e1a15; }
+.view3d .slider { margin-top: 10px; }
+.in3d #sel-card, .in3d #deck-card { display: none; }

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ships on a map · Starships</title>
+<meta name="description" content="Ships drawn with Starships, as 3D models on a MapLibre map at their real size, and as flat top-view markers.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root { --paper: #f6f1e6; --raised: #fffcf5; --ink: #1e1a15; --ink-3: #635a4b; --line: #d8ccb6; --gold: #8c6a12; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #16171d; --raised: #1f2129; --ink: #ede6d6; --ink-3: #a69d8c; --line: #393b47; --gold: #d4ad45; } }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .panel { position: absolute; top: 12px; left: 12px; z-index: 2; width: min(320px, calc(100vw - 24px)); max-height: calc(100vh - 60px); overflow: auto; padding: 12px 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+  .panel h1 { margin: 0 0 4px; font-size: 18px; }
+  .panel p { margin: 4px 0 8px; font-size: 13px; color: var(--ink-3); }
+  .panel ul { list-style: none; margin: 6px 0; padding: 0; }
+  .panel li button { width: 100%; min-height: 40px; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; margin-bottom: 4px; }
+  .panel li button small { display: block; color: var(--ink-3); font-size: 12px; }
+  .panel label { display: flex; gap: 8px; align-items: center; min-height: 36px; font-size: 14px; }
+  .panel a { color: var(--gold); }
+  .status { font-size: 12.5px; color: var(--ink-3); }
+  @media (max-width: 600px) { .panel { top: auto; bottom: 30px; max-height: 40vh; } }
+</style>
+</head>
+<body>
+<div id="map" role="region" aria-label="Map with ships"></div>
+<section class="panel" aria-labelledby="demo-h">
+  <h1 id="demo-h">Ships on a map</h1>
+  <p>Each ship is made from its deck plan (a ship-drawing/1 file) and stands on the map at its real size: drag with the right button or two fingers to tilt and turn.</p>
+  <ul id="list"></ul>
+  <label><input type="checkbox" id="big"> Show them ten times bigger</label>
+  <label><input type="checkbox" id="flat" checked> Flat markers (top view) too</label>
+  <p class="status" id="status" role="status">Loading the map…</p>
+  <p><a href="./">Draw your own ship</a> · <a href="https://github.com/agents-of-the-multiverse/starships">How to put ships on your map</a></p>
+</section>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module">
+import { shipLayer, shipSprite, spriteCorners } from './ship3d-maplibre.js';
+import { exportGLB, buildShip } from './ship3d.js';
+import * as G from './geometry.js';
+import { KITS } from './kits.js';
+
+// A few ships of our own, around a harbour (any place works: the basemap is open, no key).
+const HOME = [8.9265, 44.4085];
+const drawing = (kitId, name, params, grid = { cell: 2, unit: 'm' }, extra = {}) => {
+  let d = { ...G.newDrawing({ kitId, name }), id: 'demo-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), params: G.paramsFor(kitId, params), grid, ...extra };
+  if (KITS[kitId].sections) d.decks = G.suggestDecks(d).map((id, i) => ({ id, name: 'Deck ' + (i + 1) }));
+  return d;
+};
+const preset = (id) => KITS['generic/saucer'].presets.find((p) => p.id === id).params;
+const SHIPS = [
+  { id: 'explorer', label: 'Explorer', note: 'disc and nacelles, 160 m up', drawing: drawing('generic/saucer', 'Wayfinder', preset('explorer'), { cell: 3, unit: 'm' }), lngLat: [8.9248, 44.4092], heading: 70, altitude: 160 },
+  { id: 'hauler', label: 'Brick hauler', note: 'on the water', drawing: drawing('generic/hauler', 'Slow Barrel', { length: 40, beam: 14, pods: 3 }), lngLat: [8.9205, 44.4068], heading: 205 },
+  { id: 'courier', label: 'Needle courier', note: '80 m up', drawing: drawing('generic/needle', 'Swift Errand', { length: 34 }), lngLat: [8.9288, 44.4072], heading: 300, altitude: 80 },
+  { id: 'station', label: 'Station ring', note: '300 m up', drawing: drawing('generic/ring', 'Waypoint', { diameter: 50, spokes: 3 }, { cell: 3, unit: 'm' }, { decks: [{ id: 0, name: 'Ring' }, { id: 1, name: 'Upper ring' }] }), lngLat: [8.9302, 44.4110], heading: 0, altitude: 300 },
+  { id: 'frigate', label: 'Frigate (from a GLB file)', note: 'loaded as glTF, 120 m up', glbFrom: drawing('generic/saucer', 'Spindle', preset('frigate')), lngLat: [8.9225, 44.4105], heading: 140, altitude: 120 },
+];
+const FLAT = { id: 'lander', label: 'Lifting body (flat marker)', note: 'a top-view picture at true size', drawing: drawing('generic/lifting-body', 'Lander', { length: 30, beam: 16 }), lngLat: [8.9262, 44.4060], heading: 30 };
+
+const status = (t) => { document.getElementById('status').textContent = t; };
+const style = 'https://tiles.openfreemap.org/styles/liberty';
+const map = new maplibregl.Map({ container: 'map', style, center: [8.9262, 44.4086], zoom: 16.2, pitch: 62, bearing: -25, maxPitch: 80, attributionControl: { compact: true } });
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+let styleFailed = false;
+map.on('error', (e) => {
+  // no vector tiles (offline, blocked): a plain background keeps the ships visible
+  if (!styleFailed && !map.isStyleLoaded()) { styleFailed = true; map.setStyle({ version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#c9d6df' } }] }); }
+});
+
+const layer = shipLayer({ id: 'ships' });
+map.on('load', async () => {
+  map.addLayer(layer);
+  for (const s of SHIPS) {
+    if (s.glbFrom) {
+      const glb = await exportGLB(buildShip(s.glbFrom, { detail: 'low', plumes: false }));
+      await layer.addShip({ ...s, glb: URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })) });
+    } else await layer.addShip({ ...s, detail: 'medium' });
+  }
+  // the flat marker: an image source at the ship's real size, turned by its heading
+  const sp = shipSprite(FLAT.drawing, { size: 512 });
+  map.addSource('lander', { type: 'image', url: sp.png, coordinates: spriteCorners(FLAT.lngLat, FLAT.heading, sp.lengthM, sp.beamM) });
+  map.addLayer({ id: 'lander', type: 'raster', source: 'lander', paint: { 'raster-fade-duration': 0 } }, 'ships');
+  status(`${SHIPS.length} ships in 3D and one flat marker. Sizes are real: the explorer is ${Math.round(layer.ships()[0].metres.length)} m long.`);
+  window.__mapdemo = { ready: true, ships: layer.ships() };
+});
+
+const list = document.getElementById('list');
+for (const s of [...SHIPS, FLAT]) {
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button"><b></b><small></small></button>`;
+  li.querySelector('b').textContent = s.label;
+  li.querySelector('small').textContent = s.note;
+  li.querySelector('button').onclick = () => map.flyTo({ center: s.lngLat, zoom: 17.3 - (s.altitude || 0) / 220, pitch: 55, bearing: (s.heading || 0) - 120, duration: 1600 });
+  list.appendChild(li);
+}
+document.getElementById('big').onchange = (e) => layer.setExaggeration(e.target.checked ? 10 : 1);
+document.getElementById('flat').onchange = (e) => { if (map.getLayer('lander')) map.setLayoutProperty('lander', 'visibility', e.target.checked ? 'visible' : 'none'); };
+window.__map = map;
+</script>
+</body>
+</html>
