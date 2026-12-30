@@ -75,6 +75,7 @@ export const IT: Record<string, string> = {
 
   'action.signIn': 'Accedi',
   'action.newCharacter': 'Nuovo personaggio',
+  'action.newTeam': 'Nuova nave o banda',
   'action.importCharacter': 'Importa un personaggio',
   'action.newParty': 'Nuovo gruppo',
   'action.ok': 'OK',

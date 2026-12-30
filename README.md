@@ -261,7 +261,7 @@ a Forged in the Dark crew (Blades in the Dark, Nocturne), a Scum and Villainy sh
 its kind is the sheet's `type` and its template `<system>/<kind>/sheet.html`. A system names its kinds in rules.json
 `teams` (`label`, `add`, `newName`, `icon`, the kind's own `roll`, its `slots`; optionally `stations`, the posts the
 crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lists them as
-`teams` in systems.json and leaves them out of `sheets` (never a "New character" choice). Logic in `src/app/team/team.ts`
+`teams` (and `teamInfo`) in systems.json and leaves them out of `sheets` (not a character type: "New character" has a "New starship" button of its own, below). Logic in `src/app/team/team.ts`
 (pure), strings in `team/team-strings.ts` (EN, IT, loaded with the pages that use them).
 
 - **Party page** (`team/team-section.component.ts`): "The party's sheets": everyone seated sees and opens them; the
@@ -341,7 +341,27 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   "Crew", each with a role (the playbooks' names, or the party's own word). Tracks at the table: tier, rep, heat,
   wanted, gambits, coin. Field names and numbers only: no text of the book, so no credit (Scum and Villainy is Evil
   Hat's, under no open licence that we know of; the Blades SRD credit is for reused SRD text, and this sheet reuses none).
-- **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship.
+- **Prepared ships and crews** (`team/prep.ts`, pure; words in `team/prep-strings.ts`; the sheet page's
+  `team/team-prep.component.ts`): anyone may make a ship or a crew of their own before there is a party for it, from
+  **New → New ship or crew** (`/sheets/new?teams=1`: only the games with a team kind) or the "New starship" button
+  on its game's card of "New character" (the kind's `blank.json`, named with its `newName`). It is one of their
+  characters (`type` the kind, no party): in the archive with the kind's icon and name (systems.json `teamInfo`:
+  `label`, `create` "New starship", `icon`, `newName`, copied from rules.json by `gen-systems.mjs`), opened on the
+  kind's template, edited and rolled like the others, never a seat (the join page leaves it out; the API answers 400)
+  nor a pregen. Its page says it is not with a party yet and offers **Give it to a party…** (also in the ⋮ menus;
+  `?give=1` opens it at once): the parties of its game I run (it goes in at once: `POST /parties/{pid}/team/adopt`,
+  data kept, the trail starting with "… brought it to the party") or play in (an **offer**: `POST
+  /parties/{pid}/team/offers`; the master accepts or declines it on the party page; the player may withdraw
+  it), or, with none, **Create a party with it** (`/parties/new?game=&bring=`). Removing a sheet a player brought
+  also offers **Give it back to …** (`DELETE …/team/{cid}?back=true`). The Foundry importer recognises an actor of a
+  team kind of its game (Foundry STA's `starship`) and says so ("Starship: open it and give it to a party").
+- **The party page** shows the master, while the party has no sheet and its game has a kind, a card near the top
+  ("This game has a sheet for the whole party", the kind's `about`, **Add the party's ship** and **Use USS
+  Kestrel from your archive**); a seated player sees **Offer Dart to the party** for their prepared ones, or how
+  to prepare one. **New party** offers, for a game with a kind, the kind's **Add the party's crew** with its name, and
+  **Use … from your archive** for each prepared one (made right after the party; a failure is said, the party stays).
+- **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
+  knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.
 
 ## Licences and credits
 

@@ -16,6 +16,8 @@ export interface GameSystem {
   external: string;
   /** Team sheet kinds with a sheet (a party's starship: rules.json `teams`), never a "New character" choice. */
   teams?: string[];
+  /** Each team kind's name, "New …" words, icon and a new one's name (team/prep.ts). */
+  teamInfo?: Record<string, { label?: any; create?: any; add?: any; icon?: string; newName?: any }>;
 }
 
 /** The game systems the app knows: names, tiles, sheets and ways to make a character. */
