@@ -23,7 +23,15 @@ import { errorText, StateComponent } from '../ui/state.component';
   imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule, StepComponent, TranslatePipe, StateComponent],
   templateUrl: './char-creation.component.html',
   styles: [`.wizard-credit { max-width: 900px; margin: 18px auto 0; padding: 8px 16px 0; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--ink-3); }
-    .wizard-credit a { color: inherit; }`],
+    .wizard-credit a { color: inherit; }
+    .variant-pick { max-width: 900px; margin: 0 auto; }
+    .variant-pick .abl-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 14px; }
+    .variant-pick .abl-method { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 88px; padding: 14px 16px; text-align: left; cursor: pointer;
+      font: inherit; color: var(--ink); background: var(--paper-raised); border: 2px solid var(--line-strong); border-radius: 8px; }
+    .variant-pick .abl-method:hover, .variant-pick .abl-method:focus-visible { border-color: var(--stamp); }
+    .variant-pick .abl-method b { font-size: 18px; }
+    .variant-pick .abl-method small { color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+    .variant-now { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }`],
 })
 export class CharCreationComponent implements OnInit, OnDestroy {
   game = '';
@@ -34,10 +42,16 @@ export class CharCreationComponent implements OnInit, OnDestroy {
   currentIndex = 0;
   saving = false;
   error = '';
+  /** Other versions of this creation (5e: the 2024 and the 2014 rules): chosen before the steps. */
+  variants: any[] = [];
+  /** The variant chosen (`?rules=` keeps it on a reload); '' while the chooser shows. */
+  variantId = '';
+  /** The file the steps come from (`creation.json`, or a variant's). */
+  private file = 'creation.json';
   private styleElement?: HTMLStyleElement;
 
   constructor(
-    ar: ActivatedRoute,
+    private ar: ActivatedRoute,
     private h: HttpClient,
     private renderer: Renderer2,
     private sb: MatSnackBar,
@@ -61,10 +75,18 @@ export class CharCreationComponent implements OnInit, OnDestroy {
 
   load() {
     this.error = '';
-    this.cc.getFor(this.game, this.type).subscribe({
+    const wanted = this.variantId || this.ar.snapshot.queryParamMap.get('rules') || '';
+    this.cc.getFor(this.game, this.type, this.file).subscribe({
       next: (data: any) => {
+        this.variants = Array.isArray(data.variants) ? data.variants.filter((v: any) => v && v.id && v.file) : [];
+        // a variant asked for (a reload, `?rules=2014`) that lives in another file: load that one instead
+        const v = this.variants.find((x) => x.id === wanted);
+        if (v && v.file !== this.file) { this.file = v.file; this.variantId = v.id; this.load(); return; }
+        if (v) this.variantId = v.id;
         this.ccData = data;
         this.steps = data.sequence.map((id: string) => ({ ...data.steps[id], id }));
+        this.currentIndex = 0;
+        if (this.styleElement) return;
         this.h.get(`/assets/templates/${encodeURIComponent(this.game)}/${encodeURIComponent(this.type)}/creation.css`, { responseType: 'text' }).subscribe({
           next: (css) => {
             this.styleElement = this.renderer.createElement('style') as HTMLStyleElement;
@@ -76,6 +98,30 @@ export class CharCreationComponent implements OnInit, OnDestroy {
       },
       error: (e) => (this.error = e?.status === 404 ? this.i18n.t('wizard.none') : errorText(e, (k, p) => this.i18n.t(k, p))),
     });
+  }
+
+  /** The chooser shows: this creation has variants and none is chosen yet. */
+  get choosing(): boolean {
+    return this.variants.length > 1 && !this.variantId;
+  }
+
+  /** The chosen variant (its words for the head). */
+  get variant(): any {
+    return this.variants.find((v) => v.id === this.variantId);
+  }
+
+  /** Plays the steps of a variant (its own file when it has one); kept in the address for a reload. */
+  pickVariant(v: any) {
+    this.variantId = v.id;
+    this.router.navigate([], { relativeTo: this.ar, queryParams: { rules: v.id }, replaceUrl: true });
+    if (v.file !== this.file) { this.file = v.file; this.load(); }
+    else { this.cc.getFor(this.game, this.type, this.file).subscribe(); this.currentIndex = 0; }
+  }
+
+  /** Back to the chooser: the choices made so far are dropped. */
+  changeVariant() {
+    this.variantId = '';
+    this.router.navigate([], { relativeTo: this.ar, queryParams: {}, replaceUrl: true });
   }
 
   /** The credit a licence asks for (creation.json `credit`: words, some of them links), e.g. the Blades SRD's CC BY 3.0. */

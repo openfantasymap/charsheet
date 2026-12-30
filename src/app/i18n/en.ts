@@ -11,6 +11,7 @@ export const EN: Record<string, string> = {
   'title.newCharacter': 'New character',
   'title.sheet': 'Character sheet',
   'title.creation': 'Guided creation',
+  'title.levelUp': 'Level up',
   'title.creationOf': 'New {name} character',
   'title.import': 'Import a character',
   'title.missions': 'Missions · Parties',

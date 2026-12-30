@@ -1,5 +1,7 @@
 /**
- * The numbers of a 5e character (the 2024 rules, SRD 5.2; the 2014 edition's sheet shares them),
+ * The numbers of a 5e character (the 2024 rules, SRD 5.2; the 2014 rules, SRD 5.1, where they differ:
+ * the character's edition field `system.aotm.edition` says which — exhaustion, half casters' slots,
+ * Draconic Resilience),
  * worked out from what a Foundry-shaped dnd5e actor stores: ability scores, proficiencies, class
  * levels, equipped armour, weapons and spells. See derive.ts: a stored value always wins.
  *
@@ -47,16 +49,44 @@ export const PACT_SLOTS: [number, number][] = [
 /** The proficiency bonus at a character level: +2 at 1–4, +3 at 5–8 … +6 at 17–20. */
 export const proficiencyBonus = (level: number) => Math.ceil(Math.max(1, Math.min(20, level)) / 4) + 1;
 
-/** The 2024 caster level for slots: full casters' levels, plus half casters' levels halved (rounded up). */
-export function casterLevel(classes: { progression?: string; levels: number }[]): number {
+/** The edition a character plays: `system.aotm.edition` "dnd-5e-2014" (or Foundry's `source.rules` "2014" on all its classes) is the 2014 rules. */
+export function dnd5eEdition(sheet: any): '2014' | '2024' {
+  const e = String(sheet?.system?.aotm?.edition ?? '');
+  if (e === 'dnd-5e-2014' || e === '2014') return '2014';
+  if (e) return '2024';
+  const classes = itemsOf(sheet, 'class');
+  return classes.length && classes.every((c) => String(c.system?.source?.rules ?? '') === '2014') ? '2014' : '2024';
+}
+
+/**
+ * The caster level for slots: full casters' levels, plus half casters' levels halved — rounded up
+ * in the 2024 rules; in 2014 rounded down, and a lone half caster follows its own table (no slots
+ * at level 1, then half its level rounded up).
+ */
+export function casterLevel(classes: { progression?: string; levels: number }[], edition: '2014' | '2024' = '2024'): number {
   let full = 0;
   let half = 0;
+  let casters = 0;
   for (const c of classes) {
-    if (c.progression === 'full') full += c.levels;
-    else if (c.progression === 'half') half += c.levels;
+    if (c.progression === 'full') { full += c.levels; casters++; }
+    else if (c.progression === 'half') { half += c.levels; casters++; }
+  }
+  if (edition === '2014') {
+    if (casters === 1 && half) return half >= 2 ? Math.ceil(half / 2) : 0;
+    return full + Math.floor(half / 2);
   }
   return full + Math.ceil(half / 2);
 }
+
+/** The 2014 rules' exhaustion (SRD 5.1): each level's effect, the ones below it included. */
+export const EXHAUSTION_2014: [string, string][] = [
+  ['Disadvantage on ability checks', 'Svantaggio alle prove di caratteristica'],
+  ['Speed halved', 'Velocità dimezzata'],
+  ['Disadvantage on attack rolls and saving throws', 'Svantaggio ai tiri per colpire e ai tiri salvezza'],
+  ['Hit point maximum halved', 'Punti ferita massimi dimezzati'],
+  ['Speed reduced to 0', 'Velocità ridotta a 0'],
+  ['Death', 'Morte'],
+];
 
 /** Spell slots by spell level ({1: 2, 2: 0 …}) for a caster level. */
 export function slotsAt(level: number): number[] {
@@ -163,11 +193,16 @@ export const dnd5e: Deriver = (sheet, get) => {
       const t = armorType(armor);
       const cap = t === 'heavy' ? 0 : t === 'medium' ? (has(armor.system?.armor?.dex) ? num(armor.system.armor.dex) : 2) : has(armor.system?.armor?.dex) ? num(armor.system.armor.dex) : Infinity;
       const base = num(armor.system?.armor?.value, 10) + num(armor.system?.armor?.magicalBonus);
-      const dx = Math.min(mod('dex'), cap);
+      // heavy armour ignores Dexterity, a negative modifier too
+      const dx = t === 'heavy' ? 0 : Math.min(mod('dex'), cap);
       ac = base + dx;
       why.push([`${armor.name} ${base}`, `${armor.name} ${base}`]);
       if (t !== 'heavy') why.push([`Dexterity ${signed(dx)}`, `Destrezza ${signed(dx)}`]);
       if (featNames.has('defense')) { ac += 1; why.push(['Defense +1', 'Difesa +1']); }
+    } else if (calc === 'draconic' || (!calc || calc === 'default') && featNames.has('draconic-resilience') && !classes.some((c) => ['barbarian', 'monk'].includes(slug(c.name)))) {
+      // Draconic Resilience without armour: 2024 10 + Dexterity + Charisma, 2014 13 + Dexterity
+      if (dnd5eEdition(sheet) === '2014') { ac = 13 + mod('dex'); why.push(['Draconic Resilience 13', 'Resilienza draconica 13'], [`Dexterity ${signed(mod('dex'))}`, `Destrezza ${signed(mod('dex'))}`]); }
+      else { ac = 10 + mod('dex') + mod('cha'); why.push(['Draconic Resilience 10', 'Resilienza draconica 10'], [`Dexterity ${signed(mod('dex'))}`, `Destrezza ${signed(mod('dex'))}`], [`Charisma ${signed(mod('cha'))}`, `Carisma ${signed(mod('cha'))}`]); }
     } else if (calc === 'unarmoredBarb' || (calc !== 'unarmoredMonk' && classes.some((c) => slug(c.name) === 'barbarian'))) {
       ac = 10 + mod('dex') + mod('con');
       why.push(['Unarmored Defense 10', 'Difesa senza armatura 10'], [`Dexterity ${signed(mod('dex'))}`, `Destrezza ${signed(mod('dex'))}`], [`Constitution ${signed(mod('con'))}`, `Costituzione ${signed(mod('con'))}`]);
@@ -180,11 +215,17 @@ export const dnd5e: Deriver = (sheet, get) => {
     out['system.aotm.why.acIt'] = why.map((w) => w[1]).join(', ');
     out['system.attributes.ac.value'] = ac + num(sys.attributes?.ac?.bonus);
   }
-  // ---- hit points and hit dice: the die's maximum at level 1, its average (rounded up) after
+  // ---- hit points and hit dice: the die's maximum at level 1, its average (rounded up) after — or
+  // what a level-up recorded (Foundry's HitPoints advancement on the class: "max", "avg" or the face rolled)
   const species = itemsOf(sheet, 'race')[0];
   // the species' name: its item, or the words a synced sheet keeps (D&D Beyond's `details.race`)
   if (species?.name || has(sys.details?.race)) out['system.aotm.speciesName'] = species?.name || String(sys.details.race);
-  const tough = slug(species?.name) === 'dwarf' ? 1 : 0;
+  const edition = dnd5eEdition(sheet);
+  // Dwarven Toughness: the trait (2024 dwarves, 2014 hill dwarves), or a 2024 dwarf made before the trait was an item
+  const tough = featNames.has('dwarven-toughness') || slug(species?.name) === 'dwarf' ? 1 : 0;
+  // Draconic Resilience (a draconic sorcerer): +1 hit point per sorcerer level (2024: 3 at level 3, then 1 a level)
+  const sorcerer = classes.filter((c) => slug(c.name) === 'sorcerer').reduce((a, c) => a + Math.max(0, num(c.system?.levels, 1)), 0);
+  const draconic = featNames.has('draconic-resilience') ? sorcerer : 0;
   if (classes.length && known) {
     let hp = 0;
     let first = true;
@@ -192,17 +233,23 @@ export const dnd5e: Deriver = (sheet, get) => {
       const d = dieSides(c.system?.hd?.denomination ?? c.system?.hitDice);
       if (!d) continue;
       const lv = Math.max(0, num(c.system?.levels, 1));
+      const adv = (Array.isArray(c.system?.advancement) ? c.system.advancement : []).find((a: any) => a?.type === 'HitPoints')?.value || {};
       for (let i = 0; i < lv; i++) {
-        hp += Math.max(1, (first ? d : d / 2 + 1) + mod('con') + tough);
+        const v = adv[String(i + 1)];
+        const face = v === 'max' ? d : v === 'avg' ? d / 2 + 1 : Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : first ? d : d / 2 + 1;
+        hp += Math.max(1, face + mod('con') + tough);
         first = false;
       }
     }
+    hp += draconic;
+    // 2014 exhaustion 4+: the hit point maximum is halved
+    if (edition === '2014' && num(sys.attributes?.exhaustion) >= 4) hp = Math.floor(hp / 2);
     if (hp > 0) out['system.attributes.hp.max'] = hp + num(sys.attributes?.hp?.bonuses?.overall);
     const c0 = classes[0];
     const d0 = dieSides(c0?.system?.hd?.denomination ?? c0?.system?.hitDice);
     if (level <= 1) {
-      out['system.aotm.why.hp'] = `d${d0} at its highest ${d0}, Constitution ${signed(mod('con'))}${tough ? ', Dwarven Toughness +1' : ''}`;
-      out['system.aotm.why.hpIt'] = `d${d0} al massimo ${d0}, Costituzione ${signed(mod('con'))}${tough ? ', Robustezza nanica +1' : ''}`;
+      out['system.aotm.why.hp'] = `d${d0} at its highest ${d0}, Constitution ${signed(mod('con'))}${tough ? ', Dwarven Toughness +1' : ''}${draconic ? `, Draconic Resilience +${draconic}` : ''}`;
+      out['system.aotm.why.hpIt'] = `d${d0} al massimo ${d0}, Costituzione ${signed(mod('con'))}${tough ? ', Robustezza nanica +1' : ''}${draconic ? `, Resilienza draconica +${draconic}` : ''}`;
     }
   }
   if (classes.length) {
@@ -227,7 +274,7 @@ export const dnd5e: Deriver = (sheet, get) => {
     out['system.attributes.spelldc'] = 8 + prof + m;
   }
   // ---- spell slots
-  const cl = casterLevel(classes.map((c) => ({ progression: progression(c), levels: Math.max(0, num(c.system?.levels, 1)) })));
+  const cl = casterLevel(classes.map((c) => ({ progression: progression(c), levels: Math.max(0, num(c.system?.levels, 1)) })), dnd5eEdition(sheet));
   const slots = slotsAt(cl);
   const slotRows: any[] = [];
   for (let i = 1; i <= 9; i++) {
@@ -322,9 +369,30 @@ export const dnd5e: Deriver = (sheet, get) => {
   if (Array.isArray(langs) || has(sys.traits?.languages?.custom)) {
     out['system.aotm.languagesText'] = [...(Array.isArray(langs) ? langs : []), ...(has(sys.traits?.languages?.custom) ? [sys.traits.languages.custom] : [])].join(', ');
   }
-  // ---- Exhaustion (2024): every D20 Test is reduced by 2 per level; Speed by 5 feet per level
+  // ---- Exhaustion: 2024, every D20 Test is reduced by 2 per level and Speed by 5 feet per level;
+  // 2014 (SRD 5.1), six steps of effects (disadvantage on checks, speed halved …), no flat penalty
   const exh = Math.max(0, Math.min(6, num(sys.attributes?.exhaustion)));
-  out['system.aotm.roll.d20'] = -2 * exh;
-  if (has(sys.attributes?.movement?.walk)) out['system.aotm.speedNow'] = Math.max(0, num(sys.attributes.movement.walk) - 5 * exh);
+  const walk = has(sys.attributes?.movement?.walk) ? num(sys.attributes.movement.walk) : undefined;
+  if (dnd5eEdition(sheet) === '2014') {
+    out['system.aotm.roll.d20'] = 0;
+    if (walk !== undefined) out['system.aotm.speedNow'] = exh >= 5 ? 0 : exh >= 2 ? Math.floor(walk / 2) : walk;
+    out['system.aotm.exhaustionNote'] = exh ? EXHAUSTION_2014.slice(0, exh).map((x) => x[0]).join('; ') : 'Level 1: Disadvantage on ability checks; 2: Speed halved; 3: Disadvantage on attacks and saves; 4: HP maximum halved; 5: Speed 0; 6: death (2014 rules)';
+    out['system.aotm.exhaustionNoteIt'] = exh ? EXHAUSTION_2014.slice(0, exh).map((x) => x[1]).join('; ') : 'Livello 1: Svantaggio alle prove; 2: velocità dimezzata; 3: Svantaggio ad attacchi e tiri salvezza; 4: PF massimi dimezzati; 5: velocità 0; 6: morte (regole 2014)';
+  } else {
+    out['system.aotm.roll.d20'] = -2 * exh;
+    if (walk !== undefined) out['system.aotm.speedNow'] = Math.max(0, walk - 5 * exh);
+    out['system.aotm.exhaustionNote'] = exh ? `−${2 * exh} to every d20 roll (the dice on this sheet take it off by themselves), Speed −${5 * exh} ft${exh >= 6 ? '; level 6 is death' : ''}` : 'each level: −2 to every d20 roll and −5 ft Speed (the dice on this sheet take the −2 off by themselves); level 6 is death';
+    out['system.aotm.exhaustionNoteIt'] = exh ? `−${2 * exh} a ogni tiro del d20 (i dadi di questa scheda lo tolgono da soli), velocità −${1.5 * exh} m${exh >= 6 ? '; il livello 6 è la morte' : ''}` : 'ogni livello: −2 a ogni tiro del d20 e −1,5 m di velocità (i dadi di questa scheda tolgono il −2 da soli); il livello 6 è la morte';
+  }
+  // ---- the rules and the classes in words (the sheet's head): "Fighter 5 (Champion) / Wizard 1"
+  out['system.aotm.editionText'] = edition === '2014' ? '2014 rules (SRD 5.1)' : '2024 rules (SRD 5.2)';
+  out['system.aotm.editionTextIt'] = edition === '2014' ? 'regole 2014 (SRD 5.1)' : 'regole 2024 (SRD 5.2)';
+  if (classes.length) {
+    const subs = itemsOf(sheet, 'subclass');
+    out['system.aotm.classText'] = classes.map((c) => {
+      const sub = subs.find((x) => slug(x.system?.classIdentifier) === slug(c.name));
+      return `${c.name} ${Math.max(0, num(c.system?.levels, 1))}${sub ? ` (${sub.name})` : ''}`;
+    }).join(' / ');
+  }
   return out;
 };

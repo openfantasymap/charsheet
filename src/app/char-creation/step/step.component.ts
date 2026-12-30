@@ -390,6 +390,35 @@ export class StepComponent implements OnChanges {
 
   incOf(key: string): number { return Number(this.data['inc']?.[key]) || 0; }
 
+  /** All the increase on a key: the chosen one and the fixed one (a 2014 race's). */
+  incTotal(key: string): number { return (this.cc.increaseChoice(this.step) ? this.incOf(key) : 0) + (this.cc.fixedIncreases(this.step)[key] || 0); }
+
+  /** The fixed increases in words ("Constitution +2, Wisdom +1"), or '' when there are none. */
+  get fixedList(): string {
+    return Object.entries(this.cc.fixedIncreases(this.step)).map(([k, n]) => `${this.labelOfAbility(k)} ${this.signed(n)}`).join(', ');
+  }
+
+  /** Words with `{list}` filled in. */
+  fill(words: string, list: string): string { return String(words).replace('{list}', list); }
+
+  /** A single pattern of +1s (a 2014 half-elf's two): how many to choose; 0 for the +2/+1 or +1/+1/+1 choice. */
+  get onesPattern(): number {
+    const p = this.stepData.increases?.patterns;
+    return Array.isArray(p) && p.length === 1 && Array.isArray(p[0]) && p[0].every((x: number) => x === 1) ? p[0].length : 0;
+  }
+
+  get onesLeft(): number { return this.onesPattern - this.incKeys.filter((k) => this.incOf(k) === 1).length; }
+
+  /** +1 on a key, or off again (a single pattern of +1s). */
+  toggleOne(key: string) {
+    const inc: Record<string, number> = { ...(this.data['inc'] || {}) };
+    if (inc[key] === 1) delete inc[key];
+    else if (this.onesLeft > 0) inc[key] = 1;
+    else return;
+    this.data = { ...this.data, inc };
+    this.formChanged();
+  }
+
   /** +2/+1: the ability that gets `amount`; the other amount moves off it. */
   setInc(key: string, amount: number) {
     const inc: Record<string, number> = { ...(this.data['inc'] || {}) };

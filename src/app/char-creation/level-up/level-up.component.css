@@ -1,0 +1,24 @@
+/* The 5e level-up wizard: the wizard's frame (global) and the pick styles (step.component.css), app tokens. */
+.lvl-now{margin:4px 0 0;color:var(--ink-2)}
+.lvl-rules{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid var(--line-strong);border-radius:10px;font-size:12px}
+.lvl-h3{margin:18px 0 6px;font-size:16px}
+.lvl-sum{margin:10px 0 0;font-weight:700}
+.lvl-roll{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.lvl-face{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14px}
+.lvl-face input,.lvl-filter input{min-height:40px;font:16px system-ui;padding:4px 8px;border:1px solid var(--line-strong);background:var(--paper-raised);color:var(--ink);border-radius:6px}
+.lvl-face input{width:72px}
+.lvl-sub{margin:0 0 16px;padding:10px 14px;border:2px solid var(--stamp);border-radius:8px}
+.lvl-sub h3{margin:0 0 4px}
+.lvl-feat{padding:10px 0;border-bottom:1px solid var(--line)}
+.lvl-feat small{color:var(--ink-3)}
+.lvl-tip{display:block;margin-top:2px}
+.lvl-note{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+.lvl-note textarea{font:15px/1.4 system-ui;padding:6px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper-raised);color:var(--ink);max-width:640px}
+.lvl-pills{display:flex;flex-wrap:wrap;gap:8px}
+.lvl-pills .abl-pill{padding:0 14px}
+.lvl-filter{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.lvl-filter input{flex:1;max-width:360px}
+.lvl-group{margin:10px 0 4px;font-size:14px;color:var(--ink-2)}
+.lvl-review td,.lvl-review th{text-align:left}
+.lvl-changed td:last-child{color:var(--stamp)}
+.abl-method:disabled{opacity:.5;cursor:not-allowed}

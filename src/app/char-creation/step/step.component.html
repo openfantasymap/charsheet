@@ -136,10 +136,22 @@
   </section>
 
   <section class="abl-part" *ngIf="ablMethod && stepData.increases">
-    <h3><span class="abl-n" aria-hidden="true">3</span> {{ 'cc5.incTitle' | t }}</h3>
-    <p class="hint" *ngIf="!incKeys.length">{{ 'cc5.incNeedBackground' | t }}</p>
-    <ng-container *ngIf="incKeys.length">
-      <p>{{ 'cc5.incHelp' | t: { list: incList } }}</p>
+    <h3><span class="abl-n" aria-hidden="true">3</span> {{ stepData.increases.title || ('cc5.incTitle' | t) }}</h3>
+    <!-- increases an earlier choice gives as they are (a 2014 race's), then the ones to choose -->
+    <p *ngIf="fixedList" data-fixed-inc>{{ stepData.increases.fixedHelp ? fill(stepData.increases.fixedHelp, fixedList) : fixedList }}</p>
+    <p class="hint" *ngIf="!incKeys.length && !fixedList && cc.increaseChoice(step)">{{ stepData.increases.need || ('cc5.incNeedBackground' | t) }}</p>
+    <ng-container *ngIf="incKeys.length && cc.increaseChoice(step)">
+      <p>{{ stepData.increases.help ? fill(stepData.increases.help, incList) : ('cc5.incHelp' | t: { list: incList }) }}</p>
+      <ng-container *ngIf="onesPattern; else twoWays">
+        <p class="dots-left" role="status" [class.done]="onesLeft === 0">{{ 'cc5.pickLeft' | t: { n: onesLeft, of: onesPattern } }}</p>
+        <div class="abl-incs" style="max-width:420px">
+          <div class="abl-inc" *ngFor="let k of incKeys" [attr.data-key]="k">
+            <span class="abl-name">{{ labelOfAbility(k) }}</span>
+            <button type="button" class="abl-pill" [class.on]="incOf(k) === 1" [attr.aria-pressed]="incOf(k) === 1" [disabled]="incOf(k) !== 1 && onesLeft === 0" (click)="toggleOne(k)">+1</button>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #twoWays>
       <div class="abl-methods abl-patterns" role="radiogroup" [attr.aria-label]="'cc5.incTitle' | t">
         <button type="button" role="radio" class="abl-method" [attr.aria-checked]="incPattern === '2-1'" [class.on]="incPattern === '2-1'" (click)="setIncPattern('2-1')"><b>+2 / +1</b><small>{{ 'cc5.inc21' | t }}</small></button>
         <button type="button" role="radio" class="abl-method" [attr.aria-checked]="incPattern === '1-1-1'" [class.on]="incPattern === '1-1-1'" (click)="setIncPattern('1-1-1')"><b>+1 / +1 / +1</b><small>{{ 'cc5.inc111' | t }}</small></button>
@@ -151,6 +163,7 @@
           <button type="button" class="abl-pill" [class.on]="incOf(k) === 1" [attr.aria-pressed]="incOf(k) === 1" (click)="setInc(k, 1)">+1</button>
         </div>
       </div>
+      </ng-template>
     </ng-container>
   </section>
 
@@ -158,7 +171,7 @@
     <h3>{{ 'cc5.result' | t }}</h3>
     <div style="overflow-x:auto"><table class="abl-table">
       <thead><tr style="font-size:12px;overflow-wrap:anywhere"><th scope="col">{{ 'cc5.ability' | t }}</th><th scope="col">{{ 'cc5.base' | t }}</th><th scope="col">{{ 'cc5.bonus' | t }}</th><th scope="col">{{ 'cc5.score' | t }}</th><th scope="col">{{ 'cc5.modifier' | t }}</th></tr></thead>
-      <tbody><tr *ngFor="let k of ablKeys"><th scope="row">{{ k.label }}</th><td>{{ ablBase(k.key) ?? '—' }}</td><td>{{ incOf(k.key) ? '+' + incOf(k.key) : '' }}</td><td><b>{{ ablFinal(k.key) ?? '—' }}</b></td><td><b>{{ modOf(ablFinal(k.key)) }}</b></td></tr></tbody>
+      <tbody><tr *ngFor="let k of ablKeys"><th scope="row">{{ k.label }}</th><td>{{ ablBase(k.key) ?? '—' }}</td><td>{{ incTotal(k.key) ? '+' + incTotal(k.key) : '' }}</td><td><b>{{ ablFinal(k.key) ?? '—' }}</b></td><td><b>{{ modOf(ablFinal(k.key)) }}</b></td></tr></tbody>
     </table></div>
     <p class="hint">{{ 'cc5.modHelp' | t }}</p>
   </section>

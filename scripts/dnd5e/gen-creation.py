@@ -2,7 +2,10 @@
 """Writes the 5e guided creation (creation.json): its steps, their words in English and Italian, the attribution.
 
     python3 scripts/dnd5e/gen-creation.py            # writes src/assets/templates/dnd5e/character/creation.json
-    python3 scripts/dnd5e/gen-creation.py OUT        # writes OUT instead
+    python3 scripts/dnd5e/gen-creation.py OUT        # writes OUT instead (and creation-2014.json next to it)
+
+It writes the 2024 rules' wizard (SRD 5.2) to creation.json and, below, the 2014 rules'
+one (SRD 5.1) to creation-2014.json; both carry the same `variants`, the choice made first.
 
 Edit this script, not the file it writes. See scripts/dnd5e/README.md.
 """
@@ -255,5 +258,187 @@ for r in st["review"]["show"]:
 for k, after in {"options": ["class", "species"], "skills": ["class", "background", "species", "options"], "equipment": ["class", "background"],
                  "spells": ["class", "background", "options"], "review": [x for x in ccdata["sequence"] if x != "review"]}.items():
     st[k]["after"] = after
-json.dump(ccdata, open(OUT, "w"), ensure_ascii=False, indent=1)
-open(OUT, "a").write("\n")
+VARIANTS = [
+ {"id": "2024", "label": L("2024 rules (SRD 5.2)", "Regole 2024 (SRD 5.2)"),
+  "text": L("The newer rules: your background raises your ability scores and gives an origin feat; species, weapon mastery.", "Le regole più recenti: il background alza le caratteristiche e dà un talento delle origini; specie, padronanza delle armi."), "file": "creation.json"},
+ {"id": "2014", "label": L("2014 rules (SRD 5.1)", "Regole 2014 (SRD 5.1)"),
+  "text": L("The earlier rules: your race and subrace raise your ability scores; no origin feat, no weapon mastery. Ask your GM which ones your table plays.", "Le regole precedenti: razza e sottorazza alzano le caratteristiche; niente talento delle origini né padronanza delle armi. Chiedi al tuo GM quali gioca il tuo tavolo."), "file": "creation-2014.json"}]
+ccdata = {k: v for k, v in [*list(ccdata.items())[:2], ("variants", VARIANTS), ("reset", {"system.aotm.edition": "dnd-5.2"}), *list(ccdata.items())[2:]]}
+
+def write(data, path):
+    json.dump(data, open(path, "w"), ensure_ascii=False, indent=1)
+    open(path, "a").write("\n")
+
+write(ccdata, OUT)
+OUT14 = os.path.join(os.path.dirname(OUT), "creation-2014.json")
+# ------------------------------------------------------------------------------- the 2014 rules (SRD 5.1)
+D14 = "/assets/templates/dnd5e/character/data-2014/"
+LISTS14 = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "assets", "templates", "dnd5e", "character", "data-2014", "lists.json"), encoding="utf8"))
+langs14 = dict(langs)
+langs14.update({"Abyssal": "Abissale", "Celestial": "Celestiale", "Deep Speech": "Linguaggio delle Profondità", "Infernal": "Infernale", "Primordial": "Primordiale", "Sylvan": "Silvano", "Undercommon": "Sottocomune"})
+cc14 = {
+ "reference": "5e character creation (2014 rules) from the System Reference Document 5.1 (CC BY 4.0): SRD 5.1 content only; AOTM's own short texts and Italian. Data: scripts/gen-dnd5e-srd51.mjs.",
+ "derive": "dnd5e",
+ "variants": VARIANTS,
+ "reset": {"system.aotm.edition": "dnd-5e-2014"},
+ "credit": [
+  {"text": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at "},
+  {"text": "https://dnd.wizards.com/resources/systems-reference-document", "href": "https://dnd.wizards.com/resources/systems-reference-document"},
+  {"text": ". The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at "},
+  {"text": "https://creativecommons.org/licenses/by/4.0/legalcode", "href": "https://creativecommons.org/licenses/by/4.0/legalcode"},
+  {"text": ". The short descriptions and the Italian are AOTM’s own; an unofficial tool, compatible with fifth edition."}
+ ],
+ "strip": ["system.aotm"],
+ "labels": {
+  "skills": {k: L(a, b) for k, (a, b) in skills.items()},
+  "abilities": {k: L(a, b) for k, a, b, _, _ in abil},
+  "languages": {k: L(k, v) for k, v in langs14.items()},
+  "spellAbilities": {"int": L("Intelligence", "Intelligenza"), "wis": L("Wisdom", "Saggezza"), "cha": L("Charisma", "Carisma")}
+ },
+ "derivedSet": ccdata["derivedSet"],
+ "sequence": ["concept", "class", "background", "species", "abilities", "options", "skills", "equipment", "spells", "review"],
+ "steps": {}
+}
+s14 = cc14["steps"]
+s14["concept"] = {
+ "title": L("Concept", "Idea"), "name": L("Who is your character?", "Chi è il tuo personaggio?"),
+ "description": L(
+  "<p>Start with an idea in a few words — <i>a retired soldier looking for her brother</i>, <i>a curious gnome who collects spells</i> — and a name. Every step that follows explains what it means; you can come back and change anything before you create the sheet.</p>"
+  "<p>These steps follow the <b>2014 rules of the fifth edition</b> (the System Reference Document 5.1). In these rules your <b>race</b> raises your ability scores and your background gives skills, languages and gear (no feat). If your table plays the 2024 rules, go back and choose them instead.</p>"
+  "<p>You make a level 1 character. Only what the free SRD 5.1 contains is offered: one subrace per race, one background (the Acolyte, or your own made with your GM), one subclass per class. Your GM (the game master, who runs the story) may allow more from their books, which you can add on the sheet.</p>"
+  "<p><b>How play works, in one line:</b> to try something you roll a twenty-sided die (a <b>d20</b>) and add a number from your sheet; the higher, the better. These steps decide those numbers.</p>",
+  "<p>Parti da un’idea in poche parole — <i>una soldatessa in congedo che cerca il fratello</i>, <i>uno gnomo curioso che colleziona incantesimi</i> — e da un nome. Ogni passo spiega che cosa significa; puoi tornare indietro e cambiare tutto prima di creare la scheda.</p>"
+  "<p>Questi passi seguono le <b>regole 2014 della quinta edizione</b> (il System Reference Document 5.1). In queste regole è la <b>razza</b> ad alzare le caratteristiche, e il background dà abilità, lingue ed equipaggiamento (nessun talento). Se il tuo tavolo gioca le regole 2024, torna indietro e scegli quelle.</p>"
+  "<p>Crei un personaggio di 1° livello. Ci sono solo i contenuti del SRD 5.1 gratuito: una sottorazza per razza, un background (l’Accolito, o uno tuo creato con il GM), una sottoclasse per classe. Il tuo GM (il master, che conduce la storia) può permetterne altri dai suoi manuali, che potrai aggiungere sulla scheda.</p>"
+  "<p><b>Come si gioca, in una riga:</b> per tentare qualcosa tiri un dado a venti facce (un <b>d20</b>) e aggiungi un numero della scheda; più alto è, meglio è. Questi passi decidono quei numeri.</p>"),
+ "mode": "form", "fields": st["concept"]["fields"]
+}
+s14["class"] = {
+ "title": L("Class", "Classe"), "name": L("Choose a class", "Scegli una classe"),
+ "description": L("<p>Your class is what you do in an adventure: how you fight, whether you cast spells, how tough you are. It sets your <b>hit die</b> (bigger is tougher), the <b>saving throws</b> you are good at, the skills you can learn, your armour and weapons. Not sure? <b>Fighter</b> is the simplest to play; <b>Wizard</b> or <b>Cleric</b> if you want spells. In the 2014 rules clerics, sorcerers and warlocks choose their subclass at level 1 (in the Choices step); paladins and rangers get spells from level 2.</p>",
+                  "<p>La classe è ciò che fai in un’avventura: come combatti, se lanci incantesimi, quanto sei resistente. Stabilisce il <b>dado vita</b> (più grande, più resistente), i <b>tiri salvezza</b> in cui sei bravo, le abilità che puoi imparare, armature e armi. Indeciso? Il <b>Guerriero</b> è il più semplice da giocare; <b>Mago</b> o <b>Chierico</b> se vuoi gli incantesimi. Nelle regole 2014 chierici, stregoni e warlock scelgono la sottoclasse al 1° livello (nel passo Scelte); paladini e ranger hanno incantesimi dal 2° livello.</p>"),
+ "mode": "choice", "choice": 1, "ref": D14 + "classes.json",
+ "template": card([("Hit die", "Dado vita", "{{system.aotm.hdText}}"), ("Main ability", "Caratteristica principale", "{{system.aotm.primaryText}}"),
+                   ("Good saves", "Tiri salvezza", "{{system.aotm.savesText}}"), ("Skills", "Abilità", "{{system.aotm.skillsText}}"),
+                   ("Armour", "Armature", "{{system.aotm.armorText}}"), ("Weapons", "Armi", "{{system.aotm.weaponsText}}"),
+                   ("Tools", "Strumenti", "{{system.aotm.toolsWords}}"), ("Spells", "Incantesimi", "{{system.aotm.spellText}}"),
+                   ("At level 1", "Al 1° livello", "{{system.aotm.featuresText}}"), ("Subclass", "Sottoclasse", "{{system.aotm.subclassText}}")], sub="{{system.aotm.gloss}}", lead="{{system.aotm.plays}}"),
+ "set": {"system.attributes.spellcasting": "system.spellcasting.ability", "system.aotm.training": "system.aotm.training"},
+ "setEach": {"system.abilities.{key}.proficient": {"from": "system.saves", "value": 1}},
+ "items": "system.aotm.grants"
+}
+s14["background"] = {
+ "title": L("Background", "Background"), "name": L("Choose a background", "Scegli un background"),
+ "description": L("<p>What you did before adventuring. In the 2014 rules a background gives <b>skills</b>, <b>languages or tools</b>, starting <b>equipment</b> and a feature — it doesn’t change your ability scores. The SRD 5.1 contains a single background, the <b>Acolyte</b>; with your GM you can make your own instead (any two skills, and two tools or languages).</p>",
+                  "<p>Che cosa facevi prima di avventurarti. Nelle regole 2014 il background dà <b>abilità</b>, <b>lingue o strumenti</b>, <b>equipaggiamento</b> iniziale e un privilegio — non cambia le caratteristiche. Il SRD 5.1 contiene un solo background, l’<b>Accolito</b>; con il tuo GM puoi crearne uno tuo (due abilità a scelta e due strumenti o lingue).</p>"),
+ "mode": "choice", "choice": 1, "ref": D14 + "backgrounds.json",
+ "template": card([("Skills", "Abilità", "{{system.aotm.skillsText}}"), ("Languages", "Lingue", "{{system.aotm.languagesText}}"), ("Feature", "Privilegio", "{{system.aotm.featureText}}")], lead="{{system.aotm.text}}"),
+ "items": "system.aotm.grants"
+}
+s14["species"] = {
+ "title": L("Race", "Razza"), "name": L("Choose a race", "Scegli una razza"),
+ "description": L("<p>Your people. In the 2014 rules your race <b>raises some ability scores</b> (you see them in the next step), and sets your <b>size</b>, <b>speed</b> (how far you move in a turn), <b>languages</b> and special <b>traits</b>, such as seeing in the dark. Races with subraces come with the SRD’s one subrace (a <i>Hill Dwarf</i> is a dwarf of the hill subrace).</p>",
+                  "<p>Il tuo popolo. Nelle regole 2014 la razza <b>alza alcuni punteggi di caratteristica</b> (li vedi nel passo successivo) e stabilisce <b>taglia</b>, <b>velocità</b> (quanto ti muovi in un turno), <b>lingue</b> e <b>tratti</b> speciali, come vedere al buio. Le razze con sottorazze hanno l’unica sottorazza del SRD (un <i>Nano delle colline</i> è un nano della sottorazza delle colline).</p>"),
+ "mode": "choice", "choice": 1, "ref": D14 + "species.json",
+ "template": card([("Ability scores", "Caratteristiche", "{{system.aotm.abilityBonusText}}"), ("Size", "Taglia", "{{system.aotm.sizeText}}"), ("Speed", "Velocità", "{{system.aotm.speedText}}"),
+                   ("Senses", "Sensi", "{{system.aotm.darkText}}"), ("Languages", "Lingue", "{{system.aotm.languagesText}}"), ("Traits", "Tratti", "{{system.aotm.traitsText}}")], lead="{{system.aotm.text}}"),
+ "set": {"system.attributes.movement.walk": "system.movement.walk", "system.attributes.senses.darkvision": "system.senses.darkvision", "system.traits.size": "system.aotm.size", "system.aotm.originSpellAbility": "system.aotm.spellAbility"},
+ "items": "system.aotm.grants"
+}
+s14["abilities"] = {
+ "title": L("Ability scores", "Caratteristiche"), "name": L("Make your six ability scores", "Crea i tuoi sei punteggi di caratteristica"),
+ "description": L("<p>Six abilities describe your body and mind. Each has a <b>score</b> (usually 8 to 17 at level 1) and a <b>modifier</b> that you add to your dice. Put your best numbers on your class’s main ability. Three ways to get the numbers: the <b>standard array</b> (quick), <b>point buy</b> (choose exactly), or <b>rolling dice</b> (ask your GM first). Then your race raises some of them.</p>",
+                  "<p>Sei caratteristiche descrivono corpo e mente. Ognuna ha un <b>punteggio</b> (di solito tra 8 e 17 al 1° livello) e un <b>modificatore</b> che aggiungi ai dadi. Metti i numeri migliori sulla caratteristica principale della tua classe. Tre modi per avere i numeri: la <b>serie standard</b> (veloce), l’<b>acquisto a punti</b> (scegli con precisione) o <b>tirare i dadi</b> (chiedi prima al GM). Poi la razza ne alza alcune.</p>"),
+ "mode": "abilities", "target": "system.abilities.{key}.value",
+ "keys": st["abilities"]["keys"], "methods": st["abilities"]["methods"],
+ "suggest": C("system.aotm.standardArray"),
+ "increases": {"fixed": S("system.aotm.abilityBonus"), "allowed": S("system.aotm.abilityChoice.options"), "patterns": [[1, 1]], "cap": 20,
+  "title": L("Your race’s increases", "Gli aumenti della tua razza"),
+  "fixedHelp": L("Your race raises: {list}. They are added for you.", "La tua razza alza: {list}. Si aggiungono da soli."),
+  "help": L("Half-elf: +1 to two more abilities of your choice ({list}). No score can go above 20.", "Mezzelfo: +1 ad altre due caratteristiche a scelta ({list}). Nessun punteggio può superare 20."),
+  "need": L("Choose a race first (step 4): it says which abilities go up.", "Scegli prima una razza (passo 4): dice quali caratteristiche salgono.")}
+}
+s14["options"] = {
+ "title": L("Choices", "Scelte"), "name": L("Your class’s and race’s choices", "Le scelte della classe e della razza"),
+ "description": L("<p>Some classes and races come with a choice at level 1: a fighting style, your subclass (a cleric’s domain, a sorcerer’s dragon ancestor, a warlock’s patron), a ranger’s favoured enemy, a dragonborn’s ancestor, a high elf’s cantrip. Only the ones your character has appear here. Each option says in one line what it gives.</p>",
+                  "<p>Alcune classi e razze hanno una scelta al 1° livello: uno stile di combattimento, la sottoclasse (il dominio del chierico, l’antenato drago dello stregone, il patrono del warlock), il nemico prescelto del ranger, l’antenato del dragonide, il trucchetto dell’alto elfo. Qui compaiono solo quelle del tuo personaggio. Ogni opzione dice in una riga che cosa dà.</p>"),
+ "mode": "pick", "empty": L("Your class and race have no choices to make at level 1: go on to the next step.", "La tua classe e la tua razza non hanno scelte al 1° livello: vai al passo successivo."),
+ "sections": [
+  {"id": "classOption", "source": C("system.aotm.option"), "wide": True},
+  {"id": "species1", "source": S("system.aotm.options.0"), "wide": True},
+  {"id": "species2", "source": S("system.aotm.options.1")}
+ ]
+}
+custom = B("system.aotm.custom")
+mix = {"pick": "skills.mix"}
+tools14 = LISTS14["artisanTools"] + LISTS14["instruments"] + LISTS14["otherTools"]
+s14["skills"] = {
+ "title": L("Skills & languages", "Abilità e lingue"), "name": L("Skills, languages and tools", "Abilità, lingue e strumenti"),
+ "description": L("<p>A <b>skill</b> you are proficient in adds your proficiency bonus (+2 at level 1) to the d20 when you use it. Your background’s and race’s skills are already ticked; choose the rest from your class’s list. A skill can’t be taken twice: one already yours shows as taken. Then choose your languages and tools.</p>",
+                  "<p>Un’<b>abilità</b> in cui sei competente aggiunge il bonus di competenza (+2 al 1° livello) al d20 quando la usi. Le abilità del background e della razza sono già spuntate; scegli le altre dalla lista della classe. Un’abilità non si prende due volte: quelle già tue risultano prese. Poi scegli lingue e strumenti.</p>"),
+ "mode": "pick",
+ "sections": [
+  {"id": "background", **sk, "label": L("From your background", "Dal background"), "count": 0, "granted": B("system.aotm.skills"), "grantedNote": L("from your background", "dal background")},
+  {"id": "race", **sk, "label": L("From your race", "Dalla razza"), "count": 0, "granted": S("system.aotm.skills"), "grantedNote": L("from your race", "dalla razza")},
+  {"id": "custom", **sk, "label": L("Your own background: any two skills", "Il tuo background: due abilità a scelta"), "count": {"if": custom, "then": 2, "else": 0}, "options": {"labels": "skills"}},
+  {"id": "class", **sk, "label": L("From your class", "Dalla classe"), "help": L("Choose from your class’s list.", "Scegli dalla lista della classe."), "count": C("system.aotm.skills.count"), "options": C("system.aotm.skills.options")},
+  {"id": "versatility", **sk, "label": L("Skill Versatility (Half-Elf): any two skills", "Versatilità nelle abilità (Mezzelfo): due abilità a scelta"), "count": S("system.aotm.skillChoice.count"), "options": {"labels": "skills"}},
+  {"id": "expertise", "group": "expertise", "labels": "skills", "target": "system.skills.{key}.expertise", "value": True, "label": L("Expertise (Rogue)", "Maestria (Ladro)"),
+   "help": L("Two of the skills above: your proficiency bonus counts double for them. Stealth and Sleight of Hand are good choices.", "Due delle abilità qui sopra: per loro il bonus di competenza conta doppio. Furtività e Rapidità di Mano sono buone scelte."),
+   "count": C("system.aotm.expertise"), "options": {"group": "skill"}},
+  {"id": "mix", "label": L("Your own background: two tools or languages", "Il tuo background: due strumenti o lingue"), "help": L("Choose the mix; you pick them just below.", "Scegli la combinazione; li scegli qui sotto."), "count": {"if": custom, "then": 1, "else": 0},
+   "options": [{"key": "2L", "label": L("Two languages", "Due lingue")}, {"key": "1L1T", "label": L("A language and a tool", "Una lingua e uno strumento")}, {"key": "2T", "label": L("Two tools", "Due strumenti")}]},
+  {"id": "languages", "group": "language", "labels": "languages", "label": L("Languages", "Lingue"),
+   "help": L("Your race’s languages are ticked; choose the others. The exotic ones (Abyssal, Celestial, Deep Speech, Infernal, Primordial, Sylvan, Undercommon, Draconic) are for your GM to allow.", "Le lingue della razza sono spuntate; scegli le altre. Quelle esotiche (abissale, celestiale, linguaggio delle profondità, infernale, primordiale, silvano, sottocomune, draconico) le permette il GM."),
+   "granted": {"concat": [S("system.aotm.languages"), C("system.aotm.languages")]},
+   "count": {"add": [S("system.aotm.extraLanguages"), B("system.aotm.extraLanguages"), C("system.aotm.extraLanguages"), {"if": mix, "eq": "2L", "then": 2, "else": {"if": mix, "eq": "1L1T", "then": 1, "else": 0}}]},
+   "options": ["Dwarvish", "Elvish", "Giant", "Gnomish", "Goblin", "Halfling", "Orc", "Abyssal", "Celestial", "Draconic", "Deep Speech", "Infernal", "Primordial", "Sylvan", "Undercommon"], "append": "system.traits.languages.value", "appendKey": True},
+  {"id": "tools", "group": "tool", "label": {"if": C("system.aotm.tools.count"), "then": C("system.aotm.tools.label"), "else": L("Tools", "Strumenti")}, "count": C("system.aotm.tools.count"), "options": C("system.aotm.tools.options"),
+   "granted": {"concat": [C("system.aotm.fixedTools"), S("system.aotm.fixedTools")]}, "append": "system.aotm.tools", "appendKey": True},
+  {"id": "raceTool", "group": "tool", "label": S("system.aotm.toolChoice.label"), "count": S("system.aotm.toolChoice.count"), "options": S("system.aotm.toolChoice.options"), "append": "system.aotm.tools", "appendKey": True},
+  {"id": "customTools", "group": "tool", "label": L("Your own background: tools", "Il tuo background: strumenti"), "count": {"if": mix, "eq": "2T", "then": 2, "else": {"if": mix, "eq": "1L1T", "then": 1, "else": 0}},
+   "options": tools14, "append": "system.aotm.tools", "appendKey": True}
+ ]
+}
+s14["equipment"] = {
+ "title": L("Equipment", "Equipaggiamento"), "name": L("Choose your starting equipment", "Scegli l’equipaggiamento iniziale"),
+ "description": L("<p>Your class offers two ready-made <b>packages</b> of gear (the SRD lets you pick item by item; these are the usual picks), and your background its own. If this is your first character, take the first package: armour is worn and weapons are ready, so the sheet works out your Armor Class and attacks. Buying your own gear with gold instead is something to agree with your GM.</p>",
+                  "<p>La classe offre due <b>pacchetti</b> di equipaggiamento pronti (l’SRD permette di scegliere oggetto per oggetto; queste sono le scelte più comuni), e il background il suo. Se è il tuo primo personaggio prendi il primo pacchetto: l’armatura è indossata e le armi sono pronte, così la scheda calcola Classe Armatura e attacchi. Comprare l’equipaggiamento con l’oro è da concordare con il GM.</p>"),
+ "mode": "pick",
+ "sections": [
+  {"id": "class", "label": L("From your class", "Dalla classe"), "count": 1, "options": C("system.aotm.equipment"), "wide": True},
+  {"id": "background", "label": L("From your background", "Dal background"), "count": 1, "options": B("system.aotm.equipment"), "wide": True}
+ ]
+}
+spell14 = lambda level: {"ref": D14 + "spells.json", "filter": [{"field": "system.level", "eq": level}, {"field": "system.aotm.classes", "has": C("system.aotm.spellLists")}]}
+life = {"if": {"pick": "options.classOption"}, "eq": "Life Domain", "then": ["Bless", "Cure Wounds"], "else": []}
+s14["spells"] = {
+ "title": L("Spells", "Incantesimi"), "name": L("Choose your spells", "Scegli i tuoi incantesimi"),
+ "description": L("<p><b>Cantrips</b> are small spells you can cast as often as you like. <b>1st-level spells</b> use a <b>spell slot</b> each time (your slots come back after a long rest; a warlock’s after a short one). Bards, sorcerers and warlocks <b>know</b> a few spells; clerics and druids <b>prepare</b> theirs each day (their ability modifier + 1 at level 1); a wizard keeps six in a spellbook and prepares some of them. Each line says the school, how long it takes to cast, its range, what it needs (V: words, S: gestures, M: a material) and how long it lasts.</p>",
+                  "<p>I <b>trucchetti</b> sono piccoli incantesimi che lanci quando vuoi. Gli <b>incantesimi di 1° livello</b> usano uno <b>slot</b> ogni volta (gli slot tornano dopo un riposo lungo; quelli del warlock dopo uno breve). Bardi, stregoni e warlock <b>conoscono</b> pochi incantesimi; chierici e druidi li <b>preparano</b> ogni giorno (il modificatore di caratteristica + 1 al 1° livello); un mago ne tiene sei in un libro e ne prepara alcuni. Ogni riga dice la scuola, il tempo di lancio, la gittata, che cosa serve (V: parole, S: gesti, M: un materiale) e quanto dura.</p>"),
+ "mode": "pick", "empty": L("Your character casts no spells at level 1 (paladins and rangers start at level 2): nothing to choose here. Go on to the review.", "Il tuo personaggio non lancia incantesimi al 1° livello (paladini e ranger iniziano al 2°): qui non c’è niente da scegliere. Vai al riepilogo."),
+ "sections": [
+  {"id": "cantrips", "group": "spell", "asItem": True, "label": L("Cantrips", "Trucchetti"), "count": C("system.aotm.cantrips"), "options": spell14(0), "itemSet": src(C("name"))},
+  {"id": "level1", "group": "spell", "asItem": True,
+   "label": {"if": C("system.aotm.spellbook"), "then": L("1st-level spells for your spellbook", "Incantesimi di 1° livello per il tuo libro"), "else": {"if": C("system.aotm.spellsFormula"), "then": L("1st-level spells (prepared)", "Incantesimi di 1° livello (preparati)"), "else": L("1st-level spells (known)", "Incantesimi di 1° livello (conosciuti)")}},
+   "help": {"if": C("system.aotm.spellbook"), "then": L("Your spellbook holds six; each day you prepare your Intelligence modifier + 1 of them (mark them on the sheet).", "Il tuo libro ne contiene sei; ogni giorno ne prepari modificatore di Intelligenza + 1 (segnali sulla scheda)."),
+            "else": {"if": C("system.aotm.spellsFormula"), "then": L("As many as your ability modifier + 1 (at least 1); you can change them after a long rest.", "Tanti quanti il modificatore di caratteristica + 1 (almeno 1); puoi cambiarli dopo un riposo lungo."), "else": L("The spells you know; you learn more as you level.", "Gli incantesimi che conosci; ne impari altri salendo di livello.")}},
+   "count": {"if": C("system.aotm.spellsFormula"), "then": {"max": [1, {"add": [1, {"mod": C("system.spellcasting.ability")}]}]}, "else": C("system.aotm.spellsL1")},
+   "granted": life, "grantedNote": L("always prepared (Life Domain)", "sempre preparato (dominio della Vita)"),
+   "options": spell14(1), "itemSet": {**src(C("name")), "system.preparation.prepared": {"if": C("system.aotm.spellbook"), "then": False, "else": True}}, "grantedSet": {"system.preparation.mode": "always", "system.preparation.prepared": True, "system.aotm.source": "Life Domain"}}
+ ]
+}
+review14 = json.loads(json.dumps(st["review"]))
+review14["description"] = st["review"]["description"]
+for r in review14["show"]:
+    if r.get("label") == L("Class", "Classe"):
+        r.pop("hint", None)
+    if r.get("label") == L("Species", "Specie"):
+        r["label"] = L("Race", "Razza")
+review14["show"].insert(3, {"label": L("Subclass", "Sottoclasse"), "path": "system.details.subclass", "hint": L("Clerics, sorcerers and warlocks choose it at level 1; the other classes at level 2 or 3.", "Chierici, stregoni e warlock la scelgono al 1° livello; le altre classi al 2° o al 3°.")})
+review14["show"] = [r for r in review14["show"] if r.get("label") != L("Pact slots", "Slot del patto")] + [{"label": L("Pact slots", "Slot del patto"), "value": "{system.spells.pact.max}", "optional": True}]
+s14["review"] = review14
+for k, after in {"options": ["class", "species"], "skills": ["class", "background", "species", "options"], "equipment": ["class", "background"],
+                 "spells": ["class", "abilities", "options"], "review": [x for x in cc14["sequence"] if x != "review"]}.items():
+    s14[k]["after"] = after
+write(cc14, OUT14)

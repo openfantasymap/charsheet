@@ -5,11 +5,25 @@
     <a mat-stroked-button routerLink="/sheets/new">{{ 'action.newCharacter' | t }}</a>
   </app-state>
 
-  <ng-container *ngIf="ccData && current">
+  <!-- Which rules: a creation with variants (5e's 2024 and 2014 rules) asks first. -->
+  <section class="variant-pick" *ngIf="ccData && choosing" data-variant-pick>
+    <header class="page-head wizard-head"><div>
+      <span class="eyebrow">{{ 'wizard.eyebrow' | t: { name: systemName } }}</span>
+      <h1>{{ 'cc5.variantTitle' | t }}</h1>
+    </div></header>
+    <p>{{ 'cc5.variantHelp' | t }}</p>
+    <div class="abl-methods">
+      <button type="button" class="abl-method" *ngFor="let v of variants" (click)="pickVariant(v)" [attr.data-variant]="v.id">
+        <b>{{ v.label }}</b><small *ngIf="v.text">{{ v.text }}</small></button>
+    </div>
+  </section>
+
+  <ng-container *ngIf="ccData && current && !choosing">
     <header class="page-head wizard-head">
       <div>
         <span class="eyebrow">{{ 'wizard.eyebrow' | t: { name: systemName } }}</span>
         <h1>{{ 'wizard.title' | t }}</h1>
+        <p class="variant-now" *ngIf="variant" data-variant-now>{{ variant.label }} · <button type="button" class="linklike" (click)="changeVariant()">{{ 'cc5.variantChange' | t }}</button></p>
       </div>
       <div class="wizard-progress">
         <span>{{ 'wizard.progress' | t: { n: doneCount, total: steps.length } }}</span>

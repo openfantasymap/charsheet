@@ -25,7 +25,26 @@ character sheet. Changes: the SRD's text is reduced to names and short facts; th
 descriptions of features, traits and feats, the "what it plays like" lines and all the Italian
 are AOTM's own words, not the SRD's.
 
-**No other attribution, no trade dress.** As the SRD's legal page asks, AOTM gives no other
+**Material from the SRD 5.1 (the 2014 rules).** The 2014 creation and level-up data
+(`character/data-2014/`: classes with their level 1 features, class tables by level and the SRD's one
+subclass each, the Acolyte background, the nine races with their one subrace, the Grappler feat,
+fighting styles, metamagic options, eldritch invocations, spells by name with their school, casting
+time, range, components and duration, weapons, armour, gear and tools) comes from the System Reference
+Document 5.1, read from Wizards of the Coast's PDF (`SRD_CC_v5.1.pdf`, CC BY 4.0) by
+`scripts/gen-dnd5e-srd51.mjs`; the 2014 wizard is `character/creation-2014.json`. Only SRD 5.1 content
+is included. The SRD 5.1 asks for this attribution:
+
+> This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of
+> the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The
+> SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at
+> https://creativecommons.org/licenses/by/4.0/legalcode.
+
+The same words are shown under the 2014 creation wizard (`creation-2014.json` `credit`). Changes: the
+SRD's text is reduced to names, numbers and short facts; the class equipment packages are AOTM's
+pick among the SRD's options (named as such); the one-line descriptions, the "what it plays like"
+lines and all the Italian are AOTM's own words, not the SRD's.
+
+**No other attribution, no trade dress.** As the legal pages of the SRD 5.2 and 5.1 ask, AOTM gives no other
 attribution to Wizards of the Coast, and says only that the sheet is compatible with fifth
 edition. It uses no Wizards of the Coast or Dungeons & Dragons logo or art and is not endorsed by
 Wizards of the Coast. Section 5 of CC BY 4.0 includes a Disclaimer of Warranties and Limitation of

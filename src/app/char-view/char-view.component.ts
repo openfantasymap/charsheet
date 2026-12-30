@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { forkJoin, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CharacterService } from '../character.service';
@@ -35,6 +36,11 @@ import '../essential/essential-strings';
 import { ConfigService } from '../config.service';
 import { ddbOn, isLinked, isSyncedField } from '../ddb/beyond20';
 import '../ddb/ddb-strings';
+import { undoLabel, undoLevelUp } from '../dnd5e-levelup';
+import '../char-creation/level-up/level-up-strings';
+import { MatDialog } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { ConfirmDialog } from '../ui/confirm.dialog';
 
 const PING_MS = 5000;
 
@@ -117,6 +123,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
     public theme: ThemeService,
     private host: EssentialHost,
     private config: ConfigService,
+    private dialog: MatDialog,
+    private sb: MatSnackBar,
   ) {
     this.charId = ar.snapshot.paramMap.get('character');
     this.partyId = ar.snapshot.paramMap.get('party');
@@ -319,6 +327,38 @@ export class CharViewComponent implements OnInit, OnDestroy {
   /** A fifth-edition character of yours not linked yet: the ⋮ menu offers "Use with D&D Beyond". */
   get ddbOffer(): boolean {
     return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !this.showDdb && ddbOn(this.config.config);
+  }
+
+  /** A fifth-edition character of yours, not synced from D&D Beyond: "Level up" (src/app/char-creation/level-up). */
+  get levelUpOffer(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !isLinked(this.charData);
+  }
+
+  /** A linked one: its levels come from D&D Beyond (said in the ⋮ menu instead). */
+  get levelUpLinked(): boolean {
+    return this.charData?.game === 'dnd5e' && this.editable && isLinked(this.charData);
+  }
+
+  get levelUpLink(): any[] {
+    return this.partyId ? ['/parties', this.partyId, this.charId, 'level-up'] : ['/sheets', this.charId, 'level-up'];
+  }
+
+  /** The last level-up this sheet can undo ("Fighter 5"), or ''. */
+  get undoText(): string {
+    return this.levelUpOffer ? undoLabel(this.char.getData() || this.charData) : '';
+  }
+
+  /** Undoes the last level-up (after a confirm): the sheet as it was before it, saved now. */
+  async undoLevel() {
+    const label = this.undoText;
+    const ok = await firstValueFrom(this.dialog.open(ConfirmDialog, { data: { title: this.i18n.t('lvl.undoTitle', { label }), text: this.i18n.t('lvl.undoText'), confirm: this.i18n.t('lvl.undoDo'), danger: true }, autoFocus: 'first-tabbable' }).afterClosed());
+    if (!ok) return;
+    const back = undoLevelUp(this.char.getData());
+    if (!back) return;
+    await this.char.replace(back);
+    this.charData = this.char.getData();
+    this.rerender();
+    this.sb.open(this.i18n.t('lvl.undone', { label }), this.i18n.t('action.ok'), { duration: 4000 });
   }
 
   /** Sheets are dark now, but this one has paper only (said in the ⋮ menu). */

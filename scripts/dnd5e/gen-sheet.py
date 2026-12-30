@@ -34,10 +34,12 @@ w('<div class="d5-sheet">')
 w('  <header class="d5-top">')
 w('    <figure class="d5-portrait"><charsheet-image field="img"></charsheet-image></figure>')
 w('    <div class="d5-id">')
-w(f'      <p class="d5-kicker">{b("Character sheet · 5e (SRD 5.2)", "Scheda del personaggio · 5e (SRD 5.2)")}</p>')
+KICK = b('Character sheet · 5e · <charsheet-field field="system.aotm.editionText" readonly="true" live="true"></charsheet-field>', 'Scheda del personaggio · 5e · <charsheet-field field="system.aotm.editionTextIt" readonly="true" live="true"></charsheet-field>')
+EXH = b('<charsheet-field field="system.aotm.exhaustionNote" readonly="true" live="true"></charsheet-field>', '<charsheet-field field="system.aotm.exhaustionNoteIt" readonly="true" live="true"></charsheet-field>')
+w(f'      <p class="d5-kicker">{KICK}</p>')
 w('      <p class="d5-name"><charsheet-field field="name"></charsheet-field></p>')
 w('      <dl class="d5-who">')
-for f, en, it in [("items.class.name","Class","Classe"),("items.class.system.levels","Level","Livello"),("system.details.subclass","Subclass (level 3)","Sottoclasse (3° livello)"),
+for f, en, it in [("items.class.name","Class","Classe"),("items.class.system.levels","Level","Livello"),("system.aotm.classText","All classes and levels","Tutte le classi e i livelli"),("system.details.subclass","Subclass (level 3)","Sottoclasse (3° livello)"),
                   ("system.aotm.speciesName","Species","Specie"),("items.background.name","Background","Background"),("system.details.alignment","Alignment (optional)","Allineamento (facolt.)"),
                   ("system.details.xp.value","Experience points","Punti esperienza")]:
     ro = ' readonly="true" live="true"' if f.startswith('system.aotm.') else ''
@@ -63,7 +65,7 @@ w(f'    <div class="d5-box d5-calc"><span class="d5-label">{b("Passive Perceptio
 w(f'    <div class="d5-box"><span class="d5-label">{b("Hit dice","Dadi vita")}</span><div class="d5-mid"><charsheet-field field="system.attributes.hd.text" readonly="true" live="true"></charsheet-field></div><small>{b("spent","spesi")} <charsheet-field field="items.class.system.hd.spent"></charsheet-field></small></div>')
 w(f'    <div class="d5-box d5-wide"><span class="d5-label">{b("Heroic Inspiration","Ispirazione eroica")}</span><div class="d5-chips">' + tog("system.attributes.inspiration","I have it","Ce l’ho") + '</div></div>')
 w(f'    <div class="d5-box d5-wide"><span class="d5-label">{b("Death saves","Tiri salvezza contro la morte")}</span><div class="d5-death"><span>{b("successes","successi")}</span><charsheet-boxed field="system.attributes.death.success" maxvalue="3" showtitle="false" title="Death save successes"></charsheet-boxed><span>{b("failures","fallimenti")}</span><charsheet-boxed field="system.attributes.death.failure" maxvalue="3" showtitle="false" title="Death save failures"></charsheet-boxed></div></div>')
-w(f'    <div class="d5-box d5-wide"><span class="d5-label">{b("Exhaustion","Indebolimento")}</span><charsheet-boxed field="system.attributes.exhaustion" maxvalue="6" showtitle="false" title="Exhaustion"></charsheet-boxed><small>{b("each level: −2 to every d20 roll and −5 ft Speed (the dice on this sheet take the −2 off by themselves); level 6 is death", "ogni livello: −2 a ogni tiro del d20 e −1,5 m di velocità (i dadi di questa scheda tolgono il −2 da soli); il livello 6 è la morte")}</small></div>')
+w(f'    <div class="d5-box d5-wide"><span class="d5-label">{b("Exhaustion","Indebolimento")}</span><charsheet-boxed field="system.attributes.exhaustion" maxvalue="6" showtitle="false" title="Exhaustion"></charsheet-boxed><small>{EXH}</small></div>')
 w('  </section>')
 # abilities
 w('  <section aria-labelledby="d5-ab-h">')
@@ -143,5 +145,6 @@ w(f'    <div class="d5-box d5-wide d5-text"><span class="d5-label">{b("Concept a
 w(f'    <div class="d5-box d5-wide d5-text"><span class="d5-label">{b("Notes","Note")}</span><charsheet-field field="system.details.notes"></charsheet-field></div>')
 w('  </section>')
 w('  <p class="d5-credit" lang="en">This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>')
+w('  <p class="d5-credit" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>')
 w('</div>')
 open(OUT, 'w').write("\n".join(o) + "\n")

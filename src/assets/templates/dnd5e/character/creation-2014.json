@@ -1,0 +1,1525 @@
+{
+ "reference": "5e character creation (2014 rules) from the System Reference Document 5.1 (CC BY 4.0): SRD 5.1 content only; AOTM's own short texts and Italian. Data: scripts/gen-dnd5e-srd51.mjs.",
+ "derive": "dnd5e",
+ "variants": [
+  {
+   "id": "2024",
+   "label": {
+    "en": "2024 rules (SRD 5.2)",
+    "it": "Regole 2024 (SRD 5.2)"
+   },
+   "text": {
+    "en": "The newer rules: your background raises your ability scores and gives an origin feat; species, weapon mastery.",
+    "it": "Le regole più recenti: il background alza le caratteristiche e dà un talento delle origini; specie, padronanza delle armi."
+   },
+   "file": "creation.json"
+  },
+  {
+   "id": "2014",
+   "label": {
+    "en": "2014 rules (SRD 5.1)",
+    "it": "Regole 2014 (SRD 5.1)"
+   },
+   "text": {
+    "en": "The earlier rules: your race and subrace raise your ability scores; no origin feat, no weapon mastery. Ask your GM which ones your table plays.",
+    "it": "Le regole precedenti: razza e sottorazza alzano le caratteristiche; niente talento delle origini né padronanza delle armi. Chiedi al tuo GM quali gioca il tuo tavolo."
+   },
+   "file": "creation-2014.json"
+  }
+ ],
+ "reset": {
+  "system.aotm.edition": "dnd-5e-2014"
+ },
+ "credit": [
+  {
+   "text": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at "
+  },
+  {
+   "text": "https://dnd.wizards.com/resources/systems-reference-document",
+   "href": "https://dnd.wizards.com/resources/systems-reference-document"
+  },
+  {
+   "text": ". The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at "
+  },
+  {
+   "text": "https://creativecommons.org/licenses/by/4.0/legalcode",
+   "href": "https://creativecommons.org/licenses/by/4.0/legalcode"
+  },
+  {
+   "text": ". The short descriptions and the Italian are AOTM’s own; an unofficial tool, compatible with fifth edition."
+  }
+ ],
+ "strip": [
+  "system.aotm"
+ ],
+ "labels": {
+  "skills": {
+   "acr": {
+    "en": "Acrobatics",
+    "it": "Acrobazia"
+   },
+   "ani": {
+    "en": "Animal Handling",
+    "it": "Addestrare Animali"
+   },
+   "arc": {
+    "en": "Arcana",
+    "it": "Arcano"
+   },
+   "ath": {
+    "en": "Athletics",
+    "it": "Atletica"
+   },
+   "dec": {
+    "en": "Deception",
+    "it": "Inganno"
+   },
+   "his": {
+    "en": "History",
+    "it": "Storia"
+   },
+   "ins": {
+    "en": "Insight",
+    "it": "Intuizione"
+   },
+   "itm": {
+    "en": "Intimidation",
+    "it": "Intimidire"
+   },
+   "inv": {
+    "en": "Investigation",
+    "it": "Indagare"
+   },
+   "med": {
+    "en": "Medicine",
+    "it": "Medicina"
+   },
+   "nat": {
+    "en": "Nature",
+    "it": "Natura"
+   },
+   "prc": {
+    "en": "Perception",
+    "it": "Percezione"
+   },
+   "prf": {
+    "en": "Performance",
+    "it": "Intrattenere"
+   },
+   "per": {
+    "en": "Persuasion",
+    "it": "Persuasione"
+   },
+   "rel": {
+    "en": "Religion",
+    "it": "Religione"
+   },
+   "slt": {
+    "en": "Sleight of Hand",
+    "it": "Rapidità di Mano"
+   },
+   "ste": {
+    "en": "Stealth",
+    "it": "Furtività"
+   },
+   "sur": {
+    "en": "Survival",
+    "it": "Sopravvivenza"
+   }
+  },
+  "abilities": {
+   "str": {
+    "en": "Strength",
+    "it": "Forza"
+   },
+   "dex": {
+    "en": "Dexterity",
+    "it": "Destrezza"
+   },
+   "con": {
+    "en": "Constitution",
+    "it": "Costituzione"
+   },
+   "int": {
+    "en": "Intelligence",
+    "it": "Intelligenza"
+   },
+   "wis": {
+    "en": "Wisdom",
+    "it": "Saggezza"
+   },
+   "cha": {
+    "en": "Charisma",
+    "it": "Carisma"
+   }
+  },
+  "languages": {
+   "Common Sign Language": {
+    "en": "Common Sign Language",
+    "it": "Lingua dei segni comune"
+   },
+   "Draconic": {
+    "en": "Draconic",
+    "it": "Draconico"
+   },
+   "Dwarvish": {
+    "en": "Dwarvish",
+    "it": "Nanico"
+   },
+   "Elvish": {
+    "en": "Elvish",
+    "it": "Elfico"
+   },
+   "Giant": {
+    "en": "Giant",
+    "it": "Gigante"
+   },
+   "Gnomish": {
+    "en": "Gnomish",
+    "it": "Gnomesco"
+   },
+   "Goblin": {
+    "en": "Goblin",
+    "it": "Goblin"
+   },
+   "Halfling": {
+    "en": "Halfling",
+    "it": "Halfling"
+   },
+   "Orc": {
+    "en": "Orc",
+    "it": "Orchesco"
+   },
+   "Common": {
+    "en": "Common",
+    "it": "Comune"
+   },
+   "Druidic": {
+    "en": "Druidic",
+    "it": "Druidico"
+   },
+   "Thieves' Cant": {
+    "en": "Thieves' Cant",
+    "it": "Gergo dei ladri"
+   },
+   "Abyssal": {
+    "en": "Abyssal",
+    "it": "Abissale"
+   },
+   "Celestial": {
+    "en": "Celestial",
+    "it": "Celestiale"
+   },
+   "Deep Speech": {
+    "en": "Deep Speech",
+    "it": "Linguaggio delle Profondità"
+   },
+   "Infernal": {
+    "en": "Infernal",
+    "it": "Infernale"
+   },
+   "Primordial": {
+    "en": "Primordial",
+    "it": "Primordiale"
+   },
+   "Sylvan": {
+    "en": "Sylvan",
+    "it": "Silvano"
+   },
+   "Undercommon": {
+    "en": "Undercommon",
+    "it": "Sottocomune"
+   }
+  },
+  "spellAbilities": {
+   "int": {
+    "en": "Intelligence",
+    "it": "Intelligenza"
+   },
+   "wis": {
+    "en": "Wisdom",
+    "it": "Saggezza"
+   },
+   "cha": {
+    "en": "Charisma",
+    "it": "Carisma"
+   }
+  }
+ },
+ "derivedSet": {
+  "system.attributes.hp.value": "system.attributes.hp.max",
+  "system.spells.spell1.value": "system.spells.spell1.max",
+  "system.spells.pact.value": "system.spells.pact.max"
+ },
+ "sequence": [
+  "concept",
+  "class",
+  "background",
+  "species",
+  "abilities",
+  "options",
+  "skills",
+  "equipment",
+  "spells",
+  "review"
+ ],
+ "steps": {
+  "concept": {
+   "title": {
+    "en": "Concept",
+    "it": "Idea"
+   },
+   "name": {
+    "en": "Who is your character?",
+    "it": "Chi è il tuo personaggio?"
+   },
+   "description": {
+    "en": "<p>Start with an idea in a few words — <i>a retired soldier looking for her brother</i>, <i>a curious gnome who collects spells</i> — and a name. Every step that follows explains what it means; you can come back and change anything before you create the sheet.</p><p>These steps follow the <b>2014 rules of the fifth edition</b> (the System Reference Document 5.1). In these rules your <b>race</b> raises your ability scores and your background gives skills, languages and gear (no feat). If your table plays the 2024 rules, go back and choose them instead.</p><p>You make a level 1 character. Only what the free SRD 5.1 contains is offered: one subrace per race, one background (the Acolyte, or your own made with your GM), one subclass per class. Your GM (the game master, who runs the story) may allow more from their books, which you can add on the sheet.</p><p><b>How play works, in one line:</b> to try something you roll a twenty-sided die (a <b>d20</b>) and add a number from your sheet; the higher, the better. These steps decide those numbers.</p>",
+    "it": "<p>Parti da un’idea in poche parole — <i>una soldatessa in congedo che cerca il fratello</i>, <i>uno gnomo curioso che colleziona incantesimi</i> — e da un nome. Ogni passo spiega che cosa significa; puoi tornare indietro e cambiare tutto prima di creare la scheda.</p><p>Questi passi seguono le <b>regole 2014 della quinta edizione</b> (il System Reference Document 5.1). In queste regole è la <b>razza</b> ad alzare le caratteristiche, e il background dà abilità, lingue ed equipaggiamento (nessun talento). Se il tuo tavolo gioca le regole 2024, torna indietro e scegli quelle.</p><p>Crei un personaggio di 1° livello. Ci sono solo i contenuti del SRD 5.1 gratuito: una sottorazza per razza, un background (l’Accolito, o uno tuo creato con il GM), una sottoclasse per classe. Il tuo GM (il master, che conduce la storia) può permetterne altri dai suoi manuali, che potrai aggiungere sulla scheda.</p><p><b>Come si gioca, in una riga:</b> per tentare qualcosa tiri un dado a venti facce (un <b>d20</b>) e aggiungi un numero della scheda; più alto è, meglio è. Questi passi decidono quei numeri.</p>"
+   },
+   "mode": "form",
+   "fields": [
+    {
+     "label": {
+      "en": "Name",
+      "it": "Nome"
+     },
+     "name": "name",
+     "field": "text"
+    },
+    {
+     "label": {
+      "en": "Concept in a few words",
+      "it": "L’idea in poche parole"
+     },
+     "name": "concept",
+     "field": "text",
+     "path": "system.details.biography.value",
+     "hint": {
+      "en": "Optional: you can write it later on the sheet.",
+      "it": "Facoltativo: puoi scriverla dopo sulla scheda."
+     }
+    },
+    {
+     "label": {
+      "en": "Alignment (optional)",
+      "it": "Allineamento (facoltativo)"
+     },
+     "name": "alignment",
+     "field": "text",
+     "path": "system.details.alignment",
+     "hint": {
+      "en": "For example Neutral Good; many tables skip it.",
+      "it": "Per esempio Neutrale Buono; molti tavoli lo saltano."
+     }
+    }
+   ]
+  },
+  "class": {
+   "title": {
+    "en": "Class",
+    "it": "Classe"
+   },
+   "name": {
+    "en": "Choose a class",
+    "it": "Scegli una classe"
+   },
+   "description": {
+    "en": "<p>Your class is what you do in an adventure: how you fight, whether you cast spells, how tough you are. It sets your <b>hit die</b> (bigger is tougher), the <b>saving throws</b> you are good at, the skills you can learn, your armour and weapons. Not sure? <b>Fighter</b> is the simplest to play; <b>Wizard</b> or <b>Cleric</b> if you want spells. In the 2014 rules clerics, sorcerers and warlocks choose their subclass at level 1 (in the Choices step); paladins and rangers get spells from level 2.</p>",
+    "it": "<p>La classe è ciò che fai in un’avventura: come combatti, se lanci incantesimi, quanto sei resistente. Stabilisce il <b>dado vita</b> (più grande, più resistente), i <b>tiri salvezza</b> in cui sei bravo, le abilità che puoi imparare, armature e armi. Indeciso? Il <b>Guerriero</b> è il più semplice da giocare; <b>Mago</b> o <b>Chierico</b> se vuoi gli incantesimi. Nelle regole 2014 chierici, stregoni e warlock scelgono la sottoclasse al 1° livello (nel passo Scelte); paladini e ranger hanno incantesimi dal 2° livello.</p>"
+   },
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/dnd5e/character/data-2014/classes.json",
+   "template": {
+    "en": "<div class='d5c'><b class='choice-title'>{{name}}<small>{{system.aotm.gloss}}</small></b><p class='d5c-lead'>{{system.aotm.plays}}</p><dl><div><dt>Hit die</dt><dd>{{system.aotm.hdText}}</dd></div><div><dt>Main ability</dt><dd>{{system.aotm.primaryText}}</dd></div><div><dt>Good saves</dt><dd>{{system.aotm.savesText}}</dd></div><div><dt>Skills</dt><dd>{{system.aotm.skillsText}}</dd></div><div><dt>Armour</dt><dd>{{system.aotm.armorText}}</dd></div><div><dt>Weapons</dt><dd>{{system.aotm.weaponsText}}</dd></div><div><dt>Tools</dt><dd>{{system.aotm.toolsWords}}</dd></div><div><dt>Spells</dt><dd>{{system.aotm.spellText}}</dd></div><div><dt>At level 1</dt><dd>{{system.aotm.featuresText}}</dd></div><div><dt>Subclass</dt><dd>{{system.aotm.subclassText}}</dd></div></dl></div>",
+    "it": "<div class='d5c'><b class='choice-title'>{{name}}<small>{{system.aotm.gloss}}</small></b><p class='d5c-lead'>{{system.aotm.plays}}</p><dl><div><dt>Dado vita</dt><dd>{{system.aotm.hdText}}</dd></div><div><dt>Caratteristica principale</dt><dd>{{system.aotm.primaryText}}</dd></div><div><dt>Tiri salvezza</dt><dd>{{system.aotm.savesText}}</dd></div><div><dt>Abilità</dt><dd>{{system.aotm.skillsText}}</dd></div><div><dt>Armature</dt><dd>{{system.aotm.armorText}}</dd></div><div><dt>Armi</dt><dd>{{system.aotm.weaponsText}}</dd></div><div><dt>Strumenti</dt><dd>{{system.aotm.toolsWords}}</dd></div><div><dt>Incantesimi</dt><dd>{{system.aotm.spellText}}</dd></div><div><dt>Al 1° livello</dt><dd>{{system.aotm.featuresText}}</dd></div><div><dt>Sottoclasse</dt><dd>{{system.aotm.subclassText}}</dd></div></dl></div>"
+   },
+   "set": {
+    "system.attributes.spellcasting": "system.spellcasting.ability",
+    "system.aotm.training": "system.aotm.training"
+   },
+   "setEach": {
+    "system.abilities.{key}.proficient": {
+     "from": "system.saves",
+     "value": 1
+    }
+   },
+   "items": "system.aotm.grants"
+  },
+  "background": {
+   "title": {
+    "en": "Background",
+    "it": "Background"
+   },
+   "name": {
+    "en": "Choose a background",
+    "it": "Scegli un background"
+   },
+   "description": {
+    "en": "<p>What you did before adventuring. In the 2014 rules a background gives <b>skills</b>, <b>languages or tools</b>, starting <b>equipment</b> and a feature — it doesn’t change your ability scores. The SRD 5.1 contains a single background, the <b>Acolyte</b>; with your GM you can make your own instead (any two skills, and two tools or languages).</p>",
+    "it": "<p>Che cosa facevi prima di avventurarti. Nelle regole 2014 il background dà <b>abilità</b>, <b>lingue o strumenti</b>, <b>equipaggiamento</b> iniziale e un privilegio — non cambia le caratteristiche. Il SRD 5.1 contiene un solo background, l’<b>Accolito</b>; con il tuo GM puoi crearne uno tuo (due abilità a scelta e due strumenti o lingue).</p>"
+   },
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/dnd5e/character/data-2014/backgrounds.json",
+   "template": {
+    "en": "<div class='d5c'><b class='choice-title'>{{name}}</b><p class='d5c-lead'>{{system.aotm.text}}</p><dl><div><dt>Skills</dt><dd>{{system.aotm.skillsText}}</dd></div><div><dt>Languages</dt><dd>{{system.aotm.languagesText}}</dd></div><div><dt>Feature</dt><dd>{{system.aotm.featureText}}</dd></div></dl></div>",
+    "it": "<div class='d5c'><b class='choice-title'>{{name}}</b><p class='d5c-lead'>{{system.aotm.text}}</p><dl><div><dt>Abilità</dt><dd>{{system.aotm.skillsText}}</dd></div><div><dt>Lingue</dt><dd>{{system.aotm.languagesText}}</dd></div><div><dt>Privilegio</dt><dd>{{system.aotm.featureText}}</dd></div></dl></div>"
+   },
+   "items": "system.aotm.grants"
+  },
+  "species": {
+   "title": {
+    "en": "Race",
+    "it": "Razza"
+   },
+   "name": {
+    "en": "Choose a race",
+    "it": "Scegli una razza"
+   },
+   "description": {
+    "en": "<p>Your people. In the 2014 rules your race <b>raises some ability scores</b> (you see them in the next step), and sets your <b>size</b>, <b>speed</b> (how far you move in a turn), <b>languages</b> and special <b>traits</b>, such as seeing in the dark. Races with subraces come with the SRD’s one subrace (a <i>Hill Dwarf</i> is a dwarf of the hill subrace).</p>",
+    "it": "<p>Il tuo popolo. Nelle regole 2014 la razza <b>alza alcuni punteggi di caratteristica</b> (li vedi nel passo successivo) e stabilisce <b>taglia</b>, <b>velocità</b> (quanto ti muovi in un turno), <b>lingue</b> e <b>tratti</b> speciali, come vedere al buio. Le razze con sottorazze hanno l’unica sottorazza del SRD (un <i>Nano delle colline</i> è un nano della sottorazza delle colline).</p>"
+   },
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/dnd5e/character/data-2014/species.json",
+   "template": {
+    "en": "<div class='d5c'><b class='choice-title'>{{name}}</b><p class='d5c-lead'>{{system.aotm.text}}</p><dl><div><dt>Ability scores</dt><dd>{{system.aotm.abilityBonusText}}</dd></div><div><dt>Size</dt><dd>{{system.aotm.sizeText}}</dd></div><div><dt>Speed</dt><dd>{{system.aotm.speedText}}</dd></div><div><dt>Senses</dt><dd>{{system.aotm.darkText}}</dd></div><div><dt>Languages</dt><dd>{{system.aotm.languagesText}}</dd></div><div><dt>Traits</dt><dd>{{system.aotm.traitsText}}</dd></div></dl></div>",
+    "it": "<div class='d5c'><b class='choice-title'>{{name}}</b><p class='d5c-lead'>{{system.aotm.text}}</p><dl><div><dt>Caratteristiche</dt><dd>{{system.aotm.abilityBonusText}}</dd></div><div><dt>Taglia</dt><dd>{{system.aotm.sizeText}}</dd></div><div><dt>Velocità</dt><dd>{{system.aotm.speedText}}</dd></div><div><dt>Sensi</dt><dd>{{system.aotm.darkText}}</dd></div><div><dt>Lingue</dt><dd>{{system.aotm.languagesText}}</dd></div><div><dt>Tratti</dt><dd>{{system.aotm.traitsText}}</dd></div></dl></div>"
+   },
+   "set": {
+    "system.attributes.movement.walk": "system.movement.walk",
+    "system.attributes.senses.darkvision": "system.senses.darkvision",
+    "system.traits.size": "system.aotm.size",
+    "system.aotm.originSpellAbility": "system.aotm.spellAbility"
+   },
+   "items": "system.aotm.grants"
+  },
+  "abilities": {
+   "title": {
+    "en": "Ability scores",
+    "it": "Caratteristiche"
+   },
+   "name": {
+    "en": "Make your six ability scores",
+    "it": "Crea i tuoi sei punteggi di caratteristica"
+   },
+   "description": {
+    "en": "<p>Six abilities describe your body and mind. Each has a <b>score</b> (usually 8 to 17 at level 1) and a <b>modifier</b> that you add to your dice. Put your best numbers on your class’s main ability. Three ways to get the numbers: the <b>standard array</b> (quick), <b>point buy</b> (choose exactly), or <b>rolling dice</b> (ask your GM first). Then your race raises some of them.</p>",
+    "it": "<p>Sei caratteristiche descrivono corpo e mente. Ognuna ha un <b>punteggio</b> (di solito tra 8 e 17 al 1° livello) e un <b>modificatore</b> che aggiungi ai dadi. Metti i numeri migliori sulla caratteristica principale della tua classe. Tre modi per avere i numeri: la <b>serie standard</b> (veloce), l’<b>acquisto a punti</b> (scegli con precisione) o <b>tirare i dadi</b> (chiedi prima al GM). Poi la razza ne alza alcune.</p>"
+   },
+   "mode": "abilities",
+   "target": "system.abilities.{key}.value",
+   "keys": [
+    {
+     "key": "str",
+     "label": {
+      "en": "Strength",
+      "it": "Forza"
+     },
+     "hint": {
+      "en": "Might, lifting, hitting with heavy weapons",
+      "it": "Potenza, sollevare, colpire con armi pesanti"
+     }
+    },
+    {
+     "key": "dex",
+     "label": {
+      "en": "Dexterity",
+      "it": "Destrezza"
+     },
+     "hint": {
+      "en": "Agility, aim, reflexes, light armour",
+      "it": "Agilità, mira, riflessi, armature leggere"
+     }
+    },
+    {
+     "key": "con",
+     "label": {
+      "en": "Constitution",
+      "it": "Costituzione"
+     },
+     "hint": {
+      "en": "Health and stamina: more hit points",
+      "it": "Salute e resistenza: più punti ferita"
+     }
+    },
+    {
+     "key": "int",
+     "label": {
+      "en": "Intelligence",
+      "it": "Intelligenza"
+     },
+     "hint": {
+      "en": "Memory and reasoning; a wizard's magic",
+      "it": "Memoria e ragionamento; la magia del mago"
+     }
+    },
+    {
+     "key": "wis",
+     "label": {
+      "en": "Wisdom",
+      "it": "Saggezza"
+     },
+     "hint": {
+      "en": "Perception and insight; clerics', druids' and rangers' magic",
+      "it": "Percezione e intuito; la magia di chierici, druidi e ranger"
+     }
+    },
+    {
+     "key": "cha",
+     "label": {
+      "en": "Charisma",
+      "it": "Carisma"
+     },
+     "hint": {
+      "en": "Presence and persuasion; bards', paladins', sorcerers' and warlocks' magic",
+      "it": "Presenza e persuasione; la magia di bardi, paladini, stregoni e warlock"
+     }
+    }
+   ],
+   "methods": {
+    "array": [
+     15,
+     14,
+     13,
+     12,
+     10,
+     8
+    ],
+    "pointBuy": {
+     "total": 27,
+     "min": 8,
+     "costs": {
+      "8": 0,
+      "9": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "14": 7,
+      "15": 9
+     }
+    },
+    "roll": {
+     "formula": "4d6kh3",
+     "times": 6
+    }
+   },
+   "suggest": {
+    "from": "class",
+    "path": "system.aotm.standardArray"
+   },
+   "increases": {
+    "fixed": {
+     "from": "species",
+     "path": "system.aotm.abilityBonus"
+    },
+    "allowed": {
+     "from": "species",
+     "path": "system.aotm.abilityChoice.options"
+    },
+    "patterns": [
+     [
+      1,
+      1
+     ]
+    ],
+    "cap": 20,
+    "title": {
+     "en": "Your race’s increases",
+     "it": "Gli aumenti della tua razza"
+    },
+    "fixedHelp": {
+     "en": "Your race raises: {list}. They are added for you.",
+     "it": "La tua razza alza: {list}. Si aggiungono da soli."
+    },
+    "help": {
+     "en": "Half-elf: +1 to two more abilities of your choice ({list}). No score can go above 20.",
+     "it": "Mezzelfo: +1 ad altre due caratteristiche a scelta ({list}). Nessun punteggio può superare 20."
+    },
+    "need": {
+     "en": "Choose a race first (step 4): it says which abilities go up.",
+     "it": "Scegli prima una razza (passo 4): dice quali caratteristiche salgono."
+    }
+   }
+  },
+  "options": {
+   "title": {
+    "en": "Choices",
+    "it": "Scelte"
+   },
+   "name": {
+    "en": "Your class’s and race’s choices",
+    "it": "Le scelte della classe e della razza"
+   },
+   "description": {
+    "en": "<p>Some classes and races come with a choice at level 1: a fighting style, your subclass (a cleric’s domain, a sorcerer’s dragon ancestor, a warlock’s patron), a ranger’s favoured enemy, a dragonborn’s ancestor, a high elf’s cantrip. Only the ones your character has appear here. Each option says in one line what it gives.</p>",
+    "it": "<p>Alcune classi e razze hanno una scelta al 1° livello: uno stile di combattimento, la sottoclasse (il dominio del chierico, l’antenato drago dello stregone, il patrono del warlock), il nemico prescelto del ranger, l’antenato del dragonide, il trucchetto dell’alto elfo. Qui compaiono solo quelle del tuo personaggio. Ogni opzione dice in una riga che cosa dà.</p>"
+   },
+   "mode": "pick",
+   "empty": {
+    "en": "Your class and race have no choices to make at level 1: go on to the next step.",
+    "it": "La tua classe e la tua razza non hanno scelte al 1° livello: vai al passo successivo."
+   },
+   "sections": [
+    {
+     "id": "classOption",
+     "source": {
+      "from": "class",
+      "path": "system.aotm.option"
+     },
+     "wide": true
+    },
+    {
+     "id": "species1",
+     "source": {
+      "from": "species",
+      "path": "system.aotm.options.0"
+     },
+     "wide": true
+    },
+    {
+     "id": "species2",
+     "source": {
+      "from": "species",
+      "path": "system.aotm.options.1"
+     }
+    }
+   ],
+   "after": [
+    "class",
+    "species"
+   ]
+  },
+  "skills": {
+   "title": {
+    "en": "Skills & languages",
+    "it": "Abilità e lingue"
+   },
+   "name": {
+    "en": "Skills, languages and tools",
+    "it": "Abilità, lingue e strumenti"
+   },
+   "description": {
+    "en": "<p>A <b>skill</b> you are proficient in adds your proficiency bonus (+2 at level 1) to the d20 when you use it. Your background’s and race’s skills are already ticked; choose the rest from your class’s list. A skill can’t be taken twice: one already yours shows as taken. Then choose your languages and tools.</p>",
+    "it": "<p>Un’<b>abilità</b> in cui sei competente aggiunge il bonus di competenza (+2 al 1° livello) al d20 quando la usi. Le abilità del background e della razza sono già spuntate; scegli le altre dalla lista della classe. Un’abilità non si prende due volte: quelle già tue risultano prese. Poi scegli lingue e strumenti.</p>"
+   },
+   "mode": "pick",
+   "sections": [
+    {
+     "id": "background",
+     "group": "skill",
+     "labels": "skills",
+     "target": "system.skills.{key}.value",
+     "value": 1,
+     "label": {
+      "en": "From your background",
+      "it": "Dal background"
+     },
+     "count": 0,
+     "granted": {
+      "from": "background",
+      "path": "system.aotm.skills"
+     },
+     "grantedNote": {
+      "en": "from your background",
+      "it": "dal background"
+     }
+    },
+    {
+     "id": "race",
+     "group": "skill",
+     "labels": "skills",
+     "target": "system.skills.{key}.value",
+     "value": 1,
+     "label": {
+      "en": "From your race",
+      "it": "Dalla razza"
+     },
+     "count": 0,
+     "granted": {
+      "from": "species",
+      "path": "system.aotm.skills"
+     },
+     "grantedNote": {
+      "en": "from your race",
+      "it": "dalla razza"
+     }
+    },
+    {
+     "id": "custom",
+     "group": "skill",
+     "labels": "skills",
+     "target": "system.skills.{key}.value",
+     "value": 1,
+     "label": {
+      "en": "Your own background: any two skills",
+      "it": "Il tuo background: due abilità a scelta"
+     },
+     "count": {
+      "if": {
+       "from": "background",
+       "path": "system.aotm.custom"
+      },
+      "then": 2,
+      "else": 0
+     },
+     "options": {
+      "labels": "skills"
+     }
+    },
+    {
+     "id": "class",
+     "group": "skill",
+     "labels": "skills",
+     "target": "system.skills.{key}.value",
+     "value": 1,
+     "label": {
+      "en": "From your class",
+      "it": "Dalla classe"
+     },
+     "help": {
+      "en": "Choose from your class’s list.",
+      "it": "Scegli dalla lista della classe."
+     },
+     "count": {
+      "from": "class",
+      "path": "system.aotm.skills.count"
+     },
+     "options": {
+      "from": "class",
+      "path": "system.aotm.skills.options"
+     }
+    },
+    {
+     "id": "versatility",
+     "group": "skill",
+     "labels": "skills",
+     "target": "system.skills.{key}.value",
+     "value": 1,
+     "label": {
+      "en": "Skill Versatility (Half-Elf): any two skills",
+      "it": "Versatilità nelle abilità (Mezzelfo): due abilità a scelta"
+     },
+     "count": {
+      "from": "species",
+      "path": "system.aotm.skillChoice.count"
+     },
+     "options": {
+      "labels": "skills"
+     }
+    },
+    {
+     "id": "expertise",
+     "group": "expertise",
+     "labels": "skills",
+     "target": "system.skills.{key}.expertise",
+     "value": true,
+     "label": {
+      "en": "Expertise (Rogue)",
+      "it": "Maestria (Ladro)"
+     },
+     "help": {
+      "en": "Two of the skills above: your proficiency bonus counts double for them. Stealth and Sleight of Hand are good choices.",
+      "it": "Due delle abilità qui sopra: per loro il bonus di competenza conta doppio. Furtività e Rapidità di Mano sono buone scelte."
+     },
+     "count": {
+      "from": "class",
+      "path": "system.aotm.expertise"
+     },
+     "options": {
+      "group": "skill"
+     }
+    },
+    {
+     "id": "mix",
+     "label": {
+      "en": "Your own background: two tools or languages",
+      "it": "Il tuo background: due strumenti o lingue"
+     },
+     "help": {
+      "en": "Choose the mix; you pick them just below.",
+      "it": "Scegli la combinazione; li scegli qui sotto."
+     },
+     "count": {
+      "if": {
+       "from": "background",
+       "path": "system.aotm.custom"
+      },
+      "then": 1,
+      "else": 0
+     },
+     "options": [
+      {
+       "key": "2L",
+       "label": {
+        "en": "Two languages",
+        "it": "Due lingue"
+       }
+      },
+      {
+       "key": "1L1T",
+       "label": {
+        "en": "A language and a tool",
+        "it": "Una lingua e uno strumento"
+       }
+      },
+      {
+       "key": "2T",
+       "label": {
+        "en": "Two tools",
+        "it": "Due strumenti"
+       }
+      }
+     ]
+    },
+    {
+     "id": "languages",
+     "group": "language",
+     "labels": "languages",
+     "label": {
+      "en": "Languages",
+      "it": "Lingue"
+     },
+     "help": {
+      "en": "Your race’s languages are ticked; choose the others. The exotic ones (Abyssal, Celestial, Deep Speech, Infernal, Primordial, Sylvan, Undercommon, Draconic) are for your GM to allow.",
+      "it": "Le lingue della razza sono spuntate; scegli le altre. Quelle esotiche (abissale, celestiale, linguaggio delle profondità, infernale, primordiale, silvano, sottocomune, draconico) le permette il GM."
+     },
+     "granted": {
+      "concat": [
+       {
+        "from": "species",
+        "path": "system.aotm.languages"
+       },
+       {
+        "from": "class",
+        "path": "system.aotm.languages"
+       }
+      ]
+     },
+     "count": {
+      "add": [
+       {
+        "from": "species",
+        "path": "system.aotm.extraLanguages"
+       },
+       {
+        "from": "background",
+        "path": "system.aotm.extraLanguages"
+       },
+       {
+        "from": "class",
+        "path": "system.aotm.extraLanguages"
+       },
+       {
+        "if": {
+         "pick": "skills.mix"
+        },
+        "eq": "2L",
+        "then": 2,
+        "else": {
+         "if": {
+          "pick": "skills.mix"
+         },
+         "eq": "1L1T",
+         "then": 1,
+         "else": 0
+        }
+       }
+      ]
+     },
+     "options": [
+      "Dwarvish",
+      "Elvish",
+      "Giant",
+      "Gnomish",
+      "Goblin",
+      "Halfling",
+      "Orc",
+      "Abyssal",
+      "Celestial",
+      "Draconic",
+      "Deep Speech",
+      "Infernal",
+      "Primordial",
+      "Sylvan",
+      "Undercommon"
+     ],
+     "append": "system.traits.languages.value",
+     "appendKey": true
+    },
+    {
+     "id": "tools",
+     "group": "tool",
+     "label": {
+      "if": {
+       "from": "class",
+       "path": "system.aotm.tools.count"
+      },
+      "then": {
+       "from": "class",
+       "path": "system.aotm.tools.label"
+      },
+      "else": {
+       "en": "Tools",
+       "it": "Strumenti"
+      }
+     },
+     "count": {
+      "from": "class",
+      "path": "system.aotm.tools.count"
+     },
+     "options": {
+      "from": "class",
+      "path": "system.aotm.tools.options"
+     },
+     "granted": {
+      "concat": [
+       {
+        "from": "class",
+        "path": "system.aotm.fixedTools"
+       },
+       {
+        "from": "species",
+        "path": "system.aotm.fixedTools"
+       }
+      ]
+     },
+     "append": "system.aotm.tools",
+     "appendKey": true
+    },
+    {
+     "id": "raceTool",
+     "group": "tool",
+     "label": {
+      "from": "species",
+      "path": "system.aotm.toolChoice.label"
+     },
+     "count": {
+      "from": "species",
+      "path": "system.aotm.toolChoice.count"
+     },
+     "options": {
+      "from": "species",
+      "path": "system.aotm.toolChoice.options"
+     },
+     "append": "system.aotm.tools",
+     "appendKey": true
+    },
+    {
+     "id": "customTools",
+     "group": "tool",
+     "label": {
+      "en": "Your own background: tools",
+      "it": "Il tuo background: strumenti"
+     },
+     "count": {
+      "if": {
+       "pick": "skills.mix"
+      },
+      "eq": "2T",
+      "then": 2,
+      "else": {
+       "if": {
+        "pick": "skills.mix"
+       },
+       "eq": "1L1T",
+       "then": 1,
+       "else": 0
+      }
+     },
+     "options": [
+      "Alchemist's Supplies",
+      "Brewer's Supplies",
+      "Calligrapher's Supplies",
+      "Carpenter's Tools",
+      "Cartographer's Tools",
+      "Cobbler's Tools",
+      "Cook's Utensils",
+      "Glassblower's Tools",
+      "Jeweler's Tools",
+      "Leatherworker's Tools",
+      "Mason's Tools",
+      "Painter's Supplies",
+      "Potter's Tools",
+      "Smith's Tools",
+      "Tinker's Tools",
+      "Weaver's Tools",
+      "Woodcarver's Tools",
+      "Bagpipes",
+      "Drum",
+      "Dulcimer",
+      "Flute",
+      "Lute",
+      "Lyre",
+      "Horn",
+      "Pan Flute",
+      "Shawm",
+      "Viol",
+      "Disguise Kit",
+      "Forgery Kit",
+      "Herbalism Kit",
+      "Navigator's Tools",
+      "Poisoner's Kit",
+      "Thieves' Tools",
+      "Dice Set",
+      "Playing Card Set"
+     ],
+     "append": "system.aotm.tools",
+     "appendKey": true
+    }
+   ],
+   "after": [
+    "class",
+    "background",
+    "species",
+    "options"
+   ]
+  },
+  "equipment": {
+   "title": {
+    "en": "Equipment",
+    "it": "Equipaggiamento"
+   },
+   "name": {
+    "en": "Choose your starting equipment",
+    "it": "Scegli l’equipaggiamento iniziale"
+   },
+   "description": {
+    "en": "<p>Your class offers two ready-made <b>packages</b> of gear (the SRD lets you pick item by item; these are the usual picks), and your background its own. If this is your first character, take the first package: armour is worn and weapons are ready, so the sheet works out your Armor Class and attacks. Buying your own gear with gold instead is something to agree with your GM.</p>",
+    "it": "<p>La classe offre due <b>pacchetti</b> di equipaggiamento pronti (l’SRD permette di scegliere oggetto per oggetto; queste sono le scelte più comuni), e il background il suo. Se è il tuo primo personaggio prendi il primo pacchetto: l’armatura è indossata e le armi sono pronte, così la scheda calcola Classe Armatura e attacchi. Comprare l’equipaggiamento con l’oro è da concordare con il GM.</p>"
+   },
+   "mode": "pick",
+   "sections": [
+    {
+     "id": "class",
+     "label": {
+      "en": "From your class",
+      "it": "Dalla classe"
+     },
+     "count": 1,
+     "options": {
+      "from": "class",
+      "path": "system.aotm.equipment"
+     },
+     "wide": true
+    },
+    {
+     "id": "background",
+     "label": {
+      "en": "From your background",
+      "it": "Dal background"
+     },
+     "count": 1,
+     "options": {
+      "from": "background",
+      "path": "system.aotm.equipment"
+     },
+     "wide": true
+    }
+   ],
+   "after": [
+    "class",
+    "background"
+   ]
+  },
+  "spells": {
+   "title": {
+    "en": "Spells",
+    "it": "Incantesimi"
+   },
+   "name": {
+    "en": "Choose your spells",
+    "it": "Scegli i tuoi incantesimi"
+   },
+   "description": {
+    "en": "<p><b>Cantrips</b> are small spells you can cast as often as you like. <b>1st-level spells</b> use a <b>spell slot</b> each time (your slots come back after a long rest; a warlock’s after a short one). Bards, sorcerers and warlocks <b>know</b> a few spells; clerics and druids <b>prepare</b> theirs each day (their ability modifier + 1 at level 1); a wizard keeps six in a spellbook and prepares some of them. Each line says the school, how long it takes to cast, its range, what it needs (V: words, S: gestures, M: a material) and how long it lasts.</p>",
+    "it": "<p>I <b>trucchetti</b> sono piccoli incantesimi che lanci quando vuoi. Gli <b>incantesimi di 1° livello</b> usano uno <b>slot</b> ogni volta (gli slot tornano dopo un riposo lungo; quelli del warlock dopo uno breve). Bardi, stregoni e warlock <b>conoscono</b> pochi incantesimi; chierici e druidi li <b>preparano</b> ogni giorno (il modificatore di caratteristica + 1 al 1° livello); un mago ne tiene sei in un libro e ne prepara alcuni. Ogni riga dice la scuola, il tempo di lancio, la gittata, che cosa serve (V: parole, S: gesti, M: un materiale) e quanto dura.</p>"
+   },
+   "mode": "pick",
+   "empty": {
+    "en": "Your character casts no spells at level 1 (paladins and rangers start at level 2): nothing to choose here. Go on to the review.",
+    "it": "Il tuo personaggio non lancia incantesimi al 1° livello (paladini e ranger iniziano al 2°): qui non c’è niente da scegliere. Vai al riepilogo."
+   },
+   "sections": [
+    {
+     "id": "cantrips",
+     "group": "spell",
+     "asItem": true,
+     "label": {
+      "en": "Cantrips",
+      "it": "Trucchetti"
+     },
+     "count": {
+      "from": "class",
+      "path": "system.aotm.cantrips"
+     },
+     "options": {
+      "ref": "/assets/templates/dnd5e/character/data-2014/spells.json",
+      "filter": [
+       {
+        "field": "system.level",
+        "eq": 0
+       },
+       {
+        "field": "system.aotm.classes",
+        "has": {
+         "from": "class",
+         "path": "system.aotm.spellLists"
+        }
+       }
+      ]
+     },
+     "itemSet": {
+      "system.aotm.source": {
+       "from": "class",
+       "path": "name"
+      }
+     }
+    },
+    {
+     "id": "level1",
+     "group": "spell",
+     "asItem": true,
+     "label": {
+      "if": {
+       "from": "class",
+       "path": "system.aotm.spellbook"
+      },
+      "then": {
+       "en": "1st-level spells for your spellbook",
+       "it": "Incantesimi di 1° livello per il tuo libro"
+      },
+      "else": {
+       "if": {
+        "from": "class",
+        "path": "system.aotm.spellsFormula"
+       },
+       "then": {
+        "en": "1st-level spells (prepared)",
+        "it": "Incantesimi di 1° livello (preparati)"
+       },
+       "else": {
+        "en": "1st-level spells (known)",
+        "it": "Incantesimi di 1° livello (conosciuti)"
+       }
+      }
+     },
+     "help": {
+      "if": {
+       "from": "class",
+       "path": "system.aotm.spellbook"
+      },
+      "then": {
+       "en": "Your spellbook holds six; each day you prepare your Intelligence modifier + 1 of them (mark them on the sheet).",
+       "it": "Il tuo libro ne contiene sei; ogni giorno ne prepari modificatore di Intelligenza + 1 (segnali sulla scheda)."
+      },
+      "else": {
+       "if": {
+        "from": "class",
+        "path": "system.aotm.spellsFormula"
+       },
+       "then": {
+        "en": "As many as your ability modifier + 1 (at least 1); you can change them after a long rest.",
+        "it": "Tanti quanti il modificatore di caratteristica + 1 (almeno 1); puoi cambiarli dopo un riposo lungo."
+       },
+       "else": {
+        "en": "The spells you know; you learn more as you level.",
+        "it": "Gli incantesimi che conosci; ne impari altri salendo di livello."
+       }
+      }
+     },
+     "count": {
+      "if": {
+       "from": "class",
+       "path": "system.aotm.spellsFormula"
+      },
+      "then": {
+       "max": [
+        1,
+        {
+         "add": [
+          1,
+          {
+           "mod": {
+            "from": "class",
+            "path": "system.spellcasting.ability"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "else": {
+       "from": "class",
+       "path": "system.aotm.spellsL1"
+      }
+     },
+     "granted": {
+      "if": {
+       "pick": "options.classOption"
+      },
+      "eq": "Life Domain",
+      "then": [
+       "Bless",
+       "Cure Wounds"
+      ],
+      "else": []
+     },
+     "grantedNote": {
+      "en": "always prepared (Life Domain)",
+      "it": "sempre preparato (dominio della Vita)"
+     },
+     "options": {
+      "ref": "/assets/templates/dnd5e/character/data-2014/spells.json",
+      "filter": [
+       {
+        "field": "system.level",
+        "eq": 1
+       },
+       {
+        "field": "system.aotm.classes",
+        "has": {
+         "from": "class",
+         "path": "system.aotm.spellLists"
+        }
+       }
+      ]
+     },
+     "itemSet": {
+      "system.aotm.source": {
+       "from": "class",
+       "path": "name"
+      },
+      "system.preparation.prepared": {
+       "if": {
+        "from": "class",
+        "path": "system.aotm.spellbook"
+       },
+       "then": false,
+       "else": true
+      }
+     },
+     "grantedSet": {
+      "system.preparation.mode": "always",
+      "system.preparation.prepared": true,
+      "system.aotm.source": "Life Domain"
+     }
+    }
+   ],
+   "after": [
+    "class",
+    "abilities",
+    "options"
+   ]
+  },
+  "review": {
+   "title": {
+    "en": "Review",
+    "it": "Riepilogo"
+   },
+   "name": {
+    "en": "Your character’s numbers",
+    "it": "I numeri del tuo personaggio"
+   },
+   "description": {
+    "en": "<p>What your choices work out to. The sheet keeps these numbers up to date as you play: change a score or put on armour and they follow. If something is missing, the step bar shows which step still needs you. Then press <b>Done</b> to create the sheet.</p>",
+    "it": "<p>Ciò che risulta dalle tue scelte. La scheda tiene aggiornati questi numeri mentre giochi: cambia un punteggio o indossa un’armatura e si adeguano. Se manca qualcosa, la barra dei passi mostra quale passo ti aspetta. Poi premi <b>Fatto</b> per creare la scheda.</p>"
+   },
+   "mode": "summary",
+   "show": [
+    {
+     "heading": {
+      "en": "Who",
+      "it": "Chi"
+     }
+    },
+    {
+     "label": {
+      "en": "Name",
+      "it": "Nome"
+     },
+     "path": "name"
+    },
+    {
+     "label": {
+      "en": "Class",
+      "it": "Classe"
+     },
+     "value": {
+      "en": "{items.class.name}, level {system.details.level}",
+      "it": "{items.class.name}, livello {system.details.level}"
+     }
+    },
+    {
+     "label": {
+      "en": "Subclass",
+      "it": "Sottoclasse"
+     },
+     "path": "system.details.subclass",
+     "hint": {
+      "en": "Clerics, sorcerers and warlocks choose it at level 1; the other classes at level 2 or 3.",
+      "it": "Chierici, stregoni e warlock la scelgono al 1° livello; le altre classi al 2° o al 3°."
+     }
+    },
+    {
+     "label": {
+      "en": "Background",
+      "it": "Background"
+     },
+     "path": "items.background.name"
+    },
+    {
+     "label": {
+      "en": "Race",
+      "it": "Razza"
+     },
+     "path": "items.race.name"
+    },
+    {
+     "heading": {
+      "en": "Abilities",
+      "it": "Caratteristiche"
+     }
+    },
+    {
+     "label": {
+      "en": "Strength",
+      "it": "Forza"
+     },
+     "value": "{system.abilities.str.value} ({system.abilities.str.mod|signed})"
+    },
+    {
+     "label": {
+      "en": "Dexterity",
+      "it": "Destrezza"
+     },
+     "value": "{system.abilities.dex.value} ({system.abilities.dex.mod|signed})"
+    },
+    {
+     "label": {
+      "en": "Constitution",
+      "it": "Costituzione"
+     },
+     "value": "{system.abilities.con.value} ({system.abilities.con.mod|signed})"
+    },
+    {
+     "label": {
+      "en": "Intelligence",
+      "it": "Intelligenza"
+     },
+     "value": "{system.abilities.int.value} ({system.abilities.int.mod|signed})"
+    },
+    {
+     "label": {
+      "en": "Wisdom",
+      "it": "Saggezza"
+     },
+     "value": "{system.abilities.wis.value} ({system.abilities.wis.mod|signed})"
+    },
+    {
+     "label": {
+      "en": "Charisma",
+      "it": "Carisma"
+     },
+     "value": "{system.abilities.cha.value} ({system.abilities.cha.mod|signed})"
+    },
+    {
+     "heading": {
+      "en": "In play",
+      "it": "In gioco"
+     }
+    },
+    {
+     "label": {
+      "en": "Proficiency bonus",
+      "it": "Bonus di competenza"
+     },
+     "value": "{system.attributes.prof|signed}",
+     "hint": {
+      "en": "Added to everything you are proficient in.",
+      "it": "Si aggiunge a tutto ciò in cui sei competente."
+     }
+    },
+    {
+     "label": {
+      "en": "Hit points",
+      "it": "Punti ferita"
+     },
+     "value": {
+      "en": "{system.attributes.hp.max} ({system.aotm.why.hp})",
+      "it": "{system.attributes.hp.max} ({system.aotm.why.hpIt})"
+     },
+     "hint": {
+      "en": "How much harm you can take before you fall.",
+      "it": "Quanti danni puoi subire prima di cadere."
+     }
+    },
+    {
+     "label": {
+      "en": "Armor Class",
+      "it": "Classe Armatura"
+     },
+     "value": {
+      "en": "{system.attributes.ac.value} ({system.aotm.why.ac})",
+      "it": "{system.attributes.ac.value} ({system.aotm.why.acIt})"
+     },
+     "hint": {
+      "en": "How hard you are to hit: an attack must reach this number.",
+      "it": "Quanto sei difficile da colpire: un attacco deve raggiungere questo numero."
+     }
+    },
+    {
+     "label": {
+      "en": "Initiative",
+      "it": "Iniziativa"
+     },
+     "value": {
+      "en": "{system.attributes.init.total|signed} ({system.aotm.why.init})",
+      "it": "{system.attributes.init.total|signed} ({system.aotm.why.initIt})"
+     },
+     "hint": {
+      "en": "Added to a d20 to see who acts first in a fight.",
+      "it": "Si aggiunge a un d20 per vedere chi agisce per primo in combattimento."
+     }
+    },
+    {
+     "label": {
+      "en": "Speed",
+      "it": "Velocità"
+     },
+     "value": "{system.attributes.movement.walk} ft"
+    },
+    {
+     "label": {
+      "en": "Passive Perception",
+      "it": "Percezione passiva"
+     },
+     "value": "{system.skills.prc.passive}",
+     "hint": {
+      "en": "10 + your Perception: what you notice without trying.",
+      "it": "10 + Percezione: ciò che noti senza cercare."
+     }
+    },
+    {
+     "label": {
+      "en": "Saving throws",
+      "it": "Tiri salvezza"
+     },
+     "list": "system.aotm.saveList",
+     "names": "abilities",
+     "format": "signed"
+    },
+    {
+     "label": {
+      "en": "Skills",
+      "it": "Abilità"
+     },
+     "list": "system.aotm.skillList",
+     "names": "skills",
+     "format": "signed",
+     "expert": {
+      "en": "(expertise)",
+      "it": "(maestria)"
+     }
+    },
+    {
+     "label": {
+      "en": "Languages",
+      "it": "Lingue"
+     },
+     "path": "system.traits.languages.value"
+    },
+    {
+     "label": {
+      "en": "Tools",
+      "it": "Strumenti"
+     },
+     "path": "system.aotm.tools"
+    },
+    {
+     "heading": {
+      "en": "Spells and gear",
+      "it": "Incantesimi ed equipaggiamento"
+     }
+    },
+    {
+     "label": {
+      "en": "Spellcasting",
+      "it": "Incantesimi"
+     },
+     "value": {
+      "en": "{system.attributes.spell.ability|ability}: save DC {system.attributes.spell.dc}, attack {system.attributes.spell.attack|signed}",
+      "it": "{system.attributes.spell.ability|ability}: CD {system.attributes.spell.dc}, attacco {system.attributes.spell.attack|signed}"
+     },
+     "optional": true,
+     "hint": {
+      "en": "Save DC = 8 + proficiency bonus + modifier; attack = proficiency bonus + modifier.",
+      "it": "CD = 8 + bonus di competenza + modificatore; attacco = bonus di competenza + modificatore."
+     }
+    },
+    {
+     "label": {
+      "en": "Spell slots (level 1)",
+      "it": "Slot (livello 1)"
+     },
+     "value": "{system.spells.spell1.max}",
+     "optional": true
+    },
+    {
+     "label": {
+      "en": "Spells",
+      "it": "Incantesimi"
+     },
+     "items": "spell"
+    },
+    {
+     "label": {
+      "en": "Equipment",
+      "it": "Equipaggiamento"
+     },
+     "items": "weapon,equipment,loot,tool,consumable"
+    },
+    {
+     "label": {
+      "en": "Gold",
+      "it": "Oro"
+     },
+     "value": {
+      "en": "{system.currency.gp} GP",
+      "it": "{system.currency.gp} mo"
+     }
+    },
+    {
+     "label": {
+      "en": "Features and traits",
+      "it": "Privilegi e tratti"
+     },
+     "items": "feat"
+    },
+    {
+     "label": {
+      "en": "Pact slots",
+      "it": "Slot del patto"
+     },
+     "value": "{system.spells.pact.max}",
+     "optional": true
+    }
+   ],
+   "after": [
+    "concept",
+    "class",
+    "background",
+    "species",
+    "abilities",
+    "options",
+    "skills",
+    "equipment",
+    "spells"
+   ]
+  }
+ }
+}

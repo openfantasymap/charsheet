@@ -42,6 +42,9 @@ export const CREATION_EN: Record<string, string> = {
   'cc5.taken': 'already chosen in another list',
   'cc5.takenIn': 'already yours: “{list}”',
   'cc5.nothingHere': 'Nothing to choose here for this character: go on to the next step.',
+  'cc5.variantTitle': 'Which rules does your table play?',
+  'cc5.variantHelp': 'Both make a level 1 character on the same sheet; they differ in how species (or races) and backgrounds work. Not sure? Ask your GM, or take the 2024 rules.',
+  'cc5.variantChange': 'change',
 };
 
 export const CREATION_IT: Record<string, string> = {
@@ -82,6 +85,9 @@ export const CREATION_IT: Record<string, string> = {
   'cc5.taken': 'già scelto in un’altra lista',
   'cc5.takenIn': 'già tuo: “{list}”',
   'cc5.nothingHere': 'Qui non c’è niente da scegliere per questo personaggio: vai al passo successivo.',
+  'cc5.variantTitle': 'Con quali regole gioca il tuo tavolo?',
+  'cc5.variantHelp': 'Entrambe creano un personaggio di 1° livello sulla stessa scheda; cambiano il modo in cui funzionano specie (o razze) e background. Indeciso? Chiedi al tuo GM, oppure prendi le regole 2024.',
+  'cc5.variantChange': 'cambia',
 };
 
 addStrings({ en: CREATION_EN, it: CREATION_IT });

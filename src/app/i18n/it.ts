@@ -10,6 +10,7 @@ export const IT: Record<string, string> = {
   'title.newCharacter': 'Nuovo personaggio',
   'title.sheet': 'Scheda del personaggio',
   'title.creation': 'Creazione guidata',
+  'title.levelUp': 'Sali di livello',
   'title.creationOf': 'Nuovo personaggio di {name}',
   'title.import': 'Importa un personaggio',
   'title.missions': 'Missioni · Gruppi',

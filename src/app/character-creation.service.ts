@@ -51,14 +51,19 @@ export class CharacterCreationService {
     private aotm: AotmService,
   ) { }
 
-  getFor(game: string, type: string) {
+  /**
+   * Loads a system's guided creation: `creation.json`, or one of its `variants` (another file of the same
+   * folder, e.g. 5e's 2014 rules in `creation-2014.json`). Starts afresh.
+   */
+  getFor(game: string, type: string, file = 'creation.json') {
     this.game = game;
     this.type = type;
     this.choices = {};
     this.forms = {};
     this.refs.clear();
     this.loaded = {};
-    return this.h.get('/assets/templates/' + game + '/' + type + '/creation.json').pipe(map((x) => localize(x, lang())), tap(x => this.ccdata = x));
+    const name = /^[\w-]+\.json$/.test(file) ? file : 'creation.json';
+    return this.h.get('/assets/templates/' + game + '/' + type + '/' + name).pipe(map((x) => localize(x, lang())), tap(x => this.ccdata = x));
   }
 
   getStep(step: string | undefined) {
@@ -166,6 +171,8 @@ export class CharacterCreationService {
   /** The character as the steps so far make it, with its system's derived values (bases). */
   preview(): { actor: any; derived: Record<string, any> } {
     const actor: any = { system: {}, items: Object.values(this.choices).flat().map((i: any) => this.stripped(i)) };
+    // what a fresh character starts with (`reset`: 5e's edition field) counts for the numbers too
+    for (const [path, value] of Object.entries(this.ccdata?.reset ?? {})) setPath(actor, path, structuredClone(value));
     this.applySteps(actor, { points: false });
     return { actor, derived: derivedValues(this.ccdata?.derive, actor) };
   }
@@ -222,6 +229,8 @@ export class CharacterCreationService {
    *  - `{group: "skill"}`                              the keys a group of this step has (picked or given);
    *  - `{labels: "skills"}`                            every key of a label table (`labels` in creation.json);
    *  - `{add: [a, b]}`                                  a sum; `{concat: [a, b]}` a list of both;
+   *  - `{max: [a, b]}`, `{min: [a, b]}`                 the larger, the smaller;
+   *  - `{mod: "wis"}`                                   an ability's modifier, from the abilities step's scores (0 before);
    *  - `{if: a, eq: x | in: [..] | has: x, then, else}` a condition (no `eq`/`in`/`has`: a's truth).
    * Anything else is itself.
    */
@@ -237,6 +246,9 @@ export class CharacterCreationService {
     if ('labels' in spec) return Object.keys(this.ccdata?.labels?.[spec.labels] || {});
     if ('add' in spec && Array.isArray(spec.add)) return spec.add.reduce((a: number, x: Spec) => a + (Number(this.resolve(x, step)) || 0), 0);
     if ('concat' in spec && Array.isArray(spec.concat)) return spec.concat.flatMap((x: Spec) => { const v = this.resolve(x, step); return Array.isArray(v) ? v : v ? [v] : []; });
+    if ('max' in spec && Array.isArray(spec.max)) return Math.max(...spec.max.map((x: Spec) => Number(this.resolve(x, step)) || 0));
+    if ('min' in spec && Array.isArray(spec.min)) return Math.min(...spec.min.map((x: Spec) => Number(this.resolve(x, step)) || 0));
+    if ('mod' in spec) return this.abilityModOf(String(this.resolve(spec.mod, step) ?? ''));
     if ('if' in spec) return this.test(spec, step) ? this.resolve(spec.then ?? true, step) : this.resolve(spec.else ?? (spec.then === undefined ? false : 0), step);
     return spec;
   }
@@ -256,6 +268,29 @@ export class CharacterCreationService {
 
   abilityKeys(id: string): string[] {
     return (this.ccdata?.steps?.[id]?.keys || []).map((k: any) => (typeof k === 'string' ? k : k.key));
+  }
+
+  /** An ability's modifier from the first abilities step's final scores (0 while it has none). */
+  abilityModOf(key: string): number {
+    const id = Object.keys(this.ccdata?.steps ?? {}).find((x) => this.ccdata.steps[x]?.mode === 'abilities');
+    const v = id ? this.finalAbilities(id)[key] : undefined;
+    return Number.isFinite(v) ? Math.floor((Number(v) - 10) / 2) : 0;
+  }
+
+  /** The fixed increases an earlier choice gives (a 2014 race's: {con: 2, wis: 1}). */
+  fixedIncreases(id: string): Record<string, number> {
+    const v = this.resolve(this.ccdata?.steps?.[id]?.increases?.fixed, id);
+    const out: Record<string, number> = {};
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, n] of Object.entries(v)) if (Number(n)) out[k] = Number(n);
+    return out;
+  }
+
+  /** Whether the increases ask for a choice: a list to raise and patterns to follow. */
+  increaseChoice(id: string): boolean {
+    const inc = this.ccdata?.steps?.[id]?.increases;
+    if (!inc) return false;
+    if (Array.isArray(inc.patterns) && !inc.patterns.length) return false;
+    return !('fixed' in inc) || this.increaseKeys(id).length > 0;
   }
 
   /** The scores before the increases: bought, or the pool's values as assigned. */
@@ -286,7 +321,9 @@ export class CharacterCreationService {
 
   finalAbilities(id: string): Record<string, number> {
     const st = this.ccdata?.steps?.[id];
-    return finalScores(this.baseScores(id), (this.forms[id] as any)?.inc || {}, this.abilityKeys(id), st?.increases?.cap ?? 99);
+    const inc: Record<string, number> = { ...(this.increaseChoice(id) ? (this.forms[id] as any)?.inc || {} : {}) };
+    for (const [k, n] of Object.entries(this.fixedIncreases(id))) inc[k] = (Number(inc[k]) || 0) + n;
+    return finalScores(this.baseScores(id), inc, this.abilityKeys(id), st?.increases?.cap ?? 99);
   }
 
   /** Whether the six scores are all set as the method wants, and the increases are legal. */
@@ -300,8 +337,11 @@ export class CharacterCreationService {
       if (!pb || !pointCost(f.points || {}, keys, pb.costs || {}, pb.total).ok) return false;
     } else if (!assignOk(f.assign || {}, this.abilityPool(id), keys)) return false;
     const inc = st?.increases;
-    if (!inc) return true;
-    return increasesOk(f.inc || {}, this.increaseKeys(id), inc.patterns || [[2, 1], [1, 1, 1]], this.baseScores(id), inc.cap ?? 99);
+    if (!inc || !this.increaseChoice(id)) return true;
+    // the fixed increases (a race's) count towards the cap of the chosen ones
+    const base = { ...this.baseScores(id) };
+    for (const [k, n] of Object.entries(this.fixedIncreases(id))) base[k] = (Number(base[k]) || 0) + n;
+    return increasesOk(f.inc || {}, this.increaseKeys(id), inc.patterns || [[2, 1], [1, 1, 1]], base, inc.cap ?? 99);
   }
 
   // ------------------------------------------------------------------ pick N from a list

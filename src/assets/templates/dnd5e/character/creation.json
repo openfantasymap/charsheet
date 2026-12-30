@@ -1,6 +1,35 @@
 {
  "reference": "5e character creation (2024 rules) from the System Reference Document 5.2 (CC BY 4.0): SRD 5.2 content only; AOTM's own short texts and Italian. Data: scripts/gen-dnd5e-creation.mjs.",
  "derive": "dnd5e",
+ "variants": [
+  {
+   "id": "2024",
+   "label": {
+    "en": "2024 rules (SRD 5.2)",
+    "it": "Regole 2024 (SRD 5.2)"
+   },
+   "text": {
+    "en": "The newer rules: your background raises your ability scores and gives an origin feat; species, weapon mastery.",
+    "it": "Le regole più recenti: il background alza le caratteristiche e dà un talento delle origini; specie, padronanza delle armi."
+   },
+   "file": "creation.json"
+  },
+  {
+   "id": "2014",
+   "label": {
+    "en": "2014 rules (SRD 5.1)",
+    "it": "Regole 2014 (SRD 5.1)"
+   },
+   "text": {
+    "en": "The earlier rules: your race and subrace raise your ability scores; no origin feat, no weapon mastery. Ask your GM which ones your table plays.",
+    "it": "Le regole precedenti: razza e sottorazza alzano le caratteristiche; niente talento delle origini né padronanza delle armi. Chiedi al tuo GM quali gioca il tuo tavolo."
+   },
+   "file": "creation-2014.json"
+  }
+ ],
+ "reset": {
+  "system.aotm.edition": "dnd-5.2"
+ },
  "credit": [
   {
    "text": "This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at "

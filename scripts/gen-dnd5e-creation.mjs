@@ -3,7 +3,10 @@
 // SRD 5.2 open dataset (openfantasymap/srd52-ontorag, ontology/properties.jsonl: structured fields,
 // CC BY 4.0) and AOTM's own short texts below (the "what it plays like" lines, one-line summaries,
 // Italian). Only SRD 5.2 content: its 12 classes (subclasses by name at level 3), 4 backgrounds,
-// 9 species, origin and fighting style feats, cantrips and level 1 spells, weapons, armour, gear.
+// 9 species, origin and fighting style feats, cantrips and level 1 spells, weapons, armour, gear;
+// and for the level-up wizard (levels.json, spells-high.json) the class tables (content/chunks: the
+// SRD's own tables), class and subclass features by name per level, the SRD's feats, invocations,
+// metamagic options and the spells of levels 2–9.
 //   node scripts/gen-dnd5e-creation.mjs [path/to/srd52-ontorag]   (default /srv/ofm/srd52-ontorag)
 //   node scripts/gen-dnd5e-creation.mjs --check                   (the files are up to date)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -97,7 +100,7 @@ const gold = (key, gp) => ({ key, label: L(`${key}: gold instead`, `${key}: oro 
 
 /** Labels the dataset's markdown source misspells (checked against the SRD 5.2 PDF). */
 const LABEL_FIX = { Thunderwavea: 'Thunderwave' };
-const spells = byClass('Spell').filter((s) => s.properties.level === 0 || s.properties.level === 1).map((s) => {
+const allSpells = byClass('Spell').map((s) => {
   const p = s.properties;
   const label = LABEL_FIX[s.label] || s.label;
   const [school, schoolIt] = SCHOOL[p.school] || [String(p.school).slice(0, 3).toLowerCase(), p.school];
@@ -118,6 +121,10 @@ const spells = byClass('Spell').filter((s) => s.properties.level === 0 || s.prop
     },
   };
 }).sort((a, b) => a.system.level - b.system.level || a.name.localeCompare(b.name));
+/** Cantrips and level 1 spells (the creation wizard's), and levels 2–9 (the level-up wizard's). */
+const spells = allSpells.filter((s) => s.system.level <= 1);
+const spellsHigh = allSpells.filter((s) => s.system.level >= 2);
+const allSpellNames = new Set(allSpells.map((s) => s.name));
 const spellNames = new Set(spells.map((s) => s.name));
 const spellRef = (name) => {
   if (!spellNames.has(name)) throw new Error(`SRD 5.2: no cantrip or level 1 spell "${name}"`);
@@ -480,12 +487,287 @@ const species = byClass('Species').map((s) => {
   };
 }).sort((a, b) => a.name.localeCompare(b.name));
 
+// ------------------------------------------------------------------------------- levels (the level-up wizard)
+
+// The SRD's tables, from its chunks (markdown: "Table: <title>", a header row, | rows | that go on over the next chunks).
+const chunks = readFileSync(join(srcDir, 'content/chunks/srd-5.2.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)).sort((a, b) => a.seq - b.seq);
+const cells = (line) => line.split('|').slice(1, -1).map((c) => c.trim());
+/** A table by its title (or the start of it): its header and its rows (each a list of cells), the first cell distinct. */
+function srdTable(title) {
+  const i = chunks.findIndex((c) => c.text.split('\n').some((l) => l === `Table: ${title}` || l.startsWith(`Table: ${title}:`)));
+  if (i < 0) return null;
+  const lines = chunks[i].text.split('\n');
+  const at = lines.findIndex((l) => l === `Table: ${title}` || l.startsWith(`Table: ${title}:`));
+  const header = cells(lines[at + 1]);
+  const rows = new Map();
+  const take = (ls) => { let n = 0; for (const l of ls) { if (!l.startsWith('|')) { if (n) break; continue; } const c = cells(l); if (c.length === header.length && !rows.has(c[0])) rows.set(c[0], c); n++; } return n; };
+  take(lines.slice(at + 2));
+  // the table goes on in the next chunks of the same section (their first lines repeat the last row)
+  for (let j = i + 1; j < chunks.length; j++) {
+    const ls = chunks[j].text.split('\n');
+    if (ls.some((l) => l.startsWith('Table: '))) break;
+    const body = ls.slice(1);
+    if (!body.length || !body[0].startsWith('|')) break;
+    take(body);
+  }
+  return { header, rows: [...rows.values()] };
+}
+const n0 = (c) => (c === '—' || c === '' || c === undefined ? 0 : Number(String(c).replace(/[+,]/g, '')));
+const cellValue = (c) => (/^[+]?\d+$/.test(c) && !c.startsWith('+') ? Number(c) : c);
+
+const advancement = srdTable('Character Advancement');
+const xp = advancement.rows.map((r) => n0(r[1]));
+const pbByLevel = advancement.rows.map((r) => n0(r[2]));
+const mcTable = srdTable('Multiclass Spellcaster');
+const multiclassSlots = mcTable.rows.map((r) => r.slice(1).map(n0).filter((x, k, a) => a.slice(k).some((y) => y > 0)));
+if (xp.length !== 20 || multiclassSlots.length !== 20) throw new Error('SRD 5.2: the advancement or multiclass spellcaster table is not 20 rows');
+
+/** A class's table as rows: features by name, cantrips, prepared spells, its own slots, pact slots, its other columns. */
+function classRows(name) {
+  const t = srdTable(`${name} Features`) || srdTable(`${name} Class Features`);
+  if (!t || t.rows.length !== 20) throw new Error(`SRD 5.2: the ${name} Features table (${t?.rows.length} rows)`);
+  const h = t.header;
+  const slotCols = h.map((x, k) => (/^[1-9]$/.test(x) ? k : -1)).filter((k) => k >= 0);
+  const known = new Set(['Level', 'Proficiency Bonus', 'Class Features', 'Cantrips', 'Prepared Spells', 'Spell Slots', 'Slot Level', ...slotCols.map((k) => h[k])]);
+  const other = h.filter((x) => !known.has(x));
+  const rows = t.rows.map((r, k) => {
+    const get = (col) => r[h.indexOf(col)];
+    const row = { level: k + 1, pb: n0(get('Proficiency Bonus')), features: get('Class Features') === '—' ? [] : get('Class Features').split(/,\s*/).map((f) => f.trim()).filter(Boolean), slots: [], cols: {} };
+    if (n0(r[0]) !== k + 1) throw new Error(`${name} table: row ${k + 1} is ${r[0]}`);
+    if (h.includes('Cantrips')) row.cantrips = n0(get('Cantrips'));
+    if (h.includes('Prepared Spells')) row.prepared = n0(get('Prepared Spells'));
+    const slots = slotCols.map((c) => n0(r[c]));
+    while (slots.length && !slots[slots.length - 1]) slots.pop();
+    row.slots = slots;
+    if (h.includes('Spell Slots')) row.pact = [n0(get('Spell Slots')), n0(get('Slot Level'))];
+    for (const c of other) row.cols[c] = cellValue(get(c));
+    return row;
+  });
+  return { cols: other, rows };
+}
+
+/** The SRD's text of a section (its chunks joined). */
+const section = (...path) => chunks.filter((c) => path.every((p, k) => c.heading_path[k] === p)).map((c) => c.text).join('\n');
+
+/** What a first level in a class gives a multiclassed character, from its "As a Multiclass Character". */
+function multiclassOf(name) {
+  const t = section('Classes', name, `Becoming a ${name === 'Wizard' ? 'Wizard' : name}`, 'As a Multiclass Character').replace(/\s+/g, ' ');
+  if (!t) throw new Error(`SRD 5.2: ${name} has no multiclass text`);
+  const traits = (/Core \w+ Traits table: ([^.]*)\./.exec(t) || [, ''])[1];
+  const armor = [];
+  const tr = /training with ([^,.]*?)(?:, and|\.|$)/.exec(traits + '.');
+  if (tr) { for (const [w, k] of [['Light', 'light'], ['Medium', 'medium'], ['Heavy', 'heavy'], ['Shields', 'shield']]) if (tr[1].includes(w)) armor.push(k); }
+  const martial = /Martial weapons/.test(traits);
+  const out = { text: L(traits ? `${traits}.` : 'Hit Point Die.', undefined), armor };
+  if (martial) out.weapons = L('Martial weapons', 'Armi da guerra');
+  if (/one skill of your choice from the \w+'s skill list/.test(traits)) out.skills = { count: 1, options: classes.find((c) => c.name === name).system.aotm.skills.options };
+  else if (/one skill of your choice/.test(traits)) out.skills = { count: 1, options: ALL_SKILLS };
+  if (/one Musical Instrument/.test(traits)) out.tools = { count: 1, options: INSTRUMENTS };
+  if (/Thieves' Tools/.test(traits)) out.tools = { count: 0, options: ["Thieves' Tools"] };
+  return out;
+}
+const MC_IT = {
+  Barbarian: 'Dado vita, competenza nelle armi da guerra e addestramento con gli scudi.', Bard: 'Dado vita, competenza in un’abilità a scelta, in uno strumento musicale a scelta e addestramento con le armature leggere.',
+  Cleric: 'Dado vita e addestramento con armature leggere e medie e scudi.', Druid: 'Dado vita e addestramento con armature leggere e scudi.',
+  Fighter: 'Dado vita, competenza nelle armi da guerra e addestramento con armature leggere e medie e scudi.', Monk: 'Dado vita.',
+  Paladin: 'Dado vita, competenza nelle armi da guerra e addestramento con armature leggere e medie e scudi.', Ranger: 'Dado vita, competenza nelle armi da guerra, in un’abilità della lista del ranger e addestramento con armature leggere e medie e scudi.',
+  Rogue: 'Dado vita, competenza in un’abilità della lista del ladro, negli arnesi da scasso e addestramento con le armature leggere.', Sorcerer: 'Dado vita.', Warlock: 'Dado vita e addestramento con le armature leggere.', Wizard: 'Dado vita.',
+};
+
+/** Options in words: [key, en, it] → LevelOption (with a feat item for the feature it belongs to). */
+const opts = (feature, list, kind = 'class') => list.map(([key, en, it, extra = {}]) => ({ key, label: L(key, extra.labelIt), text: L(en, it), ...extra.meta, items: [feat(feature ? `${feature}: ${key}` : key, kind, L(en, it), extra.req)] }));
+const nameOnly = (x) => x.replace(/^(\w+) Subclass$/, 'subclass');
+
+// AOTM's choices per class level (the SRD's features that ask for one), checked against the class tables below.
+const SCHOLAR = ['arc', 'his', 'inv', 'med', 'nat', 'rel'];
+const CHOICES = {
+  Barbarian: { 3: [{ id: 'primalKnowledge', kind: 'skills', feature: 'Primal Knowledge', count: 1, label: L('Primal Knowledge: one more skill', 'Conoscenza primordiale: un’altra abilità'), help: L('From the Barbarian’s skill list.', 'Dalla lista di abilità del barbaro.'), options: 'classSkills' }] },
+  Bard: {
+    2: [{ id: 'expertise2', kind: 'expertise', feature: 'Expertise', count: 2, label: L('Expertise: two skills', 'Maestria: due abilità'), help: L('Two skills you are proficient in: your proficiency bonus counts double for them. Performance and Persuasion are good choices.', 'Due abilità in cui sei competente: il bonus di competenza conta doppio. Intrattenere e Persuasione sono buone scelte.') }],
+    9: [{ id: 'expertise9', kind: 'expertise', feature: 'Expertise', count: 2, label: L('Expertise: two more skills', 'Maestria: altre due abilità'), help: L('Two more skills you are proficient in.', 'Altre due abilità in cui sei competente.') }],
+  },
+  Cleric: { 7: [{ id: 'blessedStrikes', kind: 'choose', feature: 'Blessed Strikes', count: 1, label: L('Blessed Strikes', 'Colpi benedetti'), options: opts('Blessed Strikes', [
+    ['Divine Strike', 'Once on each of your turns, a weapon hit deals an extra 1d8 Necrotic or Radiant damage.', 'Una volta per turno, un colpo con un’arma infligge 1d8 danni necrotici o radiosi in più.'],
+    ['Potent Spellcasting', 'Add your Wisdom modifier to the damage of your Cleric cantrips.', 'Aggiungi il modificatore di Saggezza ai danni dei tuoi trucchetti da chierico.']]) }] },
+  Druid: { 7: [{ id: 'elementalFury', kind: 'choose', feature: 'Elemental Fury', count: 1, label: L('Elemental Fury', 'Furia elementale'), options: opts('Elemental Fury', [
+    ['Potent Spellcasting', 'Add your Wisdom modifier to the damage of your Druid cantrips.', 'Aggiungi il modificatore di Saggezza ai danni dei tuoi trucchetti da druido.'],
+    ['Primal Strike', 'Once on each of your turns, a weapon or Wild Shape hit deals an extra 1d8 Cold, Fire, Lightning or Thunder damage.', 'Una volta per turno, un colpo con un’arma o in forma selvatica infligge 1d8 danni da freddo, fuoco, fulmine o tuono in più.']]) }] },
+  Fighter: { 7: [{ id: 'additionalStyle', kind: 'fightingStyle', subclass: 'Champion', feature: 'Additional Fighting Style', count: 1, label: L('Additional Fighting Style', 'Stile di combattimento aggiuntivo'), help: L('Another Fighting Style feat, one you don’t have.', 'Un altro talento di stile di combattimento, che non hai già.') }] },
+  Paladin: { 2: [{ id: 'fightingStyle', kind: 'fightingStyle', feature: 'Fighting Style', count: 1, label: L('Fighting Style', 'Stile di combattimento'), help: L('A Fighting Style feat, or Blessed Warrior (two Cleric cantrips).', 'Un talento di stile di combattimento, oppure Guerriero benedetto (due trucchetti da chierico).'),
+    options: [{ key: 'Blessed Warrior', label: L('Blessed Warrior', 'Guerriero benedetto'), text: L('Two Cleric cantrips of your choice; Charisma is their spellcasting ability.', 'Due trucchetti da chierico a scelta; il Carisma è la loro caratteristica da incantatore.'), spells: { count: 2, level: 0, list: 'Cleric' },
+      items: [feat('Blessed Warrior', 'class', L('Two Cleric cantrips that count as Paladin spells (Charisma).', 'Due trucchetti da chierico che contano come incantesimi da paladino (Carisma).'), 'Fighting Style')] }] }] },
+  Ranger: {
+    2: [{ id: 'deftExpertise', kind: 'expertise', feature: 'Deft Explorer', count: 1, label: L('Deft Explorer: Expertise in one skill', 'Esploratore abile: Maestria in un’abilità'), help: L('One skill you are proficient in.', 'Un’abilità in cui sei competente.') },
+      { id: 'deftLanguages', kind: 'languages', feature: 'Deft Explorer', count: 2, label: L('Deft Explorer: two languages', 'Esploratore abile: due lingue') },
+      { id: 'fightingStyle', kind: 'fightingStyle', feature: 'Fighting Style', count: 1, label: L('Fighting Style', 'Stile di combattimento'), help: L('A Fighting Style feat, or Druidic Warrior (two Druid cantrips).', 'Un talento di stile di combattimento, oppure Guerriero druidico (due trucchetti da druido).'),
+        options: [{ key: 'Druidic Warrior', label: L('Druidic Warrior', 'Guerriero druidico'), text: L('Two Druid cantrips of your choice; Wisdom is their spellcasting ability.', 'Due trucchetti da druido a scelta; la Saggezza è la loro caratteristica da incantatore.'), spells: { count: 2, level: 0, list: 'Druid' },
+          items: [feat('Druidic Warrior', 'class', L('Two Druid cantrips that count as Ranger spells (Wisdom).', 'Due trucchetti da druido che contano come incantesimi da ranger (Saggezza).'), 'Fighting Style')] }] }],
+    3: [{ id: 'huntersPrey', kind: 'choose', subclass: 'Hunter', feature: "Hunter's Prey", count: 1, label: L("Hunter's Prey", 'Preda del cacciatore'), help: L('You can swap it for the other after a Short or Long Rest.', 'Puoi scambiarla con l’altra dopo un riposo breve o lungo.'), options: opts("Hunter's Prey", [
+      ['Colossus Slayer', 'Once per turn, a weapon hit deals an extra 1d8 to a foe that is missing Hit Points.', 'Una volta per turno, un colpo con un’arma infligge 1d8 in più a un nemico già ferito.'],
+      ['Horde Breaker', 'Once per turn, attack a second foe within 5 ft of your first target.', 'Una volta per turno, attacchi un secondo nemico entro 1,5 m dal primo bersaglio.']]) }],
+    7: [{ id: 'defensiveTactics', kind: 'choose', subclass: 'Hunter', feature: 'Defensive Tactics', count: 1, label: L('Defensive Tactics', 'Tattiche difensive'), help: L('You can swap it for the other after a Short or Long Rest.', 'Puoi scambiarla con l’altra dopo un riposo breve o lungo.'), options: opts('Defensive Tactics', [
+      ['Escape the Horde', 'Opportunity Attacks against you have Disadvantage.', 'Gli attacchi di opportunità contro di te hanno Svantaggio.'],
+      ['Multiattack Defense', 'A creature that hits you has Disadvantage on its other attacks against you this turn.', 'Una creatura che ti colpisce ha Svantaggio agli altri attacchi contro di te in quel turno.']]) }],
+    9: [{ id: 'expertise9', kind: 'expertise', feature: 'Expertise', count: 2, label: L('Expertise: two skills', 'Maestria: due abilità'), help: L('Two skills you are proficient in, without Expertise yet.', 'Due abilità in cui sei competente e senza Maestria.') }],
+  },
+  Rogue: { 6: [{ id: 'expertise6', kind: 'expertise', feature: 'Expertise', count: 2, label: L('Expertise: two more skills', 'Maestria: altre due abilità'), help: L('Two more skills you are proficient in.', 'Altre due abilità in cui sei competente.') }] },
+  Sorcerer: {
+    2: [{ id: 'metamagic2', kind: 'metamagic', feature: 'Metamagic', count: 2, label: L('Metamagic: two options', 'Metamagia: due opzioni'), help: L('Ways to bend your spells, paid with Sorcery Points.', 'Modi di piegare i tuoi incantesimi, pagati con i punti stregoneria.') }],
+    6: [{ id: 'affinity', kind: 'choose', subclass: 'Draconic Sorcery', feature: 'Elemental Affinity', count: 1, label: L('Elemental Affinity: a damage type', 'Affinità elementale: un tipo di danno'), help: L('Resistance to it, and your Charisma modifier added to one damage roll of a spell of that type.', 'Resistenza a quel tipo, e il modificatore di Carisma aggiunto a un tiro di danno di un incantesimo di quel tipo.'),
+      options: opts('Elemental Affinity', [['Acid', 'Resistance to Acid damage.', 'Resistenza ai danni da acido.', { labelIt: 'Acido' }], ['Cold', 'Resistance to Cold damage.', 'Resistenza ai danni da freddo.', { labelIt: 'Freddo' }], ['Fire', 'Resistance to Fire damage.', 'Resistenza ai danni da fuoco.', { labelIt: 'Fuoco' }],
+        ['Lightning', 'Resistance to Lightning damage.', 'Resistenza ai danni da fulmine.', { labelIt: 'Fulmine' }], ['Poison', 'Resistance to Poison damage.', 'Resistenza ai danni da veleno.', { labelIt: 'Veleno' }]]) }],
+    10: [{ id: 'metamagic10', kind: 'metamagic', feature: 'Metamagic', count: 2, label: L('Metamagic: two more options', 'Metamagia: altre due opzioni') }],
+    17: [{ id: 'metamagic17', kind: 'metamagic', feature: 'Metamagic', count: 2, label: L('Metamagic: two more options', 'Metamagia: altre due opzioni') }],
+  },
+  Warlock: Object.fromEntries([[11, 6], [13, 7], [15, 8], [17, 9]].map(([lv, sl]) => [lv, [{ id: `arcanum${sl}`, kind: 'spells', feature: 'Mystic Arcanum', count: 1, spellLevel: sl, list: 'Warlock', label: L(`Mystic Arcanum: one level ${sl} spell`, `Arcanum mistico: un incantesimo di livello ${sl}`), help: L('Cast once per Long Rest without a spell slot.', 'Lo lanci una volta per riposo lungo senza slot.') }]])),
+  Wizard: { 2: [{ id: 'scholar', kind: 'expertise', feature: 'Scholar', count: 1, options: SCHOLAR, label: L('Scholar: Expertise in one skill', 'Studioso: Maestria in un’abilità'), help: L('One of Arcana, History, Investigation, Medicine, Nature or Religion that you are proficient in.', 'Una tra Arcano, Storia, Indagare, Medicina, Natura o Religione in cui sei competente.') }] },
+};
+CHOICES.Bard[3] = [{ id: 'loreSkills', kind: 'skills', subclass: 'College of Lore', feature: 'Bonus Proficiencies', count: 3, label: L('Bonus Proficiencies: three skills', 'Competenze bonus: tre abilità') }];
+CHOICES.Bard[6] = [{ id: 'discoveries', kind: 'spells', subclass: 'College of Lore', feature: 'Magical Discoveries', count: 2, list: 'Cleric,Druid,Wizard', label: L('Magical Discoveries: two spells', 'Scoperte magiche: due incantesimi'), help: L('From the Cleric, Druid or Wizard lists: cantrips or spells of a level you have slots for; always prepared.', 'Dalle liste di chierico, druido o mago: trucchetti o incantesimi di un livello per cui hai slot; sempre preparati.') }];
+
+// Feats a level offers (SRD 5.2 only): the ASI, Grappler, the origin feats, the fighting styles and the Epic Boons.
+const GENERAL = {
+  'Ability Score Improvement': L('+2 to one ability score, or +1 to two (none above 20).', '+2 a un punteggio di caratteristica, o +1 a due (nessuno sopra 20).'),
+  Grappler: L('+1 Strength or Dexterity; hit and grapple with one Unarmed Strike, Advantage against creatures you grapple.', '+1 a Forza o Destrezza; colpisci e afferri con un solo colpo senz’armi, Vantaggio contro chi tieni afferrato.'),
+};
+const BOONS = {
+  'Boon of Combat Prowess': L('+1 to one ability (max 30); once per turn, turn a missed attack into a hit.', '+1 a una caratteristica (max 30); una volta per turno, un attacco mancato diventa un colpo.'),
+  'Boon of Dimensional Travel': L('+1 to one ability (max 30); teleport 30 ft after the Attack or Magic action.', '+1 a una caratteristica (max 30); ti teletrasporti di 9 m dopo l’azione di Attacco o di Magia.'),
+  'Boon of Fate': L('+1 to one ability (max 30); add or subtract 2d4 from a D20 Test near you, once per rest.', '+1 a una caratteristica (max 30); aggiungi o togli 2d4 a una prova d20 vicina, una volta per riposo.'),
+  'Boon of Irresistible Offense': L('+1 Strength or Dexterity (max 30); your weapon damage ignores Resistance.', '+1 a Forza o Destrezza (max 30); i danni delle tue armi ignorano la Resistenza.'),
+  'Boon of Spell Recall': L('+1 Intelligence, Wisdom or Charisma (max 30); a level 1–4 slot may not be spent (1d4).', '+1 a Intelligenza, Saggezza o Carisma (max 30); uno slot di livello 1–4 può non consumarsi (1d4).'),
+  'Boon of the Night Spirit': L('+1 to one ability (max 30); turn Invisible in dim light or darkness, resist most damage there.', '+1 a una caratteristica (max 30); diventi invisibile nella penombra o al buio, e lì resisti a quasi tutti i danni.'),
+  'Boon of Truesight': L('+1 to one ability (max 30); Truesight 60 ft.', '+1 a una caratteristica (max 30); vista pura 18 m.'),
+};
+const BOON_ABIL = { 'Boon of Irresistible Offense': ['str', 'dex'], 'Boon of Spell Recall': ['int', 'wis', 'cha'] };
+const levelFeats = byClass('Feat').map((f) => {
+  const p = f.properties;
+  const name = f.label;
+  const out = { name, category: p.category, text: FEATS[name] || GENERAL[name] || BOONS[name] };
+  if (!out.text) throw new Error(`no AOTM text for feat ${name}`);
+  const lv = /Level (\d+)\+/.exec(p.prerequisite || '');
+  if (lv) out.minLevel = Number(lv[1]);
+  if (/Strength or Dexterity 13\+/.test(p.prerequisite || '')) out.abilities13 = ['str', 'dex'];
+  if (/Spellcasting Feature/.test(p.prerequisite || '')) out.spellcasting = true;
+  if (p.repeatable) out.repeatable = true;
+  if (name === 'Grappler') out.increase = { options: ['str', 'dex'], amount: 1, cap: 20 };
+  if (p.category === 'Epic Boon') out.increase = { options: BOON_ABIL[name] || ABIL_ORDER, amount: 1, cap: 30 };
+  if (name === 'Skilled') out.skills = 3;
+  if (name === 'Magic Initiate') out.spells = { lists: ['Cleric', 'Druid', 'Wizard'], picks: [{ count: 2, level: 0 }, { count: 1, level: 1 }] };
+  return out;
+}).filter((f) => f.category !== 'Fighting Style').sort((a, b) => a.name.localeCompare(b.name));
+const fightingStyles = ['Archery', 'Defense', 'Great Weapon Fighting', 'Two-Weapon Fighting'].map((n) => ({ key: n, label: L(n), text: FEATS[n], items: [feat(n, 'feat', FEATS[n], 'Fighting Style')] }));
+
+// Metamagic and invocations (SRD 5.2): their names and prerequisites from the SRD, AOTM's one-liners.
+const META = {
+  'Careful Spell': ['1 SP: chosen creatures automatically succeed on your spell’s save (and take no damage on a half).', '1 PS: le creature scelte superano da sole il tiro salvezza (e non subiscono danni a metà).'],
+  'Distant Spell': ['1 SP: double a spell’s range, or make Touch 30 ft.', '1 PS: raddoppi la gittata, o il Contatto diventa 9 m.'],
+  'Empowered Spell': ['1 SP: reroll up to your Charisma modifier in damage dice.', '1 PS: ritiri fino al modificatore di Carisma dadi di danno.'],
+  'Extended Spell': ['1 SP: double a duration of 1 minute or more; Advantage to keep Concentration.', '1 PS: raddoppi una durata di almeno 1 minuto; Vantaggio a mantenere la concentrazione.'],
+  'Heightened Spell': ['2 SP: one target has Disadvantage on saves against the spell.', '2 PS: un bersaglio ha Svantaggio ai tiri salvezza contro l’incantesimo.'],
+  'Quickened Spell': ['2 SP: an Action spell becomes a Bonus Action.', '2 PS: un incantesimo da azione diventa un’azione bonus.'],
+  'Seeking Spell': ['1 SP: reroll a missed spell attack.', '1 PS: ritiri un attacco con incantesimo mancato.'],
+  'Subtle Spell': ['1 SP: cast without Verbal, Somatic or (most) Material components.', '1 PS: lanci senza componenti verbali, somatiche o (quasi tutte) materiali.'],
+  'Transmuted Spell': ['1 SP: change Acid, Cold, Fire, Lightning, Poison or Thunder damage to another of them.', '1 PS: cambi un danno da acido, freddo, fuoco, fulmine, veleno o tuono in un altro di questi.'],
+  'Twinned Spell': ['1 SP: a spell that can target one more creature at a higher level does so.', '1 PS: un incantesimo che a livello più alto colpisce una creatura in più lo fa.'],
+};
+const metaHeads = [...new Set(chunks.filter((c) => c.heading_path[1] === 'Sorcerer' && c.heading_path[2] === 'Metamagic Options' && c.heading_path[3]).map((c) => c.heading_path[3]))];
+for (const m of metaHeads) if (!META[m]) throw new Error(`no AOTM text for metamagic ${m}`);
+const metamagic = metaHeads.map((m) => ({ key: m, label: L(m), text: L(...META[m]), items: [feat(m, 'class', L(...META[m]), 'Metamagic')] }));
+const INV = {
+  'Agonizing Blast': ['Add your Charisma modifier to the damage of one damaging Warlock cantrip.', 'Aggiungi il modificatore di Carisma ai danni di un trucchetto da warlock che infligge danni.'],
+  'Armor of Shadows': ['Cast Mage Armor on yourself without a slot.', 'Lanci Armatura magica su di te senza slot.'],
+  'Ascendant Step': ['Cast Levitate on yourself without a slot.', 'Lanci Levitazione su di te senza slot.'],
+  "Devil's Sight": ['See normally in dim light and darkness, even magical, within 120 ft.', 'Vedi normalmente nella penombra e nell’oscurità, anche magica, entro 36 m.'],
+  'Devouring Blade': ['Thirsting Blade gives two extra attacks instead of one.', 'Lama assetata dà due attacchi extra invece di uno.'],
+  'Eldritch Mind': ['Advantage on Constitution saves to keep Concentration.', 'Vantaggio ai TS su Costituzione per mantenere la concentrazione.'],
+  'Eldritch Smite': ['Spend a pact slot on a pact-weapon hit: +1d8 Force per slot level (and more), maybe Prone.', 'Spendi uno slot del patto colpendo con l’arma del patto: +1d8 forza per livello dello slot (e altro), forse prono.'],
+  'Eldritch Spear': ['One damaging Warlock cantrip reaches much farther (30 ft × your Warlock level).', 'Un trucchetto da warlock che infligge danni arriva molto più lontano (9 m × il livello da warlock).'],
+  'Fiendish Vigor': ['Cast False Life on yourself without a slot, at its highest.', 'Lanci Vita falsata su di te senza slot, al massimo.'],
+  'Gaze of Two Minds': ['Perceive through a willing creature’s senses, and cast spells from its space.', 'Percepisci attraverso i sensi di una creatura consenziente e lanci incantesimi dal suo spazio.'],
+  'Gift of the Depths': ['Breathe underwater, a Swim Speed, Water Breathing once without a slot.', 'Respiri sott’acqua, velocità di nuoto, Respirare sott’acqua una volta senza slot.'],
+  'Gift of the Protectors': ['A page in your Book of Shadows saves those named on it from dropping to 0 HP.', 'Una pagina del Libro delle Ombre salva chi vi è scritto dal cadere a 0 PF.'],
+  'Investment of the Chain Master': ['Your familiar flies or swims, attacks as a Bonus Action, and resists when you do.', 'Il tuo famiglio vola o nuota, attacca come azione bonus e resiste quando lo fai tu.'],
+  'Lessons of the First Ones': ['An Origin feat of your choice.', 'Un talento delle origini a scelta.'],
+  Lifedrinker: ['Pact-weapon hits deal an extra 1d6 Necrotic, Psychic or Radiant; spend a Hit Die to heal.', 'I colpi con l’arma del patto infliggono 1d6 necrotici, psichici o radiosi in più; spendi un dado vita per curarti.'],
+  'Mask of Many Faces': ['Cast Disguise Self without a slot.', 'Lanci Camuffarsi senza slot.'],
+  'Master of Myriad Forms': ['Cast Alter Self without a slot.', 'Lanci Alterare se stesso senza slot.'],
+  'Misty Visions': ['Cast Silent Image without a slot.', 'Lanci Immagine silenziosa senza slot.'],
+  'One with Shadows': ['In dim light or darkness, cast Invisibility on yourself without a slot.', 'Nella penombra o al buio, lanci Invisibilità su di te senza slot.'],
+  'Otherworldly Leap': ['Cast Jump on yourself without a slot.', 'Lanci Saltare su di te senza slot.'],
+  'Pact of the Blade': ['Conjure a pact weapon (or bond a magic one) and attack with Charisma.', 'Evochi un’arma del patto (o ti leghi a una magica) e attacchi con il Carisma.'],
+  'Pact of the Chain': ['Find Familiar without a slot, with special forms (imp, pseudodragon…).', 'Trova famiglio senza slot, con forme speciali (imp, pseudodrago…).'],
+  'Pact of the Tome': ['A Book of Shadows: three cantrips and two level 1 rituals of your choice.', 'Un Libro delle Ombre: tre trucchetti e due rituali di livello 1 a scelta.'],
+  'Repelling Blast': ['A Warlock cantrip that hits with an attack roll pushes the target 10 ft.', 'Un trucchetto da warlock che colpisce con un tiro per colpire spinge il bersaglio di 3 m.'],
+  'Thirsting Blade': ['Extra Attack with your pact weapon.', 'Attacco extra con l’arma del patto.'],
+  'Visions of Distant Realms': ['Cast Arcane Eye without a slot.', 'Lanci Occhio arcano senza slot.'],
+  'Whispers of the Grave': ['Cast Speak with Dead without a slot.', 'Lanci Parlare con i morti senza slot.'],
+  'Witch Sight': ['Truesight 30 ft.', 'Vista pura 9 m.'],
+};
+const invocations = [...new Set(chunks.filter((c) => c.heading_path[1] === 'Warlock' && c.heading_path[2] === 'Eldritch Invocation Options' && c.heading_path[3]).map((c) => c.heading_path[3]))].map((name) => {
+  if (!INV[name]) throw new Error(`no AOTM text for invocation ${name}`);
+  const t = section('Classes', 'Warlock', 'Eldritch Invocation Options', name).replace(/\s+/g, ' ');
+  const o = { key: name, label: L(name), text: L(...INV[name]), items: [feat(name, 'class', L(...INV[name]), 'Eldritch Invocation')] };
+  const lv = /Prerequisite: Level (\d+)\+ Warlock/.exec(t);
+  if (lv) o.minLevel = Number(lv[1]);
+  const pact = /(Pact of the \w+|Thirsting Blade) Invocation/.exec(t);
+  if (pact) o.requires = { option: pact[1] };
+  else if (/Warlock Cantrip That Deals Damage/.test(t)) o.requires = { text: L('a Warlock cantrip that deals damage (Eldritch Blast)', 'un trucchetto da warlock che infligge danni (Deflagrazione occulta)') };
+  if (/Repeatable\./.test(t)) o.repeatable = true;
+  return o;
+});
+
+const weaponsForMastery = byClass('Weapon').map((w) => w.label).sort();
+const levelClasses = classes.map((c) => {
+  const name = c.name;
+  const { cols, rows } = classRows(name);
+  const sc = SPELLCASTING[name];
+  const sub = byClass('Subclass').find((s) => s.properties.class === name);
+  const subFeatures = {};
+  for (const f of props.filter((x) => x.class === 'ClassFeature' && x.properties.class === name && x.properties.subclass === sub.label)) (subFeatures[f.properties.level] ??= []).push(f.label);
+  for (const lv of Object.keys(subFeatures)) subFeatures[lv].sort((a, b) => sub.properties.features.indexOf(a) - sub.properties.features.indexOf(b));
+  // a domain's (oath's, patron's) spells, always prepared from a class level on
+  const subSpells = {};
+  for (const f of Object.values(subFeatures).flat().filter((x) => / Spells$/.test(x))) {
+    const t = srdTable(f);
+    if (!t) continue;
+    for (const r of t.rows) {
+      const list = r[1].split(/,\s*/).map((x) => LABEL_FIX[x] || x);
+      for (const sp of list) if (!allSpellNames.has(sp)) throw new Error(`${f}: no SRD 5.2 spell "${sp}"`);
+      subSpells[n0(r[0])] = list;
+    }
+  }
+  const subLevel = rows.find((r) => r.features.some((f) => f === `${name} Subclass`))?.level;
+  if (!subLevel) throw new Error(`${name}: no subclass level in the table`);
+  const choices = {};
+  for (const [lv, list] of Object.entries(CHOICES[name] || {})) {
+    choices[lv] = list.map((ch) => {
+      const atLevel = [...rows[lv - 1].features, ...(subFeatures[lv] || [])].map((f) => f.replace(/ \(.*\)$/, ""));
+      if (ch.feature && !atLevel.includes(ch.feature)) throw new Error(`${name} ${lv}: no feature "${ch.feature}" (${atLevel.join(', ')})`);
+      return { ...ch, ...(ch.options === 'classSkills' ? { options: c.system.aotm.skills.options } : {}) };
+    });
+  }
+  const primary = c.system.primaryAbility.value;
+  return {
+    name, hd: Number(c.system.hd.denomination.slice(1)), progression: c.system.spellcasting.progression, ability: c.system.spellcasting.ability,
+    primary, primaryAny: c.system.aotm.primaryText.en.includes(' or '),
+    multiclass: { ...multiclassOf(name), text: L(multiclassOf(name).text.en, MC_IT[name]) },
+    subclassLevel: subLevel, subclass: { name: sub.label, features: subFeatures, ...(Object.keys(subSpells).length ? { spells: subSpells } : {}) },
+    spells: sc ? 'prepared' : 'none', spellbook: name === 'Wizard', cols, rows, choices,
+  };
+});
+const levelsData = {
+  edition: '2024', source: 'SRD 5.2', xp, pb: pbByLevel, multiclassSlots, classes: levelClasses, feats: levelFeats, fightingStyles, metamagic, invocations,
+  weapons: masteryOptions(weaponsForMastery), languages: byClass('Language').filter((l) => l.properties.rarity === 'Standard' && l.label !== 'Common').map((l) => l.label).sort(),
+};
+
 // ------------------------------------------------------------------------------- write
 
 const langs = byClass('Language').filter((l) => l.properties.rarity === 'Standard' && l.label !== 'Common').map((l) => l.label).sort();
 const files = {
   'classes.json': classes, 'backgrounds.json': backgrounds, 'species.json': species, 'spells.json': spells,
   'lists.json': { standardLanguages: langs, magicInitiateLists: ['Cleric', 'Druid', 'Wizard'] },
+  'levels.json': levelsData, 'spells-high.json': spellsHigh,
 };
 let stale = 0;
 if (!existsSync(out)) mkdirSync(out, { recursive: true });
@@ -497,4 +779,5 @@ for (const [f, data] of Object.entries(files)) {
   } else writeFileSync(path, text);
 }
 if (stale) process.exit(1);
-console.log(`${check ? 'checked' : 'wrote'} ${classes.length} classes, ${backgrounds.length} backgrounds, ${species.length} species, ${spells.length} spells (cantrips and level 1), ${langs.length} languages`);
+console.log(`${check ? 'checked' : 'wrote'} ${classes.length} classes, ${backgrounds.length} backgrounds, ${species.length} species, ${spells.length} spells (cantrips and level 1), ${langs.length} languages; `
+  + `levels: ${levelClasses.length} class tables, ${levelFeats.length} feats, ${invocations.length} invocations, ${metamagic.length} metamagic options, ${spellsHigh.length} spells of levels 2–9`);
