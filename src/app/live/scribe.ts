@@ -31,6 +31,10 @@ export interface ScribeSession {
   appId: string | null;
   scribe: string;
   pid: string;
+  /** Whether the scribe puts names right in this session (false: the master or the scribe turned it off). */
+  nameFix?: boolean;
+  /** The names last sent to the scribe (the master's, NPCs, places), to send again only on a change. */
+  names?: string[];
 }
 
 export type ScribeErrorCode = 'down' | 'busy' | 'noParty' | 'expired' | 'notMaster' | 'lilDown' | 'refused' | 'ended';
@@ -98,6 +102,10 @@ export interface StartOptions {
   number: number;
   masterLabel?: string;
   hours?: number;
+  /** NPCs, places… the scribe should spell right (scribe-names.ts); the characters it knows already. */
+  names?: string[];
+  /** false: the scribe writes names as it hears them (the names still help it hear). */
+  nameFix?: boolean;
   fetch?: Fetch;
 }
 
@@ -134,6 +142,8 @@ export async function startScribe(o: StartOptions): Promise<ScribeSession> {
       body: JSON.stringify({
         party: { sequencer: seq, id: o.pid, token: app.token },
         lang: o.lang, log: o.log, number: o.number, masterLabel: o.masterLabel || 'GM', hours,
+        ...(o.names?.length ? { names: o.names } : {}),
+        ...(o.nameFix === false ? { nameFix: false } : {}),
       }),
     });
   } catch (e) {
@@ -150,6 +160,9 @@ export async function startScribe(o: StartOptions): Promise<ScribeSession> {
     whip: s.whip, control: s.control, listen: s.listen, events: s.events,
     qrText: s.qrText, deepLink: s.deepLink, links: s.links || [],
     appId: app.id || null, scribe, pid: o.pid,
+    // an older scribe does not say: it puts names right unless told not to
+    nameFix: typeof s.nameFix === 'boolean' ? s.nameFix : o.nameFix !== false,
+    names: o.names || [],
   };
 }
 
@@ -251,6 +264,17 @@ export function meterLevel(db: number): number {
 
 // ------------------------------------------------------------------ the live transcript
 
+/** One name correction as the scribe sends it (its names.py `Fix.public`): `at` in what it heard. */
+export interface NameFix { at: number; was: string; now: string; name: string; undone?: boolean }
+
+/** The fixes of a scribe message, checked (anything malformed is dropped). */
+export function readFixes(m: any): NameFix[] {
+  if (!Array.isArray(m?.fixes)) return [];
+  return m.fixes
+    .filter((f: any) => f && Number.isInteger(f.at) && f.at >= 0 && typeof f.was === 'string' && typeof f.now === 'string')
+    .map((f: any) => ({ at: f.at, was: f.was, now: f.now, name: String(f.name ?? f.now), ...(f.undone ? { undone: true } : {}) }));
+}
+
 export interface Speaker { index: number; label: string; role: string; seat?: string; character?: string }
 
 export interface TranscriptLine {
@@ -270,6 +294,12 @@ export interface TranscriptLine {
   unsure: boolean;
   /** A correction was sent and its update has not come back yet. */
   pending?: string;
+  /** What the scribe heard, when it put names right in the line (scribe-names.ts). */
+  original?: string;
+  /** The names it put right (`at` in `original`), undone ones included. */
+  fixes: NameFix[];
+  /** An undo was sent (a fix's index, or 'all') and its update has not come back yet. */
+  undoing?: number | 'all';
 }
 
 /** Whether the scribe is unsure of a line's speaker (§5: below 0.5, nobody, or a voice with no name). */
@@ -329,6 +359,15 @@ export class TranscriptState {
     return false;
   }
 
+  /** Marks a line's name correction (or all of them) as being undone (until the scribe's update comes). */
+  undoing(id: string, fix?: number) {
+    const l = this.byId.get(id);
+    if (l) l.undoing = fix === undefined ? 'all' : fix;
+  }
+
+  /** Whether a line is on the page. */
+  has(id: string): boolean { return this.byId.has(id); }
+
   /** Marks a line as being corrected (until the scribe's update comes). */
   pending(id: string, key: string) {
     const l = this.byId.get(id);
@@ -344,8 +383,9 @@ export class TranscriptState {
       id: m.id, text: String(m.text || ''), key, label: String(m.speaker || '?'), index: Number(m.speakerIndex ?? -1), role,
       confidence: Number(m.speakerConfidence ?? 0), attribution: String(m.attribution || 'none'), overlap: !!m.overlap, rev: Number(m.rev ?? 0),
       t0: String(m.t0 || m.timestamp || ''), unsure: unsure(m),
+      original: typeof m.original === 'string' ? m.original : undefined, fixes: readFixes(m),
     };
-    if (old) Object.assign(old, line, { pending: undefined });
+    if (old) Object.assign(old, line, { pending: undefined, undoing: undefined });
     else {
       this.lines.push(line);
       this.byId.set(line.id, line);

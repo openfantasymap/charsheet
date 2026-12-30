@@ -94,6 +94,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   link?: TableLinkInfo;
   live?: LiveTable;
   seats: Seat[] = [];
+  /** The characters' names and the NPCs' at this table: names the scribe should spell right. */
+  characterNames: string[] = [];
+  rosterNames: string[] = [];
   error = '';
   busy = '';
   /** Why the live table could not start or connect (stays on the page, with the way out). */
@@ -170,6 +173,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       const sheet = await new Promise<any>((res) => this.c.peekCharacter(cid).subscribe({ next: res, error: () => res(null) }));
       this.seats.push({ cid, name: sheet?.name || t('master.aCharacter'), player: '', seat: null, sheet, online: false });
     }
+    this.characterNames = this.seats.map((s) => s.name);
     // the seated sheets name the generic slots of an essential-sheet game (essential.ts)
     this.book = await this.liveSvc.book(this.party.game, this.seats.map((s) => s.sheet));
     this.pickDefaults();
@@ -320,7 +324,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       this.c.peekCharacter(cid).subscribe({
         next: (sheet: any) => {
           const s = this.seats.find((x) => x.cid === cid);
-          if (s) { s.sheet = sheet; s.name = sheet?.name || s.name; this.refreshRows(); }
+          if (s) {
+            s.sheet = sheet; s.name = sheet?.name || s.name; this.refreshRows();
+            if (!this.characterNames.includes(s.name)) this.characterNames = this.seats.map((x) => x.name);
+          }
         },
       });
     }, 300));
