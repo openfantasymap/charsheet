@@ -72,5 +72,8 @@ describe('Roll20 import (VTT Enhancement Suite)', () => {
     expect(readRoll20({ ...v1(), game: 'dnd5e' })).toBeNull();
     expect(readRoll20({ name: 'An AOTM sheet', game: 'bitd', system: {} })).toBeNull();
     expect(readRoll20({ name: 'Something else', schema_version: 7 })).toBeNull();
+    // another tool's file with a version and a type of its own; a wrapped character under an old version
+    expect(readRoll20({ schema_version: 2, type: 'deck', cards: [] })).toBeNull();
+    expect(readRoll20({ schema_version: 1, character: { name: 'Wrapped', attribs: [] } })).toBeNull();
   });
 });

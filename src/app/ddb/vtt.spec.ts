@@ -70,6 +70,16 @@ describe('AOTM rolls to a VTT through Beyond20: payloads per roll mode', () => {
     expect(minus.parts.slice(1)).toEqual(['-', 2]);
   });
 
+  it('other dice in a d20 game (2d6 on a button): every die, the number the rule added, no natural-20 marks', () => {
+    const res = box([6, 1], 6, { results: { natural: 6, total: 10, critical: false } });
+    const a = send(fromSheetRoll({ label: 'Second Wind', result: res }, { mode: 'd20' })).attack_rolls[0];
+    expect(a.formula).toBe('2d6 + 4');
+    expect(a.total).toBe(11);
+    expect(a['critical-failure']).toBeFalse();
+    const d20 = send(fromSheetRoll({ label: 'x', result: box([20], 100, { results: { natural: 20, total: 20 } }) }, { mode: 'd20' })).attack_rolls[0];
+    expect(d20['critical-success']).toBeFalse();
+  });
+
   it('a d20 test with advantage: both dice, the kept one first, the other discarded; disadvantage too', () => {
     const rule = { mode: 'd20' as const };
     // rollable.component sorts the kept die first and says which dice it kept from
@@ -124,6 +134,8 @@ describe('AOTM rolls to a VTT through Beyond20: payloads per roll mode', () => {
     const m = send(fromSheetRoll({ label: 'Rouse check', result: { notation: '1d10', value: 7, line: 'Rouse check: 7, no Hunger' } }, { mode: 'v5' }));
     expectShape(m);
     expect(m.attack_rolls[0].parts[0].rolls).toEqual([{ roll: 7 }]);
+    // not judged as a pool: its face is its total (not 0 successes)
+    expect(m.attack_rolls[0].total).toBe(7);
     expect(m.roll_info[0][1]).toBe('Rouse check: 7, no Hunger');
   });
 
@@ -196,8 +208,16 @@ describe('AOTM rolls to a VTT through Beyond20: payloads per roll mode', () => {
     expect(m.attack_rolls[0].total).toBe(11);
   });
 
-  it('a roll with no dice to show falls back to a `roll` of type custom: the formula, for the VTT to roll', () => {
-    const r = fromSheetRoll({ label: 'Luck', result: { notation: '2d6', value: 7 } }, {})!;
+  it('a total without its dice: shown as that total, nothing rolled again', () => {
+    const m = messageFor(fromSheetRoll({ label: 'Luck', result: { notation: '2d6', value: 7 } }, {})!, WHO, 'id-1');
+    expectShape(m);
+    expect(m.attack_rolls[0].formula).toBe('2d6');
+    expect(m.attack_rolls[0].parts).toEqual([7]);
+    expect(m.attack_rolls[0].total).toBe(7);
+  });
+
+  it('a roll with no dice and no total falls back to a `roll` of type custom: the formula, for the VTT to roll', () => {
+    const r = fromSheetRoll({ label: 'Luck', result: { notation: '2d6' } }, {})!;
     expect(r.primary).toEqual([]);
     expect(r.formula).toBe('2d6');
     const m = messageFor(r, WHO, 'id-2');
@@ -233,6 +253,10 @@ describe('AOTM rolls to a VTT through Beyond20: payloads per roll mode', () => {
     expect(m.html).toContain('&quot;fork&quot;');
     expect(htmlOf(r, { ...WHO, name: '<script>x</script>' })).not.toContain('<script>');
     expect(plain('a\u0000b\nc')).toBe('a b c');
+    // Roll20's chat markers in a sheet's words: shown, never run
+    const rr = send(fromSheetRoll({ label: 'Hit=[[1d100]] @{hp} ?{Ask}', result: box([3], 6, { line: 'x {{name=evil}} [[9d9]] %{a|b}' }) }, {}));
+    expect(rr.title).not.toMatch(/=|\[\[|@\{|\?\{/);
+    expect(rr.roll_info[0][1]).not.toMatch(/\{\{|\[\[|%\{/);
   });
 
   it('caps the dice: a huge pool is cut, not sent whole', () => {

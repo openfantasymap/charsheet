@@ -43,7 +43,11 @@ export function readRoll20(d: unknown): Roll20Read | null {
   const type = typeof d['type'] === 'string' ? d['type'] : '';
   if (BUNDLES.has(type)) return { ok: false, why: 'bundle', type };
   const n = Number(v);
-  if (n === 1 || n === 2) return isCharacter(d) ? { ok: true, version: n, character: d } : { ok: false, why: 'shape', version: String(n) };
+  if (n === 1 || n === 2) {
+    if (isCharacter(d)) return { ok: true, version: n, character: d };
+    // a wrapped character under an old version is not VTTES's shape: not read here
+    return obj(d['character']) || type ? null : { ok: false, why: 'shape', version: String(n) };
+  }
   if (n === 3) {
     if (type === 'handout') return { ok: false, why: 'handout' };
     if (type !== 'character') return { ok: false, why: 'type', type: shown(type) || '—' };
@@ -51,6 +55,6 @@ export function readRoll20(d: unknown): Roll20Read | null {
     return isCharacter(c) ? { ok: true, version: 3, character: { ...c } } : { ok: false, why: 'shape', version: '3' };
   }
   // a version this reader doesn't know (a newer extension); something with a version and no Roll20 shape is not Roll20's
-  if (isCharacter(d) || obj(d['character']) || type) return { ok: false, why: 'version', version: shown(v) || '?' };
+  if (isCharacter(d) || isCharacter(d['character']) || type === 'character' || type === 'handout') return { ok: false, why: 'version', version: shown(v) || '?' };
   return null;
 }

@@ -27,8 +27,9 @@
  * back to this page (and to any other AOTM tab) is known as AOTM's own and never logged again
  * (hub.ts): the live table already has the roll.
  *
- * Only where a roll has no dice to show (a notation and nothing else) does AOTM fall back to a
- * `roll` of type `custom` (`name`, `roll`: the formula), which the VTT rolls itself.
+ * A result without its dice (a notation and a total) is shown as that total. Only a roll with no
+ * dice and no total (a bare notation) falls back to a `roll` of type `custom` (`name`, `roll`: the
+ * formula), which the VTT rolls itself.
  */
 import { describe, RollRule } from '../roll-eval';
 import { t } from '../i18n/i18n';
@@ -41,7 +42,7 @@ export { AOTM_SOURCE } from './beyond20';
 export interface VttDie { v: number; sides: number; dropped?: boolean; tag?: 'hunger' | 'bonus' }
 
 /** A roll as Beyond20 shows it: the dice, a flat number added, the total (or successes), its marks. */
-export interface VttPart { dice: VttDie[]; mod: number; total: number; critical: boolean; fumble: boolean; discarded: boolean }
+export interface VttPart { dice: VttDie[]; mod: number; total: number; critical: boolean; fumble: boolean; discarded: boolean; formula?: string }
 
 /** A sheet roll, ready to be told to a VTT. */
 export interface VttRoll {
@@ -70,6 +71,15 @@ const int = (x: unknown): number | undefined => { const n = Number(x); return Nu
 export function plain(x: unknown, max = 300): string {
   if (typeof x !== 'string' && typeof x !== 'number') return '';
   return String(x).replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+}
+/**
+ * Words safe in Roll20's chat (its default template `{{key=value}}`, inline rolls `[[…]]`, attribute
+ * and ability calls `@{…}`/`%{…}`, queries `?{…}`): the markers broken, so a sheet's words are shown,
+ * never run. `key`: also no `=` (the words name a row).
+ */
+export function chatSafe(s: string, key = false): string {
+  const out = s.replace(/\{\{|\}\}|\[\[|\]\]/g, (m) => `${m[0]} ${m[1]}`).replace(/([@%?&])\{/g, '$1 {');
+  return key ? out.replace(/=/g, '–') : out;
 }
 const signed = (n: number) => (n === 0 ? '' : n > 0 ? `+${n}` : `${n}`);
 
@@ -123,16 +133,19 @@ export function fromSheetRoll(e: { field?: string; label?: string; damage?: bool
   const dice = diceOfBox(res);
   // the button's words when they say something (not only its number: "+5")
   const lab = plain(e.label, 120);
-  const title = (/\p{L}/u.test(lab) ? lab : '') || titleOfField(e.field) || t('vtt.aRoll');
-  const said = plain(res.line, 400);
-  const words = said || plain(safeDescribe(rule, res), 400);
+  const title = chatSafe((/\p{L}/u.test(lab) ? lab : '') || titleOfField(e.field) || t('vtt.aRoll'), true);
+  const said = chatSafe(plain(res.line, 400));
+  const words = said || chatSafe(plain(safeDescribe(rule, res), 400));
   const out: VttRoll = { title, primary: [], damages: [], info: [], advantage: 0 };
   const info = (w: string) => { if (w) out.info.push([t('vtt.result'), w]); };
 
   if (!dice.length) {
     const f = plain(res.notation, 40);
     if (!/^\d*d\d+([+-]\d+)?$/i.test(f)) return null;
-    out.formula = f;
+    // the total without its dice: shown as it is (the VTT rolls nothing)
+    const v = int(r.total) ?? int(res.value);
+    if (v !== undefined) out.primary.push(part([], v, { mod: v, formula: f }));
+    else out.formula = f;
     info(words);
     return out;
   }
@@ -145,7 +158,17 @@ export function fromSheetRoll(e: { field?: string; label?: string; damage?: bool
   }
   const mode = rule.mode;
   const outcome = typeof r.outcome === 'string' ? r.outcome : '';
-  if (mode === 'd20' || r.natural !== undefined) {
+  // a rolled result the game's rule didn't judge (a Rouse check: one face): its dice and their sum
+  const judged = !!res.results && typeof res.results === 'object';
+  const d20 = (mode === 'd20' || r.natural !== undefined) && judged && dice[0].sides === 20 && (dice.length === 1 || typeof res.keep === 'string');
+  if (judged && !d20 && (mode === 'd20' || r.natural !== undefined)) {
+    // other dice in a d20 game (2d6 on a button): all of them, with the number the rule added
+    const add = (int(r.total) ?? 0) - (int(r.natural) ?? 0);
+    out.primary.push(part(dice, sum(dice) + add, { mod: add }));
+    info(words);
+    return out;
+  }
+  if (d20) {
     const natural = int(r.natural) ?? dice[0].v;
     const total = int(r.total) ?? natural;
     const mod = total - natural;
@@ -161,7 +184,12 @@ export function fromSheetRoll(e: { field?: string; label?: string; damage?: bool
   }
   let total: number;
   let critical = false; let fumble = false;
-  if (r.critAt !== undefined || mode === '2d20') {
+  if (!judged) {
+    total = int(res.value) ?? sum(dice);
+    out.primary.push(part(dice, total, { mod: total - sum(dice) }));
+    info(words);
+    return out;
+  } else if (r.critAt !== undefined || mode === '2d20') {
     total = int(r.successes) ?? 0;
     critical = (int(r.criticals) ?? 0) > 0;
   } else if (mode === 'v5' || r.hunger !== undefined) {
@@ -223,7 +251,7 @@ export function fromTableRoll(o: TableRolled, title: string, extra = ''): VttRol
   }
   if (!dice.length) return null;
   const total = int(o.total) ?? int(o.value) ?? 0;
-  const out: VttRoll = { title: plain(title, 120) || t('vtt.aRoll'), primary: [], damages: [], info: [], advantage: 0 };
+  const out: VttRoll = { title: chatSafe(plain(title, 120) || t('vtt.aRoll'), true), primary: [], damages: [], info: [], advantage: 0 };
   const natural20 = groups.length === 1 && groups[0].sides === 20 && groups[0].n === 1;
   const sumRead = o.read === 'sum';
   out.primary.push(part(dice, total, {
@@ -236,7 +264,7 @@ export function fromTableRoll(o: TableRolled, title: string, extra = ''): VttRol
     o.read === 'successes' ? t('vtt.w.successes', { n: int(o.value) ?? 0 }) : '',
     o.target !== undefined ? t('vtt.w.target', { n: o.target }) : '',
     o.complications ? t('vtt.w.complications', { n: o.complications }) : '',
-    plain(extra, 300),
+    chatSafe(plain(extra, 300)),
   ].filter(Boolean).join(' · ');
   if (words) out.info.push([t('vtt.result'), words]);
   return out;
@@ -245,7 +273,8 @@ export function fromTableRoll(o: TableRolled, title: string, extra = ''): VttRol
 // ------------------------------------------------------------------------------- Beyond20's shapes
 
 /** The formula of a part: "1d20 + 5", "3d10 + 2d10" (Hunger dice), "1d100 + 1d10". */
-export function formulaOf(p: Pick<VttPart, 'dice' | 'mod'>): string {
+export function formulaOf(p: Pick<VttPart, 'dice' | 'mod' | 'formula'>): string {
+  if (p.formula) return p.formula;
   const groups: { n: number; sides: number; tag?: string }[] = [];
   for (const d of p.dice) {
     const g = groups[groups.length - 1];
@@ -274,7 +303,8 @@ export function rollJson(p: VttPart, type: string): any {
     run.push(d);
   }
   flush();
-  if (p.mod) parts.push(p.mod > 0 ? '+' : '-', Math.abs(p.mod));
+  if (!parts.length) parts.push(p.mod);
+  else if (p.mod) parts.push(p.mod > 0 ? '+' : '-', Math.abs(p.mod));
   return {
     formula: formulaOf(p), parts, 'fail-limit': null, 'critical-limit': null,
     'critical-failure': !!p.fumble, 'critical-success': !!p.critical, discarded: !!p.discarded, type, total: p.total,

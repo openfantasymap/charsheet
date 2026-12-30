@@ -26,8 +26,9 @@ interface Last { text: string; state: 'sending' | 'passed' | 'silent' }
  * push) goes to Beyond20 as a `rendered-roll` with the dice rolled here (vtt.ts), and Beyond20
  * shows it in the Roll20 or Foundry game chosen in its options. Beyond20 tells a sending page
  * nothing back, but it hands the roll to every custom-domain tab, this one too: that copy, known
- * by its mark, says it was passed on ("passed on by Beyond20"); no copy within 3 s, the sheet says
- * what to check. The live table is never told again (the copy is not a D&D Beyond roll: hub.ts).
+ * by its mark, says Beyond20 took it ("Handed to Beyond20"; whether a VTT tab got it, Beyond20
+ * doesn't say: it hands it back even with no VTT open); no copy within 3 s (Beyond20 told to keep
+ * rolls on D&D Beyond, or not in the page), the sheet says what to check. The live table is never told again (the copy is not a D&D Beyond roll: hub.ts).
  */
 @Component({
   selector: 'app-vtt-bar',
@@ -70,8 +71,9 @@ export class VttBarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.on = sendOn(this.charId);
     this.subs.push(
-      this.dt.rolled.subscribe((e: any) => { if (this.on) this.send(fromSheetRoll(e, this.gr.rollRule)); }),
-      this.dt.tableRolled.subscribe((e: any) => { if (this.on) this.send(fromTableRoll(e?.roll, e?.title, e?.extra)); }),
+      // (the dice box may emit outside Angular: the sheet's line updates at once)
+      this.dt.rolled.subscribe((e: any) => { if (this.on) this.zone.run(() => this.send(fromSheetRoll(e, this.gr.rollRule))); }),
+      this.dt.tableRolled.subscribe((e: any) => { if (this.on) this.zone.run(() => this.send(fromTableRoll(e?.roll, e?.title, e?.extra))); }),
       // Beyond20's copy of one of these rolls: it passed it on
       this.hub.echoes.subscribe((r: any) => this.zone.run(() => this.echo(String(r?.request?.aotm?.id || '')))),
     );

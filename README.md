@@ -468,10 +468,12 @@ API"; nothing of its GPL code is used). Code: `src/app/ddb/` (`beyond20.ts` pure
   Roll20 (`roll20/content-script.js` handleRenderedRoll) posts a default-template table titled with the character's
   name, the roll's inline results and the `roll_info` rows (with the OGL 5e sheet, its simple/atkdmg templates);
   Foundry (`fvtt/page-script.js` postHTML) posts the `html` as a chat message speaking as the actor of that name, with
-  the dice as Foundry rolls. Only a roll with no dice to show (a bare notation) falls back to `roll` type `custom`
-  (`name`, `roll`), which the VTT rolls itself. Beyond20 returns nothing to a sending page, but hands the message back
-  to every custom-domain tab, this one too: that copy (known by `request.aotm`) confirms "passed on by Beyond20"; none
-  within 3 s, the sheet says what to check. `hub.ts` keeps such copies out of its D&D Beyond events, so they never
+  the dice as Foundry rolls. A total without its dice is sent as that total; only a bare notation (no dice, no
+  total) falls back to `roll` type `custom` (`name`, `roll`), which the VTT rolls itself. Titles and words are made
+  safe for Roll20's chat (`{{`, `[[`, `@{`, `%{`, `?{` broken; no `=` in a row's name). Beyond20 returns nothing to a sending page, but hands the message back
+  to every custom-domain tab, this one too: that copy (known by `request.aotm`) confirms "Handed to Beyond20" (only that:
+  Beyond20 hands it back even with no VTT tab open); none within 3 s (Beyond20's VTT choice "D&D Beyond Dice Roller
+  & Discord", or Beyond20 gone), the sheet says what to check. `hub.ts` keeps such copies out of its D&D Beyond events, so they never
   reach a live table (which already has the roll).
 - **Limits**: desktop only; the AOTM tab must be open (Beyond20 talks to open tabs); no spell slots, inventory or
   feature texts; a change the master makes to synced numbers shows until the next change on D&D Beyond (the master's
