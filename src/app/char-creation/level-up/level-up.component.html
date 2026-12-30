@@ -11,7 +11,7 @@
       <div>
         <span class="eyebrow">{{ 'lvl.eyebrow' | t: { name: sheet.name } }}</span>
         <h1>{{ 'lvl.title' | t }}</h1>
-        <p class="lvl-now" data-lvl-now>{{ (level ? 'lvl.now' : 'lvl.nowNone') | t: { name: sheet.name, n: level, classes: classesNow } }} <span class="lvl-rules">{{ (edition === '2014' ? 'lvl.rules2014' : 'lvl.rules2024') | t }}</span></p>
+        <p class="lvl-now" data-lvl-now>{{ (level ? 'lvl.now' : 'lvl.nowNone') | t: { name: sheet.name, n: level, next: level + 1, classes: classesNow } }} <span class="lvl-rules">{{ (edition === '2014' ? 'lvl.rules2014' : 'lvl.rules2024') | t }}</span></p>
       </div>
     </header>
 
@@ -85,7 +85,7 @@
           </div>
           <p class="pick-empty" *ngIf="!plan.features.length">{{ 'lvl.featNone' | t }}</p>
           <div class="lvl-feat" *ngFor="let f of plan.features" [attr.data-feature]="f.name">
-            <b>{{ f.name }}</b> <small *ngIf="f.from === 'subclass'">{{ 'lvl.fromSubclass' | t: { name: plan.subclassName } }}</small>
+            <b>{{ f.name }}</b>&#32;<small *ngIf="f.from === 'subclass'">&nbsp;{{ 'lvl.fromSubclass' | t: { name: plan.subclassName } }}</small>
             <small class="lvl-tip" *ngIf="f.name === 'Extra Attack'">{{ 'lvl.extraAttack' | t }}</small>
             <label class="lvl-note"><span>{{ 'lvl.notes' | t }}</span><textarea rows="2" [(ngModel)]="ch.notes[f.name]" [name]="'note-' + f.name"></textarea></label>
           </div>
@@ -95,7 +95,7 @@
         <!-- 4. Ability scores or a feat -->
         <ng-container *ngIf="step === 'asi' && plan">
           <h2 class="step-name">{{ (plan.epicBoon ? 'lvl.boonTitle' : 'lvl.asiTitle') | t }}</h2>
-          <p class="hint">{{ (plan.epicBoon ? 'lvl.boonHelp' : 'lvl.asiHelp') | t }}</p>
+          <p class="hint">{{ (plan.epicBoon ? 'lvl.boonHelp' : 'lvl.asiHelp') | t: { main: mainAbility } }}</p>
           <div class="abl-methods" role="radiogroup" [attr.aria-label]="'lvl.asiTitle' | t">
             <button type="button" role="radio" class="abl-method" [attr.aria-checked]="asi?.mode === 'asi'" [class.on]="asi?.mode === 'asi'" (click)="setAsiMode('asi')" data-lvl-asi="asi"><b>{{ 'lvl.asiMode' | t }}</b><small>{{ 'lvl.asiModeHelp' | t }}</small></button>
             <button type="button" role="radio" class="abl-method" [attr.aria-checked]="asi?.mode === 'feat'" [class.on]="asi?.mode === 'feat'" (click)="setAsiMode('feat')" data-lvl-asi="feat"><b>{{ 'lvl.featMode' | t }}</b><small>{{ 'lvl.featModeHelp' | t }}</small></button>

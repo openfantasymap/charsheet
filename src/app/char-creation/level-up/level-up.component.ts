@@ -171,11 +171,14 @@ export class LevelUpComponent implements OnInit {
   stepName(s: string): string { return this.i18n.t(`lvl.step.${s}`); }
 
   get todo(): Record<string, string[]> { return this.plan && this.data ? missing(this.plan, this.ch, this.sheet, this.data) : { class: ['class'] }; }
-  done(s: string): boolean { return s === 'class' ? !!this.plan : s === 'review' ? !Object.keys(this.todo).length : !this.todo[s]?.length; }
-  get missingSteps(): string[] { return this.steps.filter((s) => s !== 'review' && !this.done(s)); }
+  /** Steps seen: a step is ticked done once it was opened and has nothing missing. */
+  private visited = new Set<string>(['class']);
+  done(s: string): boolean { return s === 'class' ? !!this.plan : s === 'review' ? this.visited.has(s) && !Object.keys(this.todo).length : this.visited.has(s) && !this.todo[s]?.length; }
+  get missingSteps(): string[] { return this.steps.filter((s) => s !== 'review' && !!this.todo[s]?.length); }
 
   goTo(i: number) {
     this.index = Math.min(Math.max(i, 0), this.steps.length - 1);
+    this.visited.add(this.steps[this.index]);
     this.document.getElementById('lvl-top')?.focus();
     window.scrollTo({ top: 0 });
     setTimeout(() => this.document.querySelector('.stepper .current')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
@@ -303,6 +306,8 @@ export class LevelUpComponent implements OnInit {
   ability(k: string): string { return (ABIL_WORDS[k] || [k, k])[this.it ? 1 : 0]; }
   skill(k: string): string { return (SKILL_WORDS[k] || [k, k])[this.it ? 1 : 0]; }
   words(x: any): string { return typeof x === 'string' ? x : x?.[this.i18n.lang()] ?? x?.en ?? ''; }
+  /** The class's main ability in words ("Strength or Dexterity"). */
+  get mainAbility(): string { return (this.plan?.cls.primary || []).map((k) => this.ability(k)).join(this.i18n.t(this.plan?.cls.primaryAny ? 'lvl.or' : 'lvl.and')); }
   get featureNames(): string { return (this.plan?.features || []).map((f) => f.name).join(', '); }
   get multiclassGains(): string { return this.words(this.plan?.multiclass?.text); }
 
