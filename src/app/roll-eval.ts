@@ -15,8 +15,7 @@
  *               fumble 100 (or 96+ when target < 50). Call of Cthulhu, Delta Green. With bonus
  *               (`roll.bonus` > 0) or penalty (< 0) dice, the dice after the first are extra tens
  *               dice (d10: 10 reads 0) and the lowest (bonus) or highest (penalty) result counts.
- *  - d20        a d20 plus the number (a modifier; with advantage or disadvantage the die kept
- *               comes first and `roll.keep` says so); with a DC (`roll.dc`), success or failure, or
+ *  - d20        a d20 plus the number (a modifier); with a DC (`roll.dc`), success or failure, or
  *               with `degrees: "pf2e"` four degrees: ±10 for the critical ones, a natural 20 one
  *               step up and a natural 1 one step down. Pathfinder.
  *  - 2d20       Modiphius 2d20 (Fallout, Star Trek Adventures): each die at or under the target
@@ -264,7 +263,7 @@ export function describe(rule: RollRule, roll: any): string {
     case 'd20': {
       const mod = res.total - res.natural;
       const sum = `${res.natural} ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} = ${res.total}`;
-      return `Rolled ${sum}${res.natural === 20 ? ' (natural 20)' : res.natural === 1 ? ' (natural 1)' : ''}${roll.keep ? ` (${roll.keep})` : ''}${res.outcome ? ` vs DC ${res.dc}: ${res.outcome}` : ''}`;
+      return `Rolled ${sum}${res.natural === 20 ? ' (natural 20)' : res.natural === 1 ? ' (natural 1)' : ''}${res.outcome ? ` vs DC ${res.dc}: ${res.outcome}` : ''}`;
     }
     case '2d20': {
       const faces = dice.map((f) => (f <= res.critAt ? `${f}✦` : f <= res.target ? `${f}✓` : f >= res.complicationAt ? `${f}⚠` : `${f}`)).join(', ');
@@ -274,6 +273,6 @@ export function describe(rule: RollRule, roll: any): string {
       return `Rolled ${faces} vs ${res.target}: ${res.successes} success${res.successes === 1 ? '' : 'es'}${crit}${vs}${comp}`;
     }
     default:
-      return `Rolled ${roll.value} (${dice.join(' + ')}${roll.modifier ? ` ${roll.modifier < 0 ? '−' : '+'} ${Math.abs(roll.modifier)}` : ''})`;
+      return `Rolled ${roll.value} (${dice.join(', ')})`;
   }
 }

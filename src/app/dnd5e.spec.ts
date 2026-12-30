@@ -6,7 +6,8 @@ import { of } from 'rxjs';
 import { derivedValues } from './derive';
 import { casterLevel, DND5E_SKILLS, proficiencyBonus, slotsAt } from './derive-dnd5e';
 import { abilityMod, assignOk, assignedScores, describeRoll, finalScores, increasesOk, localize, parseDice, pickOk, pointCost, rollFormula } from './char-creation/creation-rules';
-import { evaluate, describe as say } from './roll-eval';
+import { evaluate } from './roll-eval';
+import { rollLine } from './rollable/roll-line';
 import { getPath, setPath } from './field-path';
 import { CharacterCreationService } from './character-creation.service';
 import { setLang } from './i18n/i18n';
@@ -127,11 +128,11 @@ describe('5e derived numbers (SRD 5.2)', () => {
     const r: any = { value: 21, rolls: [{ value: 17 }, { value: 4 }], keep: 'advantage: 4, 17' };
     r.results = evaluate(rules.rules.roll.default as any, r, 5);
     expect(r.results.total).toBe(22);
-    expect(say(rules.rules.roll.default as any, r)).toBe('Rolled 17 + 5 = 22 (advantage: 4, 17)');
+    expect(rollLine(rules.rules.roll.default as any, r, 'Athletics')).toBe('Athletics: Rolled 17 + 5 = 22 (advantage: 4, 17)');
     const dmg: any = { value: 8, modifier: 3, rolls: [{ value: 5 }] };
     dmg.results = evaluate({ mode: 'sum' }, dmg, 0);
     expect(dmg.results.total).toBe(8);
-    expect(say({ mode: 'sum' }, dmg)).toBe('Rolled 8 (5 + 3)');
+    expect(rollLine({ mode: 'sum' }, dmg)).toBe('Rolled 8 (5 + 3)');
   });
 });
 

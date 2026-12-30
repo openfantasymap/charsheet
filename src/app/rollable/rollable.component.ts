@@ -9,6 +9,9 @@ import { CommonModule } from '@angular/common';
 import { evalTarget } from '../field-path';
 import { boxResult, pickFor, PickRule } from '../roll-2d20';
 import { open2d20 } from './roll-2d20.dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { evaluate } from '../roll-eval';
+import { rollLine } from './roll-line';
 
 /** A d10 from WebCrypto (the extra tens dice of a d100 roll). */
 const d10 = () => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return 1 + (a[0] % 10); };
@@ -75,7 +78,13 @@ export class RollableComponent {
     private dialog: MatDialog,
     private el: ElementRef<HTMLElement>,
     private zone: NgZone,
+    private sb: MatSnackBar,
   ) {}
+
+  /** The result in a toast: what was rolled (`label`), the dice kept with advantage, a damage roll's modifier. */
+  private show(result: any, rule: any) {
+    this.sb.open(rollLine(rule, result, this.label === 'true' ? this.shownLabel() : ''), 'OK', { duration: 6000 });
+  }
 
   ngOnInit() {
     this.value = this.char.getField(this.field);
@@ -212,9 +221,8 @@ export class RollableComponent {
       this.dt.result.pipe(take(1)).subscribe((result) => {
         if (!result) return;
         const sumRule = { mode: 'sum' as const };
-        if (this.label === 'true') result.label = this.shownLabel();
-        this.gr.evaluateRoll(result, 0, sumRule);
-        this.gr.display(result, sumRule);
+        result.results = evaluate(sumRule, result, 0);
+        this.show(result, sumRule);
         this.dt.rolled.emit({ field: this.field, result });
       });
       this.dt.roll(notation, this.char.getDice());
@@ -249,10 +257,10 @@ export class RollableComponent {
         result.rolls = [...(result.rolls ?? []), ...Array.from({ length: Math.abs(bonus) }, () => ({ value: d10(), sides: 10, bonus: true }))];
       }
       this.gr.evaluateRoll(result, target + d20mod);
-      // `label="true"`: the toast says what was rolled ("Athletics: Rolled 12 + 5 = 17")
-      if (this.label === 'true' && result) result.label = this.shownLabel();
       // Year Zero (a pool rule with `push`): the result in the pool dialog, to push it
       if (rule.mode === 'pool' && rule['push'] && result) this.openPush(result, poolSize ?? value);
+      // `label="true"`: the toast says what was rolled ("Athletics: Rolled 12 + 5 = 17")
+      else if (keep || this.label === 'true') this.show(result, rule);
       else this.gr.display(result);
       this.dt.rolled.emit({ field: this.field, result: result });
     });
