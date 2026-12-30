@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, EventEmitter, Inject, Injector, Input, OnDestroy, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Inject, Injector, Input, OnDestroy, OnInit, Output, Renderer2, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -144,6 +144,10 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.gr.loadFor(game);
     });
   }
+
+  /** A widget inside the sheet changed several values at once (a domain card chosen): render again. */
+  @HostListener('charsheet-changed')
+  onSheetChanged() { this.rerender(); }
 
   /** Renders the sheet again: the widgets read the values something else changed (the live table, the compendium). */
   rerender() {

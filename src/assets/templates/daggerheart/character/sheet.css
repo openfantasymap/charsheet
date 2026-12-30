@@ -104,6 +104,36 @@
 .dh-card-name { font-weight: 800; min-height: 1.3em; overflow-wrap: anywhere; }
 .dh-card-text { margin-top: 4px; font-size: 14px; color: var(--dh-ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
 
+/* Cards chosen from the SRD list (shown only when gm-central allows it, gm-central §7.28): the card's
+   fields and text in the sheet's own style (no printed-card look), and the slot's buttons. */
+charsheet-dh-card, charsheet-dh-cards, charsheet-dh-features { display: block; }
+.dhc-view { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--dh-line); }
+.dhc-meta { margin: 0 0 4px; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--dh-accent); }
+.dhc-text { margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--dh-band); }
+.dhc-text .dh-mini { margin-bottom: 3px; }
+.dhc-text p { margin: 0 0 5px; font-size: 13.5px; line-height: 1.4; color: var(--dh-ink); overflow-wrap: anywhere; }
+.dhc-text strong { font-weight: 750; }
+.dhc-src { margin: 2px 0 0; font-size: 11px; color: var(--dh-ink-2); }
+.dhc-wait, .dhc-typed { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--dh-ink-2); }
+.dhc-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dhc-btn { min-height: 34px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--dh-accent) 45%, var(--dh-line)); border-radius: 6px; background: var(--dh-box); color: var(--dh-accent);
+  font: 700 12.5px/1.2 system-ui, sans-serif; cursor: pointer; }
+.dhc-btn:hover { border-color: var(--dh-accent); }
+.dhc-btn:focus-visible { outline: 2px solid var(--dh-accent); outline-offset: 2px; }
+.dhc-main { background: var(--dh-accent); border-color: var(--dh-accent); color: var(--dh-box); }
+.dhc-quiet { color: var(--dh-ink-2); }
+.dhc-remove { margin-left: auto; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 2px; }
+.dhc-note { margin: 0 0 10px; font-size: 13px; color: var(--dh-ink-2); }
+.dhc-note p { margin: 0 0 4px; }
+.dhc-notice summary { cursor: pointer; font-weight: 700; color: var(--dh-accent); min-height: 28px; }
+.dhc-notice p { font-size: 12px; max-width: 80ch; }
+.dhc-notice a { color: var(--dh-accent); }
+.dhc-feats { margin-top: 10px; }
+.dhc-feat-group { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--dh-line); border-radius: 8px; background: var(--dh-box); }
+.dhc-feat + .dhc-feat { margin-top: 6px; }
+@media (pointer: coarse) { .dhc-btn { min-height: 40px; } }
+@media print { .dhc-actions, .dhc-feats > .dhc-btn { display: none; } }
+
 /* Inventory: ten lines, and what the master gave at the live table (shown only when there is any). */
 .dh-lines { margin: 0; padding-left: 26px; }
 .dh-lines li { padding: 5px 0; border-bottom: 1px dashed var(--dh-line); min-height: 1.3em; overflow-wrap: anywhere; }

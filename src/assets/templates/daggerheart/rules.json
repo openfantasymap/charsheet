@@ -3,7 +3,7 @@
   "id": "daggerheart",
   "name": "Daggerheart",
   "sheetDark": "tuned",
-  "about": "AOTM's own sheet: the game's field names and numbers, empty for the player to fill in. No rules text, no card text, no lists of the game's content. No dice roller: the sheet engine has no roll mode for this game's dice (see LICENSE.md).",
+  "about": "AOTM's own sheet: the game's field names and numbers, empty for the player to fill in. No rules text, no card text, no lists of the game's content in these files: the domain-card picker fetches the SRD's cards at run time from gm-central, only for readers it allows (gm-central §7.28; see LICENSE.md). No dice roller: the sheet engine has no roll mode for this game's dice.",
   "rules": {},
   "style": {
     "dice": {
