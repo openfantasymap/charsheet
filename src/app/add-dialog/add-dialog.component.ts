@@ -19,6 +19,7 @@ import '../compendium/rulesets-strings';
 import '../ddb/ddb-strings';
 import { ddbOn } from '../ddb/beyond20';
 import { ConfigService } from '../config.service';
+import { Words, words } from '../roll-2d20';
 
 /**
  * "New character": one screen, only the systems that have a sheet, each with the ways it
@@ -119,6 +120,9 @@ export class AddDialogComponent implements OnInit {
   othersNames(): string {
     return this.others.map((s) => s.name).join(' · ');
   }
+
+  /** Words in the page's language (rules.json `{en, it}`). */
+  w(x: Words | undefined): string { return words(x, this.i18n.lang()); }
 
   host(url: string): string {
     try { return new URL(url).host; } catch { return url; }

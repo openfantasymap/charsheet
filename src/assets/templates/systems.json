@@ -348,6 +348,18 @@
   ],
   "guided": [],
   "external": "https://sta.bcholmes.org/",
+  "externalHow": {
+   "en": "1. Open the STA generator and make your character or starship. 2. On its sheet press “Export for VTT”, choose Foundry VTT and press Export. 3. Bring the file it saves here with “Import from the STA generator”.",
+   "it": "1. Apri il generatore di STA e crea il personaggio o l’astronave. 2. Sulla sua scheda premi “Export for VTT”, scegli Foundry VTT e premi Export. 3. Porta qui il file che salva con “Importa dal generatore di STA”."
+  },
+  "importLabel": {
+   "en": "Import from the STA generator",
+   "it": "Importa dal generatore di STA"
+  },
+  "externalLabel": {
+   "en": "Open the STA generator",
+   "it": "Apri il generatore di STA"
+  },
   "teams": [
    "starship"
   ],
@@ -382,6 +394,18 @@
   ],
   "guided": [],
   "external": "https://sta.bcholmes.org/",
+  "externalHow": {
+   "en": "1. Open the STA generator and make your character or starship. 2. On its sheet press “Export for VTT”, choose Foundry VTT and press Export. 3. Bring the file it saves here with “Import from the STA generator”.",
+   "it": "1. Apri il generatore di STA e crea il personaggio o l’astronave. 2. Sulla sua scheda premi “Export for VTT”, scegli Foundry VTT e premi Export. 3. Porta qui il file che salva con “Importa dal generatore di STA”."
+  },
+  "importLabel": {
+   "en": "Import from the STA generator",
+   "it": "Importa dal generatore di STA"
+  },
+  "externalLabel": {
+   "en": "Open the STA generator",
+   "it": "Apri il generatore di STA"
+  },
   "teams": [
    "starship"
   ],

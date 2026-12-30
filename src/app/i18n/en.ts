@@ -192,24 +192,6 @@ export const EN: Record<string, string> = {
   'newChar.othersTitle': '{n, plural, one {# more game without a sheet yet} other {# more games without a sheet yet}}',
   'newChar.othersText': 'You can still import characters for these games: they show as a readable list of their details.',
 
-  // ------------------------------------------------------------ import
-  'import.title': 'Import a character',
-  'import.lede': 'Bring characters from Foundry VTT or Roll20: export them as JSON there, then drop the files here.',
-  'import.gameLabel': 'Game (for Roll20 files)',
-  'import.gameAuto': 'Foundry files say it themselves',
-  'import.gameHint': 'Roll20 exports don’t say which game they are: choose it here.',
-  'import.drop': 'Drop your .json files here, or',
-  'import.choose': 'Choose files',
-  'import.where': 'Foundry: right-click the actor › Export Data. Roll20: the character’s Export button.',
-  'import.busy': 'Importing…',
-  'import.notJson': 'Not a JSON file',
-  'import.tooLarge': 'File too large (max 5 MB)',
-  'import.badJson': 'This file isn’t valid JSON',
-  'import.pickGame': 'A Roll20 export: choose its game above, then drop it again',
-  'import.notCharacter': 'Not a character export (it needs a name and a game)',
-  'import.failed': 'The upload failed',
-  'import.joinWith': 'Join the party with it',
-
   // ------------------------------------------------------------ the creation wizard
   'wizard.eyebrow': '{name} · guided creation',
   'wizard.title': 'Create your character',

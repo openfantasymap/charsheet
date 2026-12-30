@@ -8,7 +8,7 @@
     </div>
   </header>
 
-  <mat-form-field>
+  <mat-form-field subscriptSizing="dynamic" class="import-game">
     <mat-label>{{ 'import.gameLabel' | t }}</mat-label>
     <mat-select [(ngModel)]="game" name="game">
       <mat-option value="">{{ 'import.gameAuto' | t }}</mat-option>
@@ -24,16 +24,18 @@
       <input type="file" accept=".json,application/json" multiple (change)="onPick($event)" class="visually-hidden">
       <span class="pick-btn"><mat-icon aria-hidden="true">folder_open</mat-icon> {{ 'import.choose' | t }}</span>
     </label>
+    <p class="hint" *ngIf="!game || isSta(game)" data-import-sta>{{ 'import.staWhere' | t }}</p>
     <p class="hint">{{ 'import.where' | t }}</p>
-    <p class="hint">{{ 'import.progenyWhere' | t }}</p>
+    <p class="hint" *ngIf="!game || game === 'vtm5'">{{ 'import.progenyWhere' | t }}</p>
   </div>
 
   <p *ngIf="busy" class="loading" role="status">{{ 'import.busy' | t }}</p>
+  <p *ngIf="results.length && !busy" class="import-tally" role="status" data-import-tally>{{ tally() }}</p>
   <ul class="rows section" *ngIf="results.length" aria-live="polite">
     <li class="row" *ngFor="let r of results">
       <ng-container *ngIf="!r.error; else failed">
         <mat-icon class="ok-icon" aria-hidden="true">check_circle</mat-icon>
-        <span class="row-main"><span><a [routerLink]="['/sheets', r.id]" class="row-title">{{ r.name }}</a><br><span class="row-sub">{{ r.file }}<ng-container *ngIf="r.source"> · {{ r.source }}</ng-container><ng-container *ngIf="r.kind"> · {{ 'prep.imported' | t: { kind: r.kind } }}</ng-container></span></span></span>
+        <span class="row-main"><span><a [routerLink]="['/sheets', r.id]" class="row-title">{{ r.name }}</a><br><span class="row-sub">{{ r.file }}<ng-container *ngIf="r.source"> · {{ r.source }}</ng-container></span></span></span>
         <a mat-stroked-button [routerLink]="['/sheets', r.id]" data-import-open>{{ 'import.open' | t }}</a>
         <a *ngIf="r.kind" mat-flat-button color="primary" [routerLink]="['/sheets', r.id]" [queryParams]="{ give: 1 }" data-import-give>{{ 'prep.give' | t }}</a>
         <a *ngIf="party && !r.kind" mat-stroked-button [routerLink]="['/parties', party, 'join']">{{ 'import.joinWith' | t }}</a>

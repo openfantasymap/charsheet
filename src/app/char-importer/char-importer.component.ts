@@ -12,7 +12,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { AotmService } from '../aotm.service';
 import { fromProgeny, isProgeny, isProgenyFoundry } from '../import/progeny';
+import { fromStaGenerator, isStaGeneratorFoundry, isStaGeneratorRoll20 } from '../import/sta-generator';
 import '../import/import-strings';
+import '../import/importer-strings';
 import { preparedKind, prepLabel } from '../team/prep';
 import '../team/prep-strings';
 
@@ -31,8 +33,10 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Import character exports by drag & drop or file picker: Foundry VTT actors (they name their
- * system) and Roll20 characters (they don't: the game picked here). An actor of a team kind its
- * game has (Foundry STA's `starship`) lands as one of my prepared ships (team/prep.ts).
+ * system), Roll20 characters (they don't: the game picked here), Progeny saves and the STA
+ * character generator's Foundry files (import/sta-generator.ts: characters and starships, their
+ * edition read from the file). An actor of a team kind its game has (Foundry STA's `starship`)
+ * lands as one of my prepared ships (team/prep.ts).
  */
 @Component({
   selector: 'app-char-importer',
@@ -58,6 +62,16 @@ export class CharImporterComponent implements OnInit {
   async ngOnInit() {
     this.systems = await this.sys.list();
   }
+
+  /** "4 imported to your archive · 2 couldn't be read": the results at a glance. */
+  tally(): string {
+    const bad = this.results.filter((r) => r.error).length;
+    const ok = this.results.length - bad;
+    return [ok ? t('import.tallyOk', { n: ok }) : '', bad ? t('import.tallyBad', { n: bad }) : ''].filter(Boolean).join(' · ');
+  }
+
+  /** Star Trek Adventures, either edition: the STA generator's line on the page. */
+  isSta(game: string): boolean { return game === 'sta1e' || game === 'sta2e'; }
 
   @HostListener('dragover', ['$event']) onDragOver(evt: DragEvent) {
     evt.preventDefault();
@@ -102,6 +116,17 @@ export class CharImporterComponent implements OnInit {
     let source = '';
     if (isProgeny(data)) { data = fromProgeny(data); source = t('import.progenyDone'); }
     else if (isProgenyFoundry(data)) return { file: file.name, error: t('import.progenyFoundry') };
+    // The STA character generator: its Foundry file, its edition from the file (else the game picked here).
+    else if (isStaGeneratorRoll20(data)) return { file: file.name, error: t('import.staRoll20') };
+    else if (isStaGeneratorFoundry(data)) {
+      const r = await fromStaGenerator(data, this.game);
+      if (!r) return { file: file.name, error: t('import.staEdition') };
+      data = r.sheet;
+      const game = this.systems.find((s) => s.id === r.sheet.game)?.name || r.sheet.game;
+      const picked = this.game === 'sta1e' || this.game === 'sta2e' ? this.game : '';
+      const what = t(r.kind === 'starship' ? 'import.staShip' : 'import.staCharacter');
+      source = t(!r.detected ? 'import.staChosen' : picked && picked !== r.sheet.game ? 'import.staOther' : 'import.staDone', { game, what });
+    }
     if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.attribs) && !data.game && !data._stats?.systemId) {
       // A Roll20 export: it doesn't say its game.
       if (!this.game) return { file: file.name, error: t('import.pickGame') };

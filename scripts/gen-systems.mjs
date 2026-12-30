@@ -34,6 +34,10 @@ for (const id of readdirSync(root).sort()) {
     sheets,
     guided,
     external: cc.mode === 'external' && cc.url ? cc.url : '',
+    // how to bring the external builder's file here, and the Import button's words for it
+    ...(cc.mode === 'external' && cc.how ? { externalHow: cc.how } : {}),
+    ...(cc.importLabel ? { importLabel: cc.importLabel } : {}),
+    ...(cc.mode === 'external' && cc.externalLabel ? { externalLabel: cc.externalLabel } : {}),
     ...(teams.length ? { teams } : {}),
     // each kind's name, icon and a new one's name (the archive, "New ship or crew", the importer)
     ...(teams.length ? { teamInfo: Object.fromEntries(teams.map((t) => [t, pick(rules.teams[t], ['label', 'create', 'add', 'icon', 'newName'])])) } : {}),

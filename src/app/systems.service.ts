@@ -14,6 +14,12 @@ export interface GameSystem {
   guided: string[];
   /** An external character builder, if any. */
   external: string;
+  /** How to bring the external builder's file here (rules.json `characterCreation.how`). */
+  externalHow?: any;
+  /** The Import button's words when the game names its usual source (`characterCreation.importLabel`). */
+  importLabel?: any;
+  /** The external builder's button words ("Open the STA generator"), else the generic ones. */
+  externalLabel?: any;
   /** Team sheet kinds with a sheet (a party's starship: rules.json `teams`), never a "New character" choice. */
   teams?: string[];
   /** Each team kind's name, "New …" words, icon and a new one's name (team/prep.ts). */
