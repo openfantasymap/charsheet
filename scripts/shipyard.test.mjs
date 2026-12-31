@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { KITS, KIT_IDS } from '../src/shipyard/kits.js';
 import * as G from '../src/shipyard/geometry.js';
+import { denied } from './denylist.mjs';
 import { ADAPTERS, itemsFor } from '../src/shipyard/adapters.js';
 import { renderPlan, renderSheet, renderPortrait, describe } from '../src/shipyard/render.js';
 import { planPicture } from '../src/shipyard/plan.js';
@@ -49,7 +50,7 @@ test('kits are original and free: CC0, generic ids, no franchise words', () => {
     assert.match(id, /^generic\/[a-z-]+$/);
     assert.equal(KITS[id].licence, 'CC0-1.0');
     const words = JSON.stringify(KITS[id].label) + JSON.stringify(KITS[id].about);
-    assert.doesNotMatch(words, /enterprise|starfleet|federation|klingon|romulan|borg|trek|wars|falcon|imperial|serenity|firefly|nostromo|ncc|uss\b/i);
+    assert.deepEqual(denied(words, 'shipyard'), [], id);
   }
   assert.ok(KIT_IDS.length >= 6);
 });
