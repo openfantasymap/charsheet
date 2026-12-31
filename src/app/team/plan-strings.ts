@@ -28,6 +28,12 @@ export const PLAN_EN: Record<string, string> = {
   'plan.usePlan': 'Use the plan',
   'plan.noRender': 'The picture of the plan could not be shown.',
   'plan.forbidden': 'only who may edit this sheet can change its plan',
+  'plan.presetsLabel': 'My presets',
+  'plan.presetsPick': 'Choose one…',
+  'plan.presetsLoad': 'Load',
+  'plan.presetsHint': 'Only your account sees these. Loading changes the hull (a whole plan replaces the decks too); Undo in the shipyard takes it back.',
+  'plan.presetsLoaded': '{name} loaded: check it, then save.',
+  'plan.presetsFailed': '{name} was not loaded ({why}).',
 };
 
 export const PLAN_IT: Record<string, string> = {
@@ -54,6 +60,12 @@ export const PLAN_IT: Record<string, string> = {
   'plan.usePlan': 'Usa la pianta',
   'plan.noRender': 'Non è stato possibile mostrare l’immagine della pianta.',
   'plan.forbidden': 'solo chi può modificare questa scheda ne cambia la pianta',
+  'plan.presetsLabel': 'I miei preset',
+  'plan.presetsPick': 'Scegline uno…',
+  'plan.presetsLoad': 'Carica',
+  'plan.presetsHint': 'Li vede solo il tuo account. Caricarne uno cambia lo scafo (una pianta intera sostituisce anche i ponti); Annulla nel cantiere lo toglie.',
+  'plan.presetsLoaded': '{name} caricato: controllalo, poi salva.',
+  'plan.presetsFailed': '{name} non è stato caricato ({why}).',
 };
 
 addStrings({ en: PLAN_EN, it: PLAN_IT });

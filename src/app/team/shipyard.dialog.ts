@@ -1,10 +1,15 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ConfigService } from '../config.service';
+import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import './plan-strings';
+import { canLoad, loadMessage, PresetGroup, presetGroups, PresetRow } from './shipyard-presets';
 
 export interface ShipyardData {
   /** The iframe's title ("Shipyard: the deck plan of Kite"). */
@@ -24,9 +29,21 @@ export interface ShipyardData {
 @Component({
   selector: 'app-shipyard-dialog',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, MatButtonModule, TranslatePipe],
   template: `
   <div class="yard-dlg">
+    <form class="yard-presets" *ngIf="presetsShown" (submit)="$event.preventDefault(); loadPreset()" data-shipyard-presets>
+      <label for="yard-preset">{{ 'plan.presetsLabel' | t }}</label>
+      <select id="yard-preset" [(ngModel)]="presetId" name="preset" [attr.aria-describedby]="'yard-presets-hint'" data-shipyard-preset-pick>
+        <option value="">{{ 'plan.presetsPick' | t }}</option>
+        <optgroup *ngFor="let g of presetGroups" [label]="g.label">
+          <option *ngFor="let p of g.presets" [value]="p.id">{{ p.name }}</option>
+        </optgroup>
+      </select>
+      <button mat-stroked-button type="submit" [disabled]="!presetId || loading" data-shipyard-preset-load>{{ 'plan.presetsLoad' | t }}</button>
+      <span class="yard-presets-said" role="status" aria-live="polite" data-shipyard-preset-said>{{ presetSaid }}</span>
+      <span class="yard-presets-hint" id="yard-presets-hint">{{ 'plan.presetsHint' | t }}</span>
+    </form>
     <iframe #frame [src]="url" [title]="data.title" data-shipyard-frame></iframe>
     <p class="yard-loading" *ngIf="!ready" role="status">{{ 'plan.loading' | t }}</p>
     <div class="yard-ask" *ngIf="asking" role="alertdialog" aria-modal="true" aria-labelledby="yard-ask-h" aria-describedby="yard-ask-p" data-shipyard-ask>
@@ -46,8 +63,19 @@ export interface ShipyardData {
   </div>`,
   styles: [`
     :host { display: block; height: 100%; }
-    .yard-dlg { position: relative; height: 100%; background: var(--paper); }
-    iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .yard-dlg { position: relative; height: 100%; background: var(--paper); display: flex; flex-direction: column; }
+    iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; }
+    .yard-presets { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); font-size: 14px; }
+    .yard-presets label { font-weight: 700; }
+    .yard-presets select { flex: 0 1 320px; min-width: 0; min-height: 36px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font: inherit; }
+    .yard-presets-said { color: var(--ink-2); font-size: 13px; }
+    .yard-presets-hint { flex-basis: 100%; color: var(--ink-3); font-size: 12px; }
+    @media (max-width: 600px) {
+      .yard-presets { flex-wrap: wrap; padding: 4px 8px; }
+      .yard-presets select { flex: 1 1 120px; }
+      .yard-presets-said { flex-basis: 100%; }
+      .yard-presets-said:empty, .yard-presets-hint { display: none; }
+    }
     .yard-loading { position: absolute; inset: 40% 0 auto; text-align: center; color: var(--ink-2); margin: 0; }
     .yard-ask { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .45); padding: 16px; }
     .yard-ask-card { max-width: 440px; background: var(--paper-raised); color: var(--ink); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow-lift); }
@@ -69,6 +97,18 @@ export class ShipyardDialog implements AfterViewInit, OnDestroy {
   pics = { mine: '', plan: '' };
   private answered?: (a: 'keep' | 'plan') => void;
   private saved = false;
+  // "My presets": only when the API has some for this account and the shipyard can load them
+  private http = inject(HttpClient);
+  private config = inject(ConfigService);
+  private i18n = inject(I18nService);
+  presetGroups: PresetGroup[] = [];
+  presetId = '';
+  presetSaid = '';
+  loading = false;
+  private canLoad = false;
+  private pending?: PresetRow;
+
+  get presetsShown(): boolean { return this.canLoad && this.presetGroups.length > 0 && !!this.data.save && !this.data.open?.readOnly; }
 
   constructor(sanitizer: DomSanitizer) {
     const lang = this.data.open?.lang === 'it' ? 'it' : 'en';
@@ -78,6 +118,27 @@ export class ShipyardDialog implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     this.frame?.nativeElement.focus();
+    // asked once, when the shipyard opens to edit; any error (a 404 for most accounts) means none
+    if (this.data.save && !this.data.open?.readOnly) {
+      this.http.get(this.config.api('shipyard/presets')).subscribe({ next: (b) => (this.presetGroups = presetGroups(b)), error: () => (this.presetGroups = []) });
+    }
+  }
+
+  /** The chosen preset, from the API, into the shipyard (`ship-drawing:load`). */
+  loadPreset() {
+    const row = this.presetGroups.flatMap((g) => g.presets).find((p) => p.id === this.presetId);
+    if (!row || this.loading) return;
+    this.loading = true;
+    this.presetSaid = '';
+    this.http.get(this.config.api('shipyard/presets/' + encodeURIComponent(row.id))).subscribe({
+      next: (file) => {
+        const msg = loadMessage(file, row.name);
+        if (!msg) { this.loading = false; this.presetSaid = this.i18n.t('plan.presetsFailed', { name: row.name, why: '?' }); return; }
+        this.pending = row;
+        this.post(msg);
+      },
+      error: (e) => { this.loading = false; this.presetSaid = this.i18n.t('plan.presetsFailed', { name: row.name, why: String(e?.status || '?') }); },
+    });
   }
 
   private post(msg: any) {
@@ -91,7 +152,13 @@ export class ShipyardDialog implements AfterViewInit, OnDestroy {
     if (!m || typeof m !== 'object') return;
     if (m.type === 'ship-drawing:ready') {
       this.ready = true;
+      this.canLoad = canLoad(m);
       this.post(this.data.open);
+    } else if (m.type === 'ship-drawing:loaded') {
+      const row = this.pending;
+      this.loading = false;
+      this.pending = undefined;
+      if (row) this.presetSaid = m.ok ? this.i18n.t('plan.presetsLoaded', { name: row.name }) : this.i18n.t('plan.presetsFailed', { name: row.name, why: String(m.error || '?').slice(0, 80) });
     } else if (m.type === 'ship-drawing:cancel') {
       this.ref.close(this.saved);
     } else if (m.type === 'ship-drawing:save' && this.data.save) {
