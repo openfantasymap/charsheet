@@ -9,6 +9,7 @@
     <mat-icon aria-hidden="true">report</mat-icon>
     <h2>{{ 'ws.loadFailed' | t }}</h2>
     <p>{{ error }}</p>
+    <p *ngIf="buy.length" data-need-book>{{ 'bk.ownItOn' | t }} <ng-container *ngFor="let b of buy; let last = last"><a [href]="b.url" target="_blank" rel="noopener">{{ b.store }}</a><span *ngIf="!last"> · </span></ng-container></p>
     <div class="state-actions"><a mat-flat-button color="primary" routerLink="/adventures">{{ 'ws.allAdventures' | t }}</a></div>
   </div>
 

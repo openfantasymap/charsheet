@@ -14,10 +14,10 @@ import { has } from '../i18n/i18n';
 import { ThemeService } from '../theme.service';
 import { AotmService } from '../aotm.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
-import { AdventureRecord, AiSettings, Book, BookScope, CatalogueProduct, Issue, Passage, Proposal, SourceRef } from './gm-central';
+import { AdventureRecord, AiSettings, Book, BookScope, CatalogueProduct, GmcError, Issue, MissingWork, Passage, Proposal, SourceRef } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { asPlayersDoc, countIssues, Lookup, SaveState, ViewerBridge, viewerSrc } from './bridge';
-import { bookSources, parseProductId, refusalOf, storeName, storeUrl, tierBadge } from './books';
+import { bookSources, buyLinks, parseProductId, refusalOf, storeName, storeUrl, tierBadge } from './books';
 import './books-strings';
 import { compatibleRulesets, isNarrowed, listWords, Offered, offeredBooks, otherRulesetSources, ownRulesets, rulesetName, searchScope, viewerBooksFor } from './adv-rulesets';
 import './adv-rulesets-strings';
@@ -61,6 +61,9 @@ export class WorkshopComponent implements OnInit, OnDestroy {
   id = '';
   record?: AdventureRecord;
   error = '';
+  /** The book(s) the adventure is drawn from that the GM does not own, and where to get them. */
+  needBook = '';
+  buy: { store: string; url: string }[] = [];
   src?: SafeResourceUrl;
   playersView = false;
   /** The party the GM came from (?party=). */
@@ -186,7 +189,11 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       }
       this.src = this.sanitizer.bypassSecurityTrustResourceUrl(viewerSrc({ origin: location.origin, theme, players: this.playersView || undefined, edit: !this.readOnly }));
     } catch (e) {
-      this.error = problem(e);
+      // drawn from a book the GM does not own: say so, and where to get it (not the library's words)
+      const works: MissingWork[] = e instanceof GmcError && e.status === 403 && Array.isArray(e.detail?.missingWorks) ? e.detail.missingWorks : [];
+      this.needBook = works.map((w) => w.title || w.workId).filter(Boolean).join(', ');
+      this.buy = buyLinks(works);
+      this.error = this.needBook ? this.i18n.t('ws.needBook', { title: this.needBook }) : problem(e);
     }
   }
 

@@ -1,5 +1,5 @@
 import { Book, GmCentral, GmcError } from './gm-central';
-import { addableBooks, bookSources, bookState, buyLinks, filterProducts, isNotEditor, joinWords, libraryTree, listedBooks, lookupQuery, ownedOn, parseProductId, parseRepo, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
+import { addableBooks, bookSources, bookState, buyLinks, filterProducts, isNotEditor, noLiveTable, joinWords, libraryTree, listedBooks, lookupQuery, ownedOn, parseProductId, parseRepo, refusalOf, storeName, storeUrl, tierBadge, viewerBooks } from './books';
 import { ViewerBridge } from './bridge';
 import { BOOKS_EN, BOOKS_IT } from './books-strings';
 import { formatMessage } from '../i18n/format';
@@ -297,5 +297,19 @@ describe('the viewer bridge: sources and lookups', () => {
     const alone: any = { workId: 'work:q2', productId: 'p3', includedIn: [{ workId: 'work:other', owned: false }] };
     const t = libraryTree([core, quick, alone]);
     expect(t.map((n) => [n.book.productId, n.children.map((c) => c.productId)])).toEqual([['p1', ['p2']], ['p3', []]]);
+  });
+
+  it('says a party has no live table from gm-central\'s code (or its older words), nothing else', () => {
+    expect(noLiveTable(new GmcError(409, { detail: { error: 'conflict', code: 'no_live_table', detail: 'x' } }, 'x'))).toBeTrue();
+    expect(noLiveTable(new GmcError(409, { detail: { error: 'conflict', detail: "this party's table is not on Tabula (AOTM's PUT …)" } }, 'x'))).toBeTrue();
+    expect(noLiveTable(new GmcError(409, { detail: { error: 'conflict', detail: 'no adventure is attached to this party' } }, 'x'))).toBeFalse();
+    expect(noLiveTable(new GmcError(403, { detail: { code: 'no_live_table' } }, 'x'))).toBeFalse();
+  });
+
+  it('has words for every action a work\'s audit trail records, and a fallback', () => {
+    for (const k of ['collection', 'audience', 'other', 'work', 'attached', 'detached', 'indexed', 'adventure']) {
+      expect(BOOKS_EN[`ed.action.${k}`]).withContext(k).toBeTruthy();
+      expect(BOOKS_IT[`ed.action.${k}`]).withContext(k).toBeTruthy();
+    }
   });
 });

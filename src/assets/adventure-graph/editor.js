@@ -441,10 +441,22 @@ export function initEditor(app) {
     return `<p class="hint">Pick anything in the lens to write it here: its name, what the players see, your notes, who can see it, and its links. Or add something new with the + buttons.</p>`;
   }
 
-  function gmKeyOf(n) {
-    const keys = Object.keys(n.gm || {}).filter((k) => k !== "truth" && (typeof n.gm[k] === "string" || (n.gm[k] && typeof n.gm[k] === "object" && !Array.isArray(n.gm[k]))));
-    return keys[0] || GM_KEY[n.kind] || "notes";
+  /** The GM's text fields of a node (localised text or a string; not `truth`, not lists). */
+  function gmTextKeys(n) {
+    return Object.keys(n.gm || {}).filter((k) => k !== "truth" && (typeof n.gm[k] === "string" || (n.gm[k] && typeof n.gm[k] === "object" && !Array.isArray(n.gm[k]))));
   }
+  /** The GM field the panel leads with: the kind's own (an NPC's wants, a clue's truth behind it),
+   *  else "notes", else the first there is. Keys are sorted in a saved file, so "the first" alone
+   *  would lead with "momentum" over a scene's "notes". */
+  function gmKeyOf(n) {
+    const keys = gmTextKeys(n), own = GM_KEY[n.kind] || "notes";
+    if (keys.includes(own)) return own;
+    if (keys.includes("notes")) return "notes";
+    return keys[0] || own;
+  }
+  /** A check written for the SRD (or for no system): the SRD's skills and DCs apply. */
+  const srdCheck = (n) => !n.system || /^srd-/.test(n.system);
+  const otherCheck = (n) => n.kind === "check" && !srdCheck(n);
   const textIn = (v, l) => (v == null ? "" : typeof v === "string" ? (l === "en" ? v : "") : v[l] || "");
   const otherLang = (v, l) => { const o = langs().find((x) => x !== l && textIn(v, x)); return o ? `<small class="other-lang">${esc(o.toUpperCase())}: ${esc(textIn(v, o))}</small>` : ""; };
 
@@ -469,14 +481,19 @@ export function initEditor(app) {
     if (langs().length > 1) out.push(`<div class="seg small ed-lang" role="group" aria-label="Language you are writing in">${langs().map((l) => `<button type="button" data-ed-lang="${esc(l)}" class="${l === L ? "on" : ""}" aria-pressed="${l === L}">${esc(LANG_NAME[l] || l.toUpperCase())}</button>`).join("")}</div>`);
     out.push(field("name", NAME_LABEL[k] || "Name", `<input type="text" data-field="name" value="${esc(n.name[L] || "")}" placeholder="${esc(n.name.en || "")}" lang="${esc(L)}">`, otherLang(n.name, L)));
     for (const i of issues) out.push(`<div class="issue ${esc(i.severity)}" title="${esc(i.detail)}"><b>${esc(app.checkWords(i.kind))}</b> ${friendly(i, id)}</div>`);
-    if (k === "check") {
+    if (k === "check" && srdCheck(n)) {
       const d = n.data || {};
       out.push(`<div class="ed-pair">${field("check", "Check (SRD 5.2.1)", `<select data-field="check">${O.SRD_CHECKS.map((c) => `<option ${c === d.check ? "selected" : ""}>${esc(c)}</option>`).join("")}${d.check && !O.SRD_CHECKS.includes(d.check) ? `<option selected>${esc(d.check)}</option>` : ""}</select>`)}` +
         field("dc", "DC", `<select data-field="dc">${dcOptions(d.dc)}</select>`) + `</div>`);
+    } else if (k === "check") {
+      const d = n.data || {};
+      out.push(`<div class="ed-pair">${field("check", `Check (${n.system})`, `<input type="text" data-field="check" value="${esc(d.check || "")}" maxlength="200">`)}` +
+        field("difficulty", "Difficulty", `<input type="number" data-field="difficulty" min="0" max="20" value="${esc(d.difficulty ?? "")}">`) + `</div>`);
     }
     out.push(field("text", n.visibility === "gm" ? "Description (GM only, as the whole card is)" : TEXT_LABEL[k] || "Description: what the players see once they find it",
       `<textarea data-field="text" rows="3" lang="${esc(L)}">${esc((n.text || {})[L] || "")}</textarea>`, otherLang(n.text, L)));
-    out.push(`<div class="gmbox ed-gm">${field("gm", `For the GM only: ${GM_LABEL[gk] || gk}`, `<textarea data-field="gm" rows="3" lang="${esc(L)}">${esc(textIn(gm, L))}</textarea>`, otherLang(gm, L))}</div>`);
+    out.push(`<div class="gmbox ed-gm">${field("gm", `For the GM only: ${GM_LABEL[gk] || gk}`, `<textarea data-field="gm" rows="3" lang="${esc(L)}">${esc(textIn(gm, L))}</textarea>`, otherLang(gm, L))}` +
+      gmTextKeys(n).filter((x) => x !== gk).map((x) => field(`gm:${x}`, `For the GM only: ${GM_LABEL[x] || x}`, `<textarea data-field="gm:${esc(x)}" rows="2" lang="${esc(L)}">${esc(textIn(n.gm[x], L))}</textarea>`, otherLang(n.gm[x], L))).join("") + `</div>`);
     out.push(field("vis", "Who can see it", `<select data-field="vis">` +
       [["gm", "Only the GM"], ["players:revealed", "The players, once they find it"], ["players:open", "The players, from the start"], ["pcs", pregens.length ? "Only some characters" : "Only some characters (add a pregen first)"]]
         .map(([v, l]) => `<option value="${v}" ${v === vis ? "selected" : ""} ${v === "pcs" && !pregens.length ? "disabled" : ""}>${esc(l)}</option>`).join("") + `</select>`));
@@ -506,7 +523,7 @@ export function initEditor(app) {
     if (here) out.push(`<div class="ed-here"><span class="lword">Add from here</span><div class="ed-row">${here.join("")}</div></div>`);
     if (ed.host && SUGGEST[k]) out.push(`<div class="ed-here"><span class="lword">Ask AOTM's assistant for ideas (shown first, added only if you accept)</span><div class="ed-row"><button type="button" class="btn small" data-suggest="${SUGGEST[k][0]}">✦ ${esc(SUGGEST[k][1])}</button></div>${ed.asked && ed.asked.nodeId === id ? `<p class="small">Waiting for a suggestion…</p>` : ""}</div>`);
     // read-only fields the editor does not write
-    const shown = Object.entries(n.data || {}).filter(([key]) => !["start", "check", "dc"].includes(key));
+    const shown = Object.entries(n.data || {}).filter(([key]) => !["start", "check", "dc", ...(k === "check" ? ["difficulty"] : [])].includes(key));
     if (shown.length) out.push(`<details class="fields"><summary>Other fields (${shown.length})</summary><dl>${shown.map(([key, v]) => `<dt>${esc(key)}</dt><dd>${esc(typeof v === "object" && !Array.isArray(v) ? v[S.lang] || v.en || JSON.stringify(v) : Array.isArray(v) ? v.join(", ") : v)}</dd>`).join("")}</dl></details>`);
     out.push(linksHTML(id));
     out.push(`<div class="ed-row ed-danger"><button type="button" class="btn danger" data-remove="${esc(id)}">Remove this ${esc(kindLabel(k).toLowerCase())}…</button></div>`);
@@ -692,8 +709,8 @@ export function initEditor(app) {
       const t = v.trim();
       if (t === ((n.text || {})[L] || "")) return;
       commit(O.updateOps(ed.doc, id, { text: { [L]: t || null } }, `the text of “${nm(id)}”`), { select: false });
-    } else if (f === "gm") {
-      const key = gmKeyOf(n), cur = (n.gm || {})[key];
+    } else if (f === "gm" || f.startsWith("gm:")) {
+      const key = f === "gm" ? gmKeyOf(n) : f.slice(3), cur = (n.gm || {})[key];
       const t = v.trim();
       if (t === textIn(cur, L)) return;
       const obj = typeof cur === "string" ? { en: cur } : { ...(cur || {}) };
@@ -720,6 +737,13 @@ export function initEditor(app) {
     } else if (f === "start") {
       if (e.target.checked) commit(O.updateOps(ed.doc, id, { data: { start: true } }, `play starts at “${nm(id)}”`), { select: false });
       else if (n.data && n.data.start !== undefined) commit(O.updateOps(ed.doc, id, { data: { start: null } }, `play no longer starts at “${nm(id)}”`), { select: false });
+    } else if (otherCheck(n) && (f === "check" || f === "difficulty")) {
+      // another system's check: its own words and Difficulty; the card's name is the GM's and stays
+      const tab = $("tab-node");
+      const check = tab.querySelector('[data-field="check"]').value.trim(), raw = tab.querySelector('[data-field="difficulty"]').value;
+      const difficulty = raw === "" ? null : Number(raw);
+      if (!check || (difficulty !== null && !Number.isFinite(difficulty))) return;
+      commit(O.updateOps(ed.doc, id, { data: { check, difficulty } }, `the check: ${check}${difficulty !== null ? `, Difficulty ${difficulty}` : ""}`), { select: false });
     } else if (f === "check" || f === "dc") {
       const tab = $("tab-node");
       const check = tab.querySelector('[data-field="check"]').value, dc = Number(tab.querySelector('[data-field="dc"]').value);

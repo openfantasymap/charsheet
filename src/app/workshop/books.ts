@@ -34,6 +34,12 @@ export function refusalOf(e: unknown): Refusal | '' {
   return (REFUSALS as readonly string[]).includes(code) ? (code as Refusal) : '';
 }
 
+/** gm-central's 409 for a party whose live table was never started (code `no_live_table`). */
+export function noLiveTable(e: any): boolean {
+  const d = e instanceof GmcError ? e.detail : e?.error?.detail;
+  return e?.status === 409 && (d?.code === 'no_live_table' || /not on Tabula/.test(String(d?.detail || e?.message || '')));
+}
+
 /** True when gm-central said the caller is not one of the platform's editors. */
 export function isNotEditor(e: unknown): boolean {
   return e instanceof GmcError && e.status === 403 && refusalOf(e) === 'not_editor';

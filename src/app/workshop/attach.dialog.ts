@@ -7,9 +7,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { firstValueFrom } from 'rxjs';
 import { TranslatePipe } from '../i18n/t.pipe';
+import { t } from '../i18n/i18n';
 import { AotmService } from '../aotm.service';
 import { GmCentralService } from './gm-central.service';
 import { RulesetMismatch } from './gm-central';
+import { noLiveTable } from './books';
 import { problem } from './strings';
 import './adv-rulesets-strings';
 
@@ -33,7 +35,8 @@ interface Row { id: string; name: string; current?: string | null; checking: boo
     <mat-dialog-content>
       <p>{{ 'attach.lede' | t: { name: data.title } }}</p>
       <p class="hint" *ngIf="rows === null">{{ 'state.loading' | t }}</p>
-      <p class="notice error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ error }}</span></p>
+      <p class="notice error" *ngIf="error" role="alert"><mat-icon aria-hidden="true">report</mat-icon><span>{{ error }}</span>
+        <a *ngIf="noTable" mat-button [routerLink]="['/parties', noTable, 'master']" mat-dialog-close data-attach-start-table>{{ 'attach.startTable' | t }}</a></p>
       <div class="state" *ngIf="rows && !rows.length">
         <mat-icon aria-hidden="true">group_add</mat-icon>
         <h2>{{ 'attach.noneTitle' | t }}</h2>
@@ -73,6 +76,8 @@ export class AttachDialog implements OnInit {
   pick = '';
   busy = false;
   error = '';
+  /** The party whose live table is not started (gm-central keeps an adventure in the table's log). */
+  noTable = '';
   get picked(): Row | undefined { return this.rows?.find((r) => r.id === this.pick); }
 
   async ngOnInit() {
@@ -97,12 +102,16 @@ export class AttachDialog implements OnInit {
   async attach() {
     this.busy = true;
     this.error = '';
+    this.noTable = '';
     try {
       const out = await this.gmc.attach(this.pick, this.data.adventureId);
       const r = this.rows?.find((x) => x.id === this.pick);
       this.ref.close({ partyId: this.pick, name: r?.name || '', rulesetMismatch: out?.rulesetMismatch || null });
     } catch (e: any) {
-      this.error = problem(e);
+      if (noLiveTable(e)) {
+        this.noTable = this.pick;
+        this.error = t('attach.noLiveTable', { name: this.picked?.name || '' });
+      } else this.error = problem(e);
     } finally {
       this.busy = false;
     }

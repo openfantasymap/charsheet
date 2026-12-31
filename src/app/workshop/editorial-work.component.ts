@@ -20,7 +20,7 @@ import { percent, reasonWords, Reason, Suggestion } from '../compendium/rulesets
 import '../compendium/rulesets-strings';
 import './dtrpg-strings';
 import { dtrpg, DtrpgProduct, DtrpgWorkListings, flags, formatChips, offerText } from './dtrpg';
-import { formatDate, t as tr } from '../i18n/i18n';
+import { formatDate, has, t as tr } from '../i18n/i18n';
 import { PaperCopiesComponent } from './paper-copies.component';
 import { WorkAudienceComponent } from '../compendium/work-audience.component';
 import '../compendium/audience-strings';
@@ -236,7 +236,11 @@ export class EditorialWorkComponent implements OnInit {
   }
 
   packsText(ix: { packs?: { id: string; title?: string | null }[]; packIds: string[] }) { return (ix.packs || []).map((p) => p.title || p.id).join(', ') || ix.packIds.join(', '); }
-  actionText(e: AuditEvent) { return this.i18n.t(e.action === 'work' && !e.previous ? 'ed.action.workCreated' : `ed.action.${e.action}`); }
+  actionText(e: AuditEvent) {
+    const key = e.action === 'work' && !e.previous ? 'ed.action.workCreated' : `ed.action.${e.action}`;
+    // an action this page has no words for yet reads as a change, not as its i18n key
+    return has(key) ? this.i18n.t(key) : this.i18n.t('ed.action.other', { action: e.action });
+  }
   brief(v: any): string {
     if (!v) return '';
     if (v.repo) return `${v.repo}${v.ref ? '@' + v.ref : ''} (${(v.packIds || []).join(', ')})`;
