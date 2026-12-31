@@ -16,7 +16,7 @@
 // the slice of the solids at its height, so its squares differ from deck to deck; `shape` is the
 // ship seen from above. Such a kit also has `presets` (generic archetypes with our own names).
 
-import { frame, footprint, section, contours, extents, CHOICES } from './spaceframe.js';
+import { frame, footprint, section, contours, extents, levelRange, CHOICES } from './spaceframe.js';
 
 /** Every kit's deck height, in squares: how tall a deck is in the 3D model (and, for a kit of solids, where each deck is sliced). */
 const DECK_HEIGHT = Object.freeze({ key: 'deckHeight', min: 0.75, max: 3, step: 0.25, def: 1.5, fmt: 'sq', label: { en: 'Deck height', it: 'Altezza dei ponti' } });
@@ -154,11 +154,90 @@ export const KITS = {
     },
   },
 
+  'generic/dart': {
+    version: 1,
+    licence: 'CC0-1.0',
+    label: { en: 'Pointed dart', it: 'Dardo a punta' },
+    about: { en: 'A hull with a long pointed bow (an ogive or straight sides), a broad stern and an optional notch between the stern’s corners.', it: 'Uno scafo con una lunga prua a punta (ogiva o lati dritti), una poppa larga e, se vuoi, un intaglio tra gli spigoli di poppa.' },
+    params: [
+      { key: 'length', min: 12, max: 60, step: 1, def: 28, label: { en: 'Length', it: 'Lunghezza' } },
+      { key: 'beam', min: 4, max: 30, step: 1, def: 12, label: { en: 'Beam', it: 'Larghezza' } },
+      { key: 'bow', min: 0.15, max: 0.85, step: 0.05, def: 0.45, fmt: 'pct', label: { en: 'Bow length (share of the length)', it: 'Lunghezza della prua (quota della lunghezza)' } },
+      { key: 'point', min: 0, max: 1, step: 0.05, def: 0.7, fmt: 'pct', label: { en: 'Point (0 round, 100% straight sides)', it: 'Punta (0 rotonda, 100% lati dritti)' } },
+      { key: 'stern', min: 0.3, max: 1, step: 0.05, def: 0.85, fmt: 'pct', label: { en: 'Stern width', it: 'Larghezza della poppa' } },
+      { key: 'notch', min: 0, max: 0.4, step: 0.05, def: 0, fmt: 'pct', label: { en: 'Notch at the stern', it: 'Intaglio a poppa' } },
+      DECK_HEIGHT,
+    ],
+    shape({ length: L, beam: B, bow, point, stern, notch }) {
+      const xb = L * (1 - bow), w = B / 2, N = 28;
+      const hw = (x) => {
+        if (x <= xb) return w * (stern + (1 - stern) * Math.sin(Math.min(1, x / Math.max(0.5, xb * 0.6)) * Math.PI / 2));
+        const v = (x - xb) / (L - xb);
+        return Math.max(0.3, w * ((1 - point) * Math.sqrt(Math.max(0, 1 - v * v)) + point * (1 - Math.pow(v, 1.15))));
+      };
+      const top = [];
+      const w0 = hw(0), nd = notch * L;
+      if (nd > 0) top.push([nd, 0], [0, -w0 * 0.45]);
+      top.push([0, -w0]);
+      for (let i = 1; i <= N; i++) { const x = xb * 0.6 * i / N; top.push([x, -hw(x)]); }
+      top.push([xb, -hw(xb)]);
+      for (let i = 1; i <= N; i++) { const x = xb + (L - xb) * i / N; top.push([x, -hw(x)]); }
+      return [top.concat(top.slice(nd > 0 ? 1 : 0).reverse().map(([x, y]) => [x, -y]))];
+    },
+  },
+  'generic/tower': {
+    version: 1,
+    licence: 'CC0-1.0',
+    label: { en: 'Tail-sitter tower', it: 'Torre a coda in giù' },
+    about: { en: 'A ship that stands on its drive: every deck is a round (or oval, or many-sided) floor across the thrust, stacked from the drive up to the nose.', it: 'Una nave che sta in piedi sul suo motore: ogni ponte è un piano rotondo (o ovale, o poligonale) trasversale alla spinta, impilato dal motore fino al muso.' },
+    params: [
+      { key: 'diameter', min: 10, max: 40, step: 1, def: 12, label: { en: 'Diameter', it: 'Diametro' } },
+      { key: 'aspect', min: 0.6, max: 1, step: 0.05, def: 1, fmt: 'pct', label: { en: 'Width (100% = round)', it: 'Larghezza (100% = rotonda)' } },
+      { key: 'sides', min: 0, max: 12, step: 1, def: 0, fmt: 'n', label: { en: 'Sides (0 = round)', it: 'Lati (0 = rotonda)' } },
+      { key: 'core', min: 0, max: 8, step: 1, def: 0, fmt: 'sq', label: { en: 'Central shaft (diameter; 0 = none)', it: 'Pozzo centrale (diametro; 0 = nessuno)' } },
+      { key: 'nose', min: 0, max: 1, step: 0.05, def: 0.6, fmt: 'pct', label: { en: 'Nose cone (3D)', it: 'Ogiva (3D)' } },
+      { key: 'drive', min: 0, max: 1, step: 0.05, def: 0.6, fmt: 'pct', label: { en: 'Drive bell (3D)', it: 'Ugello (3D)' } },
+      { key: 'fins', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', label: { en: 'Landing fins (3D)', it: 'Pinne di atterraggio (3D)' } },
+      DECK_HEIGHT,
+    ],
+    shape({ diameter, aspect, sides, core }) {
+      const R = diameter / 2, n = sides >= 3 ? Math.round(sides) : 72, a0 = sides >= 3 ? Math.PI / n : 0;
+      const ring = (r, k) => Array.from({ length: k }, (_, i) => { const a = a0 + (i / k) * Math.PI * 2; return [R + r * Math.cos(a), r * aspect * Math.sin(a)]; });
+      const rings = [ring(R, n)];
+      if (core >= 1 && core <= diameter * aspect - 3) rings.push(ring(core / 2, 36).reverse());
+      return rings;
+    },
+  },
+  'generic/platform': {
+    version: 1,
+    licence: 'CC0-1.0',
+    label: { en: 'Platform with spires', it: 'Piattaforma con guglie' },
+    about: { en: 'A broad platform, its corners cut, with spires or lattice towers hanging beneath it and towers on top (a refinery, a dock, a station).', it: 'Un’ampia piattaforma dagli angoli smussati, con guglie o torri a traliccio appese sotto e torri sopra (una raffineria, un molo, una stazione).' },
+    params: [
+      { key: 'length', min: 16, max: 60, step: 1, def: 36, label: { en: 'Length', it: 'Lunghezza' } },
+      { key: 'beam', min: 10, max: 60, step: 1, def: 28, label: { en: 'Beam', it: 'Larghezza' } },
+      { key: 'chamfer', min: 0, max: 0.45, step: 0.05, def: 0.2, fmt: 'pct', label: { en: 'Corners cut', it: 'Angoli smussati' } },
+      { key: 'spires', min: 0, max: 24, step: 1, def: 9, fmt: 'n', label: { en: 'Spires beneath (3D)', it: 'Guglie sotto (3D)' } },
+      { key: 'spireLen', min: 2, max: 60, step: 1, def: 18, fmt: 'sq', label: { en: 'Spire length (3D)', it: 'Lunghezza delle guglie (3D)' } },
+      { key: 'spireKind', type: 'choice', def: 'spire', options: [
+        { v: 'spire', label: { en: 'Solid spires', it: 'Guglie piene' } },
+        { v: 'lattice', label: { en: 'Lattice towers', it: 'Torri a traliccio' } },
+      ], label: { en: 'Spire kind', it: 'Tipo di guglia' } },
+      { key: 'towers', min: 0, max: 6, step: 1, def: 2, fmt: 'n', label: { en: 'Towers on top (3D)', it: 'Torri sopra (3D)' } },
+      DECK_HEIGHT,
+    ],
+    shape({ length: L, beam: B, chamfer }) {
+      const c = Math.min(L, B) * chamfer, w = B / 2;
+      if (c < 0.5) return [[[0, -w], [L, -w], [L, w], [0, w]]];
+      return [[[c, -w], [L - c, -w], [L, -w + c], [L, w - c], [L - c, w], [c, w], [0, w - c], [0, -w + c]]];
+    },
+  },
+
   'generic/saucer': {
     version: 1,
     licence: 'CC0-1.0',
     label: { en: 'Disc and nacelles', it: 'Disco e gondole' },
-    about: { en: 'A disc-shaped primary hull, a secondary hull on a neck and drive nacelles on pylons, each part with its own controls. Each deck is the slice of the ship at its height.', it: 'Uno scafo primario a disco, uno scafo secondario su un collo e gondole motrici su piloni, ogni parte con i suoi comandi. Ogni ponte è la sezione della nave alla sua altezza.' },
+    about: { en: 'A disc-shaped primary hull, a secondary hull on a neck and drive nacelles on pylons, each part with its own controls, and parts to add: an arch, a pod on a frame, fins, drive bells, an engine block, a spine with modules, rings, spires, towers. Each deck is the slice of the ship at its height; a tail-sitter stands on its drive, its decks across the thrust.', it: 'Uno scafo primario a disco, uno scafo secondario su un collo e gondole motrici su piloni, ogni parte con i suoi comandi, e parti da aggiungere: un arco, un modulo su telaio, pinne, ugelli, un blocco motori, una trave con moduli, anelli, guglie, torri. Ogni ponte è la sezione della nave alla sua altezza; una nave a torre sta in piedi sul motore, con i ponti trasversali alla spinta.' },
     sections: true,
     groups: [
       { id: 'saucer', label: { en: 'Disc (primary hull)', it: 'Disco (scafo primario)' } },
@@ -167,12 +246,21 @@ export const KITS = {
       { id: 'nacelles', label: { en: 'Nacelles', it: 'Gondole' } },
       { id: 'pylons', label: { en: 'Pylons and placement', it: 'Piloni e posizione' } },
       { id: 'extras', label: { en: 'Extra modules', it: 'Moduli extra' } },
-      { id: 'decks', label: { en: 'Decks', it: 'Ponti' } },
+      { id: 'frame', label: { en: 'Arch and pod frame', it: 'Arco e telaio del modulo' } },
+      { id: 'fins', label: { en: 'Fins and sponsons', it: 'Pinne e controcarene' } },
+      { id: 'drive', label: { en: 'Drive bells and engine block', it: 'Ugelli e blocco motori' } },
+      { id: 'spine', label: { en: 'Spine and modules', it: 'Trave e moduli' } },
+      { id: 'rings', label: { en: 'Rings and drums', it: 'Anelli e tamburi' } },
+      { id: 'spires', label: { en: 'Spires and lattice towers', it: 'Guglie e torri a traliccio' } },
+      { id: 'industrial', label: { en: 'Towers and clutter', it: 'Torri e ingombri' } },
+      { id: 'decks', label: { en: 'Decks and orientation', it: 'Ponti e orientamento' } },
     ],
     params: [
       { key: 'saucer', type: 'bool', def: true, group: 'saucer', label: { en: 'Disc', it: 'Disco' } },
       { key: 'sLength', min: 10, max: 36, step: 1, def: 24, fmt: 'sq', group: 'saucer', label: { en: 'Diameter', it: 'Diametro' } },
-      { key: 'sWidth', min: 0.6, max: 1.4, step: 0.05, def: 1, fmt: 'pct', group: 'saucer', label: { en: 'Width (100% = round)', it: 'Larghezza (100% = rotondo)' } },
+      { key: 'sWidth', min: 0.5, max: 2, step: 0.05, def: 1, fmt: 'pct', group: 'saucer', label: { en: 'Width (100% = round)', it: 'Larghezza (100% = rotondo)' } },
+      { key: 'sBow', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'saucer', label: { en: 'Pointed bow (0 = round)', it: 'Prua a punta (0 = rotonda)' } },
+      { key: 'sBowLen', min: 0.5, max: 2.5, step: 0.05, def: 1, fmt: 'pct', group: 'saucer', label: { en: 'Bow half against the stern half (100% = even, more = teardrop)', it: 'Metà di prua rispetto a quella di poppa (100% = uguali, di più = goccia)' } },
       { key: 'sThick', min: 1, max: 10, step: 0.5, def: 4, fmt: 'sq', group: 'saucer', label: { en: 'Thickness at the centre', it: 'Spessore al centro' } },
       { key: 'sRim', min: 0.1, max: 1, step: 0.05, def: 0.35, fmt: 'pct', group: 'saucer', label: { en: 'Thickness at the rim', it: 'Spessore al bordo' } },
       { key: 'sProfile', type: 'choice', def: 'lens', group: 'saucer', options: [
@@ -184,6 +272,7 @@ export const KITS = {
       { key: 'sNotch', min: 0, max: 0.8, step: 0.05, def: 0, fmt: 'pct', group: 'saucer', label: { en: 'Notch at the rear', it: 'Intaglio a poppa' } },
       { key: 'sNotchW', min: 0.1, max: 0.9, step: 0.05, def: 0.4, fmt: 'pct', group: 'saucer', label: { en: 'Notch width', it: 'Larghezza dell’intaglio' } },
       { key: 'sFront', min: 0, max: 0.4, step: 0.05, def: 0, fmt: 'pct', group: 'saucer', label: { en: 'Flat cut at the front', it: 'Taglio dritto a prua' } },
+      { key: 'sRear', min: 0, max: 0.6, step: 0.05, def: 0, fmt: 'pct', group: 'saucer', label: { en: 'Flat cut at the rear', it: 'Taglio dritto a poppa' } },
       { key: 'sBridge', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'saucer', label: { en: 'Bridge dome on top', it: 'Cupola di comando' } },
       { key: 'sEngines', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'saucer', label: { en: 'Engine deck at the rear edge', it: 'Ponte motori sul bordo di poppa' } },
       { key: 'neck', min: 0, max: 12, step: 0.5, def: 5, fmt: 'sq', group: 'neck', label: { en: 'Length (0 = no neck)', it: 'Lunghezza (0 = nessun collo)' } },
@@ -200,7 +289,11 @@ export const KITS = {
         { v: 'teardrop', label: { en: 'Teardrop', it: 'Goccia' } },
         { v: 'box', label: { en: 'Box', it: 'Scatola' } },
         { v: 'wedge', label: { en: 'Wedge, low at the rear', it: 'Cuneo, basso a poppa' } },
+        { v: 'ogive', label: { en: 'Ogive, a pointed bow', it: 'Ogiva, prua a punta' } },
+        { v: 'arrow', label: { en: 'Arrowhead, flat', it: 'Punta di freccia, piatta' } },
+        { v: 'block', label: { en: 'Industrial block, sloping nose', it: 'Blocco industriale, muso inclinato' } },
       ], label: { en: 'Profile', it: 'Profilo' } },
+      { key: 'hBow', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'hull2', label: { en: 'Pointed bow (0 = the profile’s own)', it: 'Prua a punta (0 = quella del profilo)' } },
       { key: 'hTaper', min: 0, max: 1, step: 0.05, def: 0.4, fmt: 'pct', group: 'hull2', label: { en: 'Taper to the rear', it: 'Rastremazione a poppa' } },
       { key: 'hJoin', min: 0, max: 1, step: 0.05, def: 0.3, fmt: 'pct', group: 'hull2', label: { en: 'The neck joins it: front to rear', it: 'Il collo lo unisce: da prua a poppa' } },
       { key: 'dish', min: 0, max: 1, step: 0.05, def: 0.6, fmt: 'pct', group: 'hull2', label: { en: 'Deflector dish at the bow', it: 'Parabola deflettrice a prua' } },
@@ -219,6 +312,7 @@ export const KITS = {
       { key: 'nCap', type: 'bool', def: true, group: 'nacelles', label: { en: 'Glowing front caps', it: 'Calotte anteriori luminose' } },
       { key: 'nGrille', type: 'bool', def: true, group: 'nacelles', label: { en: 'Rear grilles', it: 'Griglie posteriori' } },
       { key: 'nStrip', type: 'bool', def: true, group: 'nacelles', label: { en: 'Glowing strip on the inner side', it: 'Striscia luminosa sul lato interno' } },
+      { key: 'nEmbed', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'nacelles', label: { en: 'Faired into the hull (0 on pylons)', it: 'Raccordate allo scafo (0 su piloni)' } },
       { key: 'nMount', type: 'choice', def: 'hull2', group: 'pylons', options: [
         { v: 'hull2', label: { en: 'On the secondary hull', it: 'Sullo scafo secondario' } },
         { v: 'saucer', label: { en: 'On the disc', it: 'Sul disco' } },
@@ -247,7 +341,94 @@ export const KITS = {
       { key: 'wSweep', min: -10, max: 60, step: 5, def: 30, fmt: 'deg', group: 'extras', label: { en: 'Wing sweep', it: 'Freccia delle ali' } },
       { key: 'saucer2', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'extras', label: { en: 'Second disc (size)', it: 'Secondo disco (dimensione)' } },
       { key: 's2Pos', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'extras', label: { en: 'Second disc: rear to front', it: 'Secondo disco: da poppa a prua' } },
+      // arch and pod frame
+      { key: 'arch', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'frame', label: { en: 'Arch over the top (span; 0 = none)', it: 'Arco sopra (apertura; 0 = nessuno)' } },
+      { key: 'archH', min: 0.5, max: 10, step: 0.5, def: 2, fmt: 'sq', group: 'frame', label: { en: 'Arch height', it: 'Altezza dell’arco' } },
+      { key: 'archPos', min: -1, max: 1, step: 0.05, def: -0.5, fmt: 'n', group: 'frame', label: { en: 'Arch position (−1 rear, 1 front)', it: 'Posizione dell’arco (−1 poppa, 1 prua)' } },
+      { key: 'archChord', min: 0.5, max: 8, step: 0.5, def: 1.5, fmt: 'sq', group: 'frame', label: { en: 'Arch depth', it: 'Profondità dell’arco' } },
+      { key: 'podShape', type: 'choice', def: 'ellipsoid', group: 'frame', options: [
+        { v: 'ellipsoid', label: { en: 'Rounded', it: 'Arrotondato' } },
+        { v: 'box', label: { en: 'Box', it: 'Scatola' } },
+        { v: 'wedge', label: { en: 'Flat wedge, pointing forward', it: 'Cuneo piatto, verso prua' } },
+        { v: 'disc', label: { en: 'Flat disc', it: 'Disco piatto' } },
+      ], label: { en: 'Pod shape', it: 'Forma del modulo' } },
+      { key: 'podW', min: 0.5, max: 4, step: 0.1, def: 1, fmt: 'n', group: 'frame', label: { en: 'Pod width (×)', it: 'Larghezza del modulo (×)' } },
+      { key: 'podFrame', min: 0, max: 8, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod raised on a frame (height; 0 = on the hull)', it: 'Modulo sollevato su un telaio (altezza; 0 = sullo scafo)' } },
+      { key: 'podFore', min: -16, max: 16, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod forward or aft', it: 'Modulo avanti o indietro' } },
+      // fins and sponsons
+      { key: 'fins', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'fins', label: { en: 'Fins (size; 0 = none)', it: 'Pinne (dimensione; 0 = nessuna)' } },
+      { key: 'finDir', type: 'choice', def: 'down', group: 'fins', options: [
+        { v: 'down', label: { en: 'A pair below', it: 'Una coppia sotto' } },
+        { v: 'up', label: { en: 'A pair above', it: 'Una coppia sopra' } },
+        { v: 'side', label: { en: 'A pair at the sides', it: 'Una coppia ai lati' } },
+        { v: 'cross', label: { en: 'Four, in a cross', it: 'Quattro, a croce' } },
+        { v: 'keel', label: { en: 'One above, one below', it: 'Una sopra, una sotto' } },
+      ], label: { en: 'Fins go', it: 'Le pinne stanno' } },
+      { key: 'finCant', min: 0, max: 80, step: 5, def: 30, fmt: 'deg', group: 'fins', label: { en: 'Fin cant (from upright; at the sides: tilt up)', it: 'Inclinazione delle pinne (dalla verticale; ai lati: verso l’alto)' } },
+      { key: 'finSweep', min: 0, max: 70, step: 5, def: 40, fmt: 'deg', group: 'fins', label: { en: 'Fin sweep back', it: 'Freccia delle pinne' } },
+      { key: 'finPos', min: 0, max: 1, step: 0.05, def: 0.15, fmt: 'pct', group: 'fins', label: { en: 'Fins: rear to front', it: 'Pinne: da poppa a prua' } },
+      { key: 'sponsons', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'fins', label: { en: 'Sponsons on the flanks (size; 0 = none)', it: 'Controcarene sui fianchi (dimensione; 0 = nessuna)' } },
+      { key: 'spPos', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'fins', label: { en: 'Sponsons: rear to front', it: 'Controcarene: da poppa a prua' } },
+      { key: 'spLevel', min: -1, max: 1, step: 0.1, def: 0, fmt: 'n', group: 'fins', label: { en: 'Sponsons’ height (−1 low, 1 high)', it: 'Altezza delle controcarene (−1 basse, 1 alte)' } },
+      // drive bells and engine block
+      { key: 'drives', min: 0, max: 7, step: 1, def: 0, fmt: 'n', group: 'drive', label: { en: 'Drive bells at the stern (0 = none)', it: 'Ugelli a poppa (0 = nessuno)' } },
+      { key: 'dDiam', min: 0.5, max: 16, step: 0.25, def: 3, fmt: 'sq', group: 'drive', label: { en: 'Bell diameter', it: 'Diametro dell’ugello' } },
+      { key: 'dLength', min: 0.5, max: 16, step: 0.25, def: 3, fmt: 'sq', group: 'drive', label: { en: 'Bell length', it: 'Lunghezza dell’ugello' } },
+      { key: 'dFlare', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'drive', label: { en: 'Bell flare (0 = a straight tube)', it: 'Svasatura dell’ugello (0 = tubo dritto)' } },
+      { key: 'block', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'drive', label: { en: 'Engine block at the stern (size; 0 = none)', it: 'Blocco motori a poppa (dimensione; 0 = nessuno)' } },
+      { key: 'blockOff', min: -1, max: 1, step: 0.05, def: 0, fmt: 'n', group: 'drive', label: { en: 'Engine block off the keel line (−1 port, 1 starboard)', it: 'Blocco motori fuori asse (−1 sinistra, 1 dritta)' } },
+      { key: 'blockH', min: -1, max: 1, step: 0.05, def: 0, fmt: 'n', group: 'drive', label: { en: 'Engine block’s height (−1 low, 1 high)', it: 'Altezza del blocco motori (−1 basso, 1 alto)' } },
+      // spine and modules
+      { key: 'spine', min: 0, max: 60, step: 1, def: 0, fmt: 'sq', group: 'spine', label: { en: 'Spine behind the hull (length; 0 = none)', it: 'Trave dietro lo scafo (lunghezza; 0 = nessuna)' } },
+      { key: 'spineW', min: 0.4, max: 6, step: 0.2, def: 1.2, fmt: 'sq', group: 'spine', label: { en: 'Spine thickness', it: 'Spessore della trave' } },
+      { key: 'spineOpen', type: 'bool', def: true, group: 'spine', label: { en: 'An open lattice (else a closed beam)', it: 'Un traliccio aperto (altrimenti una trave chiusa)' } },
+      { key: 'modules', min: 0, max: 16, step: 1, def: 0, fmt: 'n', group: 'spine', label: { en: 'Modules along it (0 = none; on the hull with no spine)', it: 'Moduli lungo la trave (0 = nessuno; sullo scafo senza trave)' } },
+      { key: 'modAround', min: 1, max: 6, step: 1, def: 1, fmt: 'n', group: 'spine', label: { en: 'Modules round each station', it: 'Moduli attorno a ogni stazione' } },
+      { key: 'modShape', type: 'choice', def: 'tank', group: 'spine', options: [
+        { v: 'tank', label: { en: 'Tank, rounded ends', it: 'Serbatoio, estremità arrotondate' } },
+        { v: 'box', label: { en: 'Box, a container', it: 'Scatola, un container' } },
+        { v: 'drum', label: { en: 'Drum, flat ends', it: 'Tamburo, estremità piatte' } },
+      ], label: { en: 'Module shape', it: 'Forma dei moduli' } },
+      { key: 'modDiam', min: 0.5, max: 14, step: 0.25, def: 3, fmt: 'sq', group: 'spine', label: { en: 'Module diameter', it: 'Diametro dei moduli' } },
+      { key: 'modLen', min: 0.5, max: 20, step: 0.25, def: 4, fmt: 'sq', group: 'spine', label: { en: 'Module length', it: 'Lunghezza dei moduli' } },
+      // rings and drums
+      { key: 'rings', min: 0, max: 3, step: 1, def: 0, fmt: 'n', group: 'rings', label: { en: 'Rings round the thrust axis (0 = none)', it: 'Anelli attorno all’asse di spinta (0 = nessuno)' } },
+      { key: 'ringKind', type: 'choice', def: 'ring', group: 'rings', options: [
+        { v: 'ring', label: { en: 'Ring on spokes (a rotating habitat)', it: 'Anello su raggi (un habitat rotante)' } },
+        { v: 'drum', label: { en: 'Solid drum', it: 'Tamburo pieno' } },
+      ], label: { en: 'Kind', it: 'Tipo' } },
+      { key: 'ringR', min: 1, max: 30, step: 0.5, def: 8, fmt: 'sq', group: 'rings', label: { en: 'Outer radius', it: 'Raggio esterno' } },
+      { key: 'ringT', min: 0.5, max: 10, step: 0.25, def: 2, fmt: 'sq', group: 'rings', label: { en: 'Ring thickness (inward)', it: 'Spessore dell’anello (verso l’interno)' } },
+      { key: 'ringW', min: 0.5, max: 30, step: 0.5, def: 3, fmt: 'sq', group: 'rings', label: { en: 'Width along the axis', it: 'Larghezza lungo l’asse' } },
+      { key: 'ringPos', min: 0, max: 1, step: 0.05, def: 0.5, fmt: 'pct', group: 'rings', label: { en: 'Position: rear to front', it: 'Posizione: da poppa a prua' } },
+      { key: 'ringGap', min: 0.5, max: 20, step: 0.5, def: 3, fmt: 'sq', group: 'rings', label: { en: 'Gap between rings', it: 'Distanza tra gli anelli' } },
+      { key: 'ringSpokes', min: 0, max: 8, step: 1, def: 4, fmt: 'n', group: 'rings', label: { en: 'Spokes', it: 'Raggi' } },
+      // spires and lattice towers
+      { key: 'spires', min: 0, max: 32, step: 1, def: 0, fmt: 'n', group: 'spires', label: { en: 'Spires (0 = none)', it: 'Guglie (0 = nessuna)' } },
+      { key: 'spDir', type: 'choice', def: 'down', group: 'spires', options: [
+        { v: 'down', label: { en: 'Hanging below', it: 'Appese sotto' } },
+        { v: 'up', label: { en: 'Rising above', it: 'Erette sopra' } },
+        { v: 'both', label: { en: 'Both (shorter above)', it: 'Entrambe (più corte sopra)' } },
+      ], label: { en: 'Spires go', it: 'Le guglie vanno' } },
+      { key: 'spKind', type: 'choice', def: 'spire', group: 'spires', options: [
+        { v: 'spire', label: { en: 'Solid spires', it: 'Guglie piene' } },
+        { v: 'lattice', label: { en: 'Lattice towers', it: 'Torri a traliccio' } },
+      ], label: { en: 'Spire kind', it: 'Tipo di guglia' } },
+      { key: 'spLen', min: 1, max: 60, step: 0.5, def: 8, fmt: 'sq', group: 'spires', label: { en: 'Spire length', it: 'Lunghezza delle guglie' } },
+      { key: 'spDiam', min: 0.3, max: 8, step: 0.1, def: 1.2, fmt: 'sq', group: 'spires', label: { en: 'Spire base diameter', it: 'Diametro alla base' } },
+      { key: 'spTaper', min: 0, max: 1, step: 0.05, def: 0.7, fmt: 'pct', group: 'spires', label: { en: 'Spire taper (100% = to a point)', it: 'Rastremazione (100% = a punta)' } },
+      { key: 'spSpacing', min: 1, max: 12, step: 0.5, def: 3, fmt: 'sq', group: 'spires', label: { en: 'Spacing', it: 'Distanza tra le guglie' } },
+      { key: 'spRows', min: 1, max: 6, step: 1, def: 2, fmt: 'n', group: 'spires', label: { en: 'Rows across the beam', it: 'File lungo la larghezza' } },
+      { key: 'spVary', min: 0, max: 1, step: 0.05, def: 0.3, fmt: 'pct', group: 'spires', label: { en: 'Length variety', it: 'Varietà delle lunghezze' } },
+      // towers and clutter
+      { key: 'towers', min: 0, max: 4, step: 1, def: 0, fmt: 'n', group: 'industrial', label: { en: 'Superstructure towers on top (0 = none)', it: 'Torri di sovrastruttura sopra (0 = nessuna)' } },
+      { key: 'towerH', min: 0.5, max: 12, step: 0.5, def: 3, fmt: 'sq', group: 'industrial', label: { en: 'Tower height', it: 'Altezza delle torri' } },
+      { key: 'clutter', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'industrial', label: { en: 'Industrial clutter: boxes, pipes, tanks (density)', it: 'Ingombri industriali: casse, tubi, serbatoi (densità)' } },
       { ...DECK_HEIGHT, group: 'decks' },
+      { key: 'orient', type: 'choice', def: 'level', group: 'decks', options: [
+        { v: 'level', label: { en: 'Level: decks along the thrust (the bow ahead)', it: 'In piano: ponti lungo la spinta (la prua avanti)' } },
+        { v: 'tail', label: { en: 'Tail-sitter: decks across the thrust (the bow up)', it: 'Torre: ponti trasversali alla spinta (la prua in alto)' } },
+      ], label: { en: 'Orientation', it: 'Orientamento' } },
     ],
     // Generic archetypes with our own names and proportions, to start from. A user's own presets are
     // their files (starships-preset/1), never shipped here.
@@ -258,6 +439,12 @@ export const KITS = {
       { id: 'escort', label: { en: 'Escort', it: 'Scorta' }, params: { sLength: 15, sWidth: 1.25, sThick: 3, sRim: 0.6, sProfile: 'slab', sFront: 0.2, sBridge: 0.3, sEngines: 0.9, hull2: false, neck: 0, nacelles: 2, nLength: 11, nDiam: 1.6, nShape: 'blade', nMount: 'saucer', nLevel: 'level', pLen: 1, pSweep: 0, pShape: 'wing', pChord: 0.7, nFore: 2, wings: 0.15, wSweep: 40 } },
       { id: 'science-vessel', label: { en: 'Science vessel', it: 'Nave scientifica' }, params: { sLength: 18, sThick: 4, sRim: 0.25, sProfile: 'dome', sBridge: 0.8, sEngines: 0.3, neck: 6, neckAngle: 50, neckChord: 3, neckWidth: 1.5, neckPos: 0.2, hLength: 20, hWidth: 4.5, hHeight: 4.5, hProfile: 'teardrop', hTaper: 0.6, hJoin: 0.15, dish: 0.95, dishPos: -0.3, bay: 0.4, nacelles: 3, nLength: 16, nDiam: 1.8, nShape: 'segmented', nMount: 'hull2', nLevel: 'below', pLen: 4, pAngle: 25, pSweep: 30, pShape: 'strut', pod: 0.5, saucer2: 0.45, s2Pos: 0.35 } },
       { id: 'sleeper', label: { en: 'Sleeper ship', it: 'Nave dormitorio' }, params: { saucer: false, hLength: 36, hWidth: 6, hHeight: 5, hProfile: 'box', hTaper: 0.2, hJoin: 0.5, dish: 0, bay: 0.4, nacelles: 2, nLength: 9, nDiam: 2.4, nShape: 'cylinder', nGrille: false, nStrip: false, nCap: false, nMount: 'hull2', nLevel: 'level', pLen: 1.5, pSweep: 0, pShape: 'strut', nFore: -1, rollbar: false, wings: 0.1, wSweep: 0 } },
+      { id: 'arrowhead', label: { en: 'Arrowhead escort', it: 'Scorta a punta di freccia' }, params: { saucer: false, hLength: 20, hWidth: 12, hHeight: 3, hProfile: 'arrow', hTaper: 0, hJoin: 0.5, dish: 0, bay: 0.4, nacelles: 2, nLength: 11, nDiam: 2, nShape: 'flattened', nMount: 'hull2', nLevel: 'level', pLen: 1, pSweep: 0, pShape: 'wing', pChord: 0.6, nFore: 0, nEmbed: 0.85, deckHeight: 1 } },
+      { id: 'torch-ship', label: { en: 'Torch ship (tail-sitter)', it: 'Nave torcia (a coda in giù)' }, params: { saucer: false, hLength: 26, hWidth: 7, hHeight: 7, hProfile: 'ogive', hTaper: 0.2, hJoin: 0.5, dish: 0, bay: 0, nacelles: 0, drives: 1, dDiam: 5, dLength: 4, dFlare: 0.7, fins: 0.25, finDir: 'cross', finCant: 45, finSweep: 30, finPos: 0.05, clutter: 0, orient: 'tail', deckHeight: 2 } },
+      { id: 'long-hauler', label: { en: 'Long hauler', it: 'Trasporto a lungo raggio' }, params: { saucer: false, hLength: 10, hWidth: 6, hHeight: 6, hProfile: 'box', hTaper: 0, hJoin: 0.5, dish: 0, bay: 0, nacelles: 0, spine: 40, spineW: 1.6, spineOpen: true, modules: 5, modAround: 4, modShape: 'tank', modDiam: 4.5, modLen: 6, drives: 3, dDiam: 3, dLength: 3, deckHeight: 1.5 } },
+      { id: 'ring-ship', label: { en: 'Ring ship', it: 'Nave ad anello' }, params: { saucer: false, hLength: 36, hWidth: 6, hHeight: 6, hProfile: 'ogive', hTaper: 0.1, hJoin: 0.5, dish: 0, bay: 0, nacelles: 0, rings: 1, ringKind: 'ring', ringR: 14, ringT: 3, ringW: 5, ringPos: 0.55, ringSpokes: 4, drives: 4, dDiam: 3, dLength: 4, orient: 'tail', deckHeight: 2.5 } },
+      { id: 'ore-tug', label: { en: 'Ore tug', it: 'Rimorchiatore minerario' }, params: { saucer: false, hLength: 24, hWidth: 10, hHeight: 5, hProfile: 'block', hTaper: 0, hJoin: 0.5, dish: 0, bay: 0, nacelles: 0, block: 0.6, blockOff: 0, drives: 4, dDiam: 2.5, dLength: 2.5, dFlare: 0.4, towers: 2, towerH: 3, clutter: 0.6, deckHeight: 1.5 } },
+      { id: 'refinery', label: { en: 'Refinery platform', it: 'Piattaforma di raffinazione' }, params: { saucer: false, hLength: 36, hWidth: 14, hHeight: 3, hProfile: 'box', hTaper: 0, hJoin: 0.5, dish: 0, bay: 0, nacelles: 0, spires: 12, spDir: 'down', spKind: 'lattice', spLen: 22, spDiam: 2.6, spTaper: 0.4, spSpacing: 4.5, spRows: 3, spVary: 0.4, towers: 3, towerH: 4, clutter: 0.4, drives: 2, dDiam: 2, dLength: 2, deckHeight: 1.5 } },
     ],
     shape(p) {
       const f = frame(p);
@@ -266,9 +453,18 @@ export const KITS = {
     /** The field of the deck at height h (kit coordinates), negative inside. */
     sectionField(p, h) { return section(frame(p), h); },
     footprintField(p) { return footprint(frame(p)); },
+    /** The heights (squares) where decks may be: wider for a tall tail-sitter. */
+    levelRange(p) { return levelRange(frame(p)); },
   },
 };
 
 export { CHOICES };
 export const KIT_IDS = Object.keys(KITS);
+/**
+ * The kits' revision: 1 the first seven kits; 2 the dart, the tower, the platform and the
+ * disc-and-nacelles kit's newer parts (pointed discs, more hull profiles, faired nacelles, an arch,
+ * pods on frames, fins, sponsons, drive bells, an engine block, a spine with modules, rings, spires,
+ * towers, clutter, the tail-sitter). A preset that uses them says so (`requires.kitsRevision`).
+ */
+export const KITS_REVISION = 2;
 export const DEFAULT_KIT = 'generic/wedge';

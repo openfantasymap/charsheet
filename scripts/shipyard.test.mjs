@@ -22,14 +22,20 @@ const ok = (d) => { const r = valid(d); assert.ok(r, JSON.stringify(valid.errors
 const drawing = (kit = 'generic/wedge', params = {}) => ({ ...G.newDrawing({ name: 'Kite', sheetKind: 'coriolis2e/ship', kitId: kit }), params: G.paramsFor(kit, params) });
 const withPart = (d, rects, extra = {}) => ({ ...d, parts: [...d.parts, { id: G.nextPartId(d), kind: 'module', deck: 0, rects, label: 'X', meta: {}, ...extra }] });
 
+// the parts that make a hull uneven on purpose (an industrial ship's off-centre block, towers, clutter)
+const UNEVEN = ['blockOff', 'towers', 'clutter'];
 test('every kit: a hull of squares at its smallest, default and largest, symmetric across the beam', () => {
   for (const id of KIT_IDS) {
-    for (const which of ['min', 'def', 'max']) {
-      const params = Object.fromEntries(KITS[id].params.map((p) => [p.key, p[which]]));
+    for (const which of ['min', 'def', 'max', 'max-even']) {
+      const params = Object.fromEntries(KITS[id].params.map((p) => [p.key, p[which === 'max-even' ? 'max' : which]]));
+      if (which === 'max-even') for (const k of UNEVEN) if (k in params) params[k] = 0;
       const d = drawing(id, params);
       const H = G.hull(d);
       assert.ok(H.cells.size >= 40, `${id} ${which}: ${H.cells.size} squares`);
-      assert.ok(H.w <= 70 && H.h <= 70, `${id} ${which}: ${H.w}×${H.h}`);
+      // a kit of outlines fits 70 squares; a kit of solids with every part at its largest (a spine, a block and bells behind the hull), 240
+      const cap = KITS[id].sections ? 240 : 70;
+      assert.ok(H.w <= cap && H.h <= cap, `${id} ${which}: ${H.w}×${H.h}`);
+      if (which === 'max' && UNEVEN.some((k) => params[k])) continue;
       for (const c of H.cells) {
         const [x, y] = c.split(',').map(Number);
         assert.ok(H.cells.has(x + ',' + (H.h - 1 - y)), `${id} ${which}: (${x},${y}) has no mirror`);

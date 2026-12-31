@@ -19,7 +19,7 @@ import {
 } from './three.bundle.js';
 import * as G from './geometry.js';
 import { KITS } from './kits.js';
-import { frame, surfaces, saucerFoot, hull2Sec, nacRadius, lensT, neckX } from './spaceframe.js';
+import { frame, skin as skinOf, saucerFoot, hull2Sec, nacRadius, lensT, neckX, podTri } from './spaceframe.js';
 import { modelParams, seedOf, rng, metresPerSquare, hash32 } from './model3d.js';
 import { PALETTES } from './render.js';
 
@@ -89,6 +89,17 @@ class Batch {
   }
 }
 
+/** Appends a batch's triangles to another, its positions and normals mapped (a rotation keeps the faces' turn). */
+function mergeBatch(dst, src, P, N) {
+  const base = dst.count;
+  for (let i = 0; i < src.count; i++) {
+    const p = P([src.p[i * 3], src.p[i * 3 + 1], src.p[i * 3 + 2]]), n = N([src.n[i * 3], src.n[i * 3 + 1], src.n[i * 3 + 2]]);
+    dst.p.push(p[0], p[1], p[2]); dst.n.push(n[0], n[1], n[2]); dst.uv.push(src.uv[i * 2], src.uv[i * 2 + 1]);
+    if (dst.c) dst.c.push(...(src.c ? src.c.slice(i * 3, i * 3 + 3) : [1, 1, 1]));
+  }
+  for (const k of src.idx) dst.idx.push(base + k);
+}
+
 /** A flat rectangle: centre, normal, the "up" of the rectangle on it, width, height. */
 function rect(B, c, n, up, w, h, uvBox = null) {
   n = norm(n);
@@ -113,7 +124,7 @@ function box(B, c, half, axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
  * A loft: rings of points (each a closed loop, all the same count) joined in order; smooth normals
  * from the neighbours, pointing away from each ring's centre. Ends closed with fans when asked.
  */
-function loft(B, rings, { capStart = false, capEnd = false, centre = null } = {}) {
+function loft(B, rings, { capStart = false, capEnd = false, centre = null, inward = false } = {}) {
   const R = rings.length, N = rings[0].length;
   const cen = rings.map((r) => centre ? centre(r) : mul(r.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / N));
   const ids = [];
@@ -130,6 +141,7 @@ function loft(B, rings, { capStart = false, capEnd = false, centre = null } = {}
       if (len(n) < 1e-9) n = sub(p, cen[i]);
       n = norm(n);
       if (dot(n, sub(p, cen[i])) < 0) n = mul(n, -1);
+      if (inward) n = mul(n, -1);
       if (j) around += len(sub(p, rings[i][j - 1]));
       row.push(B.v(p, n, [along / TILE, around / TILE]));
     }
@@ -534,11 +546,12 @@ export function buildShip(drawing, opts = {}) {
   };
   const stackTop = solids ? 0 : (decks.length - mainIdx) * dh, stackBottom = solids ? 0 : -mainIdx * dh;
   const fr = solids ? frame(H.params) : null;
+  const tail = !!(fr && fr.tail);
   // kit space (solids) to the model's: x, height, beam
   const K = (x, yb, h) => [x + H.ox, h, yb + H.oy];
   /** The skin over and under a point of the plan (grid squares), or null. */
   const skin = (x, z) => {
-    if (solids) return surfaces(fr, x - H.ox, z - H.oy);
+    if (solids) return skinOf(fr, x - H.ox, z - H.oy);
     return G.inside(x, z, H.rings) ? { top: stackTop, bottom: stackBottom } : null;
   };
   /** Whether a point (grid x, z at height y) is inside the hull. */
@@ -558,7 +571,7 @@ export function buildShip(drawing, opts = {}) {
   // ---- the hull
   if (!solids) {
     const kid = d.kit.id;
-    const outer = { wedge: [0.3, 0.32, false], needle: [0.32, 0.34, true], cruiser: [0.26, 0.26, false], hauler: [0.12, 0.14, false], 'lifting-body': [0.9, 0.62, true], ring: [0.42, 0.42, true] }[kid.split('/')[1]] || [0.25, 0.25, false];
+    const outer = { wedge: [0.3, 0.32, false], needle: [0.32, 0.34, true], cruiser: [0.26, 0.26, false], hauler: [0.12, 0.14, false], 'lifting-body': [0.9, 0.62, true], ring: [0.42, 0.42, true], dart: [0.45, 0.4, true], tower: [0.3, 0.3, false], platform: [0.2, 0.22, false] }[kid.split('/')[1]] || [0.25, 0.25, false];
     const ev = Math.min(outer[1], dh * 0.45), eh = Math.min(outer[0], 1.2);
     const groove = { h: 0.07, v: 0.07, round: false };
     decks.forEach((dk, i) => {
@@ -588,18 +601,30 @@ export function buildShip(drawing, opts = {}) {
     }
     if (kid === 'generic/hauler') haulerPods(d, H, B, stackTop, dh, rand, occupied, mp);
     if (kid === 'generic/lifting-body') liftingWings(H, B, stackBottom, dh, D.seg);
+    if (kid === 'generic/dart') ridge(0.78, 0.3, dh * 0.35, -W * 0.03);
+    if (kid === 'generic/tower') towerParts(H, B, stackTop, stackBottom, D, nozzles, mp);
+    if (kid === 'generic/platform') platformParts(H, B, stackTop, stackBottom, dh, D, occupied);
     if (kid === 'generic/ring') {
       const cx = W / 2, hubR = Math.min(H.params.hub, H.params.diameter / 2 - H.params.ring - 2) * 0.55;
       tube(B.hull, [cx, stackBottom - dh * 1.2, cz], [cx, stackTop + dh * 1.6, cz], Math.max(0.6, hubR), Math.max(0.4, hubR * 0.7), D.seg);
       tube(B.accent, [cx, stackTop + dh * 1.6, cz], [cx, stackTop + dh * 3, cz], 0.12, 0.05, 8);
       occupied.push([cx, cz, Math.max(1, hubR * 1.5)]);
     }
-  } else {
+  } else if (!tail) {
     solidsBody(fr, K, B, D, H.params, occupied, nozzles, rand);
+  } else {
+    // a tail-sitter: the solids made as usual (kit x, h, y as the model's x, y, z), then stood on
+    // their stern by a half turn: kit (x, y, h) to model (h, x, -y), moved onto the plan's squares
+    const B0 = Object.fromEntries(Object.keys(B).map((k) => [k, new Batch(k === 'lights')]));
+    const nz0 = [];
+    solidsBody(fr, (x, yb, h) => [x, h, yb], B0, D, H.params, [], nz0, rand);
+    const P = ([x, y, z]) => [y + H.ox, x, -z + H.oy], Nv = ([x, y, z]) => [y, x, -z];
+    for (const k of Object.keys(B)) mergeBatch(B[k], B0[k], P, Nv);
+    for (const n of nz0) nozzles.push({ ...n, pos: P(n.pos), dir: Nv(n.dir) });
   }
 
   // ---- the parts' details
-  const bridgeDone = { done: solids || d.kit.id === 'generic/ring' };
+  const bridgeDone = { done: solids || d.kit.id === 'generic/ring' || d.kit.id === 'generic/tower' };
   const partsInfo = [];
   const engines = d.parts.filter((p) => p.kind === 'engine');
   for (const p of d.parts) {
@@ -619,8 +644,10 @@ export function buildShip(drawing, opts = {}) {
     const side = sk ? (sk.top - ym <= ym - sk.bottom ? 1 : -1) : 1;
     const at = sk ? [cx, side > 0 ? sk.top : sk.bottom, cz] : null;
     const r = clamp(Math.min(big[2], big[3]) * 0.38, 0.3, 1.3);
-    if (p.kind === 'engine') { nozzleFor(p, d, ym, dh, B, mp, nozzles, wall, solidAt, D); continue; }
+    if (p.kind === 'engine') { if (!tail) nozzleFor(p, d, ym, dh, B, mp, nozzles, wall, solidAt, D); continue; }
     if (!at) continue;
+    // a tail-sitter's skin over a deck is its bow or its stern: details only on the decks next to them
+    if (tail && Math.min(Math.abs(sk.top - y1), Math.abs(y0 - sk.bottom)) >= dh * 1.2) continue;
     if (p.kind === 'station' && !bridgeDone.done && (WORDS.bridge.test(label) || p === frontmost(d.parts.filter((q) => q.kind === 'station')))) {
       const sk2 = skin(cx, cz);
       if (sk2) { bridgeBlister(B, [cx, sk2.top, cz], Math.max(1, big[2] * 0.6), Math.max(0.8, big[3] * 0.45), dh, D.seg); occupied.push([cx, cz, 1.6]); bridgeDone.done = true; }
@@ -652,7 +679,7 @@ export function buildShip(drawing, opts = {}) {
     }
   }
   // no engine drawn: a pair at the stern of the main deck (not for a station)
-  if (!engines.length && !solids && d.kit.id !== 'generic/ring') {
+  if (!engines.length && !solids && !['generic/ring', 'generic/tower', 'generic/platform'].includes(d.kit.id)) {
     const [y0, y1] = band(decks[mainIdx].id);
     const cz = H.h / 2, gap = Math.max(0.8, H.h * 0.16);
     const rows = H.h >= 7 ? [cz - gap, cz + gap] : [cz];
@@ -714,7 +741,7 @@ export function buildShip(drawing, opts = {}) {
   });
 
   // ---- windows along every deck
-  windows(d, B, band, solidAt, rand, mp.windows, solids);
+  windows(d, B, band, solidAt, rand, mp.windows, solids, tail);
 
   // ---- small details on the skin
   greebles(d, H, B, skin, rand, mp.greebles * D.greeble, occupied);
@@ -901,7 +928,7 @@ function navLights(H, B, skin) {
 }
 
 /** Windows: along each deck's outline, at its middle height, where the wall stands upright. */
-function windows(d, B, band, solidAt, rand, density, solids) {
+function windows(d, B, band, solidAt, rand, density, solids, tail = false) {
   if (density <= 0) return;
   const w = 0.34, h = 0.2, step = 0.62;
   for (const dk of d.decks) {
@@ -917,7 +944,7 @@ function windows(d, B, band, solidAt, rand, density, solids) {
         let nrm = [t[1], -t[0]];
         const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         if (solidAt(m[0] + nrm[0] * 0.15, m[1] + nrm[1] * 0.15, y)) nrm = [-nrm[0], -nrm[1]];
-        if (nrm[0] < -0.75) continue;                 // not on the stern (the engines)
+        if (!tail && nrm[0] < -0.75) continue;        // not on the stern (the engines); a tail-sitter's stern is below
         for (let s = step / 2; s < L; s += step) {
           if (run <= 0) { run = 2 + Math.floor(rand() * 7); state = rand() < density ? (rand() < 0.7 ? 0 : rand() < 0.6 ? 1 : 2) : 3; }
           run--;
@@ -998,13 +1025,72 @@ function liftingWings(H, B, bottom, dh, seg) {
   }
 }
 
+/** Outline kits' parts in kit-like coordinates (x along the plan, y across it, h up) to the model's. */
+const KO = (x, y, h) => [x, h, y];
+
+/** The tail-sitter tower: a nose cone over the top deck, a drive bell under the bottom one, landing fins. */
+function towerParts(H, B, top, bottom, D, nozzles, mp) {
+  const p = H.params, xs = H.rings[0].map((q) => q[0]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = H.h / 2;
+  const R = p.diameter / 2, Rz = R * p.aspect, seg = D.seg;
+  if (p.nose > 0) {
+    const hn = p.nose * p.diameter * 1.2, rings = [];
+    for (let i = 0; i <= 10; i++) { const t = i / 10, s = Math.max(0.02, 1 - Math.pow(t, 1.8)); rings.push(ellipseRing([cx, top - 0.02 + t * hn, cz], [1, 0, 0], [0, 0, 1], R * 0.97 * s, Rz * 0.97 * s, seg)); }
+    loft(B.hull, rings, { capStart: true, capEnd: true });
+    lamp(B, [cx, top + hn + 0.05, cz], [1, 0.3, 0.25], 0.12);
+  }
+  let dl = 0;
+  if (p.drive > 0) {
+    dl = p.diameter * (0.15 + 0.35 * p.drive);
+    tube(B.hull, [cx, bottom + 0.02, cz], [cx, bottom - 0.5, cz], Math.min(R, Rz) * 0.92, Math.min(R, Rz) * 0.7, seg);
+    const r1 = Math.min(R, Rz) * (0.3 + 0.45 * p.drive);
+    drawPrim(B, KO, { t: 'cone', a: [cx, cz, bottom - 0.3], b: [cx, cz, bottom - 0.5 - dl], r0: Math.min(R, Rz) * 0.22, r1, mat: 'dark', look: 'bell', flare: 0.6 }, D);
+    nozzles.push({ pos: [cx, bottom - 0.5 - dl, cz], dir: [0, -1, 0], r: r1 });
+  }
+  if (p.fins > 0) {
+    const span = 0.5 + R * 0.7 * p.fins, hi = bottom + 1 + R * 1.6 * p.fins, lo = bottom - Math.max(0.6, dl * 0.85);
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + k * Math.PI / 2, dx = Math.cos(a), dz = Math.sin(a), r0 = Math.hypot(dx * R, dz * Rz) * 0.93;
+      const at = (r, h) => [cx + dx * r, cz + dz * r, h];
+      drawPrim(B, KO, { t: 'slab', pts: [at(r0, hi), at(r0, lo), at(r0 + span, lo - 0.2), at(r0 + span, lo + (hi - lo) * 0.3)], th: 0.1 + 0.1 * p.fins, mat: 'hull', look: 'fin' }, D);
+    }
+  }
+  void mp;
+}
+
+/** The platform: spires or lattice towers in a grid beneath, towers on top. */
+function platformParts(H, B, top, bottom, dh, D, occupied) {
+  const p = H.params, xs = H.rings[0].map((q) => q[0]), x0 = Math.min(...xs), cz = H.h / 2, L = p.length, W = p.beam;
+  const n = Math.round(p.spires);
+  if (n > 0) {
+    const rows = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * W / L)))), cols = Math.ceil(n / rows), sx = L * 0.78 / cols, sz = W * 0.78 / rows;
+    const r0 = Math.max(0.4, Math.min(sx, sz) * 0.22);
+    for (let col = 0; col < cols; col++) {
+      const inCol = col < cols - 1 ? rows : n - rows * (cols - 1);
+      for (let row = 0; row < inCol; row++) {
+        const off = row - (inCol - 1) / 2, x = x0 + L / 2 + (col - (cols - 1) / 2) * sx, z = cz + off * sz;
+        if (!G.inside(x, z, H.rings)) continue;
+        const centre = 1 - Math.abs(col - (cols - 1) / 2) / Math.max(1, cols / 2);
+        const v = Math.sin(col * 127.1 + Math.abs(off) * 2 * 311.7) * 43758.5453, len2 = p.spireLen * (1 - 0.35 * (v - Math.floor(v))) * (1 + 0.2 * centre);
+        drawPrim(B, KO, { t: 'cone', a: [x, z, bottom + 0.2], b: [x, z, bottom - len2], r0, r1: p.spireKind === 'lattice' ? r0 * 0.55 : r0 * 0.18, mat: 'hull', look: p.spireKind }, D);
+      }
+    }
+  }
+  const PX = [0.3, 0.66, 0.46, 0.8, 0.2, 0.56], PZ = [0.25, -0.3, 0, 0.35, -0.15, 0.1], PH = [3, 2.2, 4, 1.6, 2.6, 3.4];
+  for (let i = 0; i < Math.round(p.towers); i++) {
+    const x = x0 + PX[i] * L, z = cz + PZ[i] * W / 2, h = PH[i] * dh, half = [L * 0.05 + 0.6, W * 0.04 + 0.5, h / 2];
+    if (!G.inside(x, z, H.rings)) continue;
+    drawPrim(B, KO, { t: 'box', c: [x, z, top + h / 2 - 0.05], half, mat: i % 2 ? 'accent' : 'hull', look: 'tower' }, D);
+    occupied.push([x, z, Math.max(half[0], half[1]) * 1.4]);
+  }
+}
+
 // ---------------------------------------------------------------- kit of solids (disc and nacelles)
 
 function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
   const seg = D.seg;
   const S = f.saucer;
   if (S) {
-    disc3d(B.hull, K, (x, y) => saucerFoot(S, x, y), 0, 0, Math.max(S.a, S.b) * 1.05, (rho) => S.top(rho), (rho) => S.bottom(rho), (x, y) => Math.hypot(x / S.a, y / S.b), seg, D.rad);
+    disc3d(B.hull, K, (x, y) => saucerFoot(S, x, y), 0, 0, Math.max(S.a, S.af, S.b) * 1.05, (rho) => S.top(rho), (rho) => S.bottom(rho), (x, y) => S.rho(x, y), seg, D.rad);
     if (f.bridge) {
       const c = K(f.bridge.x, 0, f.bridge.h - 0.08);
       dome(B.hull, c, [0, 1, 0], f.bridge.r, seg, 0.75);
@@ -1014,7 +1100,7 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
       occupied.push([c[0], c[2], f.bridge.r * 1.3]);
     }
     if (f.engineDeck) {
-      const E = f.engineDeck, xm = (E.x0 + E.x1) / 2, rho = Math.hypot(xm / S.a, E.w / S.b);
+      const E = f.engineDeck, xm = (E.x0 + E.x1) / 2, rho = S.rho(xm, E.w);
       const base = S.top(Math.min(1, rho)) - 0.2;
       const c = K(xm, 0, base + E.hgt / 2);
       box(B.hull, c, [(E.x1 - E.x0) / 2, E.hgt / 2 + 0.1, E.w]);
@@ -1043,7 +1129,7 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
     for (let i = 0; i <= st; i++) {
       const t = i / st, u = t < 0.5 ? t : t;      // even stations; the nose and tail get their share
       const x = H2.xr + u * H2.L;
-      rings.push(ellipseRing(K(x, 0, H2.hc), [0, 0, 1], [0, 1, 0], Math.max(0.03, H2.ry(u)), Math.max(0.03, H2.rh(u)), seg, H2.n));
+      rings.push(ellipseRing(K(x, 0, H2.hcAt ? H2.hcAt(u) : H2.hc), [0, 0, 1], [0, 1, 0], Math.max(0.03, H2.ry(u)), Math.max(0.03, H2.rh(u)), seg, H2.n));
     }
     loft(B.hull, rings, { capStart: true, capEnd: true });
     if (f.dish) {
@@ -1143,9 +1229,21 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
     for (const s of [-1, 1]) tube(B.hull, K(R.x, s * R.y, R.h), K(R.x, s * R.y, R.h - 0.1), 0.3, 0.3, 8);
   }
   if (f.pod) {
-    const P = f.pod;
-    ellipsoid(B.accent, K(P.x, 0, P.h), [1, 0, 0], P.len / 2, P.r, Math.max(12, seg / 2));
-    disc(B.glow, K(P.x + P.len / 2 - 0.05, 0, P.h), [1, 0, 0], P.r * 0.35, 12);
+    const P = f.pod, ry = P.ry ?? P.r;
+    if ((P.shape || 'ellipsoid') === 'ellipsoid' && ry === P.r) {
+      ellipsoid(B.accent, K(P.x, 0, P.h), [1, 0, 0], P.len / 2, P.r, Math.max(12, seg / 2));
+      disc(B.glow, K(P.x + P.len / 2 - 0.05, 0, P.h), [1, 0, 0], P.r * 0.35, 12);
+    } else if (P.shape === 'box') {
+      box(B.accent, K(P.x, 0, P.h), [P.len / 2, P.hr, ry]);
+      rect(B.glow, K(P.x + P.len / 2 + 0.02, 0, P.h), [1, 0, 0], [0, 1, 0], ry * 0.8, P.hr * 0.4, [0.3, 0.4, 0.7, 0.6]);
+    } else if (P.shape === 'wedge') {
+      const ring = podTri(P).map(([x, y]) => { const q = K(x, y, 0); return [q[0], q[2]]; });
+      slab(B.accent, [ring], K(0, 0, P.h - P.hr)[1], K(0, 0, P.h + P.hr)[1], { h: P.hr * 0.4, v: P.hr * 0.5, round: true }, { h: P.hr * 0.5, v: P.hr * 0.6, round: true }, seg);
+      disc(B.glow, K(P.x + P.len / 2 - P.len * 0.12, 0, P.h + P.hr * 0.4), [0, 1, 0], Math.min(ry, P.hr) * 0.4, 12);
+    } else {
+      ellipsoid3(B.accent, K(P.x, 0, P.h), P.len / 2, P.hr, ry, Math.max(12, seg / 2));
+      disc(B.glow, K(P.x + P.len / 2 - 0.05, 0, P.h), [1, 0, 0], Math.min(P.hr, ry) * 0.35, 12);
+    }
   }
   if (f.wings) {
     const W = f.wings;
@@ -1154,8 +1252,146 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
       slab(B.hull, [ring], W.h - W.t / 2, W.h + W.t / 2, { h: 0.06, v: 0.06, round: false }, { h: 0.06, v: 0.06, round: false }, seg);
     }
   }
+  // the newer parts (spaceframe.js newParts), after everything else so older ships keep their geometry
+  for (const q of f.prims) drawPrim(B, K, q, D);
+  for (const n of f.drives) nozzles.push({ pos: K(...n.pos), dir: n.dir, r: n.r });
   void rand;
 }
+
+/** A tri-axial ellipsoid: half sizes along the model's x, y (up) and z. */
+function ellipsoid3(B, c, rx, ry, rz, seg) {
+  const rings = [], rows = Math.max(6, Math.round(seg / 3));
+  for (let i = 1; i < rows; i++) {
+    const t = -Math.PI / 2 + (i / rows) * Math.PI;
+    rings.push(ellipseRing(add(c, [Math.sin(t) * rx, 0, 0]), [0, 0, 1], [0, 1, 0], Math.cos(t) * rz, Math.cos(t) * ry, seg));
+  }
+  loft(B, rings, { capStart: true, capEnd: true, centre: () => c });
+}
+
+/** A flat ring between two radii facing `n` (its front towards n). */
+function annulus(B, c, n, R, r, seg) {
+  n = norm(n);
+  const [u, v] = basis(n);
+  const at = (rad, a) => add(c, add(mul(u, Math.cos(a) * rad), mul(v, Math.sin(a) * rad)));
+  for (let j = 0; j < seg; j++) {
+    const a0 = (j / seg) * Math.PI * 2, a1 = ((j + 1) / seg) * Math.PI * 2;
+    const ids = [at(R, a0), at(R, a1), at(r, a1), at(r, a0)].map((q) => B.v(q, n, [0, 0]));
+    B.quad(...ids);
+  }
+}
+
+/** A thin tube (few sides, no caps): struts, braces, lattice legs. */
+const rod = (B, a, b, r, n = 4) => { if (len(sub(b, a)) > 1e-4) tube(B, a, b, r, r, n, false); };
+
+/** One primitive of spaceframe.js in 3D, drawn by its look. K maps kit (x, y, h) to the model. */
+function drawPrim(B, K, q, D) {
+  const seg = D.seg, n = Math.max(10, Math.round(seg / 3)), M = B[q.mat] || B.hull;
+  if (q.t === 'cone') {
+    const a = K(...q.a), b = K(...q.b), axis = sub(b, a), L = len(axis), dir = norm(axis);
+    if (L < 1e-3) return;
+    const at = (t) => add(a, mul(axis, t));
+    const [u, v] = basis(dir);
+    if (q.look === 'bell') {
+      const k = 1 + (q.flare || 0) * 1.5, rings = [], inner = [], rows = 6, nb = Math.max(14, Math.round(seg / 2));
+      for (let i = 0; i <= rows; i++) { const t = i / rows, r = q.r0 + (q.r1 - q.r0) * Math.pow(t, k); rings.push(ellipseRing(at(t), u, v, r, r, nb)); inner.push(ellipseRing(at(t), u, v, r * 0.93, r * 0.93, nb)); }
+      loft(M, rings);
+      loft(B.dark, inner, { inward: true });
+      annulus(B.accent, at(1), dir, q.r1 * 1.02, q.r1 * 0.92, nb);
+      tube(B.accent, at(0), at(0.12), q.r0 * 1.12, q.r0 * 1.1, nb, false);
+      disc(B.glow, at(0.06), dir, q.r0 * 0.95, nb);
+      return;
+    }
+    if (q.look === 'lattice') {
+      const levels = clamp(Math.round(L / Math.max(0.6, q.r0 * 1.6)), 2, seg > 60 ? 16 : seg > 40 ? 10 : 5), sides = seg > 40 ? 4 : 3;
+      const leg = Math.max(0.04, q.r0 * 0.07), rAt = (t) => (q.r0 + (q.r1 - q.r0) * t) * 0.85;
+      const corner = (t, k) => { const ang = Math.PI / 4 + k * Math.PI / 2, r = rAt(t); return add(at(t), add(mul(u, Math.cos(ang) * r), mul(v, Math.sin(ang) * r))); };
+      for (let k = 0; k < 4; k++) rod(M, corner(0, k), corner(1, k), leg, sides + 1);
+      for (let i = 0; i < levels; i++) {
+        const t0 = i / levels, t1 = (i + 1) / levels;
+        for (let k = 0; k < 4; k++) { rod(M, corner(t0, k), corner(t1, (k + 1) % 4), leg * 0.6, sides); rod(M, corner(t1, k), corner(t1, (k + 1) % 4), leg * 0.6, sides); }
+      }
+      // a platform and a light at the end
+      lampAt(B, at(1), [1, 0.55, 0.3], Math.max(0.06, leg));
+      return;
+    }
+    if (q.look === 'tank') {
+      const rings = [], rows = seg > 40 ? 10 : 6;
+      for (let i = 0; i <= rows; i++) { const t = i / rows, s = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * t - 1), 5)), 0.2), r = Math.max(0.02, q.r0 * s); rings.push(ellipseRing(at(t), u, v, r, r, n)); }
+      loft(M, rings, { capStart: true, capEnd: true });
+      if (seg > 40) for (const t of [0.3, 0.7]) tube(B.dark, at(t - 0.02), at(t + 0.02), q.r0 * 1.02, q.r0 * 1.02, n, false);
+      return;
+    }
+    if (q.look === 'drum') {
+      tube(M, a, b, q.r0, q.r1, n);
+      for (const t of [0.15, 0.5, 0.85]) tube(B.accent, at(t - 0.03), at(t + 0.03), q.r0 * 1.02, q.r1 * 1.02, n, false);
+      return;
+    }
+    if (q.look === 'spire') {
+      tube(M, a, b, q.r0, q.r1, n);
+      const rt = (t) => q.r0 + (q.r1 - q.r0) * t;
+      for (const t of [0.06, 0.14]) tube(B.accent, at(t), at(t + 0.025), rt(t) * 1.06, rt(t + 0.025) * 1.06, n, false);
+      lampAt(B, at(1), [1, 0.4, 0.3], Math.max(0.05, q.r1 * 0.8 + 0.04));
+      return;
+    }
+    tube(M, a, b, q.r0, q.r1, q.look === 'pipe' ? 6 : 8);
+    return;
+  }
+  if (q.t === 'box') {
+    const c = K(...q.c), half = [q.half[0], q.half[2], q.half[1]];
+    if (q.look === 'truss') {
+      const r = Math.max(0.05, Math.min(half[1], half[2]) * 0.11), x0 = c[0] - half[0], x1 = c[0] + half[0];
+      const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([sy, sz]) => [sy * half[1] * 0.9, sz * half[2] * 0.9]);
+      for (const [dy, dz] of corners) rod(M, [x0, c[1] + dy, c[2] + dz], [x1, c[1] + dy, c[2] + dz], r, 6);
+      const bays = clamp(Math.round((x1 - x0) / Math.max(0.6, Math.min(half[1], half[2]) * 2.6)), 1, seg > 60 ? 60 : seg > 40 ? 36 : 20), bl = (x1 - x0) / bays;
+      for (let i = 0; i < bays; i++) for (let k = 0; k < 4; k++) {
+        const [ay, az] = corners[k], [by, bz] = corners[(k + 1) % 4], xa = x0 + i * bl, xb = xa + bl;
+        rod(M, [i % 2 ? xb : xa, c[1] + ay, c[2] + az], [i % 2 ? xa : xb, c[1] + by, c[2] + bz], r * 0.6);
+        rod(M, [xb, c[1] + ay, c[2] + az], [xb, c[1] + by, c[2] + bz], r * 0.6);
+      }
+      return;
+    }
+    box(M, c, half);
+    if (q.look === 'block') {
+      // the stern face: a dark recess with a lit seam
+      rect(B.dark, add(c, [-half[0] - 0.02, 0, 0]), [-1, 0, 0], [0, 1, 0], half[2] * 1.7, half[1] * 1.6);
+      rect(B.accent, add(c, [0, half[1] + 0.02, 0]), [0, 1, 0], [1, 0, 0], half[2] * 1.6, half[0] * 0.25);
+    } else if (q.look === 'tower') {
+      rect(B.window, add(c, [half[0] + 0.02, half[1] * 0.6, 0]), [1, 0, 0], [0, 1, 0], half[2] * 1.6, Math.min(0.35, half[1] * 0.2), [0, 0, 0.25, 1]);
+      tube(B.accent, add(c, [0, half[1], 0]), add(c, [0, half[1] + Math.max(0.6, half[1] * 0.4), 0]), 0.06, 0.04, 6);
+    } else if (q.look === 'module') {
+      for (const s of [-1, 1]) rect(B.dark, add(c, [s * half[0] * 0.5, 0, half[2] + 0.02]), [0, 0, 1], [0, 1, 0], 0.08, half[1] * 1.8);
+    }
+    return;
+  }
+  if (q.t === 'ell') { ellipsoid3(M, K(...q.c), q.r[0], q.r[2], q.r[1], Math.max(12, Math.round(seg / 2))); return; }
+  if (q.t === 'slab') {
+    const pts = q.pts.map((pt) => K(...pt)), nrm = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0]))), c = mul(pts.reduce((s2, pt) => add(s2, pt), [0, 0, 0]), 0.25);
+    for (const s of [1, -1]) B.hull.quad(...pts.map((pt, i) => B.hull.v(add(pt, mul(nrm, s * q.th)), mul(nrm, s), [i % 2, i > 1 ? 1 : 0])));
+    for (let i = 0; i < 4; i++) {
+      const q0 = pts[i], q1 = pts[(i + 1) % 4], e = norm(cross(sub(q1, q0), nrm));
+      const out = dot(e, sub(mul(add(q0, q1), 0.5), c)) < 0 ? mul(e, -1) : e;
+      B.hull.quad(...[add(q0, mul(nrm, q.th)), add(q1, mul(nrm, q.th)), add(q1, mul(nrm, -q.th)), add(q0, mul(nrm, -q.th))].map((pt) => B.hull.v(pt, out, [0, 0])));
+    }
+    return;
+  }
+  if (q.t === 'band') {
+    const a = K(q.x0, q.y, q.h), b = K(q.x1, q.y, q.h), dir = norm(sub(b, a)), nb = Math.max(16, seg);
+    if (q.r <= 0) {
+      tube(M, a, b, q.R, q.R, nb);
+      const L = len(sub(b, a));
+      for (const t of [0.2, 0.5, 0.8]) { const m = add(a, mul(dir, L * t)); tube(B.accent, sub(m, mul(dir, 0.08)), add(m, mul(dir, 0.08)), q.R * 1.01, q.R * 1.01, nb, false); }
+      return;
+    }
+    const [u, v] = basis(dir);
+    loft(M, [ellipseRing(a, u, v, q.R, q.R, nb), ellipseRing(b, u, v, q.R, q.R, nb)]);
+    loft(B.dark, [ellipseRing(a, u, v, q.r, q.r, nb), ellipseRing(b, u, v, q.r, q.r, nb)], { inward: true });
+    annulus(B.accent, a, mul(dir, -1), q.R, q.r, nb);
+    annulus(B.accent, b, dir, q.R, q.r, nb);
+  }
+}
+
+/** A small light on the lights batch (lamp with the batch object). */
+function lampAt(B, pos, col, r) { lamp(B, pos, col, r); }
 
 /**
  * A disc (the primary hull or a second disc): its outline by rays from (cx, cy), its top and bottom

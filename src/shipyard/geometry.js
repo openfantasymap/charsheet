@@ -117,7 +117,8 @@ export function suggestDecks(d, min = 6) {
   if (!H.sections) return null;
   const dh = H.params.deckHeight;
   const ids = [];
-  for (let id = Math.ceil(40 / dh); id >= -Math.ceil(40 / dh); id--) if (deckHull(d, id).cells.size >= min) ids.push(id);
+  const kit = kitOf(d.kit.id), [lo, hi] = kit.levelRange ? kit.levelRange(H.params) : [-40, 40];
+  for (let id = Math.ceil(hi / dh); id >= -Math.ceil(-lo / dh); id--) if (deckHull(d, id).cells.size >= min) ids.push(id);
   while (ids.length > LIMITS.decks) {
     const top = deckHull(d, ids[0]).cells.size, bottom = deckHull(d, ids[ids.length - 1]).cells.size;
     if (top < bottom) ids.shift(); else ids.pop();

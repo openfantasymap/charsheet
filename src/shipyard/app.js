@@ -689,7 +689,10 @@ function makeDecks() {
   if (!ids?.length) return;
   const keepIds = new Set(st.d.decks.map((x) => x.id));
   const all = [...new Set([...ids, ...st.d.decks.filter((x) => G.deckCount(st.d, x.id)).map((x) => x.id)])].sort((a, b) => b - a).slice(0, G.LIMITS.decks);
-  const decks = all.map((id, i) => st.d.decks.find((x) => x.id === id) || { id, name: t('deckNumbered', { n: i + 1 }) });
+  // a new deck takes its place's number, or the next one no kept deck already has
+  const used = new Set(st.d.decks.filter((x) => all.includes(x.id)).map((x) => x.name));
+  const fresh = (i) => { let n = i + 1, name = t('deckNumbered', { n }); while (used.has(name)) name = t('deckNumbered', { n: ++n }); used.add(name); return name; };
+  const decks = all.map((id, i) => st.d.decks.find((x) => x.id === id) || { id, name: fresh(i) });
   const added = decks.filter((x) => !keepIds.has(x.id)).length;
   if (!decks.some((x) => x.id === st.deck)) st.deck = decks.find((x) => x.id === 0)?.id ?? decks[0].id;
   setDrawing({ ...st.d, decks }, t('decksMade', { n: added }));
