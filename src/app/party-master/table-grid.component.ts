@@ -1,0 +1,176 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { TranslatePipe } from '../i18n/t.pipe';
+import './grid-strings';
+
+/** A column of the grid: one of the system's tracks (hit points, stress…) or its experience. */
+export interface GridCol { id: string; label: string }
+
+/** A cell: what it says; an NPC's own track also its number, its maximum, and whether it can be changed here. */
+export interface GridCell { text: string; value?: number; max?: number | null; editable?: boolean }
+
+/** A row: a character at the table, or an NPC brought to it. */
+export interface GridRow {
+  key: string;
+  kind: 'pc' | 'npc';
+  id: string;
+  name: string;
+  /** A player character: whether its player has the sheet open now. */
+  here: boolean;
+  cells: Record<string, GridCell>;
+  conditions: { id: string; label: string; on: boolean; writable: boolean }[];
+  money: string;
+  latest: string;
+  latestState?: string;
+  init: number | null;
+  /** An NPC's rolls (its sheet's rollables), initiative first. */
+  rolls: { id: string; label: string; group?: string }[];
+  /** An NPC: "Saving…", "Not saved", its last problem. */
+  state?: string;
+  stateBad?: boolean;
+  canCard?: boolean;
+}
+
+/**
+ * "At the table": the characters and the NPCs at the table in one grid. A player character's
+ * row shows its sheet (changes go through "Send to the players"); an NPC's row is the master's
+ * own sheet, so its tracks have − / + here, its conditions switch on and off, and its actions are
+ * the row's (roll for it, open its sheet, show the players a card, remove it from the table). With
+ * a combat on, the grid is in turn order: an initiative column (typed or rolled) and the turn
+ * marked. Coins are folded into one column at the end; conditions are chips.
+ */
+@Component({
+  selector: 'app-table-grid',
+  standalone: true,
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe],
+  template: `
+  <div class="tg-wrap" role="region" [attr.aria-label]="'master.gridLabel' | t" tabindex="0">
+    <table class="tg">
+      <thead>
+        <tr>
+          <th *ngIf="combat" class="tg-init" scope="col">{{ 'grid.init' | t }}</th>
+          <th class="tg-name" scope="col">{{ 'master.col.character' | t }}</th>
+          <th scope="col">{{ 'master.col.here' | t }}</th>
+          <th *ngFor="let c of cols" scope="col">{{ c.label }}</th>
+          <th scope="col">{{ 'grid.conditions' | t }}</th>
+          <th scope="col">{{ 'master.col.latest' | t }}</th>
+          <th scope="col" *ngIf="hasNpcs"><span class="tg-sr">{{ 'grid.actions' | t }}</span></th>
+          <th scope="col" *ngIf="hasMoney">{{ 'grid.money' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!rows.length"><td [attr.colspan]="span" class="tg-empty">{{ 'grid.empty' | t }}</td></tr>
+        <tr *ngFor="let r of rows; trackBy: track" [class.tg-npc]="r.kind === 'npc'" [class.tg-turn]="combat && turn === r.key"
+          [attr.data-grid-row]="r.key" [attr.aria-current]="combat && turn === r.key ? 'step' : null">
+          <td *ngIf="combat" class="tg-init">
+            <span class="tg-turn-mark" *ngIf="turn === r.key" [attr.title]="'grid.turn' | t" data-grid-turn><mat-icon aria-hidden="true">play_arrow</mat-icon></span>
+            <input type="number" inputmode="numeric" class="tg-init-in" [value]="r.init ?? ''" #iv
+              (change)="initSet.emit({ key: r.key, value: iv.value })" [attr.aria-label]="'grid.initLabel' | t: { name: r.name }" data-grid-init>
+          </td>
+          <th class="tg-name" scope="row">{{ r.name }}</th>
+          <td class="tg-here">
+            <span *ngIf="r.kind === 'npc'" class="tg-chip tg-chip-npc" [attr.title]="'grid.npcTip' | t" data-grid-npc>{{ 'grid.npc' | t }}</span>
+            <span *ngIf="r.kind === 'pc'" [class.live-online]="r.here" [class.live-away]="!r.here">{{ (r.here ? 'master.here' : 'master.away') | t }}</span>
+          </td>
+          <td *ngFor="let c of cols" class="tg-num" [attr.data-grid-cell]="c.id">
+            <ng-container *ngIf="r.cells[c.id] as cell">
+              <span *ngIf="!cell.editable">{{ cell.text }}</span>
+              <span *ngIf="cell.editable" class="tg-step live-stepper">
+                <button type="button" (click)="adjust.emit({ row: r, slot: c.id, delta: -1 })" [attr.aria-label]="'grid.less' | t: { what: c.label, name: r.name }" data-grid-minus>−</button>
+                <input #nv type="number" inputmode="numeric" [value]="cell.value" (change)="setValue.emit({ row: r, slot: c.id, value: nv.value, input: nv })" [attr.aria-label]="r.name + ' · ' + c.label" data-grid-value>
+                <button type="button" (click)="adjust.emit({ row: r, slot: c.id, delta: 1 })" [attr.aria-label]="'grid.moreOf' | t: { what: c.label, name: r.name }" data-grid-plus>+</button>
+                <span class="tg-max" *ngIf="cell.max !== null && cell.max !== undefined">/{{ cell.max }}</span>
+              </span>
+            </ng-container>
+          </td>
+          <td class="tg-conds">
+            <span class="tg-chip" *ngFor="let f of onOf(r)">{{ f.label }}</span>
+            <span class="live-hint tg-none" *ngIf="!onOf(r).length && r.kind === 'pc'">{{ 'grid.noConditions' | t }}</span>
+            <ng-container *ngIf="r.kind === 'npc' && r.conditions.length">
+              <button mat-button type="button" class="tg-cond-btn" [matMenuTriggerFor]="condMenu" [attr.aria-label]="'grid.condsFor' | t: { name: r.name }" data-grid-conds>
+                <mat-icon>{{ onOf(r).length ? 'edit' : 'add' }}</mat-icon><span *ngIf="!onOf(r).length">{{ 'grid.conditions' | t }}</span></button>
+              <mat-menu #condMenu="matMenu">
+                <button mat-menu-item type="button" *ngFor="let f of r.conditions" [disabled]="!f.writable" (click)="toggle.emit({ row: r, flag: f.id })" [attr.aria-pressed]="f.on" [attr.data-grid-flag]="f.id">
+                  <mat-icon>{{ f.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> {{ f.label }}</button>
+              </mat-menu>
+            </ng-container>
+          </td>
+          <td class="tg-latest" [ngClass]="'live-state-' + (r.latestState || 'none')">
+            <span *ngIf="r.kind === 'pc'">{{ r.latest }}</span>
+            <span *ngIf="r.kind === 'npc' && r.state" class="npc-state" [class.bad]="r.stateBad" role="status">{{ r.state }}</span>
+          </td>
+          <td *ngIf="hasNpcs" class="tg-acts">
+            <ng-container *ngIf="r.kind === 'npc'">
+              <button mat-stroked-button type="button" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
+                <mat-icon>casino</mat-icon> {{ 'grid.roll' | t }}</button>
+              <mat-menu #rollMenu="matMenu" class="tg-menu">
+                <button mat-menu-item type="button" *ngFor="let x of r.rolls" (click)="roll.emit({ row: r, slot: x.id })" [attr.data-grid-roll-slot]="x.id">{{ x.label }}</button>
+              </mat-menu>
+              <button mat-icon-button type="button" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" data-grid-more><mat-icon>more_vert</mat-icon></button>
+              <mat-menu #moreMenu="matMenu">
+                <a mat-menu-item [routerLink]="['/parties', partyId, r.id]" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</a>
+                <button mat-menu-item type="button" (click)="card.emit(r)" [disabled]="!r.canCard" data-grid-card><mat-icon>style</mat-icon> {{ 'npc.card' | t }}</button>
+                <button mat-menu-item type="button" class="danger-btn" (click)="remove.emit(r)" data-grid-remove><mat-icon>logout</mat-icon> {{ 'npc.remove' | t }}</button>
+              </mat-menu>
+            </ng-container>
+          </td>
+          <td *ngIf="hasMoney" class="tg-money">{{ r.money }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`,
+  styles: [`
+    .tg-wrap { position: relative; overflow-x: auto; border: 1px solid var(--live-line); border-radius: 12px; background: var(--paper-raised); }
+    .tg { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+    .tg th, .tg td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--live-line); white-space: nowrap; vertical-align: middle; }
+    .tg thead th { font-size: 13px; font-weight: 600; color: var(--live-muted); background: var(--live-bg); }
+    .tg tbody tr:last-child > * { border-bottom: 0; }
+    .tg .tg-name { position: sticky; left: 0; z-index: 1; background: var(--paper-raised); font-weight: 600; }
+    .tg thead .tg-name { background: var(--live-bg); }
+    .tg-npc > * { background: var(--paper-sunk); }
+    .tg .tg-npc .tg-name { background: var(--paper-sunk); }
+    .tg-turn > * { background: var(--gold-wash) !important; }
+    .tg-turn > :first-child { box-shadow: inset 4px 0 0 var(--live-accent); }
+    .tg-init { width: 72px; }
+    .tg-init-in { width: 52px; font: inherit; padding: 4px 6px; border: 1px solid var(--live-line); border-radius: 6px; background: var(--paper-raised); color: var(--live-ink); }
+    .tg-turn-mark { display: inline-flex; vertical-align: middle; color: var(--live-accent); margin-left: -6px; }
+    .tg-turn-mark mat-icon { font-size: 20px; width: 20px; height: 20px; }
+    .tg-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--warn-wash); color: var(--live-warn); margin: 1px 4px 1px 0; }
+    .tg-chip-npc { background: var(--live-accent); color: var(--on-accent); letter-spacing: .04em; }
+    .tg-step { display: inline-flex; align-items: center; }
+    .tg-step button { width: 32px; min-height: 32px; font-size: 16px; color: var(--live-ink); }
+    .tg-step input { width: 48px; text-align: center; font: inherit; color: var(--live-ink); background: var(--paper-raised); border: 1px solid var(--live-line); border-left: 0; border-right: 0; min-height: 32px; box-sizing: border-box; padding: 0 2px; }
+    .tg-max { margin-left: 4px; color: var(--live-muted); }
+    .tg-cond-btn { min-width: 0; padding: 0 8px; }
+    .tg-latest { white-space: normal; min-width: 180px; max-width: 320px; }
+    .tg-acts { display: flex; gap: 2px; align-items: center; }
+    .tg-money { color: var(--live-muted); }
+    .tg-empty { color: var(--live-muted); }
+    .tg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  `],
+})
+export class TableGridComponent {
+  @Input() rows: GridRow[] = [];
+  @Input() cols: GridCol[] = [];
+  @Input() partyId = '';
+  /** A combat is on: the initiative column, the turn marked. */
+  @Input() combat = false;
+  @Input() turn: string | null = null;
+  @Output() adjust = new EventEmitter<{ row: GridRow; slot: string; delta: number }>();
+  @Output() setValue = new EventEmitter<{ row: GridRow; slot: string; value: string; input: HTMLInputElement }>();
+  @Output() toggle = new EventEmitter<{ row: GridRow; flag: string }>();
+  @Output() roll = new EventEmitter<{ row: GridRow; slot: string }>();
+  @Output() card = new EventEmitter<GridRow>();
+  @Output() remove = new EventEmitter<GridRow>();
+  @Output() initSet = new EventEmitter<{ key: string; value: string }>();
+
+  get hasNpcs(): boolean { return this.rows.some((r) => r.kind === 'npc'); }
+  get hasMoney(): boolean { return this.rows.some((r) => !!r.money); }
+  get span(): number { return 4 + this.cols.length + (this.combat ? 1 : 0) + (this.hasNpcs ? 1 : 0) + (this.hasMoney ? 1 : 0); }
+  onOf(r: GridRow) { return r.conditions.filter((c) => c.on); }
+  track = (_: number, r: GridRow) => r.key;
+}

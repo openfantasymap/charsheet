@@ -9,6 +9,7 @@ import {
 } from './tabula/index.js';
 import { derivedValues, derivedWins, materialize } from '../derive';
 import { degreeOf, judge2d20, percentileLevel, percentileWith } from '../roll-eval';
+import { withInitiative } from './initiative';
 
 /**
  * The party's ruleset as Tabula's party log names it: a slug (lower-case words with dashes). AOTM's
@@ -83,7 +84,7 @@ export class SlotBook {
   /** The slot table of a rules.json, with the model it names (or none). */
   static fromRules(ruleset: string, rules: any, base: any = null): SlotBook {
     return new SlotBook({
-      ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots: rules?.slots || [],
+      ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots: withInitiative(ruleset, rules?.slots || []),
       ...(rules?.derive ? { derive: rules.derive } : {}),
       ...(rules?.rules?.roll?.default ? { roll: rules.rules.roll.default } : {}),
     }, base);

@@ -41,7 +41,15 @@
   </div>
 
   <!-- At this table: the instances, with their tracks and conditions. -->
-  <div class="npc-box" data-npc-roster>
+  <!-- The master view's grid has them as rows: a pointer there. -->
+  <div class="npc-box" *ngIf="inGrid" data-npc-in-grid>
+    <h3>{{ 'npc.atTable' | t }}</h3>
+    <p class="live-hint">{{ (rows.length ? 'npc.inGrid' : 'npc.nobody') | t: { n: rows.length } }}</p>
+    <p class="live-hint live-problem" *ngIf="rosterError" role="alert">{{ rosterError }}
+      <button mat-button type="button" (click)="loadRoster()">{{ 'action.retry' | t }}</button></p>
+  </div>
+
+  <div class="npc-box" *ngIf="!inGrid" data-npc-roster>
     <h3 id="npc-here-h">{{ 'npc.atTable' | t }}</h3>
     <p class="live-hint" data-npc-copies>{{ 'npc.copies' | t }}</p>
     <p class="live-hint live-problem" *ngIf="rosterError" role="alert">{{ rosterError }}

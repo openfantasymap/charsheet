@@ -10,8 +10,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { PartyService } from '../party.service';
 import { CharacterService } from '../character.service';
 import { ConnectionService } from '../connection.service';
@@ -19,7 +17,13 @@ import { ConfigService } from '../config.service';
 import { QrComponent } from './qr/qr.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
-import { Slot, SlotBook } from '../live/slots';
+import { cryptoDie, rollSlot, Slot, SlotBook } from '../live/slots';
+import { groupOf } from '../live/tabula/index.js';
+import { INIT_SLOT, InitState, initBody, initFromLog, initOrder, initResults, isInitEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, withRows } from '../live/initiative';
+import { DiceTowerService } from '../dice-tower.service';
+import { GridCol, GridRow, TableGridComponent } from './table-grid.component';
+import type { NpcRow } from '../npcs/npc-roster.component';
+import './grid-strings';
 import { BarAction, groupSlots, pickSlot, pickWhat, PREFERRED, slotsFor } from '../live/action-bar';
 import { describe, forSeat, Line, Names, resultSeat, State, STATE_LABEL, stateFor, stripAsks } from '../live/messages';
 import { t } from '../i18n/i18n';
@@ -54,21 +58,18 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
   { id: 'message', label: 'master.act.message', icon: 'chat', legacy: true },
 ];
 
-/** The master view's grid stylesheet (a separate bundle, see angular.json): loaded on this page only. */
-function loadGridStyles() {
-  if (document.getElementById('ag-grid-css')) return;
-  const l = document.createElement('link');
-  l.id = 'ag-grid-css';
-  l.rel = 'stylesheet';
-  l.href = 'ag-grid.css';
-  document.head.appendChild(l);
-}
 
 /**
  * The master's view of a party: who sits at the table and their sheets' slots (stress, coin,
  * hit points...), an action bar to change them, ask rolls, give and take items, send handouts
  * and messages, the players' requests to accept or refuse, and the session's timeline with each
  * message's state per player (sent, seen, applied, refused, disputed).
+ *
+ * "At the table" is one grid of the characters and the NPCs brought to the table (`<app-table-grid>`:
+ * an NPC's row has its tracks with − / +, its conditions, its rolls and its actions; the NPCs' data
+ * is the roster's, which keeps their sheets). In the systems that roll initiative, "Roll initiative"
+ * asks the players here for it and rolls for every NPC; the grid is then in turn order with the
+ * turn and the round, kept in the log (an `event.raise` to the master alone: live/initiative.ts).
  *
  * The page, top to bottom: "At the table" (the grid, with the players' safety signals under it);
  * "Send to the players" (the action bar, the players' requests, the party's own sheets — its
@@ -84,14 +85,15 @@ function loadGridStyles() {
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
   templateUrl: './party-master.component.html',
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`
     .mv { display: flex; flex-direction: column; }
     .mv-table h2 { margin-top: 16px; }
     .mv-table app-master-signals { display: block; margin-top: 10px; }
-    .live-ag ::ng-deep .ag-layout-auto-height .ag-center-cols-viewport, .live-ag ::ng-deep .ag-layout-auto-height .ag-center-cols-container { min-height: 0; }
+    .mv-combat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
+    .mv-combat .live-hint { margin: 0; flex-basis: 100%; }
     .mv-send h2 { margin-top: 24px; }
     .mv-send .live-bar { margin-top: 0; }
     .mv-adv { margin-top: 12px; }
@@ -238,9 +240,17 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   legacyLog: Line[] = [];
   showAllTimeline = false;
 
-  colDefs: ColDef[] = [];
-  rows: any[] = [];
-  private gridApi?: GridApi;
+  /** "At the table": its columns (the system's tracks, then experience) and rows (the characters, then the NPCs). */
+  cols: GridCol[] = [];
+  rows: GridRow[] = [];
+  /** The NPCs at this table (the roster's rows: their sheets, kept by the roster). */
+  npcRows: NpcRow[] = [];
+  /** Initiative: the combat's state (kept in the log). */
+  combat: InitState = NO_COMBAT;
+  private combatTimer?: ReturnType<typeof setTimeout>;
+  /** A change to the combat not in the log yet (the log's copy then waits). */
+  private combatDirty = false;
+  combatNote = '';
   private subs: Subscription[] = [];
   private refetch = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -255,9 +265,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     private liveSvc: LiveService,
     private zone: NgZone,
     private i18n: I18nService,
+    private dice: DiceTowerService,
   ) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
-    loadGridStyles();
   }
 
   // ------------------------------------------------------------------ loading
@@ -460,8 +470,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const own = (e: any) => isTavernEntry(e, marks, holdings) && !isCredits(e, marks);
     this.tavern = (e: any) => own(e) || ((e?.type === 'accept' || e?.type === 'reject') && own(live.byId.get(e.body?.ref)));
     const tavern = this.tavern;
-    this.lines = live.entries.filter((e) => !tavern(e)).map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
+    this.lines = live.entries.filter((e) => !tavern(e) && !isInitEntry(e)).map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
     this.requests = live.pending.filter((p) => p.from?.role === 'player' && !tavern(p));
+    this.readCombat();
     this.refreshRows();
   }
 
@@ -515,29 +526,226 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   private buildColumns() {
     const b = this.book!;
-    const shown = [...b.numeric.slice(0, 10), ...b.flags.slice(0, 4)];
-    this.colDefs = [
-      { headerName: t('master.col.character'), field: 'name', pinned: 'left', width: 130 },
-      { headerName: t('master.col.here'), colId: 'online', width: 112, valueGetter: (p) => (p.data.online ? t('master.here') : t('master.away')), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
-      ...shown.map((s): ColDef => ({
-        headerName: s.label, colId: s.id, width: Math.max(80, Math.min(130, 30 + s.label.length * 8)),
-        valueGetter: (p) => p.data.values[s.id],
-        headerTooltip: s.control === 'player' ? t('master.playerKeeps', { name: s.label }) : s.label,
-      })),
-      { headerName: t('master.col.latest'), colId: 'latest', minWidth: 220, flex: 1, valueGetter: (p) => p.data.latest, cellClass: (p) => `live-state-${p.data.latestState || 'none'}` },
-    ];
+    // the tracks first (hit points, stress…), then experience; coins go in one column at the end
+    const tracks = b.numeric.filter((x) => groupOf(x.id) !== 'currencies' && groupOf(x.id) !== 'experience');
+    const xp = b.numeric.filter((x) => groupOf(x.id) === 'experience');
+    this.cols = [...tracks.slice(0, 6), ...xp.slice(0, 2)].map((x) => ({ id: x.id, label: x.label }));
   }
+
+  /** The system rolls initiative (its slot table has `roll.initiative`): the feature is offered. */
+  get initOn(): boolean { return !!this.book?.slot(INIT_SLOT); }
 
   refreshRows() {
     const b = this.book;
     if (!b) return;
-    this.rows = this.seats.map((s) => {
-      const values: Record<string, string> = {};
-      for (const slot of b.slots) values[slot.id] = s.sheet ? b.display(s.sheet, slot) : '…';
+    const pcs: GridRow[] = this.seats.map((s) => {
+      const cells: GridRow['cells'] = {};
+      for (const c of this.cols) cells[c.id] = { text: s.sheet ? b.display(s.sheet, b.slot(c.id)!) : '…' };
       const latest = this.latestFor(s);
-      return { cid: s.cid, name: s.name, online: this.live ? this.live.online(s.player) : s.online, values, latest: latest?.text || '', latestState: latest?.state };
+      return {
+        key: `pc:${s.cid}`, kind: 'pc', id: s.cid, name: s.name, here: this.live ? this.live.online(s.player) : s.online, cells,
+        conditions: s.sheet ? b.flags.map((f) => ({ id: f.id, label: f.label, on: b.read(s.sheet, f) === true, writable: false })) : [],
+        money: s.sheet ? this.moneyOf(b, s.sheet) : '', latest: latest?.text || '', latestState: latest?.state, init: this.initOf(`pc:${s.cid}`), rolls: [],
+      };
     });
-    this.gridApi?.setGridOption('rowData', this.rows);
+    const npcs: GridRow[] = this.npcRows.map((r) => {
+      const book = r.book;
+      const cells: GridRow['cells'] = {};
+      for (const c of this.cols) {
+        const tr = r.summary?.tracks?.find((x) => x.id === c.id);
+        const slot = book?.slot(c.id);
+        const editable = !!slot && !!r.sheet && book!.canWrite(r.sheet, slot);
+        if (tr) cells[c.id] = { text: tr.max !== null ? `${tr.value}/${tr.max}` : String(tr.value), value: tr.value, max: tr.max, editable };
+        else if (slot && r.sheet) cells[c.id] = { text: book!.display(r.sheet, slot), value: book!.number(r.sheet, slot), max: null, editable };
+      }
+      const rolls = book ? [...book.rollables].sort((x, y) => (x.id === INIT_SLOT ? -1 : y.id === INIT_SLOT ? 1 : 0)).map((x) => ({ id: x.id, label: x.label, group: x.group })) : [];
+      return {
+        key: `npc:${r.id}`, kind: 'npc', id: r.id, name: r.name, here: true, cells,
+        conditions: r.flags.map((f) => ({ id: f.slot.id, label: f.slot.label, on: f.on, writable: f.writable })),
+        money: '', latest: '', init: this.initOf(`npc:${r.id}`), rolls,
+        state: r.saving ? t('sheet.saving') : r.unsaved ? t('sheet.notSaved') : r.error || '', stateBad: !!r.error || r.unsaved,
+        canCard: !!this.tabula && !!r.sheet,
+      };
+    });
+    let rows = [...pcs, ...npcs];
+    if (this.combat.on) {
+      const names = new Map(rows.map((r) => [r.key, r.name]));
+      const order = initOrder(this.combat, (k) => names.get(k) || k);
+      const at = (k: string) => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+      rows = [...rows].sort((x, y) => at(x.key) - at(y.key));
+    }
+    this.rows = rows;
+  }
+
+  private moneyOf(b: SlotBook, sheet: any): string {
+    return b.money.map((m) => ({ m, n: b.number(sheet, m) })).filter((x) => x.n).map((x) => `${x.n} ${x.m.label}`).join(' · ');
+  }
+
+  private initOf(key: string): number | null {
+    return this.combat.on ? this.combat.entries.find((e) => e.k === key)?.n ?? null : null;
+  }
+
+  // ------------------------------------------------------------------ the NPC rows
+
+  /** The roster's rows changed (brought in, changed, saved, removed): the grid's NPC rows, and the combat's. */
+  onNpcRows(rows: NpcRow[]) {
+    this.npcRows = rows;
+    if (this.combat.on) {
+      const next = withRows(this.combat, this.rowKeys());
+      if (JSON.stringify(next) !== JSON.stringify(this.combat)) this.setCombat(next);
+    }
+    this.refreshRows();
+  }
+
+  private rowKeys(): string[] { return [...this.seats.map((s) => `pc:${s.cid}`), ...this.npcRows.map((r) => `npc:${r.id}`)]; }
+  private npcOf(row: GridRow): NpcRow | undefined { return this.npcRows.find((r) => r.id === row.id); }
+
+  npcAdjust(ev: { row: GridRow; slot: string; delta: number }) {
+    const r = this.npcOf(ev.row);
+    if (r) this.npcs?.changeSlot(r, ev.slot, { op: 'adjust', delta: ev.delta });
+  }
+
+  npcSet(ev: { row: GridRow; slot: string; value: string; input: HTMLInputElement }) {
+    const r = this.npcOf(ev.row);
+    if (r) this.npcs?.setSlot(r, ev.slot, ev.value, ev.input);
+  }
+
+  npcToggle(ev: { row: GridRow; flag: string }) {
+    const r = this.npcOf(ev.row);
+    if (r) this.npcs?.toggleSlot(r, ev.flag);
+  }
+
+  npcCard(row: GridRow) { const r = this.npcOf(row); if (r) void this.npcs?.card(r); }
+  npcRemove(row: GridRow) { const r = this.npcOf(row); if (r) void this.npcs?.remove(r); }
+
+  /** Rolls one of an NPC's rolls with its sheet's number, on the dice tower (WebCrypto when it can't). */
+  private async rollNpc(r: NpcRow, slotId: string): Promise<{ total: number; dice: string; label: string } | null> {
+    const book = r.book; const slot = book?.slot(slotId);
+    if (!book || !slot || !r.sheet) return null;
+    const n = book.rollNumber(r.sheet, slot);
+    const m = /^(\d+)d(\d+)/.exec(slot.dice || '1d20+');
+    let faces: number[] | undefined;
+    if (m) faces = (await this.dice.rollGroups([{ qty: Number(m[1]), sides: Number(m[2]) }]))?.[0];
+    let k = 0;
+    const die = (sides: number) => (faces && k < faces.length ? faces[k++] : cryptoDie(sides));
+    const out = rollSlot(n, slot.dice, undefined, die, book.rollOptionsFor(r.sheet, slot));
+    return { total: out.total, dice: `${out.dice} [${out.results.join(', ')}]${n ? ` ${n > 0 ? '+' : ''}${n}` : ''}`, label: slot.label };
+  }
+
+  async npcRoll(ev: { row: GridRow; slot: string }) {
+    const r = this.npcOf(ev.row);
+    if (!r) return;
+    const got = await this.rollNpc(r, ev.slot);
+    if (!got) return;
+    this.sb.open(t('grid.rolled', { name: r.name, what: got.label, total: got.total, dice: got.dice }), t('action.ok'), { duration: 6000 });
+    // an initiative rolled during a combat goes in the order
+    if (ev.slot === INIT_SLOT && this.combat.on) this.setCombat(setInit(this.combat, ev.row.key, got.total, this.tieOf(r.book, r.sheet)));
+  }
+
+  private tieOf(book: SlotBook | undefined, sheet: any): number | undefined {
+    const id = book ? tieSlotOf(book.table.ruleset) : undefined;
+    const slot = id ? book!.slot(id) : undefined;
+    return slot && sheet ? book!.rollNumber(sheet, slot) : undefined;
+  }
+
+  // ------------------------------------------------------------------ initiative
+
+  /**
+   * "Roll initiative": the players here are asked for it (the table's requested roll, the system's
+   * initiative), every NPC's is rolled now (one throw of the dice tower); the grid goes in turn
+   * order as the answers come.
+   */
+  async rollInitiative() {
+    if (!this.initOn || this.busy) return;
+    const label = this.book!.slot(INIT_SLOT)!.label;
+    let st = startCombat(this.rowKeys());
+    for (const s of this.seats) { const tie = this.tieOf(this.book, s.sheet); if (tie !== undefined) st = setInit(st, `pc:${s.cid}`, null, tie); }
+    const here = this.seats.filter((s) => s.seat && this.live?.online(s.player));
+    if (this.tabula && here.length) {
+      try {
+        const e = await this.live!.send('roll.request', { check: { slot: INIT_SLOT, label }, seats: here.map((s) => s.seat!) }, { to: ['table'] });
+        if (e?.id) st = { ...st, request: e.id };
+      } catch (x) {
+        this.sb.open(t('live.notSent', { why: this.why(x) }), t('action.ok'), { duration: 6000 });
+      }
+    } else this.sb.open(t('init.askedNobody'), t('action.ok'), { duration: 6000 });
+    const npcs = this.npcRows.filter((r) => r.book?.slot(INIT_SLOT) && r.sheet);
+    const faces = npcs.length ? await this.dice.rollGroups(npcs.map(() => ({ qty: 1, sides: 20 }))) : [];
+    npcs.forEach((r, i) => {
+      const book = r.book!; const slot = book.slot(INIT_SLOT)!;
+      const f = faces?.[i]?.[0];
+      const out = rollSlot(book.rollNumber(r.sheet, slot), slot.dice, undefined, (n) => (f && n === 20 ? f : cryptoDie(n)), book.rollOptionsFor(r.sheet, slot));
+      st = setInit(st, `npc:${r.id}`, out.total, this.tieOf(book, r.sheet));
+    });
+    this.setCombat(st);
+    this.rebuildTimeline();
+  }
+
+  /** The players whose initiative has not come yet. */
+  get waitingFor(): string {
+    if (!this.combat.on) return '';
+    return this.seats.filter((s) => this.combat.entries.find((e) => e.k === `pc:${s.cid}`)?.n === null).map((s) => s.name).join(', ');
+  }
+
+  get turnName(): string {
+    const k = this.combat.turn;
+    return k ? this.rows.find((r) => r.key === k)?.name || '' : '';
+  }
+
+  nextTurn() {
+    const names = new Map(this.rows.map((r) => [r.key, r.name]));
+    this.setCombat(nextTurn(this.combat, (k) => names.get(k) || k));
+  }
+
+  endCombat() {
+    this.setCombat({ ...NO_COMBAT });
+    this.sb.open(t('init.ended'), t('action.ok'), { duration: 3000 });
+  }
+
+  /** An initiative typed in the grid (empty: not rolled). */
+  initSet(ev: { key: string; value: string }) {
+    const v = ev.value.trim() === '' ? null : Number(ev.value);
+    if (v !== null && !Number.isFinite(v)) return;
+    const pc = ev.key.startsWith('pc:') ? this.seats.find((s) => `pc:${s.cid}` === ev.key) : undefined;
+    const npc = ev.key.startsWith('npc:') ? this.npcRows.find((r) => `npc:${r.id}` === ev.key) : undefined;
+    const tie = pc ? this.tieOf(this.book, pc.sheet) : npc ? this.tieOf(npc.book, npc.sheet) : undefined;
+    this.setCombat(setInit(this.combat, ev.key, v, tie));
+  }
+
+  /** The combat changed here: shown now, in the log a moment later (to the master alone: no player page shows it). */
+  private setCombat(st: InitState) {
+    this.combat = st;
+    this.combatDirty = true;
+    this.refreshRows();
+    clearTimeout(this.combatTimer);
+    this.combatTimer = setTimeout(() => this.saveCombat(), 400);
+  }
+
+  private async saveCombat() {
+    if (!this.tabula || !this.live) { this.combatNote = t('init.notSaved', { why: t('master.needsLive') }); return; }
+    const sent = this.combat;
+    try {
+      await this.live.send('event.raise', initBody(sent), { to: ['master'] });
+      if (this.combat === sent) this.combatDirty = false;
+      this.combatNote = '';
+    } catch (e) {
+      this.combatNote = t('init.notSaved', { why: this.why(e) });
+    }
+  }
+
+  /** The log's combat (after a reload, or from another of the master's devices), with the players' initiative rolls. */
+  private readCombat() {
+    const live = this.live;
+    if (!live) return;
+    let st = this.combatDirty ? this.combat : initFromLog(live.entries);
+    if (st.on && st.request) {
+      const got = initResults(live.entries, st.request, (seat) => this.seats.find((s) => s.seat === seat)?.cid);
+      for (const [cid, n] of got) {
+        const e = st.entries.find((x) => x.k === `pc:${cid}`);
+        if (e && e.n === null) st = setInit(st, `pc:${cid}`, n);
+      }
+    }
+    this.combat = st;
   }
 
   private latestFor(s: Seat): { text: string; state: State } | null {
@@ -545,7 +753,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (!live || !s.seat) return null;
     for (let i = live.entries.length - 1; i >= 0; i--) {
       const e = live.entries[i];
-      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message' || this.tavern(e)) continue;
+      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message' || this.tavern(e) || isInitEntry(e)) continue;
       const line = describe(e, this.names, live.byId);
       if (!line) continue;
       const state = this.rolled(e, s) || stateFor(e, s.seat, live.receipts, live.decisions);
@@ -554,10 +762,6 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  onGridReady(ev: GridReadyEvent) {
-    this.gridApi = ev.api;
-    this.gridApi.setGridOption('rowData', this.rows);
-  }
 
   // ------------------------------------------------------------------ the action bar
 
@@ -834,6 +1038,8 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    clearTimeout(this.combatTimer);
+    if (this.combatDirty) void this.saveCombat();
     window.removeEventListener('scroll', this.onScrollFit);
     window.removeEventListener('resize', this.onScrollFit);
     cancelAnimationFrame(this.fitFrame);

@@ -70,6 +70,12 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
   @Input() noLive: '' | 'old' | 'offline' = '';
   /** The roster's names, each time it is read (the scribe spells them right). */
   @Output() names = new EventEmitter<string[]>();
+  /**
+   * The master view shows the NPCs at this table as rows of its "At the table" grid: this list then
+   * keeps only a pointer there, and hands its rows over each time they change.
+   */
+  @Input() inGrid = false;
+  @Output() rowsChange = new EventEmitter<NpcRow[]>();
 
   /** The adventure's NPCs that have a sheet. */
   nodes: SheetNode[] = [];
@@ -203,6 +209,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
       this.rows = rows;
       this.loaded = true;
       this.names.emit(rows.map((r) => r.name));
+      this.rowsChange.emit(this.rows);
     } catch (e) {
       this.rosterError = this.apiWhy(e);
       this.loaded = true;
@@ -223,6 +230,25 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     const essential = row.template === ESSENTIAL || row.sheet?.sheet === ESSENTIAL;
     row.summary = summarize(row.sheet, essential ? ESSENTIAL : row.template, book);
     row.flags = book ? book.flags.slice(0, 16).map((slot) => ({ slot, on: book.read(row.sheet, slot) === true, writable: book.canWrite(row.sheet, slot) })) : [];
+    this.rowsChange.emit(this.rows);
+  }
+
+  /** (The grid) One change on a row's slot: − / + or a number typed (false: not made). */
+  changeSlot(row: NpcRow, slotId: string, action: SlotAction): boolean { return this.change(row, slotId, action); }
+
+  /** (The grid) A number typed in a row's track: put back when it is not one. */
+  setSlot(row: NpcRow, slotId: string, raw: any, input?: HTMLInputElement) {
+    const t = row.summary?.tracks?.find((x) => x.id === slotId);
+    const was = t ? t.value : row.book && row.sheet && row.book.slot(slotId) ? row.book.number(row.sheet, row.book.slot(slotId)!) : 0;
+    const value = Number(raw);
+    if (raw === '' || !Number.isFinite(value)) { if (input) input.value = String(was); return; }
+    if (value !== was && !this.change(row, slotId, { op: 'set', value }) && input) input.value = String(was);
+  }
+
+  /** (The grid) A condition on or off. */
+  toggleSlot(row: NpcRow, slotId: string) {
+    const f = row.flags.find((x) => x.slot.id === slotId);
+    if (f) this.toggle(row, f);
   }
 
   onCount(row: NpcRow): number { return row.flags.filter((f) => f.on).length; }
@@ -269,6 +295,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     if (!row.sheet) return;
     const sent = row.sheet;
     row.saving = true;
+    this.rowsChange.emit(this.rows);
     try {
       await firstValueFrom(this.aotm.saveCharacter(row.id, sent));
       if (row.sheet === sent) { row.unsaved = false; row.error = ''; }
@@ -277,6 +304,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
       row.error = this.i18n.t('npc.notSaved', { reason: this.apiWhy(e) });
     } finally {
       row.saving = false;
+      this.rowsChange.emit(this.rows);
     }
   }
 
@@ -291,6 +319,7 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
       await firstValueFrom(this.aotm.removeNpc(this.partyId, row.id));
       this.rows = this.rows.filter((r) => r !== row);
       this.names.emit(this.rows.map((r) => r.name));
+      this.rowsChange.emit(this.rows);
       this.note = this.i18n.t('npc.removed', { name: row.name });
     } catch (e) {
       row.error = this.apiWhy(e);

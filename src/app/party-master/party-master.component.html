@@ -43,9 +43,25 @@
         <section class="live-grid mv-table" aria-labelledby="mv-table-h" data-mv-table>
           <h2 id="mv-table-h">{{ 'master.atTable' | t }}</h2>
           <p class="live-hint" *ngIf="tabula && !seats.length">{{ 'master.nobodyHint' | t }}</p>
-          <p class="live-hint" *ngIf="tabula && seats.length && !rows.length">{{ 'master.loadingSheets' | t }}</p>
-          <ag-grid-angular class="ag-theme-quartz live-ag" [columnDefs]="colDefs" [rowData]="rows" [domLayout]="'autoHeight'"
-            (gridReady)="onGridReady($event)"></ag-grid-angular>
+          <p class="live-hint" *ngIf="tabula && seats.length && !book">{{ 'master.loadingSheets' | t }}</p>
+          <!-- Initiative (the systems that roll it): ask the players, roll for the NPCs, the turns. -->
+          <div class="mv-combat" *ngIf="initOn" role="group" [attr.aria-label]="'init.label' | t" data-combat>
+            <ng-container *ngIf="!combat.on">
+              <button mat-stroked-button type="button" (click)="rollInitiative()" [disabled]="!!busy || !rows.length" data-init-roll><mat-icon>sports_martial_arts</mat-icon> {{ 'init.roll' | t }}</button>
+              <p class="live-hint">{{ 'init.help' | t }}</p>
+            </ng-container>
+            <ng-container *ngIf="combat.on">
+              <span class="live-chip on" role="status" data-init-round>{{ 'init.round' | t: { n: combat.round } }}<ng-container *ngIf="turnName"> · {{ 'init.turnOf' | t: { name: turnName } }}</ng-container></span>
+              <button mat-flat-button color="primary" type="button" (click)="nextTurn()" data-init-next><mat-icon>skip_next</mat-icon> {{ 'init.next' | t }}</button>
+              <button mat-button type="button" (click)="rollInitiative()" [disabled]="!!busy" data-init-again><mat-icon>casino</mat-icon> {{ 'init.rollAgain' | t }}</button>
+              <button mat-button type="button" (click)="endCombat()" data-init-end><mat-icon>flag</mat-icon> {{ 'init.end' | t }}</button>
+              <p class="live-hint" *ngIf="waitingFor" role="status" data-init-waiting>{{ 'init.waiting' | t: { names: waitingFor } }}</p>
+            </ng-container>
+            <p class="live-hint live-problem" *ngIf="combatNote" role="alert">{{ combatNote }}</p>
+          </div>
+          <app-table-grid [rows]="rows" [cols]="cols" [partyId]="partyId" [combat]="combat.on" [turn]="combat.turn"
+            (adjust)="npcAdjust($event)" (setValue)="npcSet($event)" (toggle)="npcToggle($event)" (roll)="npcRoll($event)"
+            (card)="npcCard($event)" (remove)="npcRemove($event)" (initSet)="initSet($event)"></app-table-grid>
           <!-- Player safety, under the table they come from: the players' signals as they arrive (never who) and the session prep. -->
           <app-master-signals [partyId]="partyId"></app-master-signals>
         </section>
@@ -274,7 +290,7 @@
     <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
     <ng-template #rosterTpl>
       <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
-        [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'" (names)="rosterNames = $event"></app-npc-roster>
+        [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'" (names)="rosterNames = $event" [inGrid]="true" (rowsChange)="onNpcRows($event)"></app-npc-roster>
     </ng-template>
   </ng-container>
 </div>

@@ -1,0 +1,73 @@
+/**
+ * Words for the master view's "At the table" grid: the NPC rows, their actions, initiative. English
+ * and Italian (NPC · PNG, master); they ship with the master view (i18n.ts `addStrings`).
+ */
+import { addStrings } from '../i18n/i18n';
+
+const EN: Record<string, string> = {
+  'grid.npc': 'NPC',
+  'grid.npcTip': 'An NPC at this table: you keep its sheet',
+  'grid.conditions': 'Conditions',
+  'grid.noConditions': '—',
+  'grid.money': 'Money',
+  'grid.init': 'Init.',
+  'grid.initLabel': 'Initiative of {name}',
+  'grid.turn': 'Their turn',
+  'grid.actions': 'Actions',
+  'grid.rollFor': 'Roll for {name}',
+  'grid.roll': 'Roll',
+  'grid.more': 'More for {name}',
+  'grid.condsFor': 'Conditions of {name}',
+  'grid.rolled': '{name}: {what} {total} ({dice})',
+  'grid.less': 'One less {what} for {name}',
+  'grid.moreOf': 'One more {what} for {name}',
+  'grid.scroll': 'The table scrolls sideways for more columns.',
+  'grid.empty': 'Nobody at this table yet.',
+  'init.roll': 'Roll initiative',
+  'init.rollAgain': 'Roll initiative again',
+  'init.next': 'Next turn',
+  'init.end': 'End combat',
+  'init.round': 'Round {n}',
+  'init.turnOf': '{name}’s turn',
+  'init.waiting': 'Waiting for: {names}',
+  'init.help': 'Asks the players here for an initiative roll and rolls for every NPC; the table is then in turn order. Type a value to change it.',
+  'init.label': 'Initiative and turns',
+  'init.askedNobody': 'No player is here: type their initiative in the table.',
+  'init.notSaved': 'The turn order is on this page only: {why}',
+  'init.ended': 'Combat over.',
+};
+
+const IT: Record<string, string> = {
+  'grid.npc': 'PNG',
+  'grid.npcTip': 'Un PNG a questo tavolo: la sua scheda la tieni tu',
+  'grid.conditions': 'Condizioni',
+  'grid.noConditions': '—',
+  'grid.money': 'Denaro',
+  'grid.init': 'Iniz.',
+  'grid.initLabel': 'Iniziativa di {name}',
+  'grid.turn': 'Tocca a lui',
+  'grid.actions': 'Azioni',
+  'grid.rollFor': 'Tira per {name}',
+  'grid.roll': 'Tira',
+  'grid.more': 'Altro per {name}',
+  'grid.condsFor': 'Condizioni di {name}',
+  'grid.rolled': '{name}: {what} {total} ({dice})',
+  'grid.less': '{what} di {name}: uno in meno',
+  'grid.moreOf': '{what} di {name}: uno in più',
+  'grid.scroll': 'La tabella scorre di lato per le altre colonne.',
+  'grid.empty': 'Ancora nessuno a questo tavolo.',
+  'init.roll': 'Tira l’iniziativa',
+  'init.rollAgain': 'Tira di nuovo l’iniziativa',
+  'init.next': 'Turno successivo',
+  'init.end': 'Fine del combattimento',
+  'init.round': 'Round {n}',
+  'init.turnOf': 'Tocca a {name}',
+  'init.waiting': 'Si aspetta: {names}',
+  'init.help': 'Chiede un tiro di iniziativa ai giocatori presenti e tira per ogni PNG; la tabella si mette in ordine di turno. Scrivi un valore per cambiarlo.',
+  'init.label': 'Iniziativa e turni',
+  'init.askedNobody': 'Non c’è nessun giocatore: scrivi la loro iniziativa nella tabella.',
+  'init.notSaved': 'L’ordine dei turni è solo in questa pagina: {why}',
+  'init.ended': 'Combattimento finito.',
+};
+
+addStrings({ en: EN, it: IT });
