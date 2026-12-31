@@ -84,39 +84,8 @@
 
       <app-scribe-listen [master]="true" [listen]="s.listen" [session]="s.session" [pid]="live?.o?.pid || ''"></app-scribe-listen>
 
-      <div class="scribe-transcript">
-        <h3>{{ 'scribe.transcriptTitle' | t }}
-          <span class="scribe-langs-note" *ngIf="stats">{{ 'scribe.counts' | t: { n: stats.segments } }}</span></h3>
-        <p class="live-hint" *ngIf="wsState === 'retrying'" role="status">{{ 'scribe.reconnecting' | t }}</p>
-        <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>
-        <p class="live-hint" *ngIf="!lines.length">{{ 'scribe.noLines' | t }}</p>
-        <p class="live-hint scribe-fix-hint" *ngIf="lines.length">{{ 'scribe.fixHint' | t }}</p>
-        <p class="live-hint scribe-fix-hint" *ngIf="anyFixes">{{ 'scribe.fixedHint' | t }}</p>
-        <p class="scribe-problem" *ngIf="undoError" role="alert">{{ undoError }} <button mat-button type="button" (click)="undoError = ''">{{ 'action.dismiss' | t }}</button></p>
-        <ol class="scribe-lines" aria-live="polite">
-          <li *ngFor="let l of lines; trackBy: trackLine" class="scribe-line" [class.unsure]="l.unsure">
-            <button type="button" class="scribe-who scribe-who-{{ colour(l) }}" (click)="fix(l)" [attr.aria-expanded]="fixing === l.id"
-              [attr.aria-label]="'scribe.whoLabel' | t: { name: l.label }">
-              {{ l.pending ? labelOf(l.pending) : l.label }}<span class="scribe-unsure" *ngIf="l.unsure && !l.pending" [attr.title]="'scribe.unsureTip' | t">?</span>
-            </button>
-            <span class="scribe-text"><ng-container *ngFor="let p of parts(l)"><ng-container *ngIf="p.fix === undefined">{{ p.text }}</ng-container><button *ngIf="p.fix !== undefined" type="button" class="scribe-namefix" [class.undoing]="l.undoing === p.fix || l.undoing === 'all'" [attr.title]="'scribe.fixedTip' | t: { was: p.was }" [attr.aria-label]="'scribe.fixedLabel' | t: { now: p.text, was: p.was }" [attr.aria-expanded]="fixOpen === fixKey(l, p.fix!)" (click)="openFix(l, p.fix!)">{{ p.text }}</button></ng-container><span class="scribe-overlap" *ngIf="l.overlap"> · {{ 'scribe.overlap' | t }}</span><span class="scribe-langs-note scribe-undoing" *ngIf="l.undoing !== undefined" role="status"> {{ 'scribe.undoing' | t }}</span></span>
-            <div class="scribe-fix" *ngIf="fixing === l.id" role="group" [attr.aria-label]="'scribe.whoWas' | t">
-              <span class="scribe-langs-note">{{ 'scribe.whoWas' | t }}</span>
-              <button type="button" class="live-target" *ngFor="let p of seatsForFix" [class.active]="p.key === l.key" (click)="correct(l, p.key)">{{ p.label }}</button>
-              <button mat-button type="button" (click)="fixing = ''">{{ 'action.cancel' | t }}</button>
-            </div>
-            <ng-container *ngIf="openFixOf(l) as fx">
-              <div class="scribe-fix scribe-namefix-menu" role="group" [attr.aria-label]="'scribe.undoFix' | t">
-                <span class="scribe-langs-note">{{ 'scribe.fixedWhat' | t: { was: l.fixes[fx.i].was, now: l.fixes[fx.i].now } }}</span>
-                <button mat-stroked-button type="button" (click)="undoFix(l, fx.i)"><mat-icon>undo</mat-icon> {{ 'scribe.undoFix' | t }}</button>
-                <button mat-button type="button" *ngIf="liveFixes(l) > 1" (click)="undoFix(l)">{{ 'scribe.undoAll' | t: { n: liveFixes(l) } }}</button>
-                <button mat-button type="button" *ngIf="canStop(l.fixes[fx.i].name)" (click)="stopName(l, fx.i)">{{ 'scribe.stopName' | t: { name: l.fixes[fx.i].name } }}</button>
-                <button mat-button type="button" (click)="fixOpen = ''">{{ 'scribe.keepFix' | t }}</button>
-              </div>
-            </ng-container>
-          </li>
-        </ol>
-      </div>
+      <!-- The live transcript: here, unless the master view shows it in its own panel (`outside`). -->
+      <ng-container *ngIf="!outside" [ngTemplateOutlet]="transcriptTpl"></ng-container>
 
       <div class="scribe-foot">
         <button mat-stroked-button color="warn" type="button" (click)="stop()" [disabled]="!!busy"><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
@@ -157,4 +126,55 @@
         (add)="addName($event)" (remove)="removeName($event)" (skip)="skipName($event)" (unskip)="unskipName($event)"></app-scribe-names>
     }
   </div>
+</ng-template>
+
+<!-- The live transcript (the scribe's lines, newest at the bottom, each with "who was it"): the master view
+     puts it in a panel of its own (left on a wide screen); a compact status and Stop on top. -->
+<ng-template #transcriptTpl>
+  <section class="scribe-transcript" [class.folded]="tFolded" aria-labelledby="scribe-t-h" data-scribe-transcript>
+    <div class="scribe-t-head">
+      <h2 id="scribe-t-h"><mat-icon aria-hidden="true">record_voice_over</mat-icon> {{ 'scribe.transcriptTitle' | t }}</h2>
+      <span class="live-chip" role="status" [class.on]="running && !error" [class.warn]="!!error || wsState === 'retrying'">
+        {{ running ? ('scribe.chipOn' | t) : ('scribe.chipOff' | t) }}</span>
+      <span class="scribe-langs-note" *ngIf="stats || lines.length">{{ 'scribe.counts' | t: { n: lineCount } }}</span>
+      <button mat-button type="button" class="scribe-t-fold" (click)="toggleFold()" [attr.aria-expanded]="!tFolded" data-scribe-fold>
+        <mat-icon>{{ tFolded ? 'expand_more' : 'expand_less' }}</mat-icon> {{ (tFolded ? 'scribe.show' : 'scribe.hide') | t }}</button>
+    </div>
+    <div class="scribe-t-body">
+      <div class="scribe-t-actions">
+        <button mat-stroked-button color="warn" type="button" *ngIf="running" (click)="stop()" [disabled]="!!busy" data-scribe-t-stop><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
+        <button mat-button type="button" *ngIf="outside" (click)="goControls()" data-scribe-t-controls><mat-icon>tune</mat-icon> {{ 'scribe.controls' | t }}</button>
+      </div>
+      <p class="live-hint" *ngIf="wsState === 'retrying'" role="status">{{ 'scribe.reconnecting' | t }}</p>
+      <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>
+      <p class="live-hint" *ngIf="!lines.length">{{ 'scribe.noLines' | t }}</p>
+      <p class="live-hint scribe-fix-hint" *ngIf="lines.length">{{ 'scribe.fixHint' | t }}</p>
+      <p class="live-hint scribe-fix-hint" *ngIf="anyFixes">{{ 'scribe.fixedHint' | t }}</p>
+      <p class="scribe-problem" *ngIf="undoError" role="alert">{{ undoError }} <button mat-button type="button" (click)="undoError = ''">{{ 'action.dismiss' | t }}</button></p>
+      <ol class="scribe-lines" #tbox (scroll)="onLinesScroll()" aria-live="polite" tabindex="0" [attr.aria-label]="'scribe.transcriptTitle' | t">
+        <li *ngFor="let l of lines; trackBy: trackLine" class="scribe-line" [class.unsure]="l.unsure">
+          <button type="button" class="scribe-who scribe-who-{{ colour(l) }}" (click)="fix(l)" [attr.aria-expanded]="fixing === l.id"
+            [attr.aria-label]="'scribe.whoLabel' | t: { name: l.label }">
+            {{ l.pending ? labelOf(l.pending) : l.label }}<span class="scribe-unsure" *ngIf="l.unsure && !l.pending" [attr.title]="'scribe.unsureTip' | t">?</span>
+          </button>
+          <span class="scribe-text"><ng-container *ngFor="let p of parts(l)"><ng-container *ngIf="p.fix === undefined">{{ p.text }}</ng-container><button *ngIf="p.fix !== undefined" type="button" class="scribe-namefix" [class.undoing]="l.undoing === p.fix || l.undoing === 'all'" [attr.title]="'scribe.fixedTip' | t: { was: p.was }" [attr.aria-label]="'scribe.fixedLabel' | t: { now: p.text, was: p.was }" [attr.aria-expanded]="fixOpen === fixKey(l, p.fix!)" (click)="openFix(l, p.fix!)">{{ p.text }}</button></ng-container><span class="scribe-overlap" *ngIf="l.overlap"> · {{ 'scribe.overlap' | t }}</span><span class="scribe-langs-note scribe-undoing" *ngIf="l.undoing !== undefined" role="status"> {{ 'scribe.undoing' | t }}</span></span>
+          <div class="scribe-fix" *ngIf="fixing === l.id" role="group" [attr.aria-label]="'scribe.whoWas' | t">
+            <span class="scribe-langs-note">{{ 'scribe.whoWas' | t }}</span>
+            <button type="button" class="live-target" *ngFor="let p of seatsForFix" [class.active]="p.key === l.key" (click)="correct(l, p.key)">{{ p.label }}</button>
+            <button mat-button type="button" (click)="fixing = ''">{{ 'action.cancel' | t }}</button>
+          </div>
+          <ng-container *ngIf="openFixOf(l) as fx">
+            <div class="scribe-fix scribe-namefix-menu" role="group" [attr.aria-label]="'scribe.undoFix' | t">
+              <span class="scribe-langs-note">{{ 'scribe.fixedWhat' | t: { was: l.fixes[fx.i].was, now: l.fixes[fx.i].now } }}</span>
+              <button mat-stroked-button type="button" (click)="undoFix(l, fx.i)"><mat-icon>undo</mat-icon> {{ 'scribe.undoFix' | t }}</button>
+              <button mat-button type="button" *ngIf="liveFixes(l) > 1" (click)="undoFix(l)">{{ 'scribe.undoAll' | t: { n: liveFixes(l) } }}</button>
+              <button mat-button type="button" *ngIf="canStop(l.fixes[fx.i].name)" (click)="stopName(l, fx.i)">{{ 'scribe.stopName' | t: { name: l.fixes[fx.i].name } }}</button>
+              <button mat-button type="button" (click)="fixOpen = ''">{{ 'scribe.keepFix' | t }}</button>
+            </div>
+          </ng-container>
+        </li>
+      </ol>
+      <button type="button" class="scribe-newlines" *ngIf="newBelow" (click)="toBottom()" data-scribe-newlines><mat-icon aria-hidden="true">arrow_downward</mat-icon> {{ 'scribe.newLines' | t }}</button>
+    </div>
+  </section>
 </ng-template>

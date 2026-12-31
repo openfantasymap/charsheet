@@ -95,24 +95,61 @@ function loadGridStyles() {
     .mv-send h2 { margin-top: 24px; }
     .mv-send .live-bar { margin-top: 0; }
     .mv-adv { margin-top: 12px; }
-    /* No adventure: its box (to attach one) and the NPC roster after the log, before the scribe and the tavern. */
-    .mv:not(.mv-side-on) > .mv-log { order: 1; }
-    .mv:not(.mv-side-on) > .mv-adv { order: 2; margin-top: 20px; }
-    .mv:not(.mv-side-on) > .mv-side { order: 3; }
-    .mv:not(.mv-side-on) > .mv-tools { order: 4; }
-    /* An adventure on a phone or a narrow window: its NPCs right under it, before the log. */
-    .mv-side-on > .mv-side { margin-top: 8px; padding-top: 4px; border-top: 2px solid var(--live-line); }
-    .mv-side-on > .mv-side ::ng-deep .npc-section { margin-top: 12px; }
-    .mv-side-on > .mv-side ::ng-deep .npc-list .npc-who { flex: 1 1 100%; }
+    /* One column (phones, narrow windows): table and sending first, then the transcript, then the
+       adventure and its NPCs, then the log. Without an adventure: the log, the adventure box (to attach
+       one) and the NPC roster, then the scribe and the tavern. */
+    .mv-rail { display: contents; }
+    .mv-a { order: 0; }
+    .mv-left { order: 1; }
+    .mv-side-on > .mv-adv { order: 2; }
+    .mv-side { order: 3; }
+    .mv-side-on > .mv-log { order: 4; }
+    .mv:not(.mv-side-on) > .mv-log { order: 2; }
+    .mv:not(.mv-side-on) > .mv-adv { order: 3; margin-top: 20px; }
+    .mv-roster { order: 4; }
+    .mv-tools { order: 6; }
+    .mv-left { margin-top: 16px; padding: 12px; border: 1px solid var(--live-line); border-radius: 12px; background: var(--live-bg); }
+    .mv-left ::ng-deep .scribe-lines { max-height: 50vh; }
+    .mv-side { margin-top: 8px; padding-top: 4px; border-top: 2px solid var(--live-line); }
+    .mv-side ::ng-deep .npc-section { margin-top: 12px; }
+    .mv-side ::ng-deep .npc-list .npc-who { flex: 1 1 100%; }
+    /* From 960 px: the side panels in a column on the right (the transcript above the NPCs). */
     @media (min-width: 960px) {
-      .live-page:has(.mv-side-on) { max-width: 1560px; }
-      .mv-side-on { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px); grid-template-rows: auto auto auto 1fr; column-gap: 24px; }
-      .mv-side-on > .mv-a, .mv-side-on > .mv-adv, .mv-side-on > .mv-log, .mv-side-on > .mv-tools { grid-column: 1; min-width: 0; }
-      .mv-side-on > .mv-side { grid-column: 2; grid-row: 1 / 5; align-self: start; margin-top: 16px; padding: 0; border-top: 0; }
-      /* Sticky only when the whole panel fits the window (else it scrolls with the page: nothing out of reach). */
-      .mv-side-on > .mv-side.mv-stick { position: sticky; top: calc(var(--bar-h, 0px) + 12px); }
-      .mv-side-on > .mv-side ::ng-deep .npc-section { margin-top: 0; }
-      .mv-side-on > .mv-side ::ng-deep .npc-section > h2 { margin-top: 0; }
+      .live-page:has(.mv-side-on), .live-page:has(.mv-left-on) { max-width: 1560px; }
+      .mv-side-on, .mv-left-on { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px); grid-template-rows: repeat(5, auto) 1fr; column-gap: 24px; }
+      .mv-side-on > :is(.mv-a, .mv-adv, .mv-log, .mv-roster, .mv-tools), .mv-left-on > :is(.mv-a, .mv-adv, .mv-log, .mv-roster, .mv-tools) { grid-column: 1; min-width: 0; }
+      .mv > .mv-a { grid-row: 1; }
+      .mv-side-on > .mv-adv { grid-row: 2; }
+      .mv-side-on > .mv-log { grid-row: 3; }
+      .mv-side-on > .mv-tools { grid-row: 4; }
+      .mv-left-on:not(.mv-side-on) > .mv-log { grid-row: 2; }
+      .mv-left-on:not(.mv-side-on) > .mv-adv { grid-row: 3; }
+      .mv-left-on:not(.mv-side-on) > .mv-roster { grid-row: 4; }
+      .mv-left-on:not(.mv-side-on) > .mv-tools { grid-row: 5; }
+      .mv-rail { display: block; grid-column: 2; grid-row: 1 / -1; align-self: start; margin-top: 16px; min-width: 0; }
+      /* Sticky only when the whole column fits the window (else it scrolls with the page: nothing out of reach). */
+      .mv-rail.mv-stick { position: sticky; top: calc(var(--bar-h, 0px) + 12px); }
+      .mv-left { margin: 0 0 16px; }
+      .mv-left ::ng-deep .scribe-lines { max-height: 40vh; }
+      .mv-side { margin-top: 0; padding: 0; border-top: 0; }
+      .mv-side ::ng-deep .npc-section { margin-top: 0; }
+      .mv-side ::ng-deep .npc-section > h2 { margin-top: 0; }
+    }
+    /* From 1280 px with the transcript: three columns, the transcript on the left at the window's height. */
+    @media (min-width: 1280px) {
+      .live-page:has(.mv-left-on) { max-width: 1880px; }
+      .mv-left-on { grid-template-columns: clamp(300px, 22vw, 340px) minmax(0, 1fr); }
+      .mv-left-on.mv-side-on { grid-template-columns: clamp(300px, 22vw, 340px) minmax(560px, 1fr) clamp(300px, 22vw, 360px); }
+      .mv-left-on > :is(.mv-a, .mv-adv, .mv-log, .mv-roster, .mv-tools) { grid-column: 2; }
+      .mv-left-on > .mv-rail { display: contents; }
+      .mv-left-on .mv-left {
+        grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--bar-h, 0px) + 12px); margin: 16px 0 0;
+        height: calc(100vh - var(--bar-h, 0px) - 24px); box-sizing: border-box; display: flex; flex-direction: column;
+      }
+      .mv-left-on .mv-left ::ng-deep .scribe-transcript { flex: 1 1 auto; }
+      .mv-left-on .mv-left ::ng-deep .scribe-lines { max-height: none; flex: 1 1 auto; min-height: 0; }
+      .mv-left-on .mv-side { grid-column: 3; grid-row: 1 / -1; align-self: start; margin-top: 16px; }
+      .mv-left-on .mv-side.mv-stick { position: sticky; top: calc(var(--bar-h, 0px) + 12px); }
     }
   `],
 })
@@ -125,12 +162,17 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   @ViewChild('advLink') advLink?: AdventureLinkComponent;
   /** The NPCs brought to this table (the master's roster). */
   @ViewChild(NpcRosterComponent) npcs?: NpcRosterComponent;
-  /** The side panel (the adventure's NPCs): sticky only while it fits the window. */
-  @ViewChild('side') set sidePanel(el: ElementRef<HTMLElement> | undefined) { this.watchSide(el?.nativeElement); }
+  /** The scribe's panel: its live transcript gets a panel of its own while there is one. */
+  @ViewChild(ScribePanelComponent) scribe?: ScribePanelComponent;
+  get leftOn(): boolean { return !!this.scribe?.showTranscript; }
+  /** The side panels: the NPCs' and the whole right column, each sticky only while it fits the window. */
+  @ViewChild('side') set sidePanel(el: ElementRef<HTMLElement> | undefined) { this.watch('side', el?.nativeElement); }
+  @ViewChild('rail') set railPanel(el: ElementRef<HTMLElement> | undefined) { this.watch('rail', el?.nativeElement); }
   stick = false;
+  stickRail = false;
   private sideObs?: ResizeObserver;
   private onResize = () => this.fitSide();
-  private sideEl?: HTMLElement;
+  private watched: { side?: HTMLElement; rail?: HTMLElement } = {};
   book?: SlotBook;
   link?: TableLinkInfo;
   live?: LiveTable;
@@ -745,23 +787,26 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   trackLine(_: number, l: Line) { return l.id; }
 
-  private watchSide(el?: HTMLElement) {
-    if (el === this.sideEl) return;
-    this.sideObs?.disconnect();
-    this.sideEl = el;
+  private watch(which: 'side' | 'rail', el?: HTMLElement) {
+    const was = this.watched[which];
+    if (el === was) return;
+    if (was) this.sideObs?.unobserve(was);
+    this.watched[which] = el;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    this.sideObs = new ResizeObserver(() => this.zone.run(() => this.fitSide()));
+    if (!this.sideObs) {
+      this.sideObs = new ResizeObserver(() => this.zone.run(() => this.fitSide()));
+      window.addEventListener('resize', this.onResize);
+    }
     this.sideObs.observe(el);
-    window.addEventListener('resize', this.onResize);
   }
 
-  /** The side panel sticks while its whole height fits under the app bar; taller, it scrolls with the page. */
+  /** A side panel sticks while its whole height fits under the app bar; taller, it scrolls with the page. */
   private fitSide() {
-    const el = this.sideEl;
-    if (!el) return;
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
-    const fits = el.offsetHeight + bar + 24 <= window.innerHeight;
-    if (fits !== this.stick) this.stick = fits;
+    const fits = (el?: HTMLElement) => !!el && el.offsetHeight + bar + 24 <= window.innerHeight;
+    const side = fits(this.watched.side), rail = fits(this.watched.rail);
+    if (side !== this.stick) this.stick = side;
+    if (rail !== this.stickRail) this.stickRail = rail;
   }
 
   ngOnDestroy() {

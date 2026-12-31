@@ -30,14 +30,15 @@
     <!-- The page, in the order a master looks at it (see the component's comment): who is at the table,
          what to send them, the adventure when one is attached (its NPCs in the side panel on the right),
          then the session's log, the scribe and the tavern. Without an adventure there is no side panel:
-         the adventure's box (to attach one) and the NPC roster come after the log, at full width. -->
+         the adventure's box (to attach one) and the NPC roster come after the log, at full width.
+         While the scribe runs (or its lines are on the page), its live transcript has a panel of its own. -->
     <div class="live-busy" *ngIf="busy" role="status">{{ busy }}</div>
     <p class="live-hint live-problem" *ngIf="liveError" role="alert">{{ liveError }}
       <button mat-button type="button" *ngIf="offline" (click)="tryLive()">{{ 'action.retry' | t }}</button>
       <button mat-button type="button" *ngIf="!offline" (click)="liveError = ''">{{ 'action.dismiss' | t }}</button></p>
 
     <p class="live-hint" *ngIf="link && link.transport !== 'tabula'">{{ 'master.oldHint' | t }}</p>
-    <div class="mv" [class.mv-side-on]="!!advLink.adventure" data-master-layout>
+    <div class="mv" [class.mv-side-on]="!!advLink.adventure" [class.mv-left-on]="leftOn" data-master-layout>
       <div class="mv-a">
         <section class="live-grid mv-table" aria-labelledby="mv-table-h" data-mv-table>
           <h2 id="mv-table-h">{{ 'master.atTable' | t }}</h2>
@@ -199,6 +200,17 @@
         </section>
       </div>
 
+      <!-- The side panels: the live transcript (left on a wide screen; above the NPCs on the right in a
+           middle-sized window; a section under "Send to the players" on a phone) and the adventure's NPCs. -->
+      <div #rail class="mv-rail" [class.mv-stick]="stickRail" *ngIf="leftOn || advLink.adventure">
+        <aside class="mv-left" *ngIf="leftOn && scribe" [attr.aria-label]="'scribe.transcriptTitle' | t" data-mv-left>
+          <ng-container *ngTemplateOutlet="scribe.transcriptTpl"></ng-container>
+        </aside>
+        <aside #side class="mv-side" *ngIf="advLink.adventure" [class.mv-stick]="stick" [attr.aria-label]="'master.npcPanel' | t" data-mv-side>
+          <ng-container *ngTemplateOutlet="rosterTpl"></ng-container>
+        </aside>
+      </div>
+
       <div class="mv-adv" data-mv-adventure>
         <!-- The party's adventure (gm-central): the workshop and the players' view. -->
         <app-adventure-link #advLink [partyId]="partyId"></app-adventure-link>
@@ -213,11 +225,10 @@
         </section>
       </div>
 
-      <aside #side class="mv-side" [class.mv-stick]="stick" [attr.aria-label]="'master.npcPanel' | t" data-mv-side>
-        <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
-        <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
-          [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'" (names)="rosterNames = $event"></app-npc-roster>
-      </aside>
+      <!-- No adventure: the NPC roster at full width, after the adventure box. -->
+      <div class="mv-roster" *ngIf="!advLink.adventure">
+        <ng-container *ngTemplateOutlet="rosterTpl"></ng-container>
+      </div>
 
       <!-- The session's log: the receipt of what was sent (seen, applied, rolled). -->
       <div class="mv-log">
@@ -253,11 +264,17 @@
 
       <div class="mv-tools">
         <!-- The scribe: live transcripts that know who speaks (TTT, the players' devices). -->
-        <app-scribe-panel *ngIf="tabula" [live]="live" [partyId]="partyId" [adventure]="advLink.adventure" [npcNames]="rosterNames" [characters]="characterNames"></app-scribe-panel>
+        <app-scribe-panel *ngIf="tabula" [outside]="true" [live]="live" [partyId]="partyId" [adventure]="advLink.adventure" [npcNames]="rosterNames" [characters]="characterNames"></app-scribe-panel>
 
         <!-- The tavern: an evening with an underlying story, run with OpenIzakaya's GM runner (live table only). -->
         <app-tavern-panel *ngIf="tabula" [live]="live" [partyId]="partyId"></app-tavern-panel>
       </div>
     </div>
+
+    <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
+    <ng-template #rosterTpl>
+      <app-npc-roster *ngIf="party?.is_master" [party]="party" [adventure]="advLink.adventure" [live]="tabula ? live : undefined"
+        [noLive]="link?.transport === 'tabula' ? (tabula ? '' : 'offline') : 'old'" (names)="rosterNames = $event"></app-npc-roster>
+    </ng-template>
   </ng-container>
 </div>

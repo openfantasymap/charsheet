@@ -1,4 +1,4 @@
-import { Component, Input, NgZone, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, SimpleChanges, TemplateRef, ViewChild } from '@angular/core';
 import './scribe-tavern-strings';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +38,27 @@ import {
   selector: 'app-scribe-panel',
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, QRCodeModule, TranslatePipe, ScribeListenComponent, ScribeNamesComponent],
+  // The live transcript's own panel (its template is rendered by the master view; the rest is in live.scss).
+  styles: [`
+    .scribe-transcript { position: relative; display: flex; flex-direction: column; min-height: 0; }
+    .scribe-t-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .scribe-t-head h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; }
+    .scribe-t-fold { margin-left: auto; }
+    .scribe-t-body { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+    .scribe-t-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+    .scribe-t-actions:empty { display: none; }
+    .scribe-transcript.folded .scribe-t-body { display: none; }
+    .scribe-newlines {
+      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+      min-height: 36px; padding: 4px 14px; border: 0; border-radius: 18px; background: var(--live-accent); color: var(--on-accent);
+      font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .scribe-newlines mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    @media (min-width: 960px) {
+      .scribe-t-fold { display: none; }
+      .scribe-transcript.folded .scribe-t-body { display: flex; }
+    }
+  `],
   templateUrl: './scribe-panel.component.html',
 })
 export class ScribePanelComponent implements OnChanges, OnDestroy {
@@ -52,6 +73,24 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
 
   readonly langs = SCRIBE_LANGS;
   open = true;
+  /**
+   * The master view shows the live transcript in a panel of its own (`transcriptTpl`, rendered
+   * there): this panel then keeps the controls only.
+   */
+  @Input() outside = false;
+  @ViewChild('transcriptTpl', { static: true }) transcriptTpl!: TemplateRef<unknown>;
+  /** The transcript's list (where it is shown): kept at the newest line while the master is at the bottom. */
+  @ViewChild('tbox') set linesBox(el: ElementRef<HTMLElement> | undefined) {
+    const was = this.tbox;
+    this.tbox = el?.nativeElement;
+    if (this.tbox && this.tbox !== was) { this.atBottom = true; this.newBelow = false; this.toBottom(); }
+  }
+  private tbox?: HTMLElement;
+  private atBottom = true;
+  /** Lines came while the master was reading further up: "New lines ↓". */
+  newBelow = false;
+  /** The transcript folded (phones and narrow windows: it is a section in the page). */
+  tFolded = false;
   picked = new Set<string>(['it', 'en']);
   logIt = true;
   busy = '';
@@ -100,6 +139,11 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
 
   get scribeUrl(): string { return this.config.config.scribe?.url || ''; }
   get running(): boolean { return !!this.session; }
+  /** Whether there is a transcript to show: the scribe runs, or its lines are still on the page. */
+  get showTranscript(): boolean { return this.running || this.transcript.lines.length > 0; }
+  /** The lines so far: the scribe's count, or those on the page when it has not caught up yet. */
+  get lineCount(): number { return Math.max(this.stats?.segments ?? 0, this.transcript.lines.length); }
+  private get foldKey() { return `aotm:scribe-tfold:${this.partyId}`; }
   private get key() { return `aotm:scribe:${this.partyId}`; }
   private get openKey() { return `aotm:scribe-open:${this.partyId}`; }
   private get namesKey() { return `aotm:scribe-names:${this.partyId}`; }
@@ -116,6 +160,7 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   /** A session this device started before a reload: picked up again if the scribe still has it. */
   private async restore() {
     try { this.open = localStorage.getItem(this.openKey) !== '0'; } catch { this.open = true; }
+    try { this.tFolded = localStorage.getItem(this.foldKey) === '1'; } catch { this.tFolded = false; }
     let saved: ScribeSession | null = null;
     try { saved = JSON.parse(localStorage.getItem(this.key) || 'null'); } catch { saved = null; }
     if (!saved?.session || this.session) return;
@@ -137,6 +182,41 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
         this.poll();
       }
     }
+  }
+
+  toggleFold() {
+    this.tFolded = !this.tFolded;
+    try { localStorage.setItem(this.foldKey, this.tFolded ? '1' : '0'); } catch { /* fine */ }
+    if (!this.tFolded) setTimeout(() => this.toBottom());
+  }
+
+  /** "Scribe settings": the panel with the microphone, the seats and the names (opened if it was hidden). */
+  goControls() {
+    if (!this.open) this.toggleOpen();
+    setTimeout(() => document.getElementById('scribe-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  onLinesScroll() {
+    const el = this.tbox;
+    if (!el) return;
+    this.atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+    if (this.atBottom) this.newBelow = false;
+  }
+
+  toBottom() {
+    const el = this.tbox;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    this.atBottom = true;
+    this.newBelow = false;
+  }
+
+  /** After the lines changed: follow them at the bottom, or say there are new ones below. */
+  private afterLines() {
+    setTimeout(() => this.zone.run(() => {
+      if (!this.tbox) return;
+      if (this.atBottom) this.toBottom(); else this.newBelow = true;
+    }));
   }
 
   toggleOpen() {
@@ -290,9 +370,12 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
       this.zone.run(() => {
         if (m.t === 'welcome') { this.wsState = 'on'; this.wsRetry = 1000; }
         if (m.t === 'error') { this.error = { code: 'ended', detail: m.why || '' }; return; }
-        if (this.transcript.apply(m) && this.transcript.ended) {
-          this.end();
-          this.notice = t('scribe.endedByScribe');
+        if (this.transcript.apply(m)) {
+          this.afterLines();
+          if (this.transcript.ended) {
+            this.end();
+            this.notice = t('scribe.endedByScribe');
+          }
         }
       });
     };
