@@ -27,6 +27,16 @@
       </div>
     </header>
 
+    <app-master-styles></app-master-styles>
+    <!-- A one-column page (a tablet upright): a bar of jumps to its sections. -->
+    <nav class="mv-jump" [attr.aria-label]="'mv.jump' | t" data-mv-jump>
+      <button mat-stroked-button type="button" (click)="jump('mv-table-h')">{{ 'master.atTable' | t }}</button>
+      <button mat-stroked-button type="button" (click)="jump('mv-send-h')">{{ 'master.sendTitle' | t }}</button>
+      <button mat-stroked-button type="button" *ngIf="leftOn" (click)="jump('scribe-t-h')">{{ 'scribe.transcriptTitle' | t }}</button>
+      <button mat-stroked-button type="button" *ngIf="advLink.adventure" (click)="jump('npc-h')">{{ 'npc.title' | t }}</button>
+      <button mat-stroked-button type="button" (click)="jump('mv-log-h')">{{ 'master.session' | t }}</button>
+    </nav>
+
     <!-- The page, in the order a master looks at it (see the component's comment): who is at the table,
          what to send them, the adventure when one is attached (its NPCs in the side panel on the right),
          then the session's log, the scribe and the tavern. Without an adventure there is no side panel:
@@ -45,7 +55,7 @@
           <p class="live-hint" *ngIf="tabula && !seats.length">{{ 'master.nobodyHint' | t }}</p>
           <p class="live-hint" *ngIf="tabula && seats.length && !book">{{ 'master.loadingSheets' | t }}</p>
           <!-- Initiative (the systems that roll it): ask the players, roll for the NPCs, the turns. -->
-          <div class="mv-combat" *ngIf="initOn" role="group" [attr.aria-label]="'init.label' | t" data-combat>
+          <div #combatBar class="mv-combat" *ngIf="initOn" role="group" [attr.aria-label]="'init.label' | t" data-combat>
             <ng-container *ngIf="!combat.on">
               <button mat-stroked-button type="button" (click)="rollInitiative()" [disabled]="!!busy || !rows.length" data-init-roll><mat-icon>casino</mat-icon> {{ 'init.roll' | t }}</button>
               <p class="live-hint">{{ 'init.help' | t }}</p>
@@ -62,7 +72,7 @@
           </div>
           <app-table-grid [rows]="rows" [cols]="cols" [partyId]="partyId" [combat]="combat.on" [turn]="combat.turn"
             (adjust)="npcAdjust($event)" (setValue)="npcSet($event)" (toggle)="npcToggle($event)" (roll)="npcRoll($event)"
-            (card)="npcCard($event)" (remove)="npcRemove($event)" (initSet)="initSet($event)"></app-table-grid>
+            (card)="npcCard($event)" (remove)="npcRemove($event)" (initSet)="initSet($event)" (openSheet)="openSheet($event)"></app-table-grid>
           <!-- Player safety, under the table they come from: the players' signals as they arrive (never who) and the session prep. -->
           <app-master-signals [partyId]="partyId"></app-master-signals>
         </section>
@@ -250,7 +260,7 @@
       <!-- The session's log: the receipt of what was sent (seen, applied, rolled). -->
       <div class="mv-log">
         <section class="live-timeline" [attr.aria-label]="'master.sessionLabel' | t">
-          <h2>{{ 'master.session' | t }}</h2>
+          <h2 id="mv-log-h">{{ 'master.session' | t }}</h2>
           <p class="live-hint" *ngIf="tabula && !visibleLines.length">{{ 'master.nothingYet' | t }}</p>
           <ol *ngIf="tabula">
             <li *ngFor="let l of visibleLines; trackBy: trackLine" class="live-line">
@@ -287,6 +297,23 @@
         <app-tavern-panel *ngIf="tabula" [live]="live" [partyId]="partyId"></app-tavern-panel>
       </div>
     </div>
+
+    <!-- During a combat, when its bar is out of view: the round, the turn, "Next turn". -->
+    <div class="mv-combat-float" *ngIf="combat.on && !combatInView" role="group" [attr.aria-label]="'init.label' | t" data-combat-float>
+      <span class="mv-round">{{ 'init.round' | t: { n: combat.round } }}<ng-container *ngIf="turnName"> · {{ 'init.turnOf' | t: { name: turnName } }}</ng-container></span>
+      <button mat-flat-button color="primary" type="button" (click)="nextTurn()" data-float-next><mat-icon>skip_next</mat-icon> {{ 'init.next' | t }}</button>
+      <button mat-button type="button" (click)="jump('mv-table-h')"><mat-icon>vertical_align_top</mat-icon> {{ 'master.atTable' | t }}</button>
+    </div>
+
+    <!-- A sheet opened from the grid: beside the table, in a drawer (or in a new tab). -->
+    <aside class="mv-drawer" *ngIf="sheet as d" [attr.aria-label]="d.name" data-sheet-drawer>
+      <div class="mv-drawer-head">
+        <b>{{ d.name }}</b>
+        <a mat-button [href]="d.url" target="_blank" rel="noopener" data-sheet-newtab><mat-icon>open_in_new</mat-icon> {{ 'mv.newTab' | t }}</a>
+        <button mat-icon-button type="button" (click)="closeSheet()" [attr.aria-label]="'mv.closeSheet' | t" data-sheet-close><mat-icon>close</mat-icon></button>
+      </div>
+      <iframe [src]="d.safe" [title]="d.name"></iframe>
+    </aside>
 
     <!-- The adventure's NPCs at this table: copies of their prep sheets, the master's alone (never in a player's page). -->
     <ng-template #rosterTpl>

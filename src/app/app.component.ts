@@ -43,6 +43,8 @@ export class AppComponent implements OnInit {
     injector: Injector,
   ) {
     dt.rolling.subscribe((status) => (this.dstatus = status));
+    // a page shown inside another (the master's sheet drawer): no app bars
+    try { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('aotm-embed'); } catch { /* fine */ }
     // the platform's admins get an "Administration" link: gm-central says (loaded on demand)
     auth.authenticationChanged.subscribe((ok) => {
       if (!ok) this.admin.set(false);

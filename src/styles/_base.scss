@@ -37,6 +37,10 @@ img { max-width: 100%; }
 .skip-link:focus { top: 8px; color: var(--paper-raised); }
 .spacer:where(:not(#rollcontainer *)) { flex: 1 1 1px; }
 
+/* A page inside another (?embed=1: the master's sheet drawer): no app bars. */
+html.aotm-embed { --bar-h: 0px; --bottom-h: 0px; }
+html.aotm-embed .topbar, html.aotm-embed .bottomnav, html.aotm-embed .skip-link { display: none; }
+
 /* The dice box (3D dice) over everything while rolling. */
 .dice-box-canvas { z-index: 100000; position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
 

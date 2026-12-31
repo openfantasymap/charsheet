@@ -1,0 +1,29 @@
+/* The master view on tablets and laptops (party-master.component.ts): the jump bar of a one-column
+   page, the combat bar that follows the master down the page, and the sheet drawer. Not
+   encapsulated (mv- names), loaded with the master view only. */
+.mv-jump { display: none; }
+@media (max-width: 959px) {
+  .mv-jump {
+    display: flex; gap: 6px; position: sticky; top: var(--bar-h, 0px); z-index: 20; margin: 8px -16px 0; padding: 6px 16px;
+    overflow-x: auto; scrollbar-width: none; background: var(--paper); border-bottom: 1px solid var(--live-line);
+  }
+  .mv-jump button { flex: none; min-height: 40px; }
+}
+@media (max-width: 959px) and (pointer: coarse) { .mv-jump button { min-height: 44px; } }
+
+.mv-combat-float {
+  position: fixed; z-index: 40; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  max-width: min(560px, calc(100vw - 32px)); padding: 8px 10px; border-radius: 14px; background: var(--paper-raised);
+  border: 2px solid var(--live-accent); box-shadow: 0 4px 16px rgba(0,0,0,.18);
+}
+.mv-combat-float .mv-round { font-weight: 600; }
+@media (pointer: coarse) { .mv-combat-float button { min-height: 44px; } }
+
+.mv-drawer {
+  position: fixed; z-index: 60; top: var(--bar-h, 0px); right: 0; bottom: 0; width: min(760px, 56vw); display: flex; flex-direction: column;
+  background: var(--paper); border-left: 2px solid var(--live-line); box-shadow: -6px 0 24px rgba(0,0,0,.2);
+}
+@media (max-width: 1099px) { .mv-drawer { width: min(760px, 94vw); } }
+.mv-drawer-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--live-line); background: var(--paper-raised); }
+.mv-drawer-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.mv-drawer iframe { flex: 1; width: 100%; border: 0; background: var(--paper); }

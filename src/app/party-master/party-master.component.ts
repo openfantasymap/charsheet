@@ -1,4 +1,5 @@
-import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -84,10 +85,14 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
  * On a Tabula table (a party log on a Lilienstern server) everything is kept and signed in; on
  * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
  */
+/** The master view's tablet and laptop styles (master-styles.scss): their own host, under the style budget. */
+@Component({ selector: 'app-master-styles', standalone: true, template: '', styleUrls: ['./master-styles.scss'], encapsulation: ViewEncapsulation.None, styles: [':host { display: none; }'] })
+export class MasterStyles {}
+
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
   templateUrl: './party-master.component.html',
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`
@@ -141,8 +146,8 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
     /* From 1280 px with the transcript: three columns, the transcript on the left at the window's height. */
     @media (min-width: 1280px) {
       .live-page:has(.mv-left-on) { max-width: 1880px; }
-      .mv-left-on { grid-template-columns: clamp(300px, 22vw, 340px) minmax(0, 1fr); }
-      .mv-left-on.mv-side-on { grid-template-columns: clamp(300px, 22vw, 340px) minmax(560px, 1fr) clamp(300px, 22vw, 360px); }
+      .mv-left-on { grid-template-columns: clamp(260px, 20vw, 340px) minmax(0, 1fr); }
+      .mv-left-on.mv-side-on { grid-template-columns: clamp(260px, 20vw, 340px) minmax(560px, 1fr) clamp(260px, 20vw, 360px); }
       .mv-left-on > :is(.mv-a, .mv-adv, .mv-log, .mv-roster, .mv-tools) { grid-column: 2; }
       .mv-left-on > .mv-rail { display: contents; }
       .mv-left-on .mv-left {
@@ -197,6 +202,38 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   };
   stick = false;
   stickRail = false;
+
+  /** The combat bar: while it is out of view, a small copy follows the master down the page. */
+  @ViewChild('combatBar') set combatBarEl(el: ElementRef<HTMLElement> | undefined) {
+    this.combatObs?.disconnect();
+    if (!el || typeof IntersectionObserver === 'undefined') { this.combatInView = true; return; }
+    this.combatObs = new IntersectionObserver(([x]) => this.zone.run(() => (this.combatInView = x.isIntersecting)), { rootMargin: '-60px 0px 0px 0px' });
+    this.combatObs.observe(el.nativeElement);
+  }
+  combatInView = true;
+  private combatObs?: IntersectionObserver;
+
+  /** A section of a one-column page (tablets upright): scrolled to, under the app bar and the jump bar. */
+  jump(id: string) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar - 64, behavior: 'smooth' });
+  }
+
+  /** A sheet opened beside the table (an NPC's): the page in a drawer, the table still here. */
+  sheet: { id: string; name: string; url: string; safe: SafeResourceUrl } | null = null;
+  openSheet(row: GridRow) {
+    const url = `/parties/${encodeURIComponent(this.partyId)}/${encodeURIComponent(row.id)}`;
+    this.sheet = { id: row.id, name: row.name, url, safe: this.sanitizer.bypassSecurityTrustResourceUrl(`${url}?embed=1`) };
+  }
+  closeSheet() {
+    if (!this.sheet) return;
+    this.sheet = null;
+    // what was changed there (hit points, conditions): read again
+    void this.npcs?.loadRoster();
+  }
+  @HostListener('document:keydown.escape') onEscape() { if (this.sheet && !document.querySelector('.cdk-overlay-pane')) this.closeSheet(); }
   private sideObs?: ResizeObserver;
   private onResize = () => this.fitSide();
   private watched: { side?: HTMLElement; rail?: HTMLElement } = {};
@@ -270,6 +307,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     private zone: NgZone,
     private i18n: I18nService,
     private dice: DiceTowerService,
+    private sanitizer: DomSanitizer,
   ) {
     this.partyId = ar.snapshot.paramMap.get('party') || '';
   }
@@ -1117,6 +1155,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.combatObs?.disconnect();
     clearTimeout(this.combatTimer);
     clearTimeout(this.turnTimer);
     if (this.combatDirty) void this.saveCombat();

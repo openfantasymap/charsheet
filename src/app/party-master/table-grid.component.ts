@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,12 +43,17 @@ export interface GridRow {
  * a combat on, the grid is in turn order: an initiative column (typed or rolled) and the turn
  * marked. Coins are folded into one column at the end; conditions are chips.
  */
+/** The grid's folding columns and touch sizes (table-grid.scss): their own host, under the style budget. */
+@Component({ selector: 'app-table-grid-styles', standalone: true, template: '', styleUrls: ['./table-grid.scss'], encapsulation: ViewEncapsulation.None, styles: [':host { display: none; }'] })
+export class TableGridStyles {}
+
 @Component({
   selector: 'app-table-grid',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, TableGridStyles],
   template: `
-  <p class="live-hint tg-hint">{{ 'grid.scroll' | t }}</p>
+  <app-table-grid-styles></app-table-grid-styles>
+  <div class="tg-box">
   <div class="tg-wrap" role="region" [attr.aria-label]="'master.gridLabel' | t" tabindex="0">
     <table class="tg">
       <thead>
@@ -56,10 +61,10 @@ export interface GridRow {
           <th *ngIf="combat" class="tg-init" scope="col">{{ 'grid.init' | t }}</th>
           <th class="tg-name" scope="col">{{ 'master.col.character' | t }}</th>
           <th scope="col">{{ 'master.col.here' | t }}</th>
-          <th *ngFor="let c of cols" scope="col">{{ c.label }}</th>
+          <th *ngFor="let c of shownCols" scope="col">{{ c.label }}</th>
           <th scope="col">{{ 'grid.conditions' | t }}</th>
-          <th scope="col">{{ 'master.col.latest' | t }}</th>
-          <th scope="col" *ngIf="hasMoney">{{ 'grid.money' | t }}</th>
+          <th scope="col" class="tg-latest">{{ 'master.col.latest' | t }}</th>
+          <th scope="col" class="tg-money" *ngIf="hasMoney">{{ 'grid.money' | t }}</th>
         </tr>
       </thead>
       <tbody>
@@ -72,10 +77,10 @@ export interface GridRow {
               (change)="initSet.emit({ key: r.key, value: iv.value })" [attr.aria-label]="'grid.initLabel' | t: { name: r.name }" data-grid-init>
           </td>
           <th class="tg-name" scope="row">
-            <span class="tg-name-in"><span class="tg-name-text">{{ r.name }}</span>
+            <span class="tg-name-in"><span class="tg-name-text">{{ r.name }}<span class="tg-latest-in" *ngIf="r.kind === 'pc' ? r.latest : r.state" [ngClass]="'live-state-' + (r.latestState || 'none')">{{ r.kind === 'pc' ? r.latest : r.state }}</span></span>
             <span class="tg-acts-in" *ngIf="r.kind === 'npc'">
               <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
-                <mat-icon>casino</mat-icon> {{ 'grid.roll' | t }}</button>
+                <mat-icon>casino</mat-icon><span class="tg-act-word"> {{ 'grid.roll' | t }}</span></button>
               <mat-menu #rollMenu="matMenu" class="tg-menu">
                 <ng-container *ngFor="let x of r.rolls; let i = index">
                   <div class="tg-menu-group" *ngIf="x.group && x.group !== r.rolls[i - 1]?.group" role="presentation">{{ x.group }}</div>
@@ -83,9 +88,9 @@ export interface GridRow {
                 </ng-container>
               </mat-menu>
               <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" data-grid-more>
-                <mat-icon>more_horiz</mat-icon> {{ 'grid.sheet' | t }}</button>
+                <mat-icon>more_horiz</mat-icon><span class="tg-act-word"> {{ 'grid.sheet' | t }}</span></button>
               <mat-menu #moreMenu="matMenu">
-                <a mat-menu-item [routerLink]="['/parties', partyId, r.id]" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</a>
+                <button mat-menu-item type="button" (click)="openSheet.emit(r)" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</button>
                 <button mat-menu-item type="button" (click)="card.emit(r)" [disabled]="!r.canCard" data-grid-card><mat-icon>style</mat-icon> {{ 'npc.card' | t }}</button>
                 <button mat-menu-item type="button" class="danger-btn" (click)="remove.emit(r)" data-grid-remove><mat-icon>logout</mat-icon> {{ 'npc.remove' | t }}</button>
               </mat-menu>
@@ -93,9 +98,9 @@ export interface GridRow {
           </th>
           <td class="tg-here">
             <span *ngIf="r.kind === 'npc'" class="tg-chip tg-chip-npc" [attr.title]="'grid.npcTip' | t" data-grid-npc>{{ 'grid.npc' | t }}</span>
-            <span *ngIf="r.kind === 'pc'" [class.live-online]="r.here" [class.live-away]="!r.here">{{ (r.here ? 'master.here' : 'master.away') | t }}</span>
+            <span *ngIf="r.kind === 'pc'" [class.live-online]="r.here" [class.live-away]="!r.here" [attr.title]="(r.here ? 'master.here' : 'master.away') | t"><span class="tg-here-word">{{ (r.here ? 'master.here' : 'master.away') | t }}</span><span class="tg-here-dot" aria-hidden="true">{{ r.here ? '●' : '○' }}</span></span>
           </td>
-          <td *ngFor="let c of cols" class="tg-num" [attr.data-grid-cell]="c.id">
+          <td *ngFor="let c of shownCols" class="tg-num" [attr.data-grid-cell]="c.id">
             <ng-container *ngIf="r.cells[c.id] as cell">
               <span *ngIf="!cell.editable">{{ cell.text }}</span>
               <span *ngIf="cell.editable" class="tg-step live-stepper">
@@ -126,6 +131,7 @@ export interface GridRow {
         </tr>
       </tbody>
     </table>
+  </div>
   </div>`,
   styles: [`
     .tg-wrap { position: relative; overflow-x: auto; border: 1px solid var(--live-line); border-radius: 12px; background: var(--paper-raised); }
@@ -158,8 +164,6 @@ export interface GridRow {
     .tg-act mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .tg-mod { color: var(--live-muted); }
     .tg-menu-group { padding: 8px 16px 2px; font-size: 12px; font-weight: 600; color: var(--live-muted); text-transform: uppercase; letter-spacing: .04em; }
-    .tg-hint { display: none; }
-    @media (max-width: 959px) { .tg-hint { display: block; } }
     .tg-money { color: var(--live-muted); }
     .tg-empty { color: var(--live-muted); }
     .tg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -179,10 +183,21 @@ export class TableGridComponent {
   @Output() card = new EventEmitter<GridRow>();
   @Output() remove = new EventEmitter<GridRow>();
   @Output() initSet = new EventEmitter<{ key: string; value: string }>();
+  /** "Open the sheet": the master view opens it beside the table (a drawer), not instead of it. */
+  @Output() openSheet = new EventEmitter<GridRow>();
+
+  /** A tablet's keyboard: the number being typed stays in view. */
+  @HostListener('focusin', ['$event']) onFocus(ev: FocusEvent) {
+    const el = ev.target as HTMLElement | null;
+    if (!el || el.tagName !== 'INPUT' || !matchMedia('(pointer: coarse)').matches) return;
+    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+  }
 
   get hasNpcs(): boolean { return this.rows.some((r) => r.kind === 'npc'); }
   get hasMoney(): boolean { return this.rows.some((r) => !!r.money); }
-  get span(): number { return 4 + this.cols.length + (this.combat ? 1 : 0) + (this.hasNpcs ? 1 : 0) + (this.hasMoney ? 1 : 0); }
+  /** The columns shown: experience hides during a combat (nobody gives XP mid-fight). */
+  get shownCols(): GridCol[] { return this.combat ? this.cols.filter((c) => !c.id.startsWith('experience')) : this.cols; }
+  get span(): number { return 4 + this.shownCols.length + (this.combat ? 1 : 0) + (this.hasNpcs ? 1 : 0) + (this.hasMoney ? 1 : 0); }
   onOf(r: GridRow) { return r.conditions.filter((c) => c.on); }
   track = (_: number, r: GridRow) => r.key;
 }

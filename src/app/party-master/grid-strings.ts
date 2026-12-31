@@ -6,6 +6,9 @@ import { addStrings } from '../i18n/i18n';
 
 const EN: Record<string, string> = {
   'grid.npc': 'NPC',
+  'mv.jump': 'Go to',
+  'mv.newTab': 'New tab',
+  'mv.closeSheet': 'Close the sheet',
   'grid.attacks': 'Attacks',
   'grid.ac': 'AC',
   'grid.evasion': 'Evasion',
@@ -67,6 +70,9 @@ const EN: Record<string, string> = {
 
 const IT: Record<string, string> = {
   'grid.npc': 'PNG',
+  'mv.jump': 'Vai a',
+  'mv.newTab': 'Nuova finestra',
+  'mv.closeSheet': 'Chiudi la scheda',
   'grid.attacks': 'Attacchi',
   'grid.ac': 'CA',
   'grid.evasion': 'Evasione',

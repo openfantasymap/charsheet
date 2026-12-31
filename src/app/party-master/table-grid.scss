@@ -1,0 +1,27 @@
+/* The "At the table" grid on tablets and laptops (table-grid.component.ts): the columns that fold
+   as the grid gets narrower (container queries on the grid's own width, so the side panels count),
+   and touch sizes for fingers (pointer: coarse); compact for a mouse. Not encapsulated: tg- names,
+   each under .tg-box table.tg so it outweighs the grid's own encapsulated rules. */
+.tg-box { container-type: inline-size; container-name: tg; }
+.tg-box .tg-latest-in, .tg-box .tg-here-dot { display: none; }
+.tg-box .tg-latest-in { font-size: 12px; font-weight: 400; color: var(--live-muted); white-space: normal; max-width: 220px; line-height: 1.3; }
+/* under 1000 px: money goes (it is on the sheet), the latest message folds under the name */
+@container tg (max-width: 999px) {
+  .tg-box table.tg .tg-money, .tg-box table.tg .tg-latest { display: none; }
+  .tg-box table.tg .tg-latest-in { display: block; }
+}
+/* under 780 px: presence is a dot (its word in the tooltip), the actions are icons, tighter cells */
+@container tg (max-width: 779px) {
+  .tg-box table.tg .tg-here-word, .tg-box table.tg .tg-act-word { display: none; }
+  .tg-box table.tg .tg-here-dot { display: inline; }
+  .tg-box table.tg th, .tg-box table.tg td { padding-left: 6px; padding-right: 6px; }
+  .tg-box table.tg td.tg-init { padding-left: 20px; }
+  .tg-box table.tg td .tg-act { padding: 0 6px; min-width: 0; }
+  .tg-box table.tg td.tg-conds { white-space: normal; min-width: 90px; }
+}
+/* fingers: 44 px targets */
+@media (pointer: coarse) {
+  .tg-box table.tg td .tg-step button { width: 44px; min-height: 44px; }
+  .tg-box table.tg td .tg-step input, .tg-box table.tg td .tg-init-in { min-height: 44px; }
+  .tg-box table.tg .tg-act, .tg-box table.tg td .tg-cond-btn { min-height: 44px; height: 44px; }
+}
