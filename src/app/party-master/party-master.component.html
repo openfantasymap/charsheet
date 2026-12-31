@@ -48,7 +48,7 @@
       <button mat-button type="button" *ngIf="!offline" (click)="liveError = ''">{{ 'action.dismiss' | t }}</button></p>
 
     <p class="live-hint" *ngIf="link && link.transport !== 'tabula'">{{ 'master.oldHint' | t }}</p>
-    <div class="mv" [class.mv-side-on]="!!advLink.adventure" [class.mv-left-on]="leftOn" data-master-layout>
+    <div class="mv" [class.mv-combat-pad]="combat.on" [class.mv-side-on]="!!advLink.adventure" [class.mv-left-on]="leftOn" data-master-layout>
       <div class="mv-a">
         <section class="live-grid mv-table" aria-labelledby="mv-table-h" data-mv-table>
           <h2 id="mv-table-h">{{ 'master.atTable' | t }}</h2>
@@ -299,7 +299,7 @@
     </div>
 
     <!-- During a combat, when its bar is out of view: the round, the turn, "Next turn". -->
-    <div class="mv-combat-float" *ngIf="combat.on && !combatInView" role="group" [attr.aria-label]="'init.label' | t" data-combat-float>
+    <div class="mv-combat-float" [class.mv-float-left]="!!sheet" *ngIf="combat.on && (!combatInView || sheet)" role="group" [attr.aria-label]="'init.label' | t" data-combat-float>
       <span class="mv-round">{{ 'init.round' | t: { n: combat.round } }}<ng-container *ngIf="turnName"> · {{ 'init.turnOf' | t: { name: turnName } }}</ng-container></span>
       <button mat-flat-button color="primary" type="button" (click)="nextTurn()" data-float-next><mat-icon>skip_next</mat-icon> {{ 'init.next' | t }}</button>
       <button mat-button type="button" (click)="jump('mv-table-h')"><mat-icon>vertical_align_top</mat-icon> {{ 'master.atTable' | t }}</button>

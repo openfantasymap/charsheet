@@ -47,6 +47,8 @@ import {
     .scribe-t-body { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
     .scribe-t-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
     .scribe-t-actions:empty { display: none; }
+    .scribe-fix-hint summary { cursor: pointer; margin: 4px 0; }
+    .scribe-fix-hint p { margin: 2px 0 6px; }
     .scribe-transcript.folded .scribe-t-body { display: none; }
     .scribe-lines { border-top: 1px solid var(--live-line); overflow-anchor: none; }
     .scribe-line { display: grid; justify-items: start; gap: 2px; }

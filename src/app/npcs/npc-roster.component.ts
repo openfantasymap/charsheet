@@ -122,6 +122,8 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     const now = new Set(this.scenes.map((s) => s.id));
     return (n.appearsIn || []).some((id) => now.has(id));
   }
+  /** How many of this NPC are at the table already ("Bring in" makes one more). */
+  atTable(n: SheetNode): number { return this.rows.filter((r) => parseRef(r.ref)?.node === n.id).length; }
   trackRow = (_: number, r: NpcRow) => r.id;
   trackNode = (_: number, n: SheetNode) => n.id;
 

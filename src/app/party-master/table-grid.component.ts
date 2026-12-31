@@ -79,15 +79,16 @@ export class TableGridStyles {}
           <th class="tg-name" scope="row">
             <span class="tg-name-in"><span class="tg-name-text">{{ r.name }}<span class="tg-latest-in" *ngIf="r.kind === 'pc' ? r.latest : r.state" [ngClass]="'live-state-' + (r.latestState || 'none')">{{ r.kind === 'pc' ? r.latest : r.state }}</span></span>
             <span class="tg-acts-in" *ngIf="r.kind === 'npc'">
-              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
+              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" [attr.title]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
                 <mat-icon>casino</mat-icon><span class="tg-act-word"> {{ 'grid.roll' | t }}</span></button>
               <mat-menu #rollMenu="matMenu" class="tg-menu">
+                <div class="tg-menu-title" role="presentation">{{ 'grid.rollFor' | t: { name: r.name } }}</div>
                 <ng-container *ngFor="let x of r.rolls; let i = index">
                   <div class="tg-menu-group" *ngIf="x.group && x.group !== r.rolls[i - 1]?.group" role="presentation">{{ x.group }}</div>
                   <button mat-menu-item type="button" (click)="roll.emit({ row: r, slot: x.id })" [attr.data-grid-roll-slot]="x.id">{{ x.label }}<span class="tg-mod" *ngIf="x.mod">&nbsp;{{ x.mod }}</span></button>
                 </ng-container>
               </mat-menu>
-              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" data-grid-more>
+              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" [attr.title]="'grid.more' | t: { name: r.name }" data-grid-more>
                 <mat-icon>more_horiz</mat-icon><span class="tg-act-word"> {{ 'grid.sheet' | t }}</span></button>
               <mat-menu #moreMenu="matMenu">
                 <button mat-menu-item type="button" (click)="openSheet.emit(r)" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</button>
@@ -163,6 +164,7 @@ export class TableGridStyles {}
     .tg-act { min-height: 32px; height: 32px; padding: 0 8px; font-size: 13px; }
     .tg-act mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .tg-mod { color: var(--live-muted); }
+    .tg-menu-title { padding: 8px 16px 4px; font-weight: 700; border-bottom: 1px solid var(--live-line); }
     .tg-menu-group { padding: 8px 16px 2px; font-size: 12px; font-weight: 600; color: var(--live-muted); text-transform: uppercase; letter-spacing: .04em; }
     .tg-money { color: var(--live-muted); }
     .tg-empty { color: var(--live-muted); }

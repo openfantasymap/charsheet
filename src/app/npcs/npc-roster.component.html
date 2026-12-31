@@ -14,7 +14,7 @@
         <input type="checkbox" [(ngModel)]="onlyScene" name="npcScene" data-npc-scene-filter> {{ 'npc.inScene' | t: { scene: sceneNames } }}</label>
       <ul class="npc-list" aria-labelledby="npc-from-h" *ngIf="shown.length">
         <li *ngFor="let n of shown; trackBy: trackNode" [attr.data-npc-available]="n.id">
-          <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small><small class="npc-here" *ngIf="(!onlyScene || !scenes.length) && inScene(n)" data-npc-here> · {{ 'npc.hereNow' | t }}</small></span>
+          <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small><small class="npc-here" *ngIf="(!onlyScene || !scenes.length) && inScene(n)" data-npc-here> · {{ 'npc.hereNow' | t }}</small><small *ngIf="atTable(n) as k" data-npc-at-table> · {{ 'npc.alreadyHere' | t: { n: k } }}</small></span>
           <span class="npc-who-actions">
             <a mat-button [routerLink]="['/adventures', a.id, 'sheets', n.id]" [queryParams]="{ party: partyId }" [attr.aria-label]="'npc.prepNamed' | t: { name: n.name }"
               [attr.title]="'npc.prepNamed' | t: { name: n.name }" data-npc-prep><mat-icon>description</mat-icon> {{ 'npc.prepShort' | t }}</a>

@@ -87,7 +87,7 @@
       <!-- The live transcript: here, unless the master view shows it in its own panel (`outside`). -->
       <ng-container *ngIf="!outside" [ngTemplateOutlet]="transcriptTpl"></ng-container>
 
-      <div class="scribe-foot">
+      <div class="scribe-foot" *ngIf="!outside">
         <button mat-stroked-button color="warn" type="button" (click)="stop()" [disabled]="!!busy"><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
       </div>
     </div>
@@ -148,7 +148,7 @@
       <p class="live-hint" *ngIf="wsState === 'retrying'" role="status">{{ 'scribe.reconnecting' | t }}</p>
       <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>
       <p class="live-hint" *ngIf="!lines.length">{{ 'scribe.noLines' | t }}</p>
-      <p class="live-hint scribe-fix-hint" *ngIf="lines.length">{{ 'scribe.fixHint' | t }}</p>
+      <details class="scribe-fix-hint" *ngIf="lines.length" data-scribe-fix-help><summary class="live-hint">{{ 'scribe.fixHowTo' | t }}</summary><p class="live-hint">{{ 'scribe.fixHint' | t }}</p></details>
       <p class="live-hint scribe-fix-hint" *ngIf="anyFixes">{{ 'scribe.fixedHint' | t }}</p>
       <p class="scribe-problem" *ngIf="undoError" role="alert">{{ undoError }} <button mat-button type="button" (click)="undoError = ''">{{ 'action.dismiss' | t }}</button></p>
       <ol class="scribe-lines" #tbox (scroll)="onLinesScroll()" aria-live="polite" tabindex="0" [attr.aria-label]="'scribe.transcriptTitle' | t">

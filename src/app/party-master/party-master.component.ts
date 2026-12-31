@@ -138,7 +138,7 @@ export class MasterStyles {}
       /* Sticky only when the whole column fits the window (else it scrolls with the page: nothing out of reach). */
       .mv-rail.mv-stick { position: sticky; top: calc(var(--bar-h, 0px) + 12px); }
       .mv-left { margin: 0 0 16px; }
-      .mv-left ::ng-deep .scribe-lines { max-height: 40vh; }
+      .mv-left ::ng-deep .scribe-lines { max-height: 50vh; }
       .mv-side { margin-top: 0; padding: 0; border-top: 0; }
       .mv-side ::ng-deep .npc-section { margin-top: 0; }
       .mv-side ::ng-deep .npc-section > h2 { margin-top: 0; }
