@@ -243,3 +243,8 @@
   .tavern-map { grid-template-columns: 1fr 1fr; }
   .tavern-seat { flex-basis: 52px; }
 }
+
+/* The AOTM Discord bot's table token (scribe panel). */
+.scribe-discord { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(127, 127, 127, 0.3); }
+.scribe-discord h3 { margin: 0 0 4px; font-size: 1rem; }
+.scribe-discord-cmd { display: block; margin: 6px 0; padding: 8px; border-radius: 6px; background: rgba(127, 127, 127, 0.15); font-size: 0.85rem; overflow-wrap: anywhere; user-select: all; }

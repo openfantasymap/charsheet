@@ -1,6 +1,6 @@
 import {
   colourOf, correctMessage, deviceStates, langChoice, listenOffer, meterLevel, ScribeError, scribeBaseOf, scribeError,
-  sessionNumber, sessionOfListen, startScribe, stopScribe, TranscriptState, unsure, lilError, ScribeSession,
+  sessionNumber, sessionOfListen, startScribe, stopScribe, TranscriptState, unsure, lilError, ScribeSession, discordSetupToken,
 } from './scribe';
 
 /** A fetch that answers from a list of [method path-regex, status, body] and records the calls. */
@@ -210,5 +210,25 @@ describe('the scribe: starting and stopping a session', () => {
     const r = fakeFetch([['DELETE', /\/sessions\//, 404, { detail: 'no such session' }], ['DELETE', /\/apps\//, 200, {}]]);
     expect(await stopScribe(s, 'https://lil.example', () => 'MASTER', r.f)).toEqual({});
     expect(r.calls.length).toBe(2);
+  });
+});
+
+describe('the scribe: the Discord bot\'s table token', () => {
+  it('asks Tabula for a 30-day app token for the Tabula party and gives the token back', async () => {
+    const { f, calls } = fakeFetch([['POST', /\/tabula\/parties\/p-5dst\/apps$/, 201, { id: 'd1', token: 'lilapp.p-5dst.d1.s', expires: '2027-01-30T10:00:00Z' }]]);
+    const t = await discordSetupToken({ sequencer: 'https://lil.example/', pid: 'p-5dst', token: async () => 'oidc', fetch: f });
+    expect(t).toEqual({ id: 'd1', token: 'lilapp.p-5dst.d1.s', expires: '2027-01-30T10:00:00Z' });
+    expect(calls[0].url).toBe('https://lil.example/tabula/parties/p-5dst/apps');
+    expect(calls[0].headers.authorization).toBe('Bearer oidc');
+    expect(calls[0].body).toEqual({ app: 'discord', scope: ['transcript:write', 'context:read'], ttl: 30 * 86400, label: 'Discord bot' });
+  });
+
+  it('caps the length at Tabula\'s 30 days and says why Tabula refused', async () => {
+    let r = fakeFetch([['POST', /\/apps$/, 201, { id: 'd2', token: 'x', expires: 'y' }]]);
+    await discordSetupToken({ sequencer: 'https://lil.example', pid: 'p', token: async () => 't', days: 90, fetch: r.f });
+    expect(r.calls[0].body.ttl).toBe(30 * 86400);
+    r = fakeFetch([['POST', /\/apps$/, 403, { code: 'role', why: 'only the master' }]]);
+    await expectAsync(discordSetupToken({ sequencer: 'https://lil.example', pid: 'p', token: async () => 't', fetch: r.f })).toBeRejectedWith(jasmine.any(ScribeError));
+    await expectAsync(discordSetupToken({ sequencer: 'https://lil.example', pid: '', token: async () => 't', fetch: r.f })).toBeRejectedWith(jasmine.objectContaining({ code: 'noParty' }));
   });
 });

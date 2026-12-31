@@ -166,6 +166,28 @@ export async function startScribe(o: StartOptions): Promise<ScribeSession> {
   };
 }
 
+/**
+ * (Master) An app token for the AOTM Discord bot (`/tabula setup token:<it>`): scope
+ * transcript:write and context:read, `days` long (Tabula allows up to 30). Throws ScribeError.
+ */
+export async function discordSetupToken(o: { sequencer: string; pid: string; token: Token; days?: number; fetch?: Fetch }): Promise<{ id: string; token: string; expires: string }> {
+  const f = o.fetch || globalThis.fetch.bind(globalThis);
+  if (!o.pid) throw new ScribeError('noParty');
+  const days = Math.min(30, Math.max(1, o.days || 30));
+  let r: { status: number; body: any };
+  try {
+    r = await call(f, `${trim(o.sequencer)}/tabula/parties/${encodeURIComponent(o.pid)}/apps`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${await o.token()}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ app: 'discord', scope: ['transcript:write', 'context:read'], ttl: days * 86400, label: 'Discord bot' }),
+    });
+  } catch (e) {
+    throw lilError(undefined, { detail: (e as any)?.message });
+  }
+  if (r.status >= 300) throw lilError(r.status, r.body);
+  return { id: r.body.id, token: r.body.token, expires: r.body.expires };
+}
+
 async function revokeApp(f: Fetch, seq: string, pid: string, id: string | null, token: Token) {
   if (!id) return;
   const bearer = await token();

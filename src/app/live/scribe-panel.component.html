@@ -122,6 +122,22 @@
         <button mat-stroked-button color="warn" type="button" (click)="stop()" [disabled]="!!busy"><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
       </div>
     </div>
+
+    <!-- The AOTM Discord bot: a 30-day table token for `/tabula setup`. -->
+    <div class="scribe-discord" *ngIf="live">
+      <h3>{{ 'scribe.discordTitle' | t }}</h3>
+      <p class="live-hint">{{ 'scribe.discordText' | t }}</p>
+      <button mat-stroked-button type="button" *ngIf="!discordCmd" (click)="makeDiscordToken()" [disabled]="discordBusy">
+        <mat-icon>key</mat-icon> {{ 'scribe.discordMake' | t }}</button>
+      <div *ngIf="discordCmd">
+        <p class="live-hint">{{ 'scribe.discordPaste' | t: { date: (discordExpires | date: 'mediumDate') || '' } }}</p>
+        <code class="scribe-discord-cmd">{{ discordCmd }}</code>
+        <button mat-button type="button" (click)="copy('discord', discordCmd)">
+          <mat-icon>content_copy</mat-icon> {{ copied === 'discord' ? ('scribe.copiedShort' | t) : ('scribe.discordCopy' | t) }}</button>
+        <p class="live-hint">{{ 'scribe.discordSecret' | t }}</p>
+      </div>
+      <p class="scribe-problem" *ngIf="discordError" role="alert">{{ discordError }}</p>
+    </div>
   </div>
 </section>
 

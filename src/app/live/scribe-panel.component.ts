@@ -15,7 +15,7 @@ import { ScribeNamesComponent } from './scribe-names.component';
 import { GmCentralService } from '../workshop/gm-central.service';
 import { problem } from '../workshop/strings';
 import {
-  colourOf, correctMessage, deviceStates, langChoice, ScribeError, ScribeErrorCode, ScribeSession, scribeStatus,
+  colourOf, correctMessage, deviceStates, discordSetupToken, langChoice, ScribeError, ScribeErrorCode, ScribeSession, scribeStatus,
   SCRIBE_LANGS, sessionNumber, startScribe, stopScribe, TranscriptLine, TranscriptState,
 } from './scribe';
 import {
@@ -64,6 +64,11 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   /** The line whose speaker is being corrected. */
   fixing = '';
   copied = '';
+  /** The AOTM Discord bot's setup command, once made (never kept: shown once). */
+  discordCmd = '';
+  discordExpires = '';
+  discordBusy = false;
+  discordError = '';
   /** The QR code drawn large (easier for a phone across the table). */
   bigQr = false;
   wsState: 'off' | 'connecting' | 'on' | 'retrying' = 'off';
@@ -339,6 +344,21 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   trackLine(_: number, l: TranscriptLine) { return l.id; }
 
   // ------------------------------------------------------------------ links
+
+  /** (Master) A 30-day app token for the Discord bot, as the `/tabula setup` command to paste. */
+  async makeDiscordToken() {
+    const live = this.live;
+    if (!live || this.discordBusy) return;
+    this.discordBusy = true; this.discordError = '';
+    try {
+      const t = await discordSetupToken({ sequencer: live.o.url, pid: live.o.pid, token: () => live.o.token(), days: 30 });
+      this.zone.run(() => { this.discordCmd = `/tabula setup token:${t.token}`; this.discordExpires = t.expires; });
+    } catch (e: any) {
+      this.zone.run(() => (this.discordError = e?.message || String(e)));
+    } finally {
+      this.zone.run(() => (this.discordBusy = false));
+    }
+  }
 
   copy(what: string, text: string) {
     navigator.clipboard?.writeText(text).then(() => {
