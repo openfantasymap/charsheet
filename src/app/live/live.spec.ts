@@ -176,7 +176,7 @@ describe('the timeline', () => {
     expect(say(ch, names)!.text).toBe('Stress +2 → Isra');
     expect(say(ch, names)!.detail).toBe('the explosion');
     const rq = entry({ type: 'roll.request', from: master, to: ['table'], body: { check: { slot: 'roll.save-wis', label: 'Wisdom save' }, dc: 13 } });
-    expect(say(rq, names)!.text).toBe('Roll Wisdom save DC 13 → everyone');
+    expect(say(rq, names)!.text).toBe('Roll asked: Wisdom save DC 13 → everyone');
     expect(say(entry({ type: 'resource.transfer', from: master, body: { from: { world: true }, to: { character: 'c1' }, items: [{ kind: 'item', id: 'p', name: 'Potion', qty: 1 }] } }), names)!.text).toBe('Give: Potion → Isra');
     expect(say(entry({ type: 'receipt', from: ana, body: { refs: ['x'], state: 'seen' } }), names)).toBeNull();
   });

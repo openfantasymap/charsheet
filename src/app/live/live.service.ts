@@ -6,6 +6,7 @@ import { AuthenticationService } from '../auth.service';
 import { ConfigService } from '../config.service';
 import { LiveTable } from './live-table';
 import { SlotBook, tabulaRuleset } from './slots';
+import { lang } from '../i18n/i18n';
 import { SystemsService } from '../systems.service';
 import { ESSENTIAL, essentialRules, freeSignature } from '../essential';
 import { createParty, deviceFromJwk, invite, makeDeviceKeys, partyOf, takeSeat } from './tabula/index.js';
@@ -59,27 +60,28 @@ export class LiveService {
    */
   async book(game: string, sheets: any[] = []): Promise<SlotBook> {
     if ((await this.systems.templateOf(game)) === ESSENTIAL) {
-      const key = `${ESSENTIAL}|${game}|${freeSignature(sheets)}`;
+      const key = `${ESSENTIAL}|${game}|${freeSignature(sheets)}|${lang()}`;
       if (!this.books.has(key)) {
         this.books.set(key, (async () => {
           const [ess, own] = await Promise.all([this.rulesOf(ESSENTIAL), this.rulesOf(game)]);
-          return SlotBook.fromRules(game, essentialRules(ess, own, sheets), null);
+          return SlotBook.fromRules(game, essentialRules(ess, own, sheets), null, lang());
         })());
       }
       return this.books.get(key)!;
     }
-    if (!this.books.has(game)) {
-      this.books.set(game, (async () => {
+    const key = `${game}|${lang()}`;
+    if (!this.books.has(key)) {
+      this.books.set(key, (async () => {
         let rules: any = {};
         try { rules = await firstValueFrom(this.h.get<any>(`/assets/templates/${encodeURIComponent(game)}/rules.json`)); } catch { rules = {}; }
         let base = null;
         if (rules?.tabula?.model) {
           try { base = await firstValueFrom(this.h.get<any>(`/assets/tabula/models/${encodeURIComponent(rules.tabula.model)}.json`)); } catch { base = null; }
         }
-        return SlotBook.fromRules(game, rules, base);
+        return SlotBook.fromRules(game, rules, base, lang());
       })());
     }
-    return this.books.get(game)!;
+    return this.books.get(key)!;
   }
 
   get server(): string { return this.config.config.tabula.url; }

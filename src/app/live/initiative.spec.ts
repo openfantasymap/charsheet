@@ -1,4 +1,4 @@
-import { INIT_SLOT, initBody, initFromLog, initOrder, initResults, isInitEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, withInitiative, withRows } from './initiative';
+import { INIT_SLOT, isTurnEntry, NO_TURN, turnBody, turnFromLog, turnView, initBody, initFromLog, initOrder, initResults, isInitEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, withInitiative, withRows } from './initiative';
 
 describe('initiative', () => {
   it('adds roll.initiative to the systems that roll it, keeps a table that has one, adds nothing elsewhere', () => {
@@ -62,5 +62,20 @@ describe('initiative', () => {
     ];
     const got = initResults(entries, 'r1', (s) => (s === 's2' ? 'b' : undefined));
     expect([...got.entries()]).toEqual([['a', 11], ['b', 14]]);
+  });
+
+  it('shows the players the order, whose turn and the round; NPCs by name, their numbers only when shown', () => {
+    let st = setInit(setInit(setInit(startCombat(['pc:a', 'npc:x1', 'npc:x2']), 'pc:a', 12), 'npc:x1', 18), 'npc:x2', 5);
+    st = { ...st, turn: 'npc:x1', round: 2 };
+    const rows = [{ k: 'pc:a', name: 'Vale', npc: false }, { k: 'npc:x1', name: 'Goblin 1', npc: true }, { k: 'npc:x2', name: 'Goblin 2', npc: true }];
+    const v = turnView(st, rows);
+    expect(v).toEqual({ on: true, round: 2, turn: 'npc:1', order: [{ k: 'npc:1', name: 'Goblin 1', n: null, npc: true }, { k: 'pc:a', name: 'Vale', n: 12, npc: false }, { k: 'npc:2', name: 'Goblin 2', n: null, npc: true }] });
+    expect(turnView({ ...st, show: true }, rows).order[0].n).toBe(18);
+    expect(JSON.stringify(v)).not.toContain('x1');
+    const entry = { type: 'event.raise', from: { role: 'master' }, body: turnBody(v) };
+    expect(isTurnEntry(entry)).toBeTrue();
+    expect(turnFromLog([entry])).toEqual(v);
+    expect(turnFromLog([entry, { ...entry, body: turnBody(turnView(NO_COMBAT, rows)) }])).toEqual(NO_TURN);
+    expect(turnFromLog([{ ...entry, from: { role: 'player' } }])).toEqual(NO_TURN);
   });
 });

@@ -81,6 +81,16 @@ export function receiptKey(e: any, seats: any[]): string {
 }
 
 /** An entry as a timeline line, or null for what the timeline does not show (keys, receipts). */
+/**
+ * A check's name in this page's language: the reader's own slot label (slot-labels.ts) when it
+ * knows the slot, else the words the sender wrote.
+ */
+function checkName(check: any, names: Names): string {
+  const id = check?.slot;
+  const own = id ? names.slot(id) : '';
+  return own && own !== id ? own : check?.label || own || '';
+}
+
 export function describe(e: any, names: Names, byId?: Map<string, any>): Line | null {
   if (!e || e.redacted) return null;
   const b = e.body || {};
@@ -101,13 +111,13 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
     case 'roll.request': {
       const whom = b.seats?.length ? b.seats.map((s: string) => names.seat(s)).join(', ') : t('msg.everyone');
       const dc = b.dc !== undefined ? ` ${t('msg.dc', { n: b.dc })}` : b.difficulty !== undefined ? ` ${t('msg.difficulty', { n: b.difficulty })}` : '';
-      return { ...base, icon: 'casino', text: `${t('msg.roll', { name: b.check?.label || names.slot(b.check?.slot) })}${dc} → ${whom}`, detail: b.text };
+      return { ...base, icon: 'casino', text: `${t('msg.rollAsked', { name: checkName(b.check, names) })}${dc} → ${whom}`, detail: b.text };
     }
     case 'roll.result': {
       const r = b.roll || {};
       const dice = (r.results || []).join(', ');
       const seat = resultSeat(e);
-      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${b.check?.label || names.slot(b.check?.slot)}: ${b.total ?? r.value ?? ''}${b.outcome ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
+      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${checkName(b.check, names)}: ${b.total ?? r.value ?? ''}${b.outcome && (b.dc !== undefined || (r.read && r.read !== 'sum')) ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
     }
     case 'handout.send':
       return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };

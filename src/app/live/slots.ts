@@ -10,6 +10,7 @@ import {
 import { derivedValues, derivedWins, materialize } from '../derive';
 import { degreeOf, judge2d20, percentileLevel, percentileWith } from '../roll-eval';
 import { withInitiative } from './initiative';
+import { slotLabel } from './slot-labels';
 
 /**
  * The party's ruleset as Tabula's party log names it: a slug (lower-case words with dashes). AOTM's
@@ -82,9 +83,15 @@ export class SlotBook {
   }
 
   /** The slot table of a rules.json, with the model it names (or none). */
-  static fromRules(ruleset: string, rules: any, base: any = null): SlotBook {
+  /** `lang`: the app's language, for the slots' labels (slot-labels.ts; the rules' own otherwise). */
+  static fromRules(ruleset: string, rules: any, base: any = null, lang = 'en'): SlotBook {
+    const slots = withInitiative(ruleset, rules?.slots || []).map((x: Slot) => {
+      const label = slotLabel(ruleset, x.label, lang);
+      const group = x.group ? slotLabel(ruleset, x.group, lang) : x.group;
+      return label === x.label && group === x.group ? x : { ...x, label, ...(group ? { group } : {}) };
+    });
     return new SlotBook({
-      ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots: withInitiative(ruleset, rules?.slots || []),
+      ruleset, label: rules?.name || ruleset, tabula: rules?.tabula || {}, slots,
       ...(rules?.derive ? { derive: rules.derive } : {}),
       ...(rules?.rules?.roll?.default ? { roll: rules.rules.roll.default } : {}),
     }, base);
@@ -118,6 +125,9 @@ export class SlotBook {
     if ((raw === undefined || raw === null || raw === '' || derivedWins(this.table.derive, sheet, p)) && this.table.derive && originOf(sheet) !== 'roll20') raw = derivedValues(this.table.derive, sheet)[p] ?? raw;
     return raw;
   }
+
+  /** A value at a path of a sheet, or the one its system derives there (attacks, armour class…). */
+  at(sheet: any, path: string): any { return this.pathNumber(sheet, path); }
 
   /** The sheet with the values its system derives where it stores none (read only: not saved). */
   private full(sheet: any): any {

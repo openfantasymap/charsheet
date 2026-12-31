@@ -15,6 +15,21 @@
     </div>
   </div>
 
+  <!-- A combat: whose turn it is (their own marked), the round, and the order. -->
+  <div class="live-turn" *ngIf="turn.on" [class.mine]="myTurn" role="status" aria-live="polite" data-live-turn [attr.data-mine]="myTurn ? '1' : null">
+    <mat-icon aria-hidden="true">{{ myTurn ? 'notifications_active' : 'hourglass_top' }}</mat-icon>
+    <span>{{ 'turn.round' | t: { n: turn.round } }}</span>
+    <b class="live-turn-you" *ngIf="myTurn">{{ 'turn.yours' | t }}</b>
+    <span *ngIf="!myTurn && turnName">{{ 'turn.of' | t: { name: turnName } }}</span>
+    <span *ngIf="!turn.turn">{{ 'turn.notYet' | t }}</span>
+    <details data-live-turn-order>
+      <summary><mat-icon aria-hidden="true">expand_more</mat-icon>{{ 'turn.order' | t }}</summary>
+      <ol>
+        <li *ngFor="let o of turn.order" [class.now]="o.k === turn.turn" [attr.aria-current]="o.k === turn.turn ? 'step' : null"><mat-icon class="live-turn-at" aria-hidden="true" *ngIf="o.k === turn.turn">play_arrow</mat-icon>{{ o.name }}<span class="live-turn-n" *ngIf="o.n !== null" [attr.title]="'turn.initTip' | t">{{ 'turn.init' | t: { n: o.n } }}</span></li>
+      </ol>
+    </details>
+  </div>
+
   <app-scribe-listen *ngIf="scribe as sc" [listen]="sc.listen" [session]="sc.session" [pid]="live?.o?.pid || ''" [seat]="seat"></app-scribe-listen>
 
   <app-tavern-notebook *ngIf="live && seat" [live]="live" [seat]="seat"></app-tavern-notebook>

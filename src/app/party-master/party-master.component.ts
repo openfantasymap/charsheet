@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IMqttMessage } from 'ngx-mqtt';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,8 +19,10 @@ import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
 import { cryptoDie, rollSlot, Slot, SlotBook } from '../live/slots';
 import { groupOf } from '../live/tabula/index.js';
-import { INIT_SLOT, InitState, initBody, initFromLog, initOrder, initResults, isInitEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, withRows } from '../live/initiative';
+import { INIT_SLOT, InitState, initBody, initFromLog, initOrder, initResults, isInitEntry, isTurnEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, turnBody, turnFromLog, turnView, withRows } from '../live/initiative';
 import { DiceTowerService } from '../dice-tower.service';
+import { attackRule, attacksOf, defenceIsEvasion, defenceOf } from '../live/attacks';
+import { lang } from '../i18n/i18n';
 import { GridCol, GridRow, TableGridComponent } from './table-grid.component';
 import type { NpcRow } from '../npcs/npc-roster.component';
 import './grid-strings';
@@ -90,13 +92,11 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`
     .mv { display: flex; flex-direction: column; }
-    .mv-table h2 { margin-top: 16px; }
     .mv-table app-master-signals { display: block; margin-top: 10px; }
     .mv-combat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
     .mv-combat .live-hint { margin: 0; flex-basis: 100%; }
-    .mv-combat .mv-round { font-size: 15px; padding: 6px 14px; border-radius: 16px; background: var(--gold-wash); color: var(--live-ink); border: 1px solid var(--live-accent); }
+    .mv-combat .mv-round { font-size: 15px; padding: 6px 14px; border-radius: 16px; background: var(--gold-wash); border: 1px solid var(--live-accent); }
     .mv-send h2 { margin-top: 24px; }
-    .mv-send .live-bar { margin-top: 0; }
     .mv-adv { margin-top: 12px; }
     /* One column (phones, narrow windows): table and sending first, then the transcript, then the
        adventure and its NPCs, then the log. Without an adventure: the log, the adventure box (to attach
@@ -252,6 +252,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   /** A change to the combat not in the log yet (the log's copy then waits). */
   private combatDirty = false;
   combatNote = '';
+  /** What the table was last told of the combat (the players' view, as JSON): sent again only when it changes. */
+  private lastTurn = '';
+  private turnTimer?: ReturnType<typeof setTimeout>;
   private subs: Subscription[] = [];
   private refetch = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -471,7 +474,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const own = (e: any) => isTavernEntry(e, marks, holdings) && !isCredits(e, marks);
     this.tavern = (e: any) => own(e) || ((e?.type === 'accept' || e?.type === 'reject') && own(live.byId.get(e.body?.ref)));
     const tavern = this.tavern;
-    this.lines = live.entries.filter((e) => !tavern(e) && !isInitEntry(e)).map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
+    this.lines = live.entries.filter((e) => !tavern(e) && !isInitEntry(e) && !isTurnEntry(e)).map((e) => describe(e, this.names, live.byId)).filter((x): x is Line => !!x).reverse();
     this.requests = live.pending.filter((p) => p.from?.role === 'player' && !tavern(p));
     this.readCombat();
     this.refreshRows();
@@ -530,8 +533,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     // the tracks first (hit points, stress…), then experience; coins go in one column at the end
     const tracks = b.numeric.filter((x) => groupOf(x.id) !== 'currencies' && groupOf(x.id) !== 'experience');
     const xp = b.numeric.filter((x) => groupOf(x.id) === 'experience');
-    this.cols = [...tracks.slice(0, 6), ...xp.slice(0, 2)].map((x) => ({ id: x.id, label: x.label }));
+    this.trackCols = [...tracks.slice(0, 6), ...xp.slice(0, 2)].map((x) => ({ id: x.id, label: x.label }));
+    this.cols = this.trackCols;
   }
+  private trackCols: GridCol[] = [];
 
   /** The system rolls initiative (its slot table has `roll.initiative`): the feature is offered. */
   get initOn(): boolean { return !!this.book?.slot(INIT_SLOT); }
@@ -541,7 +546,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (!b) return;
     const pcs: GridRow[] = this.seats.map((s) => {
       const cells: GridRow['cells'] = {};
-      for (const c of this.cols) cells[c.id] = { text: s.sheet ? b.display(s.sheet, b.slot(c.id)!) : '…' };
+      for (const c of this.trackCols) cells[c.id] = { text: s.sheet ? b.display(s.sheet, b.slot(c.id)!) : '…' };
+      const def = defenceOf(b, s.sheet);
+      if (def !== null) cells['_def'] = { text: String(def) };
       const latest = this.latestFor(s);
       return {
         key: `pc:${s.cid}`, kind: 'pc', id: s.cid, name: s.name, here: this.live ? this.live.online(s.player) : s.online, cells,
@@ -552,7 +559,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const npcs: GridRow[] = this.npcRows.map((r) => {
       const book = r.book;
       const cells: GridRow['cells'] = {};
-      for (const c of this.cols) {
+      const def = defenceOf(book, r.sheet);
+      if (def !== null) cells['_def'] = { text: String(def) };
+      for (const c of this.trackCols) {
         if (groupOf(c.id) === 'experience') continue;
         const tr = r.summary?.tracks?.find((x) => x.id === c.id);
         const slot = book?.slot(c.id);
@@ -565,6 +574,10 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
         const n = book.rollNumber(r.sheet, x);
         return { id: x.id, label: x.label, group: x.group, mod: /\+$/.test(x.dice || '1d20+') ? (n >= 0 ? `+${n}` : `${n}`) : '' };
       }) : [];
+      // its attacks first, when its sheet has some ("Scimitar +4 · 1d6+2 slashing")
+      const it = lang() === 'it';
+      const attacks = attacksOf(book, r.sheet).map((a) => ({ id: a.id, label: a.name, group: t('grid.attacks'), mod: `${a.hit >= 0 ? '+' : ''}${a.hit}${a.damage ? ` · ${a.damage} ${(it && a.typeIt) || a.type}` : ''}` }));
+      rolls.unshift(...attacks);
       return {
         key: `npc:${r.id}`, kind: 'npc', id: r.id, name: r.name, here: true, cells,
         conditions: r.flags.map((f) => ({ id: f.slot.id, label: f.slot.label, on: f.on, writable: f.writable })),
@@ -581,7 +594,31 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       rows = [...rows].sort((x, y) => at(x.key) - at(y.key));
     }
     this.rows = rows;
+    // the defence column (AC, Evasion) when anyone at the table has one
+    const evasion = defenceIsEvasion(b);
+    this.cols = rows.some((r) => r.cells['_def']) ? [{ id: '_def', label: t(evasion ? 'grid.evasion' : 'grid.ac') }, ...this.trackCols] : this.trackCols;
+    this.syncTurn();
   }
+
+  /**
+   * Tells the table whose turn it is (round, turn, order: the players' view) when that changed: a
+   * player's page shows it, one who joins mid-combat reads the latest. Ending the combat clears it.
+   */
+  private syncTurn() {
+    if (!this.tabula || !this.live || !this.lastTurnRead) return;
+    clearTimeout(this.turnTimer);
+    this.turnTimer = setTimeout(async () => {
+      const v = turnView(this.combat, this.rows.map((r) => ({ k: r.key, name: r.name, npc: r.kind === 'npc' })));
+      const json = JSON.stringify(v);
+      if (json === this.lastTurn || (!v.on && !JSON.parse(this.lastTurn || '{}').on)) return;
+      this.lastTurn = json;
+      try { await this.live!.send('event.raise', turnBody(v), { to: ['table'] }); } catch (e) { this.lastTurn = ''; this.combatNote = t('init.notSaved', { why: this.why(e) }); }
+    }, 500);
+  }
+  private lastTurnRead = false;
+
+  /** "Show the NPCs' initiative to the players" (default: only the order). */
+  toggleShowInit() { this.setCombat({ ...this.combat, show: !this.combat.show }); }
 
   private moneyOf(b: SlotBook, sheet: any): string {
     return b.money.map((m) => ({ m, n: b.number(sheet, m) })).filter((x) => x.n).map((x) => `${x.n} ${x.m.label}`).join(' · ');
@@ -641,11 +678,40 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   async npcRoll(ev: { row: GridRow; slot: string }) {
     const r = this.npcOf(ev.row);
     if (!r) return;
+    if (ev.slot.startsWith('atk:')) return this.npcAttack(r, ev.slot);
     const got = await this.rollNpc(r, ev.slot);
     if (!got) return;
     this.sb.open(t('grid.rolled', { name: r.name, what: got.label, total: got.total, dice: got.dice }), t('action.ok'), { duration: 6000 });
     // an initiative rolled during a combat goes in the order
     if (ev.slot === INIT_SLOT && this.combat.on) this.setCombat(setInit(this.combat, ev.row.key, got.total, this.tieOf(r.book, r.sheet)));
+  }
+
+  /** An NPC's attack: the dialog (loaded on demand); its line goes into the master's log (the master's alone). */
+  private async npcAttack(r: NpcRow, id: string) {
+    const rule = r.book ? attackRule(r.book.table.ruleset) : null;
+    const a = attacksOf(r.book, r.sheet).find((x) => x.id === id);
+    if (!rule || !a) return;
+    const it = lang() === 'it';
+    const attack = { ...a, type: (it && a.typeIt) || a.type };
+    const targets = this.seats.map((s) => ({ key: s.cid, name: s.name, def: defenceOf(this.book, s.sheet) }));
+    const defLabel = t(defenceIsEvasion(this.book) ? 'grid.evasion' : 'grid.ac');
+    const hp = this.book?.slot('tracks.hp');
+    const { NpcAttackDialog } = await import('./npc-attack.dialog');
+    const out = await firstValueFrom(this.d.open(NpcAttackDialog, { data: { npc: r.name, attack, rule, targets, defLabel, canApply: !!hp && this.tabula }, maxWidth: '95vw', autoFocus: false }).afterClosed());
+    if (!out?.line) return;
+    const line = out.line;
+    // the damage taken from the character's hit points: as "Change" in the action bar does (the player's sheet applies it)
+    const seat = out.apply ? this.seats.find((s) => s.cid === out.apply!.key && s.seat) : undefined;
+    if (out.apply && seat && hp && this.live) {
+      try {
+        await this.live.send('event.raise', { event: 'slot', target: { character: seat.cid }, effects: [this.book!.effect(hp, { op: 'adjust', delta: -out.apply.n }, seat.cid)], text: `${r.name}, ${a.name}` }, { to: this.seatTo(seat) });
+        this.sb.open(t('atk.applied', { name: seat.name, n: out.apply.n }), t('action.ok'), { duration: 4000 });
+      } catch (e) { this.sb.open(t('live.notSent', { why: this.why(e) }), t('action.ok'), { duration: 6000 }); }
+    }
+    if (this.tabula && this.live) {
+      try { await this.live.send('chat.message', { text: String(line).slice(0, 2000) }, { to: ['master'] }); this.rebuildTimeline(); return; } catch (e) { this.sb.open(t('live.notSent', { why: this.why(e) }), t('action.ok'), { duration: 6000 }); }
+    }
+    this.legacyLog.unshift({ id: `a${Date.now()}`, seq: 0, icon: 'sports_martial_arts', who: t('msg.you'), text: String(line), seats: [], type: 'attack', at: new Date().toISOString() });
   }
 
   private tieOf(book: SlotBook | undefined, sheet: any): number | undefined {
@@ -744,6 +810,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const live = this.live;
     if (!live) return;
     let st = this.combatDirty ? this.combat : initFromLog(live.entries);
+    if (!this.lastTurnRead) { this.lastTurn = JSON.stringify(turnFromLog(live.entries)); this.lastTurnRead = true; }
     if (st.on && st.request) {
       const got = initResults(live.entries, st.request, (seat) => this.seats.find((s) => s.seat === seat)?.cid);
       for (const [cid, n] of got) {
@@ -759,10 +826,16 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (!live || !s.seat) return null;
     for (let i = live.entries.length - 1; i >= 0; i--) {
       const e = live.entries[i];
-      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message' || this.tavern(e) || isInitEntry(e)) continue;
+      if (!forSeat(e, s.seat) || !this.concerns(e, s) || e.type === 'chat.message' || this.tavern(e) || isInitEntry(e) || isTurnEntry(e)) continue;
       const line = describe(e, this.names, live.byId);
       if (!line) continue;
       const state = this.rolled(e, s) || stateFor(e, s.seat, live.receipts, live.decisions);
+      // a roll asked and rolled: its result ("Initiative: 16"), not the request again
+      if (state === 'rolled') {
+        const res = [...live.entries].reverse().find((x) => x.type === 'roll.result' && x.body?.request === e.id && resultSeat(x) === s.seat);
+        const r = res ? describe(res, this.names, live.byId) : null;
+        if (r) return { text: r.text, state };
+      }
       return { text: `${STATE_LABEL[state]}: ${line.text}`, state };
     }
     return null;
@@ -1045,6 +1118,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     clearTimeout(this.combatTimer);
+    clearTimeout(this.turnTimer);
     if (this.combatDirty) void this.saveCombat();
     window.removeEventListener('scroll', this.onScrollFit);
     window.removeEventListener('resize', this.onScrollFit);

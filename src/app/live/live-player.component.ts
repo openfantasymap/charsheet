@@ -22,6 +22,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { liveOutcome, pickFor } from '../roll-2d20';
 import { open2d20 } from '../rollable/roll-2d20.dialog';
 import { teamOf } from '../team/team';
+import { NO_TURN, TurnView, turnFromLog } from './initiative';
+import './turn-strings';
 import { TeamApiService } from '../team/team-api.service';
 import { DiceTowerService } from '../dice-tower.service';
 
@@ -53,6 +55,26 @@ interface Card extends Line {
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent],
   templateUrl: './live-player.component.html',
+  // whose turn it is (a combat at the table): the strip's own styles
+  styles: [`
+    .live-turn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid var(--live-line); background: var(--paper-raised); font-size: 15px; }
+    .live-turn mat-icon { color: var(--live-accent); }
+    .live-turn.mine { border: 2px solid var(--live-accent); background: var(--gold-wash); font-size: 17px; animation: live-turn-pulse 1.6s ease-in-out 3; }
+    .live-turn.mine b.live-turn-you { font-size: 18px; }
+    .live-turn details { flex-basis: 100%; font-size: 14px; }
+    .live-turn summary { cursor: pointer; color: var(--live-accent); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; }
+    .live-turn ol { margin: 4px 0 0; }
+    .live-turn li.now { font-weight: 700; background: var(--gold-wash); border-radius: 6px; }
+    .live-turn ol { list-style-position: inside; padding-left: 0; }
+    .live-turn li { padding: 2px 6px; }
+    .live-turn .live-turn-at { font-size: 18px; width: 18px; height: 18px; vertical-align: middle; margin-right: 2px; }
+    .live-turn summary mat-icon { font-size: 20px; width: 20px; height: 20px; }
+    .live-turn details[open] summary mat-icon { transform: rotate(180deg); }
+    .live-turn li .live-turn-n { color: var(--live-muted); margin-left: 6px; }
+    @keyframes live-turn-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(194,154,46,0); } 50% { box-shadow: 0 0 0 6px rgba(194,154,46,.35); } }
+    @media (prefers-reduced-motion: reduce) { .live-turn.mine { animation: none; } }
+  `],
 })
 export class LivePlayerComponent implements OnDestroy {
   @Input() partyId = '';
@@ -71,6 +93,9 @@ export class LivePlayerComponent implements OnDestroy {
   private game = '';
   cards: Card[] = [];
   history: Card[] = [];
+  /** A combat at the table: the round, whose turn, the order (what the master sends the table). */
+  turn: TurnView = NO_TURN;
+  private wasMyTurn = false;
   showHistory = false;
   showAsk = false;
   showChat = false;
@@ -270,7 +295,7 @@ export class LivePlayerComponent implements OnDestroy {
         // the latest answer (a pushed Year Zero roll replaces the first, as in the table's state)
         c.answered = live.entries.filter((x) => x.type === 'roll.result' && x.body.request === e.id && resultSeat(x) === this.seat)
           .reduce((a: any, x: any) => (!a || (x.seq ?? 0) >= (a.seq ?? 0) ? x : a), undefined);
-        c.text = t('msg.roll', { name: e.body.check?.label || c.slot?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
+        c.text = t('msg.roll', { name: c.slot?.label || e.body.check?.label || '' }) + (e.body.dc !== undefined ? ` (${t('msg.dc', { n: e.body.dc })})` : '');
       } else if (e.type === 'roll.result') {
         if (e.body.request) continue; // shown on its request's card
         c.kind = 'result';
@@ -295,7 +320,20 @@ export class LivePlayerComponent implements OnDestroy {
       lines.push(c);
     }
     this.history = lines.slice().reverse();
+    this.readTurn();
     this.cards = this.history.filter((c) => !this.dismissed.has(c.id) && !(c.kind === 'request' && c.state !== 'waiting')).slice(0, 4);
+  }
+
+  /** Whether it is this character's turn now. */
+  get myTurn(): boolean { return this.turn.on && !!this.charId && this.turn.turn === `pc:${this.charId}`; }
+  get turnName(): string { return this.turn.order.find((o) => o.k === this.turn.turn)?.name || ''; }
+
+  private readTurn() {
+    this.turn = this.live ? turnFromLog(this.live.entries) : NO_TURN;
+    const mine = this.myTurn;
+    // their turn comes: said once (the strip stays marked while it lasts)
+    if (mine && !this.wasMyTurn) this.sb.open(t('turn.yoursNow'), t('action.ok'), { duration: 6000 });
+    this.wasMyTurn = mine;
   }
 
   private async openSealed(e: any) {
@@ -411,7 +449,7 @@ export class LivePlayerComponent implements OnDestroy {
     if (!b) return '';
     const v = b.total ?? b.roll?.value;
     // a pool's successes ("1 success"), not a face ("1 — success"); a 2d20 roll keeps its target
-    const head = b.roll?.read === 'successes' && b.roll?.target === undefined ? t('team.pool.successes', { n: Number(v) || 0 }).replace(/^\p{Lu}/u, (c) => c.toLowerCase()) : `${v}${b.outcome ? ` — ${b.outcome}` : ''}`;
+    const head = b.roll?.read === 'successes' && b.roll?.target === undefined ? t('team.pool.successes', { n: Number(v) || 0 }).replace(/^\p{Lu}/u, (c) => c.toLowerCase()) : `${v}${b.outcome && (b.dc !== undefined || (b.roll?.read && b.roll.read !== 'sum')) ? ` — ${b.outcome}` : ''}`;
     return `${head} (${b.roll?.dice}: ${(b.roll?.results || []).join(', ')})`;
   }
 

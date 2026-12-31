@@ -570,6 +570,7 @@ export const EN: Record<string, string> = {
   'msg.dc': 'DC {n}',
   'msg.difficulty': 'difficulty {n}',
   'msg.roll': 'Roll {name}',
+  'msg.rollAsked': 'Roll asked: {name}',
   'msg.handout': 'Handout: {name}',
   'msg.sealedFor': '(sealed for {name})',
   'msg.you': 'You',

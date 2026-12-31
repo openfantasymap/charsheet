@@ -55,6 +55,7 @@
               <button mat-flat-button color="primary" type="button" (click)="nextTurn()" data-init-next><mat-icon>skip_next</mat-icon> {{ 'init.next' | t }}</button>
               <button mat-button type="button" (click)="rollInitiative()" [disabled]="!!busy" data-init-again><mat-icon>casino</mat-icon> {{ 'init.rollAgain' | t }}</button>
               <button mat-button type="button" (click)="endCombat()" data-init-end><mat-icon>flag</mat-icon> {{ 'init.end' | t }}</button>
+              <label class="live-check" data-init-show><input type="checkbox" [checked]="!!combat.show" (change)="toggleShowInit()"> {{ 'init.show' | t }}</label>
               <p class="live-hint" *ngIf="waitingFor" role="status" data-init-waiting>{{ 'init.waiting' | t: { names: waitingFor } }}</p>
             </ng-container>
             <p class="live-hint live-problem" *ngIf="combatNote" role="alert">{{ combatNote }}</p>
@@ -255,7 +256,7 @@
             <li *ngFor="let l of visibleLines; trackBy: trackLine" class="live-line">
               <mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>
               <div class="live-line-text">
-                <div><b>{{ l.who }}</b> {{ l.text }}</div>
+                <div><b>{{ l.who }}</b> · {{ l.text }}</div>
                 <div class="live-why" *ngIf="l.detail">{{ l.detail }}</div>
                 <div class="live-states">
                   <span *ngFor="let s of statesOf(l)" class="live-state live-state-{{ s.state }}">{{ s.name }}: {{ label[s.state] }}</span>

@@ -139,7 +139,7 @@ export interface GridRow {
     .tg .tg-npc .tg-name { background: var(--paper-sunk); }
     .tg-turn > * { background: var(--gold-wash) !important; }
     .tg-turn > :first-child { box-shadow: inset 4px 0 0 var(--live-accent); }
-    .tg-init { width: 64px; position: relative; padding-left: 18px; }
+    .tg .tg-init { width: 64px; position: relative; padding-left: 22px; }
     .tg-init-in { width: 52px; font: inherit; padding: 4px 6px; border: 1px solid var(--live-line); border-radius: 6px; background: var(--paper-raised); color: var(--live-ink); }
     .tg-turn-mark { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--live-accent); }
     .tg-turn-mark mat-icon { font-size: 20px; width: 20px; height: 20px; }

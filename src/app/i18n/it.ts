@@ -557,6 +557,7 @@ export const IT: Record<string, string> = {
   'msg.dc': 'CD {n}',
   'msg.difficulty': 'difficoltà {n}',
   'msg.roll': 'Tira {name}',
+  'msg.rollAsked': 'Tiro chiesto: {name}',
   'msg.handout': 'Documento: {name}',
   'msg.sealedFor': '(sigillato per {name})',
   'msg.you': 'Tu',
