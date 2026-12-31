@@ -82,7 +82,7 @@
 
       <ng-container *ngTemplateOutlet="namesBox"></ng-container>
 
-      <app-scribe-listen [master]="true" [listen]="s.listen" [session]="s.session" [pid]="partyId"></app-scribe-listen>
+      <app-scribe-listen [master]="true" [listen]="s.listen" [session]="s.session" [pid]="live?.o?.pid || ''"></app-scribe-listen>
 
       <div class="scribe-transcript">
         <h3>{{ 'scribe.transcriptTitle' | t }}
