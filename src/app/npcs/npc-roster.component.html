@@ -14,13 +14,27 @@
         <input type="checkbox" [(ngModel)]="onlyScene" name="npcScene" data-npc-scene-filter> {{ 'npc.inScene' | t: { scene: sceneNames } }}</label>
       <ul class="npc-list" aria-labelledby="npc-from-h" *ngIf="shown.length">
         <li *ngFor="let n of shown; trackBy: trackNode" [attr.data-npc-available]="n.id">
-          <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small></span>
-          <button mat-stroked-button type="button" (click)="bring(n)" [disabled]="!!bringing" [attr.data-npc-bring]="n.id"
-            [attr.aria-label]="'npc.bringNamed' | t: { name: n.name }"><mat-icon>login</mat-icon> {{ (bringing === n.id ? 'npc.bringing' : 'npc.bring') | t }}</button>
+          <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small><small class="npc-here" *ngIf="(!onlyScene || !scenes.length) && inScene(n)" data-npc-here> · {{ 'npc.hereNow' | t }}</small></span>
+          <span class="npc-who-actions">
+            <a mat-button [routerLink]="['/adventures', a.id, 'sheets', n.id]" [queryParams]="{ party: partyId }" [attr.aria-label]="'npc.prepNamed' | t: { name: n.name }"
+              [attr.title]="'npc.prepNamed' | t: { name: n.name }" data-npc-prep><mat-icon>description</mat-icon> {{ 'npc.prepShort' | t }}</a>
+            <button mat-stroked-button type="button" (click)="bring(n)" [disabled]="!!bringing" [attr.data-npc-bring]="n.id"
+              [attr.aria-label]="'npc.bringNamed' | t: { name: n.name }"><mat-icon>login</mat-icon> {{ (bringing === n.id ? 'npc.bringing' : 'npc.bring') | t }}</button>
+          </span>
         </li>
       </ul>
       <p class="live-hint" *ngIf="nodes.length && !shown.length" data-npc-none-here>{{ 'npc.noneInScene' | t }}
         <button mat-button type="button" (click)="onlyScene = false">{{ 'npc.showAll' | t }}</button></p>
+      <details class="npc-flags npc-sheetless" *ngIf="sheetless.length" data-npc-sheetless>
+        <summary><mat-icon aria-hidden="true">expand_more</mat-icon>{{ 'npc.noSheetList' | t: { n: sheetless.length } }}</summary>
+        <p class="live-hint">{{ 'npc.noSheetHelp' | t }}</p>
+        <ul class="npc-list">
+          <li *ngFor="let n of sheetless; trackBy: trackNode" [attr.data-npc-sheetless]="n.id">
+            <span class="npc-who"><b>{{ n.name }}</b><small *ngIf="n.role"> · {{ n.role }}</small></span>
+            <a mat-button [routerLink]="['/adventures', a.id, 'sheets', n.id]" [queryParams]="{ party: partyId }" data-npc-give-sheet>{{ 'npc.giveSheet' | t }}</a>
+          </li>
+        </ul>
+      </details>
       <p class="live-hint" *ngIf="!nodes.length && !advError" data-npc-none>{{ (npcCount ? 'npc.noneWithSheet' : 'npc.noneAtAll') | t }}
         <a [routerLink]="['/adventures', a.id]" [queryParams]="{ party: partyId }">{{ 'live.openWorkshop' | t }}</a></p>
     </ng-container>

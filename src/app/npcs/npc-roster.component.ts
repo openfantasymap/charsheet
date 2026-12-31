@@ -75,6 +75,8 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
   nodes: SheetNode[] = [];
   /** How many NPCs the adventure has in all (with or without a sheet). */
   npcCount = 0;
+  /** The adventure's NPCs with no sheet yet: listed (name, role), each with a way to its prep sheet. */
+  sheetless: SheetNode[] = [];
   /** The scenes the table is in now (gm-central folds the party's log). */
   scenes: { id: string; label: string }[] = [];
   onlyScene = true;
@@ -108,6 +110,12 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     const now = new Set(this.scenes.map((s) => s.id));
     return this.nodes.filter((n) => (n.appearsIn || []).some((id) => now.has(id)));
   }
+  /** The NPC is in a scene the table is in now (marked when the list shows them all). */
+  inScene(n: SheetNode): boolean {
+    if (!this.scenes.length) return false;
+    const now = new Set(this.scenes.map((s) => s.id));
+    return (n.appearsIn || []).some((id) => now.has(id));
+  }
   trackRow = (_: number, r: NpcRow) => r.id;
   trackNode = (_: number, n: SheetNode) => n.id;
 
@@ -122,16 +130,17 @@ export class NpcRosterComponent implements OnChanges, OnDestroy {
     const id = this.adventure?.id || '';
     this.advFor = id;
     this.advError = '';
-    if (!id || !this.gmcOn) { this.nodes = []; this.npcCount = 0; this.scenes = []; return; }
+    if (!id || !this.gmcOn) { this.nodes = []; this.sheetless = []; this.npcCount = 0; this.scenes = []; return; }
     try {
       const [sheets, scenes] = await Promise.all([this.gmc.adventureSheets(id), this.gmc.currentScenes(this.partyId).catch(() => [])]);
       if (this.advFor !== id) return;
       const npcs = (sheets?.nodes || []).filter((n) => n.kind === 'npc');
       this.npcCount = npcs.length;
       this.nodes = npcs.filter((n) => n.hasSheet);
+      this.sheetless = npcs.filter((n) => !n.hasSheet);
       this.scenes = scenes;
     } catch (e) {
-      if (this.advFor === id) { this.nodes = []; this.advError = problem(e); }
+      if (this.advFor === id) { this.nodes = []; this.sheetless = []; this.advError = problem(e); }
     }
   }
 

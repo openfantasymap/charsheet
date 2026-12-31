@@ -720,6 +720,8 @@ export const EN: Record<string, string> = {
   'master.requests': 'Requests',
   'master.requestsLabel': 'Requests from the players',
   'master.atTable': 'At the table',
+  'master.sendTitle': 'Send to the players',
+  'master.npcPanel': 'The adventure’s NPCs',
   'master.gridLabel': 'The characters at the table',
   'master.session': 'This session',
   'master.sessionLabel': 'The session so far',

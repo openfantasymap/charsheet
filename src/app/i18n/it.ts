@@ -705,6 +705,8 @@ export const IT: Record<string, string> = {
   'master.requests': 'Richieste',
   'master.requestsLabel': 'Richieste dei giocatori',
   'master.atTable': 'Al tavolo',
+  'master.sendTitle': 'Manda ai giocatori',
+  'master.npcPanel': 'I PNG dell’avventura',
   'master.gridLabel': 'I personaggi al tavolo',
   'master.session': 'Questa sessione',
   'master.sessionLabel': 'La sessione finora',

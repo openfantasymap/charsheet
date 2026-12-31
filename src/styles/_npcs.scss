@@ -28,6 +28,9 @@
 .npc-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-top: 1px solid var(--live-line); }
 .npc-who { min-width: 0; overflow-wrap: anywhere; }
 .npc-who small { color: var(--live-muted); }
+.npc-who .npc-here { color: var(--live-ok); font-weight: 600; }
+.npc-who-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.npc-sheetless ul { margin-top: 0; }
 .npc-row { padding: 10px 0; border-top: 1px solid var(--live-line); }
 .npc-row-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .npc-name { font-family: var(--font-head); font-size: 18px; overflow-wrap: anywhere; }

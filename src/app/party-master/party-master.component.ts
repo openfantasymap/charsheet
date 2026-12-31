@@ -1,4 +1,4 @@
-import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -68,9 +68,15 @@ function loadGridStyles() {
  * The master's view of a party: who sits at the table and their sheets' slots (stress, coin,
  * hit points...), an action bar to change them, ask rolls, give and take items, send handouts
  * and messages, the players' requests to accept or refuse, and the session's timeline with each
- * message's state per player (sent, seen, applied, refused, disputed). Below the grid, the NPCs
- * of the attached adventure brought to this table (`<app-npc-roster>`: copies, the master's alone),
- * and the party's own sheets (its starship: `<app-team-panel>`), their tracks and "Ask for a roll".
+ * message's state per player (sent, seen, applied, refused, disputed).
+ *
+ * The page, top to bottom: "At the table" (the grid, with the players' safety signals under it);
+ * "Send to the players" (the action bar, the players' requests, the party's own sheets — its
+ * starship: `<app-team-panel>` — with "Ask for a roll"); the adventure when one is attached (the
+ * workshop link, the collection, "End the adventure: honours"); then the session's log, the scribe
+ * and the tavern. With an adventure attached, its NPCs (`<app-npc-roster>`: copies, the master's
+ * alone) are a side panel on the right (from 960 px; under the adventure on narrower screens).
+ * Without one there is no side panel: the adventure box (to attach one) and the roster follow the log.
  *
  * On a Tabula table (a party log on a Lilienstern server) everything is kept and signed in; on
  * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
@@ -80,6 +86,35 @@ function loadGridStyles() {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, AgGridAngular, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
   templateUrl: './party-master.component.html',
+  // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
+  styles: [`
+    .mv { display: flex; flex-direction: column; }
+    .mv-table h2 { margin-top: 16px; }
+    .mv-table app-master-signals { display: block; margin-top: 10px; }
+    .live-ag ::ng-deep .ag-layout-auto-height .ag-center-cols-viewport, .live-ag ::ng-deep .ag-layout-auto-height .ag-center-cols-container { min-height: 0; }
+    .mv-send h2 { margin-top: 24px; }
+    .mv-send .live-bar { margin-top: 0; }
+    .mv-adv { margin-top: 12px; }
+    /* No adventure: its box (to attach one) and the NPC roster after the log, before the scribe and the tavern. */
+    .mv:not(.mv-side-on) > .mv-log { order: 1; }
+    .mv:not(.mv-side-on) > .mv-adv { order: 2; margin-top: 20px; }
+    .mv:not(.mv-side-on) > .mv-side { order: 3; }
+    .mv:not(.mv-side-on) > .mv-tools { order: 4; }
+    /* An adventure on a phone or a narrow window: its NPCs right under it, before the log. */
+    .mv-side-on > .mv-side { margin-top: 8px; padding-top: 4px; border-top: 2px solid var(--live-line); }
+    .mv-side-on > .mv-side ::ng-deep .npc-section { margin-top: 12px; }
+    .mv-side-on > .mv-side ::ng-deep .npc-list .npc-who { flex: 1 1 100%; }
+    @media (min-width: 960px) {
+      .live-page:has(.mv-side-on) { max-width: 1560px; }
+      .mv-side-on { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px); grid-template-rows: auto auto auto 1fr; column-gap: 24px; }
+      .mv-side-on > .mv-a, .mv-side-on > .mv-adv, .mv-side-on > .mv-log, .mv-side-on > .mv-tools { grid-column: 1; min-width: 0; }
+      .mv-side-on > .mv-side { grid-column: 2; grid-row: 1 / 5; align-self: start; margin-top: 16px; padding: 0; border-top: 0; }
+      /* Sticky only when the whole panel fits the window (else it scrolls with the page: nothing out of reach). */
+      .mv-side-on > .mv-side.mv-stick { position: sticky; top: calc(var(--bar-h, 0px) + 12px); }
+      .mv-side-on > .mv-side ::ng-deep .npc-section { margin-top: 0; }
+      .mv-side-on > .mv-side ::ng-deep .npc-section > h2 { margin-top: 0; }
+    }
+  `],
 })
 export class PartyMasterComponent implements OnInit, OnDestroy {
   readonly actions = ACTIONS;
@@ -90,6 +125,12 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   @ViewChild('advLink') advLink?: AdventureLinkComponent;
   /** The NPCs brought to this table (the master's roster). */
   @ViewChild(NpcRosterComponent) npcs?: NpcRosterComponent;
+  /** The side panel (the adventure's NPCs): sticky only while it fits the window. */
+  @ViewChild('side') set sidePanel(el: ElementRef<HTMLElement> | undefined) { this.watchSide(el?.nativeElement); }
+  stick = false;
+  private sideObs?: ResizeObserver;
+  private onResize = () => this.fitSide();
+  private sideEl?: HTMLElement;
   book?: SlotBook;
   link?: TableLinkInfo;
   live?: LiveTable;
@@ -411,7 +452,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     const shown = [...b.numeric.slice(0, 10), ...b.flags.slice(0, 4)];
     this.colDefs = [
       { headerName: t('master.col.character'), field: 'name', pinned: 'left', width: 130 },
-      { headerName: t('master.col.here'), colId: 'online', width: 82, valueGetter: (p) => (p.data.online ? t('master.here') : t('master.away')), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
+      { headerName: t('master.col.here'), colId: 'online', width: 112, valueGetter: (p) => (p.data.online ? t('master.here') : t('master.away')), cellClass: (p) => (p.data.online ? 'live-online' : 'live-away') },
       ...shown.map((s): ColDef => ({
         headerName: s.label, colId: s.id, width: Math.max(80, Math.min(130, 30 + s.label.length * 8)),
         valueGetter: (p) => p.data.values[s.id],
@@ -704,7 +745,28 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
 
   trackLine(_: number, l: Line) { return l.id; }
 
+  private watchSide(el?: HTMLElement) {
+    if (el === this.sideEl) return;
+    this.sideObs?.disconnect();
+    this.sideEl = el;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this.sideObs = new ResizeObserver(() => this.zone.run(() => this.fitSide()));
+    this.sideObs.observe(el);
+    window.addEventListener('resize', this.onResize);
+  }
+
+  /** The side panel sticks while its whole height fits under the app bar; taller, it scrolls with the page. */
+  private fitSide() {
+    const el = this.sideEl;
+    if (!el) return;
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+    const fits = el.offsetHeight + bar + 24 <= window.innerHeight;
+    if (fits !== this.stick) this.stick = fits;
+  }
+
   ngOnDestroy() {
+    this.sideObs?.disconnect();
+    window.removeEventListener('resize', this.onResize);
     clearTimeout(this.retryTimer);
     this.subs.forEach((s) => s.unsubscribe());
     this.refetch.forEach((t) => clearTimeout(t));
