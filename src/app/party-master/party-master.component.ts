@@ -94,6 +94,7 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
     .mv-table app-master-signals { display: block; margin-top: 10px; }
     .mv-combat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; }
     .mv-combat .live-hint { margin: 0; flex-basis: 100%; }
+    .mv-combat .mv-round { font-size: 15px; padding: 6px 14px; border-radius: 16px; background: var(--gold-wash); color: var(--live-ink); border: 1px solid var(--live-accent); }
     .mv-send h2 { margin-top: 24px; }
     .mv-send .live-bar { margin-top: 0; }
     .mv-adv { margin-top: 12px; }
@@ -552,13 +553,18 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
       const book = r.book;
       const cells: GridRow['cells'] = {};
       for (const c of this.cols) {
+        if (groupOf(c.id) === 'experience') continue;
         const tr = r.summary?.tracks?.find((x) => x.id === c.id);
         const slot = book?.slot(c.id);
         const editable = !!slot && !!r.sheet && book!.canWrite(r.sheet, slot);
         if (tr) cells[c.id] = { text: tr.max !== null ? `${tr.value}/${tr.max}` : String(tr.value), value: tr.value, max: tr.max, editable };
         else if (slot && r.sheet) cells[c.id] = { text: book!.display(r.sheet, slot), value: book!.number(r.sheet, slot), max: null, editable };
       }
-      const rolls = book ? [...book.rollables].sort((x, y) => (x.id === INIT_SLOT ? -1 : y.id === INIT_SLOT ? 1 : 0)).map((x) => ({ id: x.id, label: x.label, group: x.group })) : [];
+      // its rolls, initiative first, by group, each with the sheet's number ("Perception +3")
+      const rolls = book && r.sheet ? [...book.rollables].sort((x, y) => (x.id === INIT_SLOT ? -1 : y.id === INIT_SLOT ? 1 : 0)).map((x) => {
+        const n = book.rollNumber(r.sheet, x);
+        return { id: x.id, label: x.label, group: x.group, mod: /\+$/.test(x.dice || '1d20+') ? (n >= 0 ? `+${n}` : `${n}`) : '' };
+      }) : [];
       return {
         key: `npc:${r.id}`, kind: 'npc', id: r.id, name: r.name, here: true, cells,
         conditions: r.flags.map((f) => ({ id: f.slot.id, label: f.slot.label, on: f.on, writable: f.writable })),

@@ -28,7 +28,7 @@ export interface GridRow {
   latestState?: string;
   init: number | null;
   /** An NPC's rolls (its sheet's rollables), initiative first. */
-  rolls: { id: string; label: string; group?: string }[];
+  rolls: { id: string; label: string; group?: string; mod?: string }[];
   /** An NPC: "Saving…", "Not saved", its last problem. */
   state?: string;
   stateBad?: boolean;
@@ -48,6 +48,7 @@ export interface GridRow {
   standalone: true,
   imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe],
   template: `
+  <p class="live-hint tg-hint">{{ 'grid.scroll' | t }}</p>
   <div class="tg-wrap" role="region" [attr.aria-label]="'master.gridLabel' | t" tabindex="0">
     <table class="tg">
       <thead>
@@ -58,7 +59,6 @@ export interface GridRow {
           <th *ngFor="let c of cols" scope="col">{{ c.label }}</th>
           <th scope="col">{{ 'grid.conditions' | t }}</th>
           <th scope="col">{{ 'master.col.latest' | t }}</th>
-          <th scope="col" *ngIf="hasNpcs"><span class="tg-sr">{{ 'grid.actions' | t }}</span></th>
           <th scope="col" *ngIf="hasMoney">{{ 'grid.money' | t }}</th>
         </tr>
       </thead>
@@ -71,7 +71,26 @@ export interface GridRow {
             <input type="number" inputmode="numeric" class="tg-init-in" [value]="r.init ?? ''" #iv
               (change)="initSet.emit({ key: r.key, value: iv.value })" [attr.aria-label]="'grid.initLabel' | t: { name: r.name }" data-grid-init>
           </td>
-          <th class="tg-name" scope="row">{{ r.name }}</th>
+          <th class="tg-name" scope="row">
+            <span class="tg-name-in"><span class="tg-name-text">{{ r.name }}</span>
+            <span class="tg-acts-in" *ngIf="r.kind === 'npc'">
+              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
+                <mat-icon>casino</mat-icon> {{ 'grid.roll' | t }}</button>
+              <mat-menu #rollMenu="matMenu" class="tg-menu">
+                <ng-container *ngFor="let x of r.rolls; let i = index">
+                  <div class="tg-menu-group" *ngIf="x.group && x.group !== r.rolls[i - 1]?.group" role="presentation">{{ x.group }}</div>
+                  <button mat-menu-item type="button" (click)="roll.emit({ row: r, slot: x.id })" [attr.data-grid-roll-slot]="x.id">{{ x.label }}<span class="tg-mod" *ngIf="x.mod">&nbsp;{{ x.mod }}</span></button>
+                </ng-container>
+              </mat-menu>
+              <button mat-stroked-button type="button" class="tg-act" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" data-grid-more>
+                <mat-icon>more_horiz</mat-icon> {{ 'grid.sheet' | t }}</button>
+              <mat-menu #moreMenu="matMenu">
+                <a mat-menu-item [routerLink]="['/parties', partyId, r.id]" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</a>
+                <button mat-menu-item type="button" (click)="card.emit(r)" [disabled]="!r.canCard" data-grid-card><mat-icon>style</mat-icon> {{ 'npc.card' | t }}</button>
+                <button mat-menu-item type="button" class="danger-btn" (click)="remove.emit(r)" data-grid-remove><mat-icon>logout</mat-icon> {{ 'npc.remove' | t }}</button>
+              </mat-menu>
+            </span></span>
+          </th>
           <td class="tg-here">
             <span *ngIf="r.kind === 'npc'" class="tg-chip tg-chip-npc" [attr.title]="'grid.npcTip' | t" data-grid-npc>{{ 'grid.npc' | t }}</span>
             <span *ngIf="r.kind === 'pc'" [class.live-online]="r.here" [class.live-away]="!r.here">{{ (r.here ? 'master.here' : 'master.away') | t }}</span>
@@ -103,21 +122,6 @@ export interface GridRow {
             <span *ngIf="r.kind === 'pc'">{{ r.latest }}</span>
             <span *ngIf="r.kind === 'npc' && r.state" class="npc-state" [class.bad]="r.stateBad" role="status">{{ r.state }}</span>
           </td>
-          <td *ngIf="hasNpcs" class="tg-acts">
-            <ng-container *ngIf="r.kind === 'npc'">
-              <button mat-stroked-button type="button" [matMenuTriggerFor]="rollMenu" [disabled]="!r.rolls.length" [attr.aria-label]="'grid.rollFor' | t: { name: r.name }" data-grid-roll>
-                <mat-icon>casino</mat-icon> {{ 'grid.roll' | t }}</button>
-              <mat-menu #rollMenu="matMenu" class="tg-menu">
-                <button mat-menu-item type="button" *ngFor="let x of r.rolls" (click)="roll.emit({ row: r, slot: x.id })" [attr.data-grid-roll-slot]="x.id">{{ x.label }}</button>
-              </mat-menu>
-              <button mat-icon-button type="button" [matMenuTriggerFor]="moreMenu" [attr.aria-label]="'grid.more' | t: { name: r.name }" data-grid-more><mat-icon>more_vert</mat-icon></button>
-              <mat-menu #moreMenu="matMenu">
-                <a mat-menu-item [routerLink]="['/parties', partyId, r.id]" data-grid-open><mat-icon>description</mat-icon> {{ 'npc.open' | t }}</a>
-                <button mat-menu-item type="button" (click)="card.emit(r)" [disabled]="!r.canCard" data-grid-card><mat-icon>style</mat-icon> {{ 'npc.card' | t }}</button>
-                <button mat-menu-item type="button" class="danger-btn" (click)="remove.emit(r)" data-grid-remove><mat-icon>logout</mat-icon> {{ 'npc.remove' | t }}</button>
-              </mat-menu>
-            </ng-container>
-          </td>
           <td *ngIf="hasMoney" class="tg-money">{{ r.money }}</td>
         </tr>
       </tbody>
@@ -135,9 +139,9 @@ export interface GridRow {
     .tg .tg-npc .tg-name { background: var(--paper-sunk); }
     .tg-turn > * { background: var(--gold-wash) !important; }
     .tg-turn > :first-child { box-shadow: inset 4px 0 0 var(--live-accent); }
-    .tg-init { width: 72px; }
+    .tg-init { width: 64px; position: relative; padding-left: 18px; }
     .tg-init-in { width: 52px; font: inherit; padding: 4px 6px; border: 1px solid var(--live-line); border-radius: 6px; background: var(--paper-raised); color: var(--live-ink); }
-    .tg-turn-mark { display: inline-flex; vertical-align: middle; color: var(--live-accent); margin-left: -6px; }
+    .tg-turn-mark { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--live-accent); }
     .tg-turn-mark mat-icon { font-size: 20px; width: 20px; height: 20px; }
     .tg-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--warn-wash); color: var(--live-warn); margin: 1px 4px 1px 0; }
     .tg-chip-npc { background: var(--live-accent); color: var(--on-accent); letter-spacing: .04em; }
@@ -147,7 +151,15 @@ export interface GridRow {
     .tg-max { margin-left: 4px; color: var(--live-muted); }
     .tg-cond-btn { min-width: 0; padding: 0 8px; }
     .tg-latest { white-space: normal; min-width: 180px; max-width: 320px; }
-    .tg-acts { display: flex; gap: 2px; align-items: center; }
+    .tg-name-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+    .tg-name-text { margin-right: 4px; }
+    .tg-acts-in { display: inline-flex; gap: 4px; }
+    .tg-act { min-height: 32px; height: 32px; padding: 0 8px; font-size: 13px; }
+    .tg-act mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .tg-mod { color: var(--live-muted); }
+    .tg-menu-group { padding: 8px 16px 2px; font-size: 12px; font-weight: 600; color: var(--live-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .tg-hint { display: none; }
+    @media (max-width: 959px) { .tg-hint { display: block; } }
     .tg-money { color: var(--live-muted); }
     .tg-empty { color: var(--live-muted); }
     .tg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

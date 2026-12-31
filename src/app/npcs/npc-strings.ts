@@ -72,7 +72,7 @@ export const NPC_EN: Record<string, string> = {
   'npc.noneInScene': 'No NPC with a sheet is in the current scene.',
   'npc.showAll': 'Show them all',
   'npc.hereNow': 'in this scene',
-  'npc.inGrid': '{n, plural, one {One NPC is at the table: it is a row of «At the table», with its hit points, conditions and rolls.} other {# NPCs are at the table: they are rows of «At the table», with their hit points, conditions and rolls.}}',
+  'npc.inGrid': '{n, plural, one {One NPC is at the table: it has a row in “At the table”, with its hit points, conditions and rolls.} other {# NPCs are at the table: each has a row in “At the table”, with its hit points, conditions and rolls.}}',
   'npc.prepShort': 'Prep sheet',
   'npc.prepNamed': 'The prep sheet of {name}',
   'npc.noSheetList': '{n, plural, one {One NPC without a sheet} other {# NPCs without a sheet}}',

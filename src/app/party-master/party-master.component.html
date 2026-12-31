@@ -47,11 +47,11 @@
           <!-- Initiative (the systems that roll it): ask the players, roll for the NPCs, the turns. -->
           <div class="mv-combat" *ngIf="initOn" role="group" [attr.aria-label]="'init.label' | t" data-combat>
             <ng-container *ngIf="!combat.on">
-              <button mat-stroked-button type="button" (click)="rollInitiative()" [disabled]="!!busy || !rows.length" data-init-roll><mat-icon>sports_martial_arts</mat-icon> {{ 'init.roll' | t }}</button>
+              <button mat-stroked-button type="button" (click)="rollInitiative()" [disabled]="!!busy || !rows.length" data-init-roll><mat-icon>casino</mat-icon> {{ 'init.roll' | t }}</button>
               <p class="live-hint">{{ 'init.help' | t }}</p>
             </ng-container>
             <ng-container *ngIf="combat.on">
-              <span class="live-chip on" role="status" data-init-round>{{ 'init.round' | t: { n: combat.round } }}<ng-container *ngIf="turnName"> · {{ 'init.turnOf' | t: { name: turnName } }}</ng-container></span>
+              <span class="mv-round" role="status" data-init-round>{{ 'init.round' | t: { n: combat.round } }}<ng-container *ngIf="turnName"> · {{ 'init.turnOf' | t: { name: turnName } }}</ng-container></span>
               <button mat-flat-button color="primary" type="button" (click)="nextTurn()" data-init-next><mat-icon>skip_next</mat-icon> {{ 'init.next' | t }}</button>
               <button mat-button type="button" (click)="rollInitiative()" [disabled]="!!busy" data-init-again><mat-icon>casino</mat-icon> {{ 'init.rollAgain' | t }}</button>
               <button mat-button type="button" (click)="endCombat()" data-init-end><mat-icon>flag</mat-icon> {{ 'init.end' | t }}</button>
