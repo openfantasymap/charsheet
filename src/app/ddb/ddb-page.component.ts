@@ -106,6 +106,7 @@ interface Mine { id: string; sheet: any }
         <li>{{ 'ddb.step5' | t }}</li>
         <li>{{ 'ddb.step6' | t }}</li>
       </ol>
+      <p class="hint" data-ddb-privacy>{{ 'ddb.privacyMore' | t }} <a href="/privacy#en-integrations">{{ 'legal.privacy' | t }}</a></p>
     </section>
 
     <section class="section" id="vtt" data-vtt-section>

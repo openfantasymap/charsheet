@@ -7,5 +7,10 @@
 # The shipyard (deck plans) is a static page of its own, outside the app.
 /shipyard     /shipyard/                                     301
 
+# The terms and the privacy policy: static pages outside the app (src/legal), readable without
+# JavaScript and without signing in.
+/terms        /legal/terms.html                              200
+/privacy      /legal/privacy.html                            200
+
 # SPA fallback
 /*            /index.html                                    200

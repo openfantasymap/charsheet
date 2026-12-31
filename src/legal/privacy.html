@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy policy · Agents of the Multiverse</title>
+<meta name="description" content="What Agents of the Multiverse (AOTM) keeps about you, who else receives it, how the table scribe transcribes voice, and for how long.">
+<meta name="theme-color" content="#fffcf5">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/legal/legal.css">
+</head>
+<body>
+<!--
+  AOTM's privacy policy, served at https://agents.ofthemultiverse.org/privacy (src/_redirects;
+  the file is src/legal/privacy.html). Written from the code on 31 December 2026: the API
+  (openfantasymap/aotm: core/models.py, core/views.py, core/safety.py), gm-central
+  (gmcommander-companion: companion/vault.py, broker.py, llm.py, billing.py), Lilienstern's Tabula
+  (docs/TABULA.md, crates/lilienstern-server/src/store.rs), the scribe and its Discord bridge
+  (openfantasymap/scribe: scribe/session.py, stack.yml, discord-bridge/src/bridge.js, commands.js,
+  store.js) and this app (src/app/config.service.ts, connection.service.ts, ddb/, live/scribe*).
+  When what those do with data changes, change this page (both languages) and its date.
+-->
+<header class="doc-top">
+  <a class="brand" href="/"><img src="/assets/aotm/seal-96.webp" width="40" height="40" alt=""><span><b>AOTM</b><span>Agents of the Multiverse</span></span></a>
+  <nav aria-label="Pages · Pagine">
+    <a href="/terms" data-say-en="Terms of service" data-say-it="Termini di servizio">Terms · Termini</a>
+    <a href="/privacy" aria-current="page">Privacy</a>
+    <a href="?lang=en#en" hreflang="en" lang="en" data-switch="en">English</a>
+    <a href="?lang=it#it" hreflang="it" lang="it" data-switch="it">Italiano</a>
+  </nav>
+</header>
+
+<main class="doc-page">
+
+  <!-- ============================================================== English -->
+  <article class="doc" id="en" lang="en" data-lang="en" data-title="Privacy policy · Agents of the Multiverse">
+    <p class="eyebrow">Agents of the Multiverse</p>
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated 31 December 2026</p>
+
+    <div class="short">
+      <p><b>In short.</b> AOTM keeps your account, your characters and your parties so that you can play them. There is no advertising, no analytics and no tracking, AOTM sets no cookies, and nothing is sold. The table scribe turns speech into text <b>on our own server</b>: no audio is kept and no outside speech service hears it. The text can go to your party's log, which today is kept until someone asks for it to be deleted. Two things are less private than you might expect. Your sign-in name, which is usually your e-mail address, is shown to the masters of your parties and is kept in party logs. And the older live-table channel goes through a public message server.</p>
+    </div>
+
+    <ol class="toc">
+      <li><a href="#en-who">Who is responsible</a></li>
+      <li><a href="#en-services">What AOTM is made of</a></li>
+      <li><a href="#en-account">Your account</a></li>
+      <li><a href="#en-content">Characters, parties and what you make</a></li>
+      <li><a href="#en-visible">Who sees what</a></li>
+      <li><a href="#en-table">The live table</a></li>
+      <li><a href="#en-scribe">The scribe: voice transcription</a></li>
+      <li><a href="#en-discord">The AOTM bot on Discord</a></li>
+      <li><a href="#en-safety">Safety tools</a></li>
+      <li><a href="#en-workshop">The GM workshop and the library</a></li>
+      <li><a href="#en-integrations">D&amp;D Beyond, Owlbear Rodeo and imports</a></li>
+      <li><a href="#en-browser">What stays in your browser</a></li>
+      <li><a href="#en-thirdparties">Who else receives data</a></li>
+      <li><a href="#en-retention">How long data is kept</a></li>
+      <li><a href="#en-bases">Why (legal bases)</a></li>
+      <li><a href="#en-children">Children</a></li>
+      <li><a href="#en-rights">Your rights, and deleting your data</a></li>
+      <li><a href="#en-changes">Changes</a></li>
+    </ol>
+
+    <h2 id="en-who">Who is responsible</h2>
+    <p>AOTM is a free service made and run by <b>Marco Montanari</b>, a private individual in Italy. He is the data controller under the EU's General Data Protection Regulation (GDPR) for the data AOTM's servers handle.</p>
+    <p>Contact: open an issue at <a href="https://github.com/openfantasymap/charsheet/issues">github.com/openfantasymap/charsheet/issues</a>. Issues are public, so write what you need without personal details. You will get an answer there, and a private way to send the rest.</p>
+    <!-- CONTACT ADDRESS (to fill in): a private address for privacy requests, e.g.
+    <p>Or write to: <a href="mailto:ADDRESS">ADDRESS</a></p>
+    (and the same in the Italian text below, and in /terms). -->
+
+    <h2 id="en-services">What AOTM is made of</h2>
+    <p>AOTM is several services that work together. Apart from the website's hosting, they all run on one server rented from Scaleway in Paris, France.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Address</th><th>What it does</th></tr>
+      <tr><td><code>agents.ofthemultiverse.org</code></td><td>The app itself (the web pages). Hosted by Netlify, reached through Cloudflare. Its <code>/api/</code> requests pass through Netlify on their way to the API.</td></tr>
+      <tr><td><code>auth.fantasymaps.org</code></td><td>Sign-in (ZITADEL, run by us on our server). It holds your account.</td></tr>
+      <tr><td><code>aotm-api.fantasymaps.org</code></td><td>The API: your agent, characters, parties, honours and safety tools.</td></tr>
+      <tr><td><code>lilienstern.fantasymaps.org</code></td><td>Tabula, the live table: each party's log (rolls, chat, transcripts) and its live room.</td></tr>
+      <tr><td><code>scribe.fantasymaps.org</code></td><td>The scribe, which transcribes a table's speech, and the AOTM bot for Discord.</td></tr>
+      <tr><td><code>gm.fantasymaps.org</code></td><td>gm-central: the GM workshop (adventures), the library of books you own, and the rules compendium.</td></tr>
+    </table></div>
+
+    <h2 id="en-account">Your account</h2>
+    <ul>
+      <li><b>At the sign-in service</b> (<code>auth.fantasymaps.org</code>) you create an account with an e-mail address, a name and a password. The password is stored only as a hash. The service keeps a record of sign-ins and account changes as part of how it works, and sets the cookies it needs for signing in, on its own address only.</li>
+      <li><b>What AOTM receives when you sign in:</b> a signed token. From it, the AOTM API keeps your <b>sign-in name</b>, your display name and your nickname. AOTM uses the sign-in name to recognise you. If the account has no separate username, the sign-in name is your <b>e-mail address</b>, and today every account's is. AOTM sends you no e-mail. You can change your display name in AOTM.</li>
+      <li>The other services (Tabula, gm-central, the scribe) check the same token. They do not ask for anything more. gm-central stores your sign-in name only as a keyed hash.</li>
+    </ul>
+
+    <h2 id="en-content">Characters, parties and what you make</h2>
+    <ul>
+      <li><b>Characters:</b> the whole sheet you fill in or import, and when it was last used. A portrait is the web address of a picture: viewers' browsers load the picture from that address. Deck plans drawn in the shipyard are stored as pictures in our database.</li>
+      <li><b>Parties:</b> name, description, schedule, place, tags, who sits in which seat with which character, and the link to the party's live table. <b>Team sheets</b> (a crew, a ship) keep a trail of the last 200 changes, with the name of whoever made each one.</li>
+      <li><b>Your agent card:</b> your name, your agent code and your rank in an agency. Nicknames, honours and known agents appear on it only if you switch them on. Honours and ranks record who awarded them and why. Open Badges you earn are signed documents that name you, unless you switch the name off.</li>
+      <li><b>Notices</b> shown to you in the app.</li>
+    </ul>
+
+    <h2 id="en-visible">Who sees what</h2>
+    <ul>
+      <li><b>Anyone, without signing in:</b> your public agent card (name, rank, agent code, and whatever you chose to add), the pictures made from sheets (at their unguessable address), and agency pages.</li>
+      <li><b>Signed-in users:</b> any signed-in user can look up an agent's name and nicknames. Anyone with a party's link can see its name, description, schedule, tags and the master's name.</li>
+      <li><b>The master of a party</b> sees the sheets of the characters seated there, and each seated player's <b>sign-in name</b>, which is usually their e-mail address. Your friends list shows your friends' sign-in names too.</li>
+      <li><b>The administrators</b> (the operator and the people he names) can see accounts, their sign-in names and what is needed to run and moderate the service. Their actions are recorded.</li>
+    </ul>
+
+    <h2 id="en-table">The live table</h2>
+    <p>A party's sheets talk to each other through one of two channels. The master picks which one for each party.</p>
+    <ul>
+      <li><b>Tabula</b> (<code>lilienstern.fantasymaps.org</code>, our server). Every roll, chat message, handout, transcript line and change to the party goes into the party's <b>log</b>. Each entry is stamped with the sender's sign-in name (usually an e-mail address), their seat and the time. Only signed-in members read it. The master reads everything. A player reads what was sent to everyone, to the table, to their seat or by them. The log is kept on disk with <b>no automatic deletion</b> today, up to 50,000 entries. The live room itself exists only in memory and ends within a day.</li>
+      <li><b>The older channel (MQTT)</b>, which is still the default for parties that were never switched to Tabula. It goes through <b>HiveMQ's public MQTT broker</b> (<code>broker.hivemq.com</code>, HiveMQ GmbH, Germany), which is open to anyone and has no sign-in. Chat, rolls, the master's commands, and the sheet of a character joining the table are sent through it in the clear. <b>Anyone who knows the topic names can read them.</b> AOTM does not control what that broker logs. Do not use this channel for anything private. A master can switch the party to Tabula from its master view.</li>
+    </ul>
+
+    <h2 id="en-scribe">The scribe: voice transcription</h2>
+    <p class="warn">The scribe listens to people talking. The master who starts it must tell everyone who can be heard, before it starts, and only start it if they agree. See the <a href="/terms#en-scribe">terms</a>.</p>
+    <h3>Where the sound comes from</h3>
+    <ul>
+      <li><b>The table's microphone:</b> a phone in the middle of the table running the TTT app, which the master links with a QR code. It sends sound over an encrypted WebRTC connection to <code>scribe.fantasymaps.org</code>. It hears <b>everyone in the room</b>, including people who are not in the party.</li>
+      <li><b>Discord:</b> the AOTM bot (below) sends the voice of each linked player separately.</li>
+      <li><b>"Listen for my voice"</b> on a player's sheet, or their listen link, <b>sends no sound and no words</b>. Ten times a second it sends how loud the sound is at that device, so that the scribe can tell whose line it was.</li>
+    </ul>
+    <h3>Where it is turned into text</h3>
+    <ul>
+      <li><b>On our server in Paris, on its own processor</b>, with open speech-recognition models that run there: tinyasr (by Telegram, Apache-2.0) and faster-whisper (OpenAI's Whisper models, MIT). The models are downloaded once from Hugging Face. Your sound is never sent to Hugging Face.</li>
+      <li><b>No outside speech service receives the sound.</b> The scribe's code can also use a hosted service (Groq or OpenAI), but it is turned off on our server. It will not be turned on without this page saying so first.</li>
+      <li>To tell voices apart when no device helps, the scribe may compare short voice fingerprints within the session. They stay in memory and are discarded when the session ends. They are not used to identify anyone outside the table.</li>
+    </ul>
+    <h3>What is kept, and for how long</h3>
+    <ul>
+      <li><b>Audio: none.</b> Sound is held in memory only for the seconds it takes to transcribe. The option to record a table's sound is turned off on our server.</li>
+      <li><b>Text:</b> each line, its speaker (the character's or player's name, or the seat), its times, language and confidence. Lines appear live for the master and in the TTT app. If the master keeps the transcript in the party log (the default), each line is written to the party's Tabula log about four seconds later. It is addressed to the master and to the player who spoke, and is kept like the rest of the log (above: no automatic deletion today). The names list the master adds (NPCs, places) is kept only for the session.</li>
+      <li><b>The session</b> lives in the scribe's memory. It ends when the master stops it, after at most 24 hours (8 by default), or when the service restarts.</li>
+      <li>The service's own log records that a session started and for which party, with no words and no sound.</li>
+    </ul>
+    <p>gm-central has code that can summarise a session's transcript with an AI model. It is <b>not active</b> (see <a href="#en-workshop">the GM workshop</a>), so no transcript is sent to any AI provider.</p>
+
+    <h2 id="en-discord">The AOTM bot on Discord</h2>
+    <ul>
+      <li><b>What it can do:</b> join a voice channel, listen to voices, and post messages. It reads no messages and asks Discord for no privileged access. It never speaks.</li>
+      <li><b>Notices:</b> when the master runs <code>/tabula start</code>, the bot posts in the voice channel's chat (and in the channel where the command was typed): "Transcription is ON … Only players linked to a seat and room microphones are transcribed; the text goes to the table's log for the master and the speaker. No audio is stored. Use /tabula optout to be left out." When it stops, it posts "Transcription is OFF".</li>
+      <li><b>Who is heard:</b> only Discord users linked to a seat (<code>/tabula link</code> with the code from their sheet, or the master's <code>/tabula assign</code>), and users the master marks as a room microphone. A room microphone hears everyone near it. The bot never receives anyone else's voice, and stops at once for anyone who runs <code>/tabula optout</code> or <code>/tabula unlink</code>. <code>/tabula whoami</code> tells you whether you are transcribed.</li>
+      <li><b>What the bot keeps</b>, in a file on our server, for each Discord server: the table it is linked to (with the master's app token), which Discord user ids sit in which seat, room microphones, opt-outs, and whether lines are posted. Discord user ids are never written into the party log. The bot keeps this until it is changed with the commands, or deleted on request.</li>
+      <li><b>Posting in Discord:</b> if the master runs <code>/tabula post lines</code>, every line is also posted in a Discord text channel. Everyone who can read that channel sees it there, and Discord keeps it under <a href="https://discord.com/privacy">its own privacy policy</a>.</li>
+      <li>Your voice reaches the bot through Discord, which handles it under its own policy.</li>
+    </ul>
+
+    <h2 id="en-safety">Safety tools</h2>
+    <ul>
+      <li><b>Session-zero survey:</b> only you read your answers. The master sees a delayed summary of the whole table. Your answers are deleted when you leave the seat, when the master turns the survey off, or when the party is deleted.</li>
+      <li><b>Signals during play</b> reach the master anonymously. The token that links a signal to its sender is cleared after 24 hours, and the signal is deleted after 30 days.</li>
+      <li><b>Reports about a master</b> can be anonymous. They are read by the moderators (the operator and the people he names) and by the officers of the agency the table runs under. The reported master never reads them. Each report is deleted 365 days after it was made, together with its notices.</li>
+      <li>"Don't seat me with this master" is confidential, and you can remove it whenever you want.</li>
+    </ul>
+
+    <h2 id="en-workshop">The GM workshop and the library</h2>
+    <ul>
+      <li><b>Adventures</b> you write in the workshop are kept on our server. Deleting one hides it, but the file stays until the operator removes it. Ask if you want it gone.</li>
+      <li><b>Your library:</b> to prove which books you own, you can connect a marketplace. For DriveThruRPG (and its sister stores) you paste your DriveThruRPG application key. For itch.io you sign in there, and AOTM asks only for permission to read your owned products (<code>profile:owned</code>). gm-central keeps the key or token and the list of your products (title, store, product id, link). It never keeps your itch.io user id. Everything is encrypted in its database. Disconnecting deletes the key or token and the list, and gives the itch.io permission back. You can also declare a paper copy, and answer two or three questions from the book to verify it.</li>
+      <li><b>The AI assistant is not active.</b> gm-central has code for AI proposals and session summaries through OpenRouter (an AI model service in the USA). It is not switched on, so no text of yours goes to any AI provider. Before it is switched on, this page will say what is sent, to whom, and how to opt out.</li>
+      <li><b>No payments.</b> AOTM is free and there is no paid plan. gm-central has code for one, through Paddle, but it is turned off.</li>
+      <li>The rules compendium searches the rules on our own server. Its search engine reads the rule datasets from GitHub and receives no personal data.</li>
+    </ul>
+
+    <h2 id="en-integrations">D&amp;D Beyond, Owlbear Rodeo and imports</h2>
+    <ul>
+      <li><b>D&amp;D Beyond through Beyond20:</b> if you add AOTM to the Beyond20 browser extension's domains, the extension hands the AOTM page a summary of your D&amp;D Beyond character. It includes the character's D&amp;D Beyond id and address, name, avatar address, race, level, classes, armour class, hit points, conditions, ability scores and spell numbers, but no feature, spell or item text. AOTM saves it on your linked AOTM character. Rolls you make on D&amp;D Beyond go to your party's live table. AOTM never keeps Beyond20's own settings.</li>
+      <li><b>Owlbear Rodeo:</b> the AOTM extension signs in with a code on <code>auth.fantasymaps.org</code>, and keeps its sign-in tokens in its own storage inside Owlbear. Everyone in the Owlbear room can see what it writes there: the AOTM id of the character linked to a token, the party's id, and roll results with the character's name. It writes rolls to the party's Tabula log.</li>
+      <li><b>Imports</b> (Foundry VTT, Roll20, the STA character generator, Progeny and others): the file you choose is read in your browser and becomes an AOTM character. Only that character is sent to the API.</li>
+      <li>These services have their own terms and policies. AOTM is not part of them.</li>
+    </ul>
+
+    <h2 id="en-browser">What stays in your browser</h2>
+    <p>AOTM keeps in your browser's local storage the sign-in tokens (<code>zitadel:*</code>), your language and theme, which dashboard sections you hid, and a few per-system preferences. A master's device also keeps the scribe session it started. Some short-lived states use session storage. Signing out removes the tokens. You can clear the rest in your browser's site settings.</p>
+    <p><b>No cookies, no analytics, no advertising.</b> The app's pages load their fonts from Google Fonts, so Google sees your IP address when they load. Some character sheets load fonts or icons from Google Fonts, fonts.cdnfonts.com or cdnjs (Cloudflare). A portrait loads from wherever its address points. These terms and privacy pages load nothing from elsewhere.</p>
+
+    <h2 id="en-thirdparties">Who else receives data</h2>
+    <ul>
+      <li><b>Scaleway SAS</b> (Paris, France): the server for everything except the website.</li>
+      <li><b>Netlify, Inc.</b> (USA): hosts the website and passes its API requests on. It sees your IP address and the requests (<a href="https://www.netlify.com/privacy/">Netlify's privacy policy</a>).</li>
+      <li><b>Cloudflare, Inc.</b> (USA): the network in front of <code>agents.ofthemultiverse.org</code>. It sees your IP address and the requests (<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>).</li>
+      <li><b>Google</b> (fonts, above). <b>HiveMQ</b> (the older live-table channel, above).</li>
+      <li><b>Discord</b>, if you use the bot. <b>DriveThruRPG</b> and <b>itch.io</b>, if you connect them. <b>Owlbear Rodeo</b>, if you use the extension.</li>
+      <li><b>GitHub</b> (USA): the code, and any issue you open.</li>
+    </ul>
+    <p>Netlify, Cloudflare, Google and GitHub are in the USA. They take part in the EU–US Data Privacy Framework, or use the European Commission's standard contractual clauses. Nothing is sold, rented or shared for marketing.</p>
+
+    <h2 id="en-retention">How long data is kept</h2>
+    <div class="table-wrap"><table>
+      <tr><th>What</th><th>How long</th></tr>
+      <tr><td>Account, agent, characters, parties, adventures, library</td><td>Until you delete them or ask for them to be deleted</td></tr>
+      <tr><td>Tabula party logs, transcript lines included</td><td>No automatic deletion today: ask, and a party's log will be deleted</td></tr>
+      <tr><td>Scribe audio</td><td>Not kept (seconds in memory)</td></tr>
+      <tr><td>Scribe session, names list</td><td>In memory, at most 24 hours</td></tr>
+      <tr><td>Discord bot's links and opt-outs</td><td>Until changed with <code>/tabula</code>, or deleted on request</td></tr>
+      <tr><td>Safety signals</td><td>Sender cleared after 24 hours, deleted after 30 days</td></tr>
+      <tr><td>Safety reports</td><td>365 days</td></tr>
+      <tr><td>Team sheet change trail</td><td>The last 200 changes</td></tr>
+      <tr><td>Marketplace keys, tokens and product lists</td><td>Until you disconnect the marketplace</td></tr>
+      <tr><td>Database backups</td><td>Copies made on our server. Deleted data stays in them until those copies are deleted.</td></tr>
+      <tr><td>Server logs</td><td>Technical lines (time, address requested, result), kept to run and protect the service</td></tr>
+    </table></div>
+
+    <h2 id="en-bases">Why (legal bases)</h2>
+    <ul>
+      <li>To give you the service you signed up for: your account, characters, parties, the live table, the library, the bot's links (GDPR art. 6(1)(b)).</li>
+      <li>To keep the service working and safe: logs, rate limits, moderation, safety reports and the administrators' record (art. 6(1)(f), legitimate interest).</li>
+      <li>Transcription: the agreement of the people who are heard, which the master asks for. Anyone can take it back: opt out, ask the master to stop, or leave (art. 6(1)(a)).</li>
+    </ul>
+
+    <h2 id="en-children">Children</h2>
+    <p>AOTM does not ask your age. It is meant for people aged 14 or over, the age at which Italian law lets you agree to online services yourself. Younger players should use it only with a parent's or guardian's permission. Discord's own age limits apply to the bot. A master who transcribes a table with children must have their parents' agreement. If you think AOTM holds a child's data that it should not, ask (see <a href="#en-who">contact</a>) and it will be deleted.</p>
+
+    <h2 id="en-rights">Your rights, and deleting your data</h2>
+    <p>Under the GDPR you can ask for access to your data and for a copy of it. You can ask for it to be corrected or deleted, ask for its use to be limited, or object to it. You can delete your characters yourself, and download each one as a file (JSON). There is no button yet to delete your whole account or everything at once. Ask (see <a href="#en-who">contact</a>), and the operator will do it by hand: the account, your agent, characters, parties, adventures, library connections and, where you are in them, party logs and transcript lines. You can also complain to the <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a>, or to the authority of the country you live in.</p>
+
+    <h2 id="en-changes">Changes</h2>
+    <p>If what AOTM does with data changes, this page changes with it, and so does the date above. Every version is kept in the app's public repository (<a href="https://github.com/openfantasymap/charsheet/commits/main/src/legal/privacy.html">the history of this page</a>). See also the <a href="/terms">terms of service</a>.</p>
+  </article>
+
+  <!-- ============================================================== Italiano -->
+  <article class="doc" id="it" lang="it" data-lang="it" data-title="Informativa sulla privacy · Agents of the Multiverse">
+    <p class="eyebrow">Agents of the Multiverse</p>
+    <h1>Informativa sulla privacy</h1>
+    <p class="updated">Ultimo aggiornamento: 31 dicembre 2026</p>
+
+    <div class="short">
+      <p><b>In breve.</b> AOTM conserva il tuo account, i tuoi personaggi e i tuoi gruppi perché tu possa giocarli. Non c'è pubblicità, non ci sono statistiche né tracciamento, AOTM non imposta cookie e niente viene venduto. Lo scrivano trasforma il parlato in testo <b>sul nostro server</b>: non si conserva audio e nessun servizio vocale esterno lo ascolta. Il testo può finire nel registro del gruppo, che oggi resta finché qualcuno non ne chiede la cancellazione. Due cose sono meno riservate di quanto ci si aspetti. Il nome di accesso, di solito il tuo indirizzo e-mail, è visibile ai master dei tuoi gruppi e resta nei registri dei gruppi. E il vecchio canale del tavolo dal vivo passa per un server di messaggi pubblico.</p>
+    </div>
+
+    <ol class="toc">
+      <li><a href="#it-who">Chi è il titolare</a></li>
+      <li><a href="#it-services">Di che cosa è fatto AOTM</a></li>
+      <li><a href="#it-account">Il tuo account</a></li>
+      <li><a href="#it-content">Personaggi, gruppi e ciò che crei</a></li>
+      <li><a href="#it-visible">Chi vede che cosa</a></li>
+      <li><a href="#it-table">Il tavolo dal vivo</a></li>
+      <li><a href="#it-scribe">Lo scrivano: la trascrizione della voce</a></li>
+      <li><a href="#it-discord">Il bot AOTM su Discord</a></li>
+      <li><a href="#it-safety">Gli strumenti di sicurezza</a></li>
+      <li><a href="#it-workshop">Il laboratorio del master e la biblioteca</a></li>
+      <li><a href="#it-integrations">D&amp;D Beyond, Owlbear Rodeo e importazioni</a></li>
+      <li><a href="#it-browser">Che cosa resta nel tuo browser</a></li>
+      <li><a href="#it-thirdparties">Chi altro riceve dati</a></li>
+      <li><a href="#it-retention">Per quanto tempo si conservano i dati</a></li>
+      <li><a href="#it-bases">Perché (basi giuridiche)</a></li>
+      <li><a href="#it-children">Minori</a></li>
+      <li><a href="#it-rights">I tuoi diritti e la cancellazione dei dati</a></li>
+      <li><a href="#it-changes">Modifiche</a></li>
+    </ol>
+
+    <h2 id="it-who">Chi è il titolare</h2>
+    <p>AOTM è un servizio gratuito realizzato e gestito da <b>Marco Montanari</b>, privato, in Italia. È lui il titolare del trattamento, ai sensi del Regolamento generale sulla protezione dei dati (GDPR), per i dati che passano dai server di AOTM.</p>
+    <p>Contatti: apri una segnalazione (issue) su <a href="https://github.com/openfantasymap/charsheet/issues">github.com/openfantasymap/charsheet/issues</a>. Le segnalazioni sono pubbliche, quindi scrivi di che cosa hai bisogno senza dati personali. Riceverai una risposta lì, con un modo riservato per mandare il resto.</p>
+    <!-- INDIRIZZO DI CONTATTO (da inserire): un indirizzo riservato per le richieste sulla privacy, es.
+    <p>Oppure scrivi a: <a href="mailto:INDIRIZZO">INDIRIZZO</a></p> -->
+
+    <h2 id="it-services">Di che cosa è fatto AOTM</h2>
+    <p>AOTM è fatto di più servizi che lavorano insieme. Tranne l'hosting del sito, girano tutti su un unico server noleggiato da Scaleway a Parigi, in Francia.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Indirizzo</th><th>Che cosa fa</th></tr>
+      <tr><td><code>agents.ofthemultiverse.org</code></td><td>L'app (le pagine web). Ospitata da Netlify, raggiunta attraverso Cloudflare. Le sue richieste a <code>/api/</code> passano da Netlify per arrivare all'API.</td></tr>
+      <tr><td><code>auth.fantasymaps.org</code></td><td>L'accesso (ZITADEL, gestito da noi sul nostro server). Contiene il tuo account.</td></tr>
+      <tr><td><code>aotm-api.fantasymaps.org</code></td><td>L'API: il tuo agente, i personaggi, i gruppi, le onorificenze e gli strumenti di sicurezza.</td></tr>
+      <tr><td><code>lilienstern.fantasymaps.org</code></td><td>Tabula, il tavolo dal vivo: il registro di ogni gruppo (tiri, chat, trascrizioni) e la sua stanza dal vivo.</td></tr>
+      <tr><td><code>scribe.fantasymaps.org</code></td><td>Lo scrivano, che trascrive ciò che si dice al tavolo, e il bot AOTM per Discord.</td></tr>
+      <tr><td><code>gm.fantasymaps.org</code></td><td>gm-central: il laboratorio del master (avventure), la biblioteca dei libri che possiedi e il compendio delle regole.</td></tr>
+    </table></div>
+
+    <h2 id="it-account">Il tuo account</h2>
+    <ul>
+      <li><b>Al servizio di accesso</b> (<code>auth.fantasymaps.org</code>) crei un account con un indirizzo e-mail, un nome e una password. La password è conservata solo come hash. Il servizio tiene traccia degli accessi e delle modifiche all'account, perché funziona così, e imposta i cookie che servono per accedere, solo sul proprio indirizzo.</li>
+      <li><b>Che cosa riceve AOTM quando accedi:</b> un token firmato. Da questo l'API di AOTM conserva il tuo <b>nome di accesso</b>, il nome visualizzato e il soprannome. AOTM usa il nome di accesso per riconoscerti. Se l'account non ha un nome utente a parte, il nome di accesso è il tuo <b>indirizzo e-mail</b>, e oggi lo è per tutti gli account. AOTM non ti manda e-mail. Il nome visualizzato puoi cambiarlo in AOTM.</li>
+      <li>Gli altri servizi (Tabula, gm-central, lo scrivano) verificano lo stesso token. Non chiedono altro. gm-central conserva il nome di accesso solo come hash con chiave.</li>
+    </ul>
+
+    <h2 id="it-content">Personaggi, gruppi e ciò che crei</h2>
+    <ul>
+      <li><b>Personaggi:</b> tutta la scheda che compili o importi, e quando è stata usata l'ultima volta. Un ritratto è l'indirizzo web di un'immagine: il browser di chi guarda la carica da quell'indirizzo. Le piante dei ponti disegnate nel cantiere navale sono conservate come immagini nel nostro database.</li>
+      <li><b>Gruppi:</b> nome, descrizione, calendario, luogo, etichette, chi siede in quale posto con quale personaggio, e il collegamento al tavolo dal vivo del gruppo. Le <b>schede di squadra</b> (un equipaggio, una nave) tengono traccia delle ultime 200 modifiche, con il nome di chi ha fatto ciascuna.</li>
+      <li><b>Il tuo tesserino di agente:</b> il tuo nome, il codice agente e il grado in un'agenzia. Soprannomi, onorificenze e agenti conosciuti compaiono solo se li attivi tu. Onorificenze e gradi registrano chi li ha assegnati e perché. Gli Open Badge che ottieni sono documenti firmati con il tuo nome, a meno che tu non lo nasconda.</li>
+      <li><b>Avvisi</b> che l'app ti mostra.</li>
+    </ul>
+
+    <h2 id="it-visible">Chi vede che cosa</h2>
+    <ul>
+      <li><b>Chiunque, senza accedere:</b> il tuo tesserino pubblico (nome, grado, codice agente e ciò che hai scelto di aggiungere), le immagini ricavate dalle schede (al loro indirizzo non indovinabile) e le pagine delle agenzie.</li>
+      <li><b>Gli utenti che hanno fatto l'accesso:</b> chiunque abbia fatto l'accesso può cercare il nome e i soprannomi di un agente. Chi ha il link di un gruppo ne vede il nome, la descrizione, il calendario, le etichette e il nome del master.</li>
+      <li><b>Il master di un gruppo</b> vede le schede dei personaggi seduti al tavolo e il <b>nome di accesso</b> di ogni giocatore seduto, che di solito è il suo indirizzo e-mail. Anche l'elenco dei tuoi amici mostra i loro nomi di accesso.</li>
+      <li><b>Gli amministratori</b> (il gestore e le persone che indica) vedono gli account, i nomi di accesso e ciò che serve per gestire e moderare il servizio. Le loro azioni vengono registrate.</li>
+    </ul>
+
+    <h2 id="it-table">Il tavolo dal vivo</h2>
+    <p>Le schede di un gruppo comunicano tra loro attraverso uno di due canali. Il master sceglie quale per ogni gruppo.</p>
+    <ul>
+      <li><b>Tabula</b> (<code>lilienstern.fantasymaps.org</code>, il nostro server). Ogni tiro, messaggio di chat, consegna, riga di trascrizione e modifica del gruppo entra nel <b>registro</b> del gruppo. Ogni voce porta il nome di accesso di chi l'ha mandata (di solito un indirizzo e-mail), il suo posto e l'ora. La leggono solo i membri che hanno fatto l'accesso. Il master legge tutto. Un giocatore legge ciò che è stato mandato a tutti, al tavolo, al suo posto o da lui. Il registro è conservato su disco <b>senza cancellazione automatica</b>, oggi, fino a 50.000 voci. La stanza dal vivo esiste solo in memoria e si chiude entro un giorno.</li>
+      <li><b>Il vecchio canale (MQTT)</b>, che resta quello predefinito per i gruppi mai passati a Tabula. Passa per il <b>broker MQTT pubblico di HiveMQ</b> (<code>broker.hivemq.com</code>, HiveMQ GmbH, Germania), aperto a tutti e senza accesso. Chat, tiri, comandi del master e la scheda del personaggio che si unisce al tavolo vi passano in chiaro. <b>Chi conosce i nomi dei canali può leggerli.</b> AOTM non controlla che cosa registri quel broker. Non usare questo canale per nulla di riservato. Il master può passare il gruppo a Tabula dalla vista del master.</li>
+    </ul>
+
+    <h2 id="it-scribe">Lo scrivano: la trascrizione della voce</h2>
+    <p class="warn">Lo scrivano ascolta le persone che parlano. Il master che lo avvia deve dirlo, prima di avviarlo, a tutti quelli che possono essere sentiti, e avviarlo solo se sono d'accordo. Vedi i <a href="/terms#it-scribe">termini</a>.</p>
+    <h3>Da dove arriva il suono</h3>
+    <ul>
+      <li><b>Il microfono del tavolo:</b> un telefono al centro del tavolo con l'app TTT, che il master collega con un codice QR. Manda il suono, su una connessione WebRTC cifrata, a <code>scribe.fantasymaps.org</code>. Sente <b>tutti quelli nella stanza</b>, anche chi non fa parte del gruppo.</li>
+      <li><b>Discord:</b> il bot AOTM (sotto) manda la voce di ciascun giocatore collegato, separatamente.</li>
+      <li><b>"Ascolta la mia voce"</b>, sulla scheda di un giocatore o con il suo link di ascolto, <b>non manda né suono né parole</b>. Dieci volte al secondo manda quanto è forte il suono su quel dispositivo, perché lo scrivano capisca di chi era la frase.</li>
+    </ul>
+    <h3>Dove diventa testo</h3>
+    <ul>
+      <li><b>Sul nostro server a Parigi, con il suo processore</b>, con modelli aperti di riconoscimento vocale che girano lì: tinyasr (di Telegram, Apache-2.0) e faster-whisper (i modelli Whisper di OpenAI, MIT). I modelli si scaricano una volta da Hugging Face. Il tuo suono non va mai a Hugging Face.</li>
+      <li><b>Nessun servizio vocale esterno riceve il suono.</b> Il codice dello scrivano sa usare anche un servizio ospitato (Groq o OpenAI), ma sul nostro server è spento. Non verrà acceso senza che prima lo dica questa pagina.</li>
+      <li>Per distinguere le voci quando nessun dispositivo aiuta, lo scrivano può confrontare brevi impronte vocali all'interno della sessione. Restano in memoria e si scartano a fine sessione. Non servono a riconoscere nessuno fuori dal tavolo.</li>
+    </ul>
+    <h3>Che cosa si conserva, e per quanto</h3>
+    <ul>
+      <li><b>Audio: niente.</b> Il suono resta in memoria solo per i secondi che servono a trascriverlo. L'opzione per registrare il suono di un tavolo è spenta sul nostro server.</li>
+      <li><b>Testo:</b> ogni frase, chi l'ha detta (il nome del personaggio o del giocatore, o il posto), gli orari, la lingua e l'affidabilità. Le frasi compaiono dal vivo al master e nell'app TTT. Se il master tiene la trascrizione nel registro del gruppo (è la scelta predefinita), ogni frase viene scritta nel registro Tabula del gruppo circa quattro secondi dopo. È indirizzata al master e al giocatore che ha parlato, e si conserva come il resto del registro (sopra: oggi senza cancellazione automatica). L'elenco di nomi che il master aggiunge (PNG, luoghi) resta solo per la sessione.</li>
+      <li><b>La sessione</b> vive nella memoria dello scrivano. Finisce quando il master la ferma, dopo al massimo 24 ore (8 in modo predefinito), o quando il servizio si riavvia.</li>
+      <li>Il registro tecnico del servizio annota che una sessione è iniziata e per quale gruppo, senza parole e senza suono.</li>
+    </ul>
+    <p>gm-central contiene codice per riassumere con un modello di IA la trascrizione di una sessione. <b>Non è attivo</b> (vedi <a href="#it-workshop">il laboratorio del master</a>), quindi nessuna trascrizione va a fornitori di IA.</p>
+
+    <h2 id="it-discord">Il bot AOTM su Discord</h2>
+    <ul>
+      <li><b>Che cosa può fare:</b> entrare in un canale vocale, ascoltare le voci e pubblicare messaggi. Non legge messaggi e non chiede a Discord accessi privilegiati. Non parla mai.</li>
+      <li><b>Avvisi:</b> quando il master usa <code>/tabula start</code>, il bot scrive nella chat del canale vocale (e nel canale in cui è stato dato il comando): "Transcription is ON … Only players linked to a seat and room microphones are transcribed; the text goes to the table's log for the master and the speaker. No audio is stored. Use /tabula optout to be left out." Cioè: la trascrizione è attiva, solo i giocatori collegati a un posto e i microfoni di stanza vengono trascritti, il testo va al registro del tavolo per il master e per chi parla, l'audio non si conserva, e <code>/tabula optout</code> serve a restarne fuori. Quando si ferma, scrive "Transcription is OFF".</li>
+      <li><b>Chi viene ascoltato:</b> solo gli utenti Discord collegati a un posto (<code>/tabula link</code> con il codice della propria scheda, o <code>/tabula assign</code> del master) e quelli che il master indica come microfono di stanza. Un microfono di stanza sente tutti quelli che ha vicino. Il bot non riceve mai la voce di nessun altro, e smette subito con chi usa <code>/tabula optout</code> o <code>/tabula unlink</code>. <code>/tabula whoami</code> ti dice se vieni trascritto.</li>
+      <li><b>Che cosa conserva il bot</b>, in un file sul nostro server, per ogni server Discord: il tavolo a cui è collegato (con il token d'app del master), quali id utente Discord siedono in quale posto, i microfoni di stanza, chi si è tirato fuori, e se le frasi vengono pubblicate. Gli id utente Discord non entrano mai nel registro del gruppo. Il bot conserva questi dati finché non vengono cambiati con i comandi, o cancellati su richiesta.</li>
+      <li><b>Pubblicare su Discord:</b> se il master usa <code>/tabula post lines</code>, ogni frase viene pubblicata anche in un canale di testo Discord. Lì la vede chiunque possa leggere quel canale, e Discord la conserva secondo <a href="https://discord.com/privacy">la propria informativa</a>.</li>
+      <li>La tua voce arriva al bot attraverso Discord, che la tratta secondo la propria informativa.</li>
+    </ul>
+
+    <h2 id="it-safety">Gli strumenti di sicurezza</h2>
+    <ul>
+      <li><b>Questionario della sessione zero:</b> le tue risposte le leggi solo tu. Il master vede un riepilogo, ritardato, di tutto il tavolo. Le risposte si cancellano quando lasci il posto, quando il master spegne il questionario o quando il gruppo viene cancellato.</li>
+      <li><b>I segnali durante il gioco</b> arrivano al master in forma anonima. Il token che lega un segnale a chi l'ha mandato si cancella dopo 24 ore, e il segnale dopo 30 giorni.</li>
+      <li><b>Le segnalazioni su un master</b> possono essere anonime. Le leggono i moderatori (il gestore e le persone che indica) e gli ufficiali dell'agenzia sotto cui gioca il tavolo. Il master segnalato non le legge mai. Ogni segnalazione si cancella 365 giorni dopo essere stata fatta, insieme ai suoi avvisi.</li>
+      <li>"Non mettermi al tavolo con questo master" è riservato, e puoi toglierlo quando vuoi.</li>
+    </ul>
+
+    <h2 id="it-workshop">Il laboratorio del master e la biblioteca</h2>
+    <ul>
+      <li><b>Le avventure</b> che scrivi nel laboratorio sono conservate sul nostro server. Cancellarne una la nasconde, ma il file resta finché il gestore non lo toglie. Chiedi, se vuoi che sparisca.</li>
+      <li><b>La tua biblioteca:</b> per dimostrare quali libri possiedi puoi collegare un negozio. Per DriveThruRPG (e i negozi gemelli) incolli la tua chiave d'applicazione DriveThruRPG. Per itch.io accedi lì, e AOTM chiede solo il permesso di leggere i prodotti che possiedi (<code>profile:owned</code>). gm-central conserva la chiave o il token e l'elenco dei tuoi prodotti (titolo, negozio, id del prodotto, link). Non conserva mai il tuo id utente itch.io. Tutto è cifrato nel suo database. Scollegare il negozio cancella la chiave o il token e l'elenco, e restituisce il permesso a itch.io. Puoi anche dichiarare una copia cartacea, e confermarla rispondendo a due o tre domande sul libro.</li>
+      <li><b>L'assistente IA non è attivo.</b> gm-central contiene codice per proposte e riassunti di sessione con l'IA attraverso OpenRouter (un servizio di modelli di IA negli USA). Non è acceso, quindi nessun tuo testo va a fornitori di IA. Prima di accenderlo, questa pagina dirà che cosa viene mandato, a chi, e come rifiutare.</li>
+      <li><b>Nessun pagamento.</b> AOTM è gratuito e non ci sono piani a pagamento. gm-central contiene codice per un piano a pagamento con Paddle, ma è spento.</li>
+      <li>Il compendio delle regole cerca tra le regole sul nostro server. Il suo motore di ricerca legge i dati delle regole da GitHub e non riceve dati personali.</li>
+    </ul>
+
+    <h2 id="it-integrations">D&amp;D Beyond, Owlbear Rodeo e importazioni</h2>
+    <ul>
+      <li><b>D&amp;D Beyond con Beyond20:</b> se aggiungi AOTM ai domini dell'estensione per browser Beyond20, l'estensione passa alla pagina di AOTM un riepilogo del tuo personaggio D&amp;D Beyond. Contiene id e indirizzo del personaggio su D&amp;D Beyond, nome, indirizzo dell'avatar, specie, livello, classi, classe armatura, punti ferita, condizioni, caratteristiche e valori degli incantesimi, ma nessun testo di privilegi, incantesimi od oggetti. AOTM lo salva sul personaggio AOTM collegato. I tiri che fai su D&amp;D Beyond vanno al tavolo dal vivo del gruppo. AOTM non conserva mai le impostazioni di Beyond20.</li>
+      <li><b>Owlbear Rodeo:</b> l'estensione AOTM accede con un codice su <code>auth.fantasymaps.org</code>, e tiene i propri token di accesso nella propria memoria dentro Owlbear. Chiunque sia nella stanza di Owlbear può vedere ciò che vi scrive: l'id AOTM del personaggio collegato a una pedina, l'id del gruppo, e i risultati dei tiri con il nome del personaggio. I tiri li scrive nel registro Tabula del gruppo.</li>
+      <li><b>Importazioni</b> (Foundry VTT, Roll20, il generatore di personaggi di STA, Progeny e altri): il file che scegli viene letto nel tuo browser e diventa un personaggio AOTM. All'API va solo quel personaggio.</li>
+      <li>Questi servizi hanno termini e informative propri. AOTM non ne fa parte.</li>
+    </ul>
+
+    <h2 id="it-browser">Che cosa resta nel tuo browser</h2>
+    <p>AOTM conserva nella memoria locale del browser i token di accesso (<code>zitadel:*</code>), la lingua e il tema, le sezioni della bacheca che hai nascosto, e qualche preferenza per sistema di gioco. Il dispositivo di un master conserva anche la sessione dello scrivano che ha avviato. Alcuni stati di breve durata usano la memoria di sessione. Uscire dall'account toglie i token. Il resto puoi cancellarlo dalle impostazioni del sito nel browser.</p>
+    <p><b>Niente cookie, statistiche o pubblicità.</b> Le pagine dell'app caricano i caratteri da Google Fonts, quindi Google vede il tuo indirizzo IP quando si caricano. Alcune schede caricano caratteri o icone da Google Fonts, fonts.cdnfonts.com o cdnjs (Cloudflare). Un ritratto si carica dall'indirizzo a cui punta. Queste pagine di termini e privacy non caricano nulla da altrove.</p>
+
+    <h2 id="it-thirdparties">Chi altro riceve dati</h2>
+    <ul>
+      <li><b>Scaleway SAS</b> (Parigi, Francia): il server per tutto tranne il sito.</li>
+      <li><b>Netlify, Inc.</b> (USA): ospita il sito e ne inoltra le richieste all'API. Vede il tuo indirizzo IP e le richieste (<a href="https://www.netlify.com/privacy/">informativa di Netlify</a>).</li>
+      <li><b>Cloudflare, Inc.</b> (USA): la rete davanti a <code>agents.ofthemultiverse.org</code>. Vede il tuo indirizzo IP e le richieste (<a href="https://www.cloudflare.com/privacypolicy/">informativa di Cloudflare</a>).</li>
+      <li><b>Google</b> (i caratteri, sopra). <b>HiveMQ</b> (il vecchio canale del tavolo, sopra).</li>
+      <li><b>Discord</b>, se usi il bot. <b>DriveThruRPG</b> e <b>itch.io</b>, se li colleghi. <b>Owlbear Rodeo</b>, se usi l'estensione.</li>
+      <li><b>GitHub</b> (USA): il codice, e le segnalazioni che apri.</li>
+    </ul>
+    <p>Netlify, Cloudflare, Google e GitHub sono negli USA. Aderiscono al Data Privacy Framework UE–USA, o usano le clausole contrattuali tipo della Commissione europea. Nulla viene venduto, affittato o ceduto a fini commerciali.</p>
+
+    <h2 id="it-retention">Per quanto tempo si conservano i dati</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Che cosa</th><th>Per quanto</th></tr>
+      <tr><td>Account, agente, personaggi, gruppi, avventure, biblioteca</td><td>Finché non li cancelli o non ne chiedi la cancellazione</td></tr>
+      <tr><td>Registri Tabula dei gruppi, trascrizioni comprese</td><td>Oggi senza cancellazione automatica: chiedi, e il registro di un gruppo sarà cancellato</td></tr>
+      <tr><td>Audio dello scrivano</td><td>Non si conserva (secondi in memoria)</td></tr>
+      <tr><td>Sessione dello scrivano, elenco dei nomi</td><td>In memoria, al massimo 24 ore</td></tr>
+      <tr><td>Collegamenti e rinunce del bot Discord</td><td>Finché non si cambiano con <code>/tabula</code>, o si cancellano su richiesta</td></tr>
+      <tr><td>Segnali di sicurezza</td><td>Mittente cancellato dopo 24 ore, segnale dopo 30 giorni</td></tr>
+      <tr><td>Segnalazioni</td><td>365 giorni</td></tr>
+      <tr><td>Modifiche delle schede di squadra</td><td>Le ultime 200</td></tr>
+      <tr><td>Chiavi, token ed elenchi dei negozi</td><td>Finché non scolleghi il negozio</td></tr>
+      <tr><td>Copie di sicurezza del database</td><td>Copie fatte sul nostro server. I dati cancellati vi restano finché quelle copie non vengono cancellate.</td></tr>
+      <tr><td>Registri tecnici dei server</td><td>Righe tecniche (ora, indirizzo richiesto, esito), tenute per far funzionare e proteggere il servizio</td></tr>
+    </table></div>
+
+    <h2 id="it-bases">Perché (basi giuridiche)</h2>
+    <ul>
+      <li>Per darti il servizio a cui ti sei iscritto: account, personaggi, gruppi, il tavolo dal vivo, la biblioteca, i collegamenti del bot (GDPR, art. 6, par. 1, lett. b).</li>
+      <li>Per tenere il servizio funzionante e sicuro: registri tecnici, limiti di frequenza, moderazione, segnalazioni e registro degli amministratori (art. 6, par. 1, lett. f, legittimo interesse).</li>
+      <li>La trascrizione: l'accordo delle persone che vengono sentite, che il master chiede. Chiunque può ritirarlo: con optout, chiedendo al master di fermarlo, o andandosene (art. 6, par. 1, lett. a).</li>
+    </ul>
+
+    <h2 id="it-children">Minori</h2>
+    <p>AOTM non chiede l'età. È pensato per chi ha almeno 14 anni, l'età a cui la legge italiana permette di acconsentire da sé ai servizi online. I giocatori più giovani dovrebbero usarlo solo con il permesso di un genitore o di chi ne fa le veci. Per il bot valgono i limiti di età di Discord. Il master che trascrive un tavolo con dei minori deve avere l'accordo dei loro genitori. Se pensi che AOTM abbia dati di un minore che non dovrebbe avere, chiedi (vedi <a href="#it-who">contatti</a>) e saranno cancellati.</p>
+
+    <h2 id="it-rights">I tuoi diritti e la cancellazione dei dati</h2>
+    <p>Il GDPR ti dà diritto di chiedere l'accesso ai tuoi dati e una loro copia. Puoi chiederne la rettifica o la cancellazione, chiedere di limitarne l'uso, o opporti. I tuoi personaggi puoi cancellarli da te, e scaricarli uno per uno come file (JSON). Non c'è ancora un pulsante per cancellare l'intero account o tutto in una volta. Chiedi (vedi <a href="#it-who">contatti</a>) e il gestore lo farà a mano: l'account, l'agente, i personaggi, i gruppi, le avventure, i negozi collegati e, dove compari, i registri dei gruppi e le frasi trascritte. Puoi anche proporre reclamo al <a href="https://www.garanteprivacy.it/">Garante per la protezione dei dati personali</a> o all'autorità del Paese in cui vivi.</p>
+
+    <h2 id="it-changes">Modifiche</h2>
+    <p>Se cambia ciò che AOTM fa con i dati, cambia anche questa pagina, e con lei la data qui sopra. Ogni versione resta nell'archivio pubblico dell'app (<a href="https://github.com/openfantasymap/charsheet/commits/main/src/legal/privacy.html">la storia di questa pagina</a>). Vedi anche i <a href="/terms">termini di servizio</a>.</p>
+  </article>
+
+  <p class="doc-foot"><a href="/" data-say-en="Back to AOTM" data-say-it="Torna ad AOTM">Back to AOTM · Torna ad AOTM</a></p>
+</main>
+<script src="/legal/legal.js"></script>
+</body>
+</html>

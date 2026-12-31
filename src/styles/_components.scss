@@ -121,6 +121,8 @@
   display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; }
 .steps p { color: var(--ink-2); margin: 0; }
 .glossary { margin-top: 16px; }
+/* The terms and the privacy policy (/terms, /privacy), at the foot of the landing page and the dashboard. */
+.legal-links { margin: 32px 0 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; font-size: 14px; color: var(--ink-3); }
 .play-card { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); border-left: 6px solid var(--gold); }
 .play-card:hover { box-shadow: var(--shadow-lift); color: var(--ink); }
 .play-card img { flex: none; object-fit: contain; }

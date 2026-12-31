@@ -27,6 +27,7 @@
     <!-- Off: what it does, the languages, logging, Start. -->
     <form *ngIf="!running" class="scribe-setup" (ngSubmit)="start()">
       <p class="live-hint">{{ 'scribe.intro' | t }}</p>
+      <p class="live-hint" data-scribe-consent><strong>{{ 'scribe.consent' | t }}</strong> <a href="/terms#en-scribe" target="_blank" rel="noopener">{{ 'legal.terms' | t }}</a> · <a href="/privacy#en-scribe" target="_blank" rel="noopener">{{ 'scribe.howVoice' | t }}</a></p>
       <fieldset class="scribe-langs">
         <legend>{{ 'scribe.langs' | t }}</legend>
         <button type="button" class="live-target" *ngFor="let l of langs" [class.active]="picked.has(l)" [attr.aria-pressed]="picked.has(l)" (click)="toggleLang(l)">{{ 'scribe.lang.' + l | t }}</button>

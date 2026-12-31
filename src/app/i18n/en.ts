@@ -67,6 +67,10 @@ export const EN: Record<string, string> = {
   'shell.switchUser': 'Act as another test user',
   'shell.switchUserPrompt': 'Test user name (letters, digits, . _ - @):',
   'shell.signOut': 'Sign out',
+  // The terms and the privacy policy: static pages at /terms and /privacy (src/legal).
+  'legal.terms': 'Terms of service',
+  'legal.privacy': 'Privacy policy',
+  'legal.agree': 'Signing in means accepting the terms of service. What AOTM keeps about you, and who sees it, is in the privacy policy.',
   'theme.title': 'Appearance',
   'theme.light': 'Light',
   'theme.dark': 'Dark',

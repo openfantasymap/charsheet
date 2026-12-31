@@ -84,5 +84,8 @@ export const routes: Routes = [
   { path: 'editor/:game/:ttype', title: 'title.editor', canActivate: [AuthGuard], loadComponent: () => import('./sheet-editor/sheet-editor.component').then((m) => m.SheetEditorComponent) },
 
   { path: 'auth/callback', redirectTo: '' },
+  // The terms and the privacy policy are static pages (src/legal) that Netlify and nginx serve at
+  // /terms and /privacy before the app; should the app be asked for them (ng serve), it hands over.
+  ...(['terms', 'privacy'] as const).map((page) => ({ path: page, children: [], canActivate: [() => { location.replace(`/legal/${page}.html${location.search}${location.hash}`); return false; }] })),
   { path: '**', title: 'title.notFound', loadComponent: () => import('./not-found/not-found.component').then((m) => m.NotFoundComponent) },
 ];

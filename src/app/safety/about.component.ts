@@ -35,6 +35,7 @@ import './strings';
         </ul>
         <p class="hint">{{ 'safety.aboutTools' | t }}</p>
         <p><a routerLink="/safety">{{ 'safety.mySettings' | t }}</a></p>
+        <p class="hint"><a href="/terms#en-rules">{{ 'legal.terms' | t }}</a> · <a href="/privacy#en-safety">{{ 'legal.privacy' | t }}</a></p>
       </section>
     </div>`,
 })

@@ -7,7 +7,7 @@
     </div>
   </div>
 
-  <p class="scribe-privacy"><mat-icon inline aria-hidden="true">shield</mat-icon> {{ 'scribe.listen.privacy' | t }}</p>
+  <p class="scribe-privacy"><mat-icon inline aria-hidden="true">shield</mat-icon> {{ 'scribe.listen.privacy' | t }} <a href="/privacy#en-scribe" target="_blank" rel="noopener">{{ 'scribe.howVoice' | t }}</a></p>
 
   <ng-container [ngSwitch]="phase">
     <div *ngSwitchCase="'off'" class="scribe-listen-buttons">
@@ -60,7 +60,7 @@
   <div class="scribe-discord">
     <button mat-button type="button" *ngIf="!discordOpen" (click)="linkDiscord()"><mat-icon>link</mat-icon> {{ 'scribe.discord.link' | t }}</button>
     <div *ngIf="discordOpen" class="scribe-discord-box">
-      <p class="scribe-listen-sub">{{ 'scribe.discord.explain' | t }}</p>
+      <p class="scribe-listen-sub">{{ 'scribe.discord.explain' | t }} <a href="/privacy#en-discord" target="_blank" rel="noopener">{{ 'scribe.discord.privacy' | t }}</a></p>
       <p *ngIf="discordBusy" role="status">{{ 'scribe.discord.asking' | t }}</p>
       <p *ngIf="discordError" class="scribe-problem" role="alert">{{ discordError }}</p>
       <code *ngIf="discord" class="scribe-code">/tabula link code:{{ discord.code }}</code>

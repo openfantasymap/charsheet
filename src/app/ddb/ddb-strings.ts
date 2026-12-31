@@ -37,6 +37,7 @@ export const DDB_EN: Record<string, string> = {
   'ddb.syncFailed': 'A change from D&D Beyond could not be saved: {why}',
 
   'ddb.setup': 'Set it up (once)',
+  'ddb.privacyMore': 'Beyond20 hands this page a summary of your D&D Beyond character (no feature, spell or item text); AOTM saves it on the linked character, and your rolls go to your party’s live table.',
   'ddb.step1': 'On a computer, install Beyond20 in Chrome or Edge (Chrome Web Store) or in Firefox (Firefox Add-ons).',
   'ddb.storeChrome': 'Chrome Web Store',
   'ddb.storeFirefox': 'Firefox Add-ons',
@@ -147,6 +148,7 @@ export const DDB_IT: Record<string, string> = {
   'ddb.syncFailed': 'Una modifica da D&D Beyond non è stata salvata: {why}',
 
   'ddb.setup': 'Configurazione (una volta sola)',
+  'ddb.privacyMore': 'Beyond20 passa a questa pagina un riepilogo del tuo personaggio D&D Beyond (senza testi di privilegi, incantesimi od oggetti); AOTM lo salva sul personaggio collegato, e i tuoi tiri vanno al tavolo dal vivo del gruppo.',
   'ddb.step1': 'Su un computer, installa Beyond20 in Chrome o Edge (Chrome Web Store) o in Firefox (Componenti aggiuntivi di Firefox).',
   'ddb.storeChrome': 'Chrome Web Store',
   'ddb.storeFirefox': 'Componenti aggiuntivi di Firefox',

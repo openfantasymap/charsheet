@@ -12,6 +12,7 @@
         <a mat-stroked-button class="cta-big" routerLink="/parties"><mat-icon>groups</mat-icon> {{ 'landing.ctaParty' | t }}</a>
       </div>
       <p class="hint">{{ 'landing.signInHint' | t }}</p>
+      <p class="hint legal-agree" data-legal-agree>{{ 'legal.agree' | t }} <a href="/terms">{{ 'legal.terms' | t }}</a> · <a href="/privacy">{{ 'legal.privacy' | t }}</a></p>
     </div>
   </section>
 
@@ -24,6 +25,7 @@
     </ol>
     <p class="glossary hint">{{ 'landing.glossary' | t }}</p>
   </section>
+  <p class="legal-links"><a href="/terms">{{ 'legal.terms' | t }}</a> · <a href="/privacy">{{ 'legal.privacy' | t }}</a></p>
 </div>
 
 <!-- Signed in: the dashboard. -->
@@ -116,4 +118,5 @@
 
     <p class="hint" *ngIf="hidden.size">{{ 'dash.hiddenHint' | t: { n: hidden.size } }}</p>
   </ng-container>
+  <p class="legal-links" data-legal-links><a href="/terms">{{ 'legal.terms' | t }}</a> · <a href="/privacy">{{ 'legal.privacy' | t }}</a></p>
 </div>

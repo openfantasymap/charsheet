@@ -64,6 +64,10 @@ export const IT: Record<string, string> = {
   'shell.switchUser': 'Agisci come un altro utente di prova',
   'shell.switchUserPrompt': 'Nome dell’utente di prova (lettere, cifre, . _ - @):',
   'shell.signOut': 'Esci',
+  // I termini e l'informativa sulla privacy: pagine statiche su /terms e /privacy (src/legal).
+  'legal.terms': 'Termini di servizio',
+  'legal.privacy': 'Informativa sulla privacy',
+  'legal.agree': 'Accedendo accetti i termini di servizio. Che cosa conserva AOTM su di te, e chi lo vede, lo dice l’informativa sulla privacy.',
   'theme.title': 'Aspetto',
   'theme.light': 'Chiaro',
   'theme.dark': 'Scuro',
