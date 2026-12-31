@@ -49,7 +49,7 @@ export interface NpcAttackOut { line: string; apply?: { key: string; n: number }
     </label>
     <button mat-flat-button color="primary" type="button" (click)="toHit()" [disabled]="busy" data-atk-hit><mat-icon>casino</mat-icon> {{ 'atk.roll' | t }}</button>
     <div class="na-out" *ngIf="hit as h" role="status" data-atk-result [attr.data-hit]="h.hit === undefined ? null : (h.hit ? '1' : '0')">
-      <p><b>{{ h.total }}</b> <span class="live-hint">= d20 {{ h.kept }} {{ signed(d.attack.hit) }}<ng-container *ngIf="dropped !== null"> · {{ 'atk.dropped' | t: { n: dropped } }}</ng-container></span></p>
+      <p><b>{{ h.total }}</b>&nbsp;<span class="live-hint">= d20 {{ h.kept }} {{ signed(d.attack.hit) }}<ng-container *ngIf="dropped !== null"> · {{ 'atk.dropped' | t: { n: dropped } }}</ng-container></span></p>
       <p class="na-verdict" [class.ok]="h.hit" [class.bad]="h.hit === false">{{ verdict }}</p>
     </div>
     <ng-container *ngIf="hit && d.attack.damage && hit.hit !== false">
@@ -67,7 +67,7 @@ export interface NpcAttackOut { line: string; apply?: { key: string; n: number }
     .na { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: min(420px, 80vw); }
     .na-what { margin: 0; }
     .na-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .na-target { width: 100%; }
+    .na-target { width: 100%; flex: none; }
     .na-out p { margin: 2px 0; }
     .na-out b { font-size: 22px; }
     .na-verdict { font-weight: 700; font-size: 16px; }
