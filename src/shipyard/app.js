@@ -28,6 +28,16 @@
 //   editor → host  {type: 'ship-drawing:rendered3d', version: 1, minor: 1, id, metres,
 //                   glb?: ArrayBuffer (transferred), png?: data URL, sprite?: {png, width, height,
 //                   metresPerPixel}} | {type: 'ship-drawing:rendered3d', id, error}
+// Version 1.2 adds, optionally (`ready` says {minor: 2, features: ['render3d', 'load']}):
+//   host → editor  {type: 'ship-drawing:load', version: 1, preset?, drawing?, name?}
+//                                              preset: a starships-preset/1 ({kit, params, grid?,
+//                                              model3d?}) for the open plan's hull, as "Open a preset
+//                                              file" does; drawing: a ship-drawing/1 whose hull,
+//                                              decks, parts and openings replace the open plan's (the
+//                                              plan keeps its name, id and sheet). One change: Undo
+//                                              takes it back; the plan is unsaved until the host saves
+//   editor → host  {type: 'ship-drawing:loaded', version: 1, minor: 2, ok: true}
+//                  | {type: 'ship-drawing:loaded', version: 1, minor: 2, error}   (read only, not open yet, not a preset)
 // The editor answers only its parent window, and only from the allowed origins: its own and those
 // in hosts.json next to the page (hosts.js; `?host=<origin>` narrows them to that one, which must
 // be listed). Linked parts take their labels from the snapshot each time the plan opens: the
@@ -472,20 +482,22 @@ function chooseKit(id) {
   if (st.readOnly || id === st.d.kit.id || !KITS[id]) return;
   const kit = KITS[id];
   changeHull((d) => ({ ...d, kit: { id, version: kit.version, licence: kit.licence }, params: G.paramsFor(id, kit.presets ? kit.presets[0].params : {}), licence: { ...d.licence, kit: kit.licence } }));
-  // a kit of solids on a plan of one empty deck: the decks its hull has room for
-  if (kit.sections && st.d.decks.length <= 1 && !st.d.parts.length) {
-    const ids = G.suggestDecks(st.d) || [];
-    if (ids.length) {
-      st.d = { ...st.d, decks: ids.map((x, i) => ({ id: x, name: x === 0 && st.d.decks[0]?.id === 0 ? st.d.decks[0].name : t('deckNumbered', { n: i + 1 }) })) };
-      st.deck = ids.includes(0) ? 0 : ids[0];
-      status(t('decksMade', { n: ids.length }));
-    }
-  }
+  decksForSolids();
   commit();
   drawKits();
   drawSliders();
   draw();
   fit();
+}
+
+/** A kit of solids on a plan of one empty deck: the decks its hull has room for. */
+function decksForSolids() {
+  if (!KITS[st.d.kit.id]?.sections || st.d.decks.length > 1 || st.d.parts.length) return;
+  const ids = G.suggestDecks(st.d) || [];
+  if (!ids.length) return;
+  st.d = { ...st.d, decks: ids.map((x, i) => ({ id: x, name: x === 0 && st.d.decks[0]?.id === 0 ? st.d.decks[0].name : t('deckNumbered', { n: i + 1 }) })) };
+  st.deck = ids.includes(0) ? 0 : ids[0];
+  status(t('decksMade', { n: ids.length }));
 }
 
 function drawSliders() {
@@ -582,11 +594,71 @@ function applyParams(params, msg) {
   fit();
   if (msg) status(msg);
 }
+
+/** A preset file's own: a known kit, its parameters as an object (else null). The rest is optional. */
+function presetOf(pr) {
+  if (!pr || typeof pr !== 'object' || pr.format !== PRESET_FORMAT || !KITS[pr.kit] || !pr.params || typeof pr.params !== 'object') return null;
+  return pr;
+}
+
+/**
+ * A preset on the open plan, as one change: its kit (switching if it differs) and parameters, and
+ * its grid (the ship's real size) and 3D colours when it has them. Parts that no longer fit are
+ * taken off (Undo brings them back).
+ */
+function applyPreset(pr, name) {
+  const kit = KITS[pr.kit];
+  changeHull((d) => G.normalize({
+    ...d,
+    kit: { id: pr.kit, version: kit.version, licence: kit.licence },
+    params: G.paramsFor(pr.kit, pr.params),
+    licence: { ...d.licence, kit: kit.licence },
+    ...(pr.grid && typeof pr.grid === 'object' ? { grid: pr.grid } : {}),
+    ...(pr.model3d && typeof pr.model3d === 'object' ? { model3d: pr.model3d } : {}),
+  }));
+  decksForSolids();
+  if (!st.d.decks.some((x) => x.id === st.deck)) st.deck = G.mainDeck(st.d);
+  commit();
+  draw();
+  fit();
+  status(t('presetApplied', { name }));
+}
+
+/** A whole drawing's hull, decks, parts and openings on the open plan (its name, id and sheet stay), as one change. */
+function applyDrawing(raw, name) {
+  const inc = G.normalize(raw);
+  const next = { ...st.d, kit: inc.kit, params: inc.params, grid: inc.grid, decks: inc.decks, parts: inc.parts, openings: inc.openings, licence: { ...st.d.licence, kit: inc.licence.kit } };
+  if (inc.model3d) next.model3d = inc.model3d; else delete next.model3d;
+  const items = sheetItems();
+  st.d = items.length ? G.relabel(next, items).drawing : next;
+  st.deck = G.mainDeck(st.d);
+  st.selected = null;
+  st.armed = null;
+  commit();
+  draw();
+  fit();
+  status(t('drawingLoaded', { name }));
+}
+
+/** The host's `ship-drawing:load`: null when done, else why not. */
+function loadFromHost(m) {
+  const name = String(m.name || m.preset?.name || m.drawing?.name || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 80) || t('newShip');
+  try {
+    if (m.preset) {
+      const pr = presetOf(m.preset);
+      if (!pr) return 'not a preset';
+      applyPreset(pr, name);
+      return null;
+    }
+    if (m.drawing) { applyDrawing(m.drawing, name); return null; }
+  } catch { return 'not a drawing'; }
+  return 'nothing to load';
+}
 function wirePresets(kit) {
   $('preset-pick').onchange = (e) => {
     const v = e.target.value;
     if (v.startsWith('k:')) { const p = kit.presets.find((x) => x.id === v.slice(2)); if (p) applyParams(p.params, t('presetApplied', { name: say(p.label) })); }
-    else if (v.startsWith('m:')) { const p = myPresets(st.d.kit.id)[+v.slice(2)]; if (p) applyParams(p.params, t('presetApplied', { name: p.name })); }
+    else if (v.startsWith('m:')) { const p = myPresets(st.d.kit.id)[+v.slice(2)]; if (p) applyPreset({ ...p, format: PRESET_FORMAT, kit: st.d.kit.id }, p.name); }
   };
   $('preset-save').onclick = () => {
     const name = (st.d.name || t('newShip')).slice(0, 80);
@@ -601,14 +673,12 @@ function wirePresets(kit) {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    try {
-      const pr = JSON.parse(await f.text());
-      if (pr?.format !== PRESET_FORMAT || !KITS[pr.kit]?.presets || !pr.params || typeof pr.params !== 'object') throw new Error('preset');
-      const name = String(pr.name || f.name).replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
-      keepPreset({ format: PRESET_FORMAT, kit: pr.kit, name, params: G.paramsFor(pr.kit, pr.params) });
-      if (pr.kit !== st.d.kit.id) chooseKit(pr.kit);
-      applyParams(pr.params, t('presetApplied', { name }));
-    } catch { status(t('presetBad'), { bad: true }); }
+    let pr;
+    try { pr = presetOf(JSON.parse(await f.text())); } catch { pr = null; }
+    if (!pr) { status(t('presetBad'), { bad: true }); return; }
+    const name = String(pr.name || f.name).replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
+    keepPreset({ format: PRESET_FORMAT, kit: pr.kit, name, params: G.paramsFor(pr.kit, pr.params), ...(pr.grid ? { grid: pr.grid } : {}), ...(pr.model3d ? { model3d: pr.model3d } : {}) });
+    applyPreset(pr, name);
   };
 }
 
@@ -1174,6 +1244,9 @@ function onMessage(ev) {
     status('');
   } else if (m.type === 'ship-drawing:render3d') {
     render3dFor(m, ev.origin);
+  } else if (m.type === 'ship-drawing:load') {
+    const why = !st.opened || !st.d ? 'not open yet' : st.readOnly ? 'read only' : loadFromHost(m);
+    window.parent.postMessage({ type: 'ship-drawing:loaded', version: 1, minor: 2, ...(why ? { error: why } : { ok: true }) }, ev.origin);
   } else if (m.type === 'ship-drawing:saved') {
     saveDone('');
   } else if (m.type === 'ship-drawing:error') {
@@ -1309,7 +1382,7 @@ if (EMBED) {
       return;
     }
     for (const ev of early.splice(0)) onMessage(ev);
-    window.parent.postMessage({ type: 'ship-drawing:ready', version: 1, minor: 1, features: ['render3d'] }, target);
+    window.parent.postMessage({ type: 'ship-drawing:ready', version: 1, minor: 2, features: ['render3d', 'load'] }, target);
   });
 } else {
   standalone();
