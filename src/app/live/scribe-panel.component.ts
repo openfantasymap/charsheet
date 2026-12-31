@@ -48,11 +48,15 @@ import {
     .scribe-t-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
     .scribe-t-actions:empty { display: none; }
     .scribe-transcript.folded .scribe-t-body { display: none; }
+    .scribe-lines { border-top: 1px solid var(--live-line); overflow-anchor: none; }
+    .scribe-line { display: grid; justify-items: start; gap: 2px; }
+    .scribe-who::after { content: '▾'; margin-left: 4px; font-size: 11px; opacity: .7; }
     .scribe-newlines {
-      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+      align-self: center; flex: none; display: inline-flex; align-items: center; gap: 4px; margin-top: 8px;
       min-height: 36px; padding: 4px 14px; border: 0; border-radius: 18px; background: var(--live-accent); color: var(--on-accent);
-      font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2);
     }
+    .scribe-flash { outline: 3px solid var(--live-accent); outline-offset: 2px; transition: outline-color .6s; }
     .scribe-newlines mat-icon { font-size: 18px; width: 18px; height: 18px; }
     @media (min-width: 960px) {
       .scribe-t-fold { display: none; }
@@ -83,8 +87,19 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   @ViewChild('tbox') set linesBox(el: ElementRef<HTMLElement> | undefined) {
     const was = this.tbox;
     this.tbox = el?.nativeElement;
-    if (this.tbox && this.tbox !== was) { this.atBottom = true; this.newBelow = false; this.toBottom(); }
+    if (this.tbox === was) return;
+    this.boxObs?.disconnect();
+    if (!this.tbox) return;
+    this.atBottom = true;
+    this.newBelow = false;
+    this.toBottom();
+    // the list's own height changes (the panel fits the window): still at the newest line if it was
+    if (typeof ResizeObserver !== 'undefined') {
+      this.boxObs = new ResizeObserver(() => { if (this.atBottom) this.toBottom(); });
+      this.boxObs.observe(this.tbox);
+    }
   }
+  private boxObs?: ResizeObserver;
   private tbox?: HTMLElement;
   private atBottom = true;
   /** Lines came while the master was reading further up: "New lines ↓". */
@@ -194,11 +209,18 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   goControls() {
     if (!this.open) this.toggleOpen();
     setTimeout(() => document.getElementById('scribe-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    // the panel it went to, marked for a moment
+    this.flash = true;
+    clearTimeout(this.flashTimer);
+    this.flashTimer = setTimeout(() => (this.flash = false), 1800);
   }
+  flash = false;
+  private flashTimer?: ReturnType<typeof setTimeout>;
 
   onLinesScroll() {
     const el = this.tbox;
-    if (!el) return;
+    // the scroll this page made itself (to the newest line) says nothing of where the master reads
+    if (!el || this.autoScroll) return;
     this.atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
     if (this.atBottom) this.newBelow = false;
   }
@@ -206,16 +228,27 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   toBottom() {
     const el = this.tbox;
     if (!el) return;
+    this.autoScroll = true;
     el.scrollTop = el.scrollHeight;
     this.atBottom = true;
     this.newBelow = false;
+    cancelAnimationFrame(this.autoFrame);
+    this.autoFrame = requestAnimationFrame(() => {
+      // once more after the layout settled (a line rendered, the panel resized), then listen again
+      if (this.tbox && this.atBottom) this.tbox.scrollTop = this.tbox.scrollHeight;
+      this.autoFrame = requestAnimationFrame(() => (this.autoScroll = false));
+    });
   }
+  private autoScroll = false;
+  private autoFrame = 0;
 
   /** After the lines changed: follow them at the bottom, or say there are new ones below. */
   private afterLines() {
+    // where the master was before the line came (the browser may move the list as it renders it)
+    const follow = this.atBottom;
     setTimeout(() => this.zone.run(() => {
       if (!this.tbox) return;
-      if (this.atBottom) this.toBottom(); else this.newBelow = true;
+      if (follow) this.toBottom(); else this.newBelow = true;
     }));
   }
 
@@ -634,6 +667,9 @@ export class ScribePanelComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
+    clearTimeout(this.flashTimer);
+    this.boxObs?.disconnect();
+    cancelAnimationFrame(this.autoFrame);
     this.destroyed = true;
     clearTimeout(this.namesTimer);
     this.closeWs();

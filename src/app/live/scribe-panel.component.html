@@ -1,4 +1,4 @@
-<section class="scribe-panel" *ngIf="scribeUrl || running" aria-labelledby="scribe-title">
+<section class="scribe-panel" [class.scribe-flash]="flash" *ngIf="scribeUrl || running" aria-labelledby="scribe-title">
   <div class="scribe-head">
     <h2 id="scribe-title"><mat-icon aria-hidden="true">record_voice_over</mat-icon> {{ 'scribe.title' | t }}</h2>
     <span class="live-chip" role="status" [class.on]="running && !error" [class.warn]="!!error">
@@ -143,7 +143,7 @@
     <div class="scribe-t-body">
       <div class="scribe-t-actions">
         <button mat-stroked-button color="warn" type="button" *ngIf="running" (click)="stop()" [disabled]="!!busy" data-scribe-t-stop><mat-icon>stop</mat-icon> {{ 'scribe.stop' | t }}</button>
-        <button mat-button type="button" *ngIf="outside" (click)="goControls()" data-scribe-t-controls><mat-icon>tune</mat-icon> {{ 'scribe.controls' | t }}</button>
+        <button mat-button type="button" *ngIf="outside" (click)="goControls()" data-scribe-t-controls><mat-icon>{{ running ? 'tune' : 'mic' }}</mat-icon> {{ (running ? 'scribe.controls' : 'scribe.startAgain') | t }}</button>
       </div>
       <p class="live-hint" *ngIf="wsState === 'retrying'" role="status">{{ 'scribe.reconnecting' | t }}</p>
       <p class="scribe-problem" *ngIf="stats?.logErrors" role="alert">{{ 'scribe.logErrors' | t: { n: stats?.logErrors } }}</p>

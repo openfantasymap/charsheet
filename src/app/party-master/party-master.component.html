@@ -203,7 +203,7 @@
       <!-- The side panels: the live transcript (left on a wide screen; above the NPCs on the right in a
            middle-sized window; a section under "Send to the players" on a phone) and the adventure's NPCs. -->
       <div #rail class="mv-rail" [class.mv-stick]="stickRail" *ngIf="leftOn || advLink.adventure">
-        <aside class="mv-left" *ngIf="leftOn && scribe" [attr.aria-label]="'scribe.transcriptTitle' | t" data-mv-left>
+        <aside #leftPanel class="mv-left" *ngIf="leftOn && scribe" [attr.aria-label]="'scribe.transcriptTitle' | t" data-mv-left>
           <ng-container *ngTemplateOutlet="scribe.transcriptTpl"></ng-container>
         </aside>
         <aside #side class="mv-side" *ngIf="advLink.adventure" [class.mv-stick]="stick" [attr.aria-label]="'master.npcPanel' | t" data-mv-side>

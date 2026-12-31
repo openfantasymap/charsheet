@@ -144,7 +144,7 @@ function loadGridStyles() {
       .mv-left-on > .mv-rail { display: contents; }
       .mv-left-on .mv-left {
         grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--bar-h, 0px) + 12px); margin: 16px 0 0;
-        height: calc(100vh - var(--bar-h, 0px) - 24px); box-sizing: border-box; display: flex; flex-direction: column;
+        height: var(--mv-left-h, calc(100vh - var(--bar-h, 0px) - 24px)); box-sizing: border-box; display: flex; flex-direction: column;
       }
       .mv-left-on .mv-left ::ng-deep .scribe-transcript { flex: 1 1 auto; }
       .mv-left-on .mv-left ::ng-deep .scribe-lines { max-height: none; flex: 1 1 auto; min-height: 0; }
@@ -168,6 +168,30 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   /** The side panels: the NPCs' and the whole right column, each sticky only while it fits the window. */
   @ViewChild('side') set sidePanel(el: ElementRef<HTMLElement> | undefined) { this.watch('side', el?.nativeElement); }
   @ViewChild('rail') set railPanel(el: ElementRef<HTMLElement> | undefined) { this.watch('rail', el?.nativeElement); }
+  /** The transcript's panel: as tall as the window lets it be where it is now (the newest line always in view). */
+  @ViewChild('leftPanel') set leftPanel(el: ElementRef<HTMLElement> | undefined) {
+    this.leftEl = el?.nativeElement;
+    if (this.leftEl && !this.fitLeftOn) {
+      this.fitLeftOn = true;
+      window.addEventListener('scroll', this.onScrollFit, { passive: true });
+      window.addEventListener('resize', this.onScrollFit);
+    }
+    this.onScrollFit();
+  }
+  private leftEl?: HTMLElement;
+  private fitLeftOn = false;
+  private fitFrame = 0;
+  private onScrollFit = () => {
+    if (this.fitFrame) return;
+    this.fitFrame = requestAnimationFrame(() => {
+      this.fitFrame = 0;
+      const el = this.leftEl;
+      if (!el) return;
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+      const top = Math.max(el.getBoundingClientRect().top, bar + 12);
+      el.style.setProperty('--mv-left-h', `${Math.max(240, Math.floor(window.innerHeight - top - 12))}px`);
+    });
+  };
   stick = false;
   stickRail = false;
   private sideObs?: ResizeObserver;
@@ -810,6 +834,9 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    window.removeEventListener('scroll', this.onScrollFit);
+    window.removeEventListener('resize', this.onScrollFit);
+    cancelAnimationFrame(this.fitFrame);
     this.sideObs?.disconnect();
     window.removeEventListener('resize', this.onResize);
     clearTimeout(this.retryTimer);
