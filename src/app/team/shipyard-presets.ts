@@ -1,7 +1,8 @@
 /**
  * "My presets" in the shipyard (pure; specs in shipyard-presets.spec.ts). Some accounts have hulls
- * and plans of their own kept by the API (`GET /api/shipyard/presets`); for everybody else the API
- * answers 404 and nothing here is shown. Every name comes from the API's answer: this file has none.
+ * and plans of their own kept by the presets service (config `shipyardPresetsUrl`, `GET /presets`)
+ * or, during the move to it, by AOTM's API (`GET /api/shipyard/presets`); for everybody else they
+ * answer 404 and nothing here is shown. Every name comes from the API's answer: this file has none.
  * A chosen preset goes into the shipyard with the editor's `ship-drawing:load` message (Starships
  * contract 1.2), only when its `ready` says it can (`features: ['load']`).
  */
@@ -22,6 +23,21 @@ export interface PresetRow {
 export interface PresetGroup { key: string; label: string; presets: PresetRow[] }
 
 const ID_RE = /^[a-z0-9-]{2,48}$/;
+
+/** Where the presets are asked, in turn: `list` and `one(id)` addresses; `bearer` adds the token. */
+export interface PresetSource { list: string; one: (id: string) => string; bearer: boolean }
+
+/**
+ * The presets service (when configured), then AOTM's API: the API's endpoints stay a fallback until
+ * the service is live everywhere (AOTM then drops them, and the fallback just answers 404).
+ */
+export function presetSources(serviceUrl: string | undefined, api: (path: string) => string): PresetSource[] {
+  const out: PresetSource[] = [];
+  const s = String(serviceUrl || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[^/]/.test(s)) out.push({ list: `${s}/presets`, one: (id) => `${s}/presets/${encodeURIComponent(id)}`, bearer: true });
+  out.push({ list: api('shipyard/presets'), one: (id) => api('shipyard/presets/' + encodeURIComponent(id)), bearer: false });
+  return out;
+}
 
 /** The API's list as groups (in the order they come), dropping anything that is not a preset row. */
 export function presetGroups(body: unknown): PresetGroup[] {

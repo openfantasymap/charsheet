@@ -33,6 +33,12 @@ export interface AppConfig {
    * workshop and the library.
    */
   gmCentral: { url: string };
+  /**
+   * The presets service (starships-presets, private): "My presets" in the shipyard for the accounts
+   * it knows, asked with the same bearer token as our API (it answers CORS for AOTM's origins).
+   * Empty or "off": only AOTM's API is asked (`/api/shipyard/presets`, the transition's fallback).
+   */
+  shipyardPresetsUrl?: string;
   grapesLicenseKey: string;
   /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
   beyond20?: string;
@@ -55,6 +61,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   tabula: { url: 'https://lilienstern.fantasymaps.org' },
   scribe: { url: 'https://scribe.fantasymaps.org' },
   gmCentral: { url: 'https://gm.fantasymaps.org/api/v1' },
+  shipyardPresetsUrl: 'https://starships-presets.fantasymaps.org',
   grapesLicenseKey: '',
 };
 

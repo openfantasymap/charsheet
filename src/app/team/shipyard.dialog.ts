@@ -9,7 +9,7 @@ import { ConfigService } from '../config.service';
 import { I18nService } from '../i18n/i18n.service';
 import { TranslatePipe } from '../i18n/t.pipe';
 import './plan-strings';
-import { canLoad, loadMessage, PresetGroup, presetGroups, PresetRow } from './shipyard-presets';
+import { canLoad, loadMessage, PresetGroup, presetGroups, PresetRow, PresetSource, presetSources } from './shipyard-presets';
 
 export interface ShipyardData {
   /** The iframe's title ("Shipyard: the deck plan of Kite"). */
@@ -107,6 +107,8 @@ export class ShipyardDialog implements AfterViewInit, OnDestroy {
   loading = false;
   private canLoad = false;
   private pending?: PresetRow;
+  private sources = presetSources(this.config.config.shipyardPresetsUrl, (p) => this.config.api(p));
+  private source?: PresetSource;
 
   get presetsShown(): boolean { return this.canLoad && this.presetGroups.length > 0 && !!this.data.save && !this.data.open?.readOnly; }
 
@@ -119,18 +121,43 @@ export class ShipyardDialog implements AfterViewInit, OnDestroy {
   ngAfterViewInit() {
     this.frame?.nativeElement.focus();
     // asked once, when the shipyard opens to edit; any error (a 404 for most accounts) means none
-    if (this.data.save && !this.data.open?.readOnly) {
-      this.http.get(this.config.api('shipyard/presets')).subscribe({ next: (b) => (this.presetGroups = presetGroups(b)), error: () => (this.presetGroups = []) });
-    }
+    if (this.data.save && !this.data.open?.readOnly) this.askPresets(0);
+  }
+
+  /** The presets service first, then AOTM's API; the first with a list is where the files come from. */
+  private askPresets(i: number) {
+    const s = this.sources[i];
+    if (!s) { this.presetGroups = []; return; }
+    const headers = this.presetHeaders(s);
+    if (!headers) { this.askPresets(i + 1); return; }
+    this.http.get(s.list, { headers }).subscribe({
+      next: (b) => {
+        const g = presetGroups(b);
+        if (!g.length) { this.askPresets(i + 1); return; }
+        this.source = s;
+        this.presetGroups = g;
+      },
+      error: () => this.askPresets(i + 1),
+    });
+  }
+
+  /** AOTM's API gets its headers from the interceptor; the service gets the ID token here (none: not asked). */
+  private presetHeaders(s: PresetSource): Record<string, string> | null {
+    if (!s.bearer) return {};
+    let token = '';
+    try { token = localStorage.getItem('zitadel:id_token')?.replaceAll('"', '') || ''; } catch { /* no storage */ }
+    return token ? { Authorization: `Bearer ${token}` } : null;
   }
 
   /** The chosen preset, from the API, into the shipyard (`ship-drawing:load`). */
   loadPreset() {
     const row = this.presetGroups.flatMap((g) => g.presets).find((p) => p.id === this.presetId);
-    if (!row || this.loading) return;
+    const src = this.source;
+    const headers = src && this.presetHeaders(src);
+    if (!row || !src || !headers || this.loading) return;
     this.loading = true;
     this.presetSaid = '';
-    this.http.get(this.config.api('shipyard/presets/' + encodeURIComponent(row.id))).subscribe({
+    this.http.get(src.one(row.id), { headers }).subscribe({
       next: (file) => {
         const msg = loadMessage(file, row.name);
         if (!msg) { this.loading = false; this.presetSaid = this.i18n.t('plan.presetsFailed', { name: row.name, why: '?' }); return; }

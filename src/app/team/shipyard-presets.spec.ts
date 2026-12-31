@@ -1,4 +1,4 @@
-import { canLoad, loadMessage, presetGroups } from './shipyard-presets';
+import { canLoad, loadMessage, presetGroups, presetSources } from './shipyard-presets';
 import { PLAN_EN, PLAN_IT } from './plan-strings';
 
 // invented rows: the real ones come only from the API
@@ -43,6 +43,25 @@ describe('shipyard presets (team/shipyard-presets.ts)', () => {
     expect(loadMessage({ format: 'starships-preset/1', kit: 'generic/saucer' }, 'x')).toBeNull();
     expect(loadMessage({ format: 'other' }, 'x')).toBeNull();
     expect(loadMessage(null, 'x')).toBeNull();
+  });
+
+  it('asks the presets service first (with the token), then the API', () => {
+    const api = (p: string) => '/api/' + p;
+    const [svc, aotm, ...rest] = presetSources('https://presets.test/', api);
+    expect(rest).toEqual([]);
+    expect(svc.list).toBe('https://presets.test/presets');
+    expect(svc.one('lantern')).toBe('https://presets.test/presets/lantern');
+    expect(svc.one('a/../b')).toBe('https://presets.test/presets/a%2F..%2Fb');
+    expect(svc.bearer).toBeTrue();
+    expect(aotm.list).toBe('/api/shipyard/presets');
+    expect(aotm.one('mule')).toBe('/api/shipyard/presets/mule');
+    expect(aotm.bearer).toBeFalse();
+  });
+
+  it('asks only the API when the service is off or not an address', () => {
+    const api = (p: string) => '/api/' + p;
+    for (const v of [undefined, '', 'off', ' ', 'javascript:alert(1)', '//presets.test', 'https://'])
+      expect(presetSources(v, api).map((s) => s.list)).withContext(String(v)).toEqual(['/api/shipyard/presets']);
   });
 
   it('has its words in both languages', () => {

@@ -28,6 +28,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | Tabula server (Lilienstern: party logs and live rooms) | `https://lilienstern.fantasymaps.org` | `AOTM_TABULA_URL` |
 | Scribe (live transcripts that know who speaks; `off` hides the master's Scribe panel) | `https://scribe.fantasymaps.org` | `AOTM_SCRIBE_URL` |
 | gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
+| Shipyard presets service (an account's own presets in the shipyard; `off` asks only the API) | `https://starships-presets.fantasymaps.org` | `AOTM_SHIPYARD_PRESETS_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 
 - **Netlify**: `src/_redirects` proxies `/api/*` to `https://aotm-api.fantasymaps.org/api/` and
