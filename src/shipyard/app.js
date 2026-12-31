@@ -481,7 +481,7 @@ function drawKits() {
 function chooseKit(id) {
   if (st.readOnly || id === st.d.kit.id || !KITS[id]) return;
   const kit = KITS[id];
-  changeHull((d) => ({ ...d, kit: { id, version: kit.version, licence: kit.licence }, params: G.paramsFor(id, kit.presets ? kit.presets[0].params : {}), licence: { ...d.licence, kit: kit.licence } }));
+  changeHull((d) => ({ ...d, kit: { id, version: kit.version, licence: kit.licence }, params: G.freshParams(id, kit.presets ? kit.presets[0].params : {}), licence: { ...d.licence, kit: kit.licence } }));
   decksForSolids();
   commit();
   drawKits();
@@ -517,10 +517,10 @@ function drawSliders() {
     }
     if (kit.groups) {
       for (const g of kit.groups) {
-        const ps = kit.params.filter((p) => p.group === g.id);
+        const ps = kit.params.filter((p) => p.group === g.id && !p.hidden);
         html += `<details class="pgroup" data-group="${g.id}"${st.openGroups.has(g.id) ? ' open' : ''}><summary>${esc(say(g.label))}</summary>${ps.map(control).join('')}</details>`;
       }
-    } else html += kit.params.map(control).join('');
+    } else html += kit.params.filter((p) => !p.hidden).map(control).join('');
     if (kit.sections) html += `<div class="decks-hint"><p class="hint">${esc(t('sectionsLede'))}</p><button type="button" class="btn small" id="make-decks">${esc(t('makeDecks'))}</button></div>`;
     box.innerHTML = html;
     box.dataset.for = st.d.kit.id + st.lang + st.readOnly;
@@ -578,8 +578,8 @@ function presetOptions(kit) {
   const sel = $('preset-pick');
   const mine = myPresets(st.d.kit.id);
   const key = JSON.stringify(st.d.params);
-  const match = kit.presets.find((p) => JSON.stringify(G.paramsFor(st.d.kit.id, p.params)) === key);
-  const mineMatch = mine.find((p) => JSON.stringify(G.paramsFor(st.d.kit.id, p.params)) === key);
+  const match = kit.presets.find((p) => JSON.stringify(G.freshParams(st.d.kit.id, p.params)) === key);
+  const mineMatch = mine.find((p) => JSON.stringify(G.presetParams({ ...p, kit: st.d.kit.id })) === key);
   sel.innerHTML = `<option value="">${esc(t('presetNone'))}</option><optgroup label="${esc(t('presetOurs'))}">${kit.presets.map((p) => `<option value="k:${esc(p.id)}">${esc(say(p.label))}</option>`).join('')}</optgroup>`
     + (mine.length ? `<optgroup label="${esc(t('presetMine'))}">${mine.map((p, i) => `<option value="m:${i}">${esc(p.name)}</option>`).join('')}</optgroup>` : '');
   sel.value = match ? 'k:' + match.id : mineMatch ? 'm:' + mine.indexOf(mineMatch) : '';
@@ -588,7 +588,7 @@ function presetOptions(kit) {
   $('preset-open').disabled = st.readOnly;
 }
 function applyParams(params, msg) {
-  changeHull((d) => ({ ...d, params: G.paramsFor(d.kit.id, params) }));
+  changeHull((d) => ({ ...d, params: G.freshParams(d.kit.id, params) }));
   commit();
   drawSliders();
   fit();
@@ -611,7 +611,7 @@ function applyPreset(pr, name) {
   changeHull((d) => G.normalize({
     ...d,
     kit: { id: pr.kit, version: kit.version, licence: kit.licence },
-    params: G.paramsFor(pr.kit, pr.params),
+    params: G.presetParams(pr),
     licence: { ...d.licence, kit: kit.licence },
     ...(pr.grid && typeof pr.grid === 'object' ? { grid: pr.grid } : {}),
     ...(pr.model3d && typeof pr.model3d === 'object' ? { model3d: pr.model3d } : {}),
@@ -677,7 +677,7 @@ function wirePresets(kit) {
     try { pr = presetOf(JSON.parse(await f.text())); } catch { pr = null; }
     if (!pr) { status(t('presetBad'), { bad: true }); return; }
     const name = String(pr.name || f.name).replace(/[\u0000-\u001f]/g, ' ').slice(0, 80);
-    keepPreset({ format: PRESET_FORMAT, kit: pr.kit, name, params: G.paramsFor(pr.kit, pr.params), ...(pr.grid ? { grid: pr.grid } : {}), ...(pr.model3d ? { model3d: pr.model3d } : {}) });
+    keepPreset({ format: PRESET_FORMAT, kit: pr.kit, name, params: G.presetParams(pr), ...(pr.grid ? { grid: pr.grid } : {}), ...(pr.model3d ? { model3d: pr.model3d } : {}) });
     applyPreset(pr, name);
   };
 }

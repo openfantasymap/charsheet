@@ -162,6 +162,52 @@ function loft(B, rings, { capStart = false, capEnd = false, centre = null, inwar
   if (capEnd && R > 1) cap(R - 1, sub(cen[R - 1], cen[R - 2]));
 }
 
+/**
+ * A prism: rings of a polygon's corners (all the same count) joined in order with flat faces (each
+ * face its own four corners and normal), for angular parts; ends closed with fans when asked.
+ */
+function prism(B, rings, { capStart = false, capEnd = false } = {}) {
+  const R = rings.length, N = rings[0].length;
+  const cen = rings.map((r) => mul(r.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / N));
+  let along = 0;
+  for (let i = 0; i + 1 < R; i++) {
+    const step = len(sub(cen[i + 1], cen[i]));
+    let around = 0;
+    for (let j = 0; j < N; j++) {
+      const a = rings[i][j], b = rings[i][(j + 1) % N], c = rings[i + 1][(j + 1) % N], d = rings[i + 1][j];
+      let n = cross(sub(b, a), sub(d, a));
+      if (len(n) < 1e-9) n = cross(sub(c, b), sub(d, b));
+      if (len(n) < 1e-9) n = sub(mul(add(a, b), 0.5), cen[i]);
+      n = norm(n);
+      if (dot(n, sub(mul(add(a, b), 0.5), cen[i])) < 0) n = mul(n, -1);
+      const w = len(sub(b, a));
+      const ids = [[a, around, along], [b, around + w, along], [c, around + w, along + step], [d, around, along + step]].map(([q, u, v]) => B.v(q, n, [v / TILE, u / TILE]));
+      B.quad(...ids);
+      around += w;
+    }
+    along += step;
+  }
+  const cap = (i, dir) => {
+    const c = cen[i], n = norm(dir);
+    const ci = B.v(c, n, [0.5, 0.5]);
+    const ring = rings[i].map((p) => B.v(p, n, [(p[0] - c[0]) / TILE + 0.5, (p[2] - c[2]) / TILE + 0.5]));
+    for (let j = 0; j < N; j++) B.tri(ci, ring[j], ring[(j + 1) % N]);
+  };
+  if (capStart && R > 1) cap(0, sub(cen[0], cen[1]));
+  if (capEnd && R > 1) cap(R - 1, sub(cen[R - 1], cen[R - 2]));
+}
+
+/** On an angular section (unit polygon): the top's height at y (`top`), or the half-width at height h (`side`), a touch outside. */
+function polyEdge(poly, v, which) {
+  let best = which === 'top' ? -Infinity : 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [ay, ah] = poly[i], [by, bh] = poly[(i + 1) % poly.length];
+    if (which === 'top') { if ((ay - v) * (by - v) <= 0 && ay !== by) best = Math.max(best, ah + (bh - ah) * (v - ay) / (by - ay)); }
+    else if ((ah - v) * (bh - v) <= 0 && ah !== bh) best = Math.max(best, Math.abs(ay + (by - ay) * (v - ah) / (bh - ah)));
+  }
+  return (Number.isFinite(best) ? best : 1) * 1.01;
+}
+
 /** An ellipse (or superellipse) ring around a centre, in the plane of two axes. */
 function ellipseRing(c, ax1, ax2, r1, r2, n, ex = 2) {
   const pts = [];
@@ -1153,18 +1199,24 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
   for (const N of f.nacelles) {
     const rings = [], st = D.stations, x0 = N.x - N.L / 2;
     const ribbed = N.shape === 'segmented';
+    // a round nacelle is a loft of ellipses; an angular one (kits' revision 3) a prism of its polygon, flat faces
+    const ring = N.poly
+      ? (c, ry, rh) => N.poly.map(([a, b]) => add(c, [0, b * rh, a * ry]))
+      : (c, ry, rh) => ellipseRing(c, [0, 0, 1], [0, 1, 0], ry, rh, Math.max(12, seg / 2));
     for (let i = 0; i <= st; i++) {
       const u = i / st, s = nacRadius(N, u) * (ribbed && i % 4 === 2 && u > 0.08 && u < 0.9 ? 1.08 : 1);
-      rings.push(ellipseRing(K(x0 + u * N.L, N.y, N.h), [0, 0, 1], [0, 1, 0], Math.max(0.02, N.R * N.sw * s), Math.max(0.02, N.R * N.sh * s), Math.max(12, seg / 2)));
+      rings.push(ring(K(x0 + u * N.L, N.y, N.h), Math.max(0.02, N.R * N.sw * s), Math.max(0.02, N.R * N.sh * s)));
     }
-    loft(B.hull, rings, { capStart: true, capEnd: true });
+    if (N.poly) prism(B.hull, rings, { capStart: true, capEnd: true });
+    else loft(B.hull, rings, { capStart: true, capEnd: true });
     if (p.nCap) {
       const capRings = [];
       for (let i = 0; i <= 5; i++) {
         const u = 0.9 + 0.1 * (i / 5), s = nacRadius(N, u) * 1.025;
-        capRings.push(ellipseRing(K(x0 + u * N.L + 0.02, N.y, N.h), [0, 0, 1], [0, 1, 0], Math.max(0.02, N.R * N.sw * s), Math.max(0.02, N.R * N.sh * s), Math.max(12, seg / 2)));
+        capRings.push(ring(K(x0 + u * N.L + 0.02, N.y, N.h), Math.max(0.02, N.R * N.sw * s), Math.max(0.02, N.R * N.sh * s)));
       }
-      loft(B.glow, capRings, { capEnd: true });
+      if (N.poly) prism(B.glow, capRings, { capEnd: true });
+      else loft(B.glow, capRings, { capEnd: true });
     }
     if (p.nGrille) {
       const c = K(x0 - 0.03, N.y, N.h), s = nacRadius(N, 0);
@@ -1181,8 +1233,13 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
         const row = [];
         for (let i = 0; i <= 10; i++) {
           const u = 0.12 + 0.72 * (i / 10), s = nacRadius(N, u) * 1.01, ang = (inward === null ? Math.PI / 2 : 0) + off * 0.16;
-          const yb = inward === null ? Math.cos(ang) * N.R * N.sw * s : inward * Math.cos(ang) * N.R * N.sw * s;
-          const hh = inward === null ? Math.sin(ang) * N.R * N.sh * s : Math.sin(ang) * N.R * N.sh * s;
+          let yb = inward === null ? Math.cos(ang) * N.R * N.sw * s : inward * Math.cos(ang) * N.R * N.sw * s;
+          let hh = inward === null ? Math.sin(ang) * N.R * N.sh * s : Math.sin(ang) * N.R * N.sh * s;
+          // on an angular nacelle: on its flat inner face (or its top), just off it
+          if (N.poly) {
+            if (inward === null) { hh = polyEdge(N.poly, Math.cos(ang), 'top') * N.R * N.sh * s; }
+            else { yb = inward * polyEdge(N.poly, Math.sin(ang) * 0.7, 'side') * N.R * N.sw * s; hh = Math.sin(ang) * 0.7 * N.R * N.sh * s; }
+          }
           row.push(K(x0 + u * N.L, N.y + yb, N.h + hh));
         }
         rows.push(row);
@@ -1205,8 +1262,10 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
     chordDir = len(chordDir) < 1e-3 ? [0, 0, 1] : norm(chordDir);
     const thick = norm(cross(dir, chordDir));
     const c = mul(add(a, b), 0.5);
-    if (P.shape === 'wing') {
-      const t = 0.16, rc = P.chord / 2, tc = P.chord * 0.3;
+    const tp = P.taper ?? 1;
+    if (P.shape === 'wing' || (P.shape === 'blade' && tp !== 1)) {
+      // a wing, or a blade whose depth changes towards the nacelle (kits' revision 3): a tapered plate
+      const t = P.shape === 'wing' ? 0.16 : 0.17, rc = P.chord / 2, tc = (P.shape === 'wing' ? P.chord * 0.3 : P.chord / 2) * tp;
       const pts = [add(a, mul(chordDir, rc)), add(a, mul(chordDir, -rc)), add(b, mul(chordDir, -tc)), add(b, mul(chordDir, tc))];
       for (const s of [1, -1]) {
         const ids = pts.map((q, i) => B.hull.v(add(q, mul(thick, s * t)), mul(thick, s), [i % 2, i > 1 ? 1 : 0]));
@@ -1217,6 +1276,11 @@ function solidsBody(f, K, B, D, p, occupied, nozzles, rand) {
         const outward = dot(n, sub(mul(add(q0, q1), 0.5), c)) < 0 ? mul(n, -1) : n;
         const ids = [add(q0, mul(thick, t)), add(q1, mul(thick, t)), add(q1, mul(thick, -t)), add(q0, mul(thick, -t))].map((q) => B.hull.v(q, outward, [0, 0]));
         B.hull.quad(...ids);
+      }
+      if (P.shape === 'blade') {
+        // the lit leading edge, as on a straight blade
+        const e0 = pts[0], e1 = pts[3], ed = norm(sub(e1, e0));
+        box(B.accent, mul(add(e0, e1), 0.5), [len(sub(e1, e0)) / 2, 0.19, 0.06], [ed, thick, norm(cross(ed, thick))]);
       }
       continue;
     }

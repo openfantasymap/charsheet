@@ -20,7 +20,7 @@
       },
       "additionalProperties": false
     },
-    "params": { "type": "object", "description": "The kit's parameters (numbers, booleans, short strings), e.g. {length, beam, nose}. A kit says which: numbers in a range, a word among its choices, yes or no. docs/FORMAT.md lists them.", "additionalProperties": { "type": ["number", "boolean", "string"] } },
+    "params": { "type": "object", "description": "The kit's parameters (numbers, booleans, short strings), e.g. {length, beam, nose}. A kit says which: numbers in a range, a word among its choices, yes or no. docs/FORMAT.md lists them. A kit of solids also keeps `kitsRevision` there, the kits' revision the drawing was made with (missing: 2).", "additionalProperties": { "type": ["number", "boolean", "string"] } },
     "grid": {
       "type": "object",
       "required": ["cell", "unit"],

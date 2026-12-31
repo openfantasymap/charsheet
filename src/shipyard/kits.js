@@ -18,6 +18,13 @@
 
 import { frame, footprint, section, contours, extents, levelRange, CHOICES } from './spaceframe.js';
 
+/**
+ * The kits' revision a drawing of solids was made with, kept in its params (hidden, no slider):
+ * missing, it is 2 (a drawing made before revision 3 makes the very same ship); a new drawing
+ * takes KITS_REVISION. Revision 3 counts wings and wing-shaped pylons in the top view.
+ */
+const KIT_REVISION_PARAM = Object.freeze({ key: 'kitsRevision', min: 1, max: 3, step: 1, def: 2, fmt: 'n', hidden: true, label: { en: 'Kits revision', it: 'Revisione dei kit' } });
+
 /** Every kit's deck height, in squares: how tall a deck is in the 3D model (and, for a kit of solids, where each deck is sliced). */
 const DECK_HEIGHT = Object.freeze({ key: 'deckHeight', min: 0.75, max: 3, step: 0.25, def: 1.5, fmt: 'sq', label: { en: 'Deck height', it: 'Altezza dei ponti' } });
 
@@ -309,6 +316,13 @@ export const KITS = {
         { v: 'segmented', label: { en: 'Segmented', it: 'A segmenti' } },
         { v: 'blade', label: { en: 'Tall blade', it: 'Lama alta' } },
       ], label: { en: 'Shape', it: 'Forma' } },
+      { key: 'nSection', type: 'choice', def: 'round', group: 'nacelles', options: [
+        { v: 'round', label: { en: 'Round', it: 'Tonda' } },
+        { v: 'slab', label: { en: 'Angular slab (rectangular)', it: 'Lastra squadrata (rettangolare)' } },
+        { v: 'trapezoid', label: { en: 'Angular, trapezoidal', it: 'Squadrata, trapezoidale' } },
+      ], label: { en: 'Cross-section', it: 'Sezione' } },
+      { key: 'nBevel', min: 0, max: 0.5, step: 0.05, def: 0.15, fmt: 'pct', group: 'nacelles', label: { en: 'Angular section: corners cut', it: 'Sezione squadrata: angoli smussati' } },
+      { key: 'nTop', min: 0.3, max: 1.7, step: 0.05, def: 0.6, fmt: 'pct', group: 'nacelles', label: { en: 'Trapezoid: top width against the bottom', it: 'Trapezio: larghezza in alto rispetto al basso' } },
       { key: 'nCap', type: 'bool', def: true, group: 'nacelles', label: { en: 'Glowing front caps', it: 'Calotte anteriori luminose' } },
       { key: 'nGrille', type: 'bool', def: true, group: 'nacelles', label: { en: 'Rear grilles', it: 'Griglie posteriori' } },
       { key: 'nStrip', type: 'bool', def: true, group: 'nacelles', label: { en: 'Glowing strip on the inner side', it: 'Striscia luminosa sul lato interno' } },
@@ -332,7 +346,10 @@ export const KITS = {
         { v: 'twin', label: { en: 'Twin struts', it: 'Puntoni doppi' } },
         { v: 'wing', label: { en: 'Wing', it: 'Ala' } },
       ], label: { en: 'Pylon shape', it: 'Forma dei piloni' } },
-      { key: 'pChord', min: 0.1, max: 0.8, step: 0.05, def: 0.35, fmt: 'pct', group: 'pylons', label: { en: 'Pylon depth (share of the nacelle)', it: 'Profondità dei piloni (quota della gondola)' } },
+      { key: 'pChord', min: 0.05, max: 0.8, step: 0.05, def: 0.35, fmt: 'pct', group: 'pylons', label: { en: 'Pylon depth (share of the nacelle)', it: 'Profondità dei piloni (quota della gondola)' } },
+      { key: 'pTaper', min: 0.2, max: 1.5, step: 0.05, def: 1, fmt: 'pct', group: 'pylons', label: { en: 'Pylon depth at the nacelle (share of the root’s)', it: 'Profondità dei piloni alla gondola (quota della radice)' } },
+      { key: 'pAt', min: 0, max: 1, step: 0.05, def: 0.4, fmt: 'pct', group: 'pylons', label: { en: 'Pylons meet the nacelles: rear to front', it: 'I piloni incontrano le gondole: da poppa a prua' } },
+      { key: 'pRoot', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'pylons', label: { en: 'Pylons meet the hull: rear to front (0 = from the sweep)', it: 'I piloni incontrano lo scafo: da poppa a prua (0 = dalla freccia)' } },
       { key: 'nFore', min: -16, max: 16, step: 0.5, def: 0, fmt: 'sq', group: 'pylons', label: { en: 'Nacelles forward or aft', it: 'Gondole avanti o indietro' } },
       { key: 'nSpread', min: 1, max: 8, step: 0.5, def: 3, fmt: 'sq', group: 'pylons', label: { en: 'Spacing, two on a side', it: 'Distanza, due per lato' } },
       { key: 'rollbar', type: 'bool', def: false, group: 'extras', label: { en: 'Bar between the nacelles', it: 'Barra tra le gondole' } },
@@ -344,8 +361,15 @@ export const KITS = {
       // arch and pod frame
       { key: 'arch', min: 0, max: 1, step: 0.05, def: 0, fmt: 'pct', group: 'frame', label: { en: 'Arch over the top (span; 0 = none)', it: 'Arco sopra (apertura; 0 = nessuno)' } },
       { key: 'archH', min: 0.5, max: 10, step: 0.5, def: 2, fmt: 'sq', group: 'frame', label: { en: 'Arch height', it: 'Altezza dell’arco' } },
-      { key: 'archPos', min: -1, max: 1, step: 0.05, def: -0.5, fmt: 'n', group: 'frame', label: { en: 'Arch position (−1 rear, 1 front)', it: 'Posizione dell’arco (−1 poppa, 1 prua)' } },
+      { key: 'archPos', min: -2, max: 2, step: 0.05, def: -0.5, fmt: 'n', group: 'frame', label: { en: 'Arch position (−1 rear, 1 front; beyond: past the disc)', it: 'Posizione dell’arco (−1 poppa, 1 prua; oltre: fuori dal disco)' } },
       { key: 'archChord', min: 0.5, max: 8, step: 0.5, def: 1.5, fmt: 'sq', group: 'frame', label: { en: 'Arch depth', it: 'Profondità dell’arco' } },
+      { key: 'archSpan', min: 0, max: 1.2, step: 0.05, def: 0, fmt: 'pct', group: 'frame', label: { en: 'Wide arch: half-span, share of the beam (0 = over the disc only)', it: 'Arco largo: semiapertura, quota della larghezza (0 = solo sul disco)' } },
+      { key: 'archSweep', min: -45, max: 60, step: 5, def: 0, fmt: 'deg', group: 'frame', label: { en: 'Arch sweep back', it: 'Freccia dell’arco' } },
+      { key: 'archFoot', type: 'choice', def: 'surface', group: 'frame', options: [
+        { v: 'surface', label: { en: 'On the surface below', it: 'Sulla superficie sotto' } },
+        { v: 'hull2', label: { en: 'On the secondary hull', it: 'Sullo scafo secondario' } },
+        { v: 'pylons', label: { en: 'On the nacelle pylons', it: 'Sui piloni delle gondole' } },
+      ], label: { en: 'Arch legs stand', it: 'Le gambe dell’arco poggiano' } },
       { key: 'podShape', type: 'choice', def: 'ellipsoid', group: 'frame', options: [
         { v: 'ellipsoid', label: { en: 'Rounded', it: 'Arrotondato' } },
         { v: 'box', label: { en: 'Box', it: 'Scatola' } },
@@ -353,6 +377,9 @@ export const KITS = {
         { v: 'disc', label: { en: 'Flat disc', it: 'Disco piatto' } },
       ], label: { en: 'Pod shape', it: 'Forma del modulo' } },
       { key: 'podW', min: 0.5, max: 4, step: 0.1, def: 1, fmt: 'n', group: 'frame', label: { en: 'Pod width (×)', it: 'Larghezza del modulo (×)' } },
+      { key: 'podLength', min: 0, max: 40, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod length (0 = from the nacelles)', it: 'Lunghezza del modulo (0 = dalle gondole)' } },
+      { key: 'podWidth', min: 0, max: 60, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod width (0 = from the nacelles, times the width above)', it: 'Larghezza del modulo (0 = dalle gondole, per la larghezza sopra)' } },
+      { key: 'podHeight', min: 0, max: 16, step: 0.25, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod height (0 = from the nacelles)', it: 'Altezza del modulo (0 = dalle gondole)' } },
       { key: 'podFrame', min: 0, max: 8, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod raised on a frame (height; 0 = on the hull)', it: 'Modulo sollevato su un telaio (altezza; 0 = sullo scafo)' } },
       { key: 'podFore', min: -16, max: 16, step: 0.5, def: 0, fmt: 'sq', group: 'frame', label: { en: 'Pod forward or aft', it: 'Modulo avanti o indietro' } },
       // fins and sponsons
@@ -429,6 +456,9 @@ export const KITS = {
         { v: 'level', label: { en: 'Level: decks along the thrust (the bow ahead)', it: 'In piano: ponti lungo la spinta (la prua avanti)' } },
         { v: 'tail', label: { en: 'Tail-sitter: decks across the thrust (the bow up)', it: 'Torre: ponti trasversali alla spinta (la prua in alto)' } },
       ], label: { en: 'Orientation', it: 'Orientamento' } },
+      // not a control: the kits' revision the drawing was made with (newDrawing sets it); what
+      // the shapes do differently since (revision 3: wings counted in the top view)
+      KIT_REVISION_PARAM,
     ],
     // Generic archetypes with our own names and proportions, to start from. A user's own presets are
     // their files (starships-preset/1), never shipped here.
@@ -464,7 +494,10 @@ export const KIT_IDS = Object.keys(KITS);
  * The kits' revision: 1 the first seven kits; 2 the dart, the tower, the platform and the
  * disc-and-nacelles kit's newer parts (pointed discs, more hull profiles, faired nacelles, an arch,
  * pods on frames, fins, sponsons, drive bells, an engine block, a spine with modules, rings, spires,
- * towers, clutter, the tail-sitter). A preset that uses them says so (`requires.kitsRevision`).
+ * towers, clutter, the tail-sitter); 3 a wide arch (past the disc, swept, its legs on the hull or
+ * the pylons), a pod of its own size, where the pylons meet the nacelles and the hull (and their
+ * taper), angular nacelles (slabs, trapezoids), and wings counted in the top view (a drawing's
+ * `kitsRevision`). A preset that uses them says so (`requires.kitsRevision`).
  */
-export const KITS_REVISION = 2;
+export const KITS_REVISION = 3;
 export const DEFAULT_KIT = 'generic/wedge';

@@ -49,14 +49,49 @@ const NACELLES = {
   blade: { w: 0.55, h: 1.45, taper: 0.15 },
 };
 
+/**
+ * An angular nacelle's cross-section (kits' revision 3): a convex polygon in unit coordinates (y
+ * across, h up, the widest half-width 1, the half-height 1), scaled by the nacelle's half-width and
+ * half-height. `slab` a rectangle, `trapezoid` its top `top` times as wide as its bottom (the wider
+ * of the two is 1); each corner cut by `bevel` (a share of the half-size). Counter-clockwise.
+ */
+export function nacellePoly(kind, bevel = 0, top = 1) {
+  const t = kind === 'trapezoid' ? top : 1;
+  const wb = t <= 1 ? 1 : 1 / t, wt = t <= 1 ? t : 1;
+  const corners = [[wb, -1], [wt, 1], [-wt, 1], [-wb, -1]];
+  if (!(bevel > 0)) return corners;
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const c = corners[i], prev = corners[(i + 3) % 4], next = corners[(i + 1) % 4];
+    for (const o of [prev, next]) {
+      const dx = o[0] - c[0], dy = o[1] - c[1], l = Math.hypot(dx, dy) || 1;
+      out.push([c[0] + dx / l * bevel, c[1] + dy / l * bevel]);
+    }
+  }
+  return out;
+}
+/** Where a vertical line at y crosses a convex polygon: [lowest h, highest h], or null. */
+function polySpan(pts, y) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+    if ((ax - y) * (bx - y) > 0 || ax === bx) continue;
+    const h = ay + (by - ay) * (y - ax) / (bx - ax);
+    lo = Math.min(lo, h); hi = Math.max(hi, h);
+  }
+  return hi >= lo ? [lo, hi] : null;
+}
+
 export const CHOICES = {
   sProfile: Object.keys(PROFILES),
   hProfile: Object.keys(HULLS),
   nShape: Object.keys(NACELLES),
+  nSection: ['round', 'slab', 'trapezoid'],
   nMount: ['hull2', 'saucer'],
   nLevel: ['above', 'level', 'below', 'split'],
   pShape: ['blade', 'strut', 'twin', 'wing'],
   podShape: ['ellipsoid', 'box', 'wedge', 'disc'],
+  archFoot: ['surface', 'hull2', 'pylons'],
   finDir: ['down', 'up', 'side', 'cross', 'keel'],
   modShape: ['tank', 'box', 'drum'],
   ringKind: ['ring', 'drum'],
@@ -94,7 +129,7 @@ export function frame(p) {
 }
 
 function makeFrame(p) {
-  const f = { p, saucer: null, neck: null, hull2: null, saucer2: null, nacelles: [], pylons: [], rollbar: null, pod: null, wings: null, bridge: null, engineDeck: null, dish: null, bay: null, arch: null, prims: [], drives: [], tail: p.orient === 'tail' };
+  const f = { p, rev3: p.kitsRevision >= 3, saucer: null, neck: null, hull2: null, saucer2: null, nacelles: [], pylons: [], rollbar: null, pod: null, wings: null, bridge: null, engineDeck: null, dish: null, bay: null, arch: null, prims: [], drives: [], tail: p.orient === 'tail' };
   const hasHull2 = p.hull2 || !p.saucer;
   // the disc
   if (p.saucer) {
@@ -195,13 +230,22 @@ function makeFrame(p) {
   // the nacelles: pairs, then one on the keel line if their number is odd
   const n = Math.round(p.nacelles), R = p.nDiam / 2, shape = NACELLES[p.nShape] || NACELLES.cylinder;
   const xn = mount.xr + p.nLength / 2 - 2 + p.nFore;
+  // where the pylons meet the nacelles: pAt along them, rear to front (0.4, the old place, by default)
+  const pAt = p.pAt ?? 0.4;
+  const tipX = pAt === 0.4 ? xn - p.nLength * 0.1 : xn + (pAt - 0.5) * p.nLength;
+  // and the hull: from the sweep, or pRoot along the mount (rear to front)
+  const rootAt = (m) => (p.pRoot > 0 ? m.xr + p.pRoot * (m.xf - m.xr) : tipX + p.pLen * Math.tan(p.pSweep * RAD));
   // on the disc: the pylons start at its rim, where the nacelles' roots are
-  if (mount.disc) { const rx = clamp(xn - p.nLength * 0.1, -S.a * 0.9, S.a * 0.9); mount.w = S.b * Math.sqrt(Math.max(0.04, 1 - (rx / S.a) ** 2)) * 0.92; }
-  const ang = (p.nLevel === 'level' ? 0 : p.pAngle) * RAD, sweep = p.pSweep * RAD;
+  if (mount.disc) { const rx = clamp(p.pRoot > 0 ? rootAt(mount) : tipX, -S.a * 0.9, S.a * 0.9); mount.w = S.b * Math.sqrt(Math.max(0.04, 1 - (rx / S.a) ** 2)) * 0.92; }
+  const ang = (p.nLevel === 'level' ? 0 : p.pAngle) * RAD;
   const pairs = Math.floor(n / 2);
-  const tipX = xn - p.nLength * 0.1;
-  const rootX = clamp(tipX + p.pLen * Math.tan(sweep), mount.xr + 0.5, Math.max(mount.xr + 0.5, mount.xf - 0.5));
+  const rootX = clamp(rootAt(mount), mount.xr + 0.5, Math.max(mount.xr + 0.5, mount.xf - 0.5));
   const chord = Math.max(0.6, p.pChord * p.nLength);
+  const taper = p.pTaper ?? 1;
+  // an angular section (slab, trapezoid): its polygon; round nacelles have none
+  const sec = p.nSection && p.nSection !== 'round' ? p.nSection : null;
+  const poly = sec ? nacellePoly(sec, p.nBevel ?? 0.15, p.nTop ?? 0.6) : null;
+  const nac = (x, y, h) => ({ x, y, h, L: p.nLength, R, shape: p.nShape, sw: shape.w, sh: shape.h, taper: shape.taper, ...(poly ? { sec, poly } : {}) });
   let same = 0;
   for (let k = 0; k < pairs; k++) {
     const sign = p.nLevel === 'below' ? -1 : p.nLevel === 'level' ? 0 : p.nLevel === 'split' && k % 2 === 1 ? -1 : 1;
@@ -216,21 +260,21 @@ function makeFrame(p) {
       hT += embed * (mount.h - hT);
     }
     for (const side of [1, -1]) {
-      f.nacelles.push({ x: xn, y: side * yT, h: hT, L: p.nLength, R, shape: p.nShape, sw: shape.w, sh: shape.h, taper: shape.taper });
+      f.nacelles.push(nac(xn, side * yT, hT));
       if (embed >= 0.25) {
         // a fairing: the nacelle's flank blended into the hull's
         const inner = Math.max(0.2, mount.w * 0.55);
         f.prims.push({ t: 'ell', c: [xn - p.nLength * 0.06, side * (yT + inner) / 2, (hT + mount.h) / 2], r: [p.nLength * 0.42, Math.max(0.3, (yT - inner) / 2 + R * 0.25), Math.max(0.3, R * shape.h * 0.75 * Math.min(1, embed + 0.2))], floor: true, mat: 'hull', look: 'fairing' });
       }
       const root = { x: rootX, y: side * mount.w * 0.6, h: mount.h + (sign > 0 ? (mount.top - mount.h) * 0.4 : sign < 0 ? (mount.bottom - mount.h) * 0.4 : 0) };
-      f.pylons.push({ from: root, to: { x: tipX, y: side * yT, h: hT }, chord: p.pShape === 'wing' ? Math.max(chord, (mount.xf - mount.xr) * 0.35) : chord, shape: p.pShape });
+      f.pylons.push({ from: root, to: { x: tipX, y: side * yT, h: hT }, chord: p.pShape === 'wing' ? Math.max(chord, (mount.xf - mount.xr) * 0.35) : chord, shape: p.pShape, taper });
     }
   }
   if (n % 2 === 1) {
     const sign = p.nLevel === 'below' ? -1 : 1;
     const hT = sign > 0 ? mount.top + p.pLen * 0.7 + R * shape.h : mount.bottom - p.pLen * 0.7 - R * shape.h;
-    f.nacelles.push({ x: xn, y: 0, h: hT, L: p.nLength, R, shape: p.nShape, sw: shape.w, sh: shape.h, taper: shape.taper });
-    f.pylons.push({ from: { x: rootX, y: 0, h: sign > 0 ? mount.top - 0.3 : mount.bottom + 0.3 }, to: { x: tipX, y: 0, h: hT }, chord, shape: p.pShape === 'twin' ? 'blade' : p.pShape });
+    f.nacelles.push(nac(xn, 0, hT));
+    f.pylons.push({ from: { x: rootX, y: 0, h: sign > 0 ? mount.top - 0.3 : mount.bottom + 0.3 }, to: { x: tipX, y: 0, h: hT }, chord, shape: p.pShape === 'twin' ? 'blade' : p.pShape, taper });
   }
   // extras
   const outer = f.nacelles.filter((q) => q.y > 0).sort((a1, b1) => b1.y - a1.y)[0];
@@ -239,7 +283,9 @@ function makeFrame(p) {
     f.rollbar = { x: tipX, y: outer.y, h, chord: Math.max(0.8, chord * 0.5) };
   }
   // an arch (a rollbar over the disc or the hull): two legs and a bar
-  if (p.arch > 0) {
+  const wideArch = p.arch > 0 && (p.archSpan > 0 || (p.archSweep || 0) !== 0 || (p.archFoot || 'surface') !== 'surface');
+  if (wideArch) archWide(f, p, mount);
+  else if (p.arch > 0) {
     const over = S || H2;
     const span = (x) => (S ? S.b * Math.sqrt(Math.max(0.05, 1 - (x / (x > 0 ? S.af : S.a)) ** 2)) : H2.ry(hullU(H2, x)));
     const x = S ? p.archPos * (p.archPos > 0 ? S.af : S.a) * 0.8 : (H2.xr + H2.xf) / 2 + p.archPos * H2.L * 0.4;
@@ -255,9 +301,14 @@ function makeFrame(p) {
     void over;
   }
   if (p.pod > 0) {
-    const len = Math.max(1.5, p.pod * p.nLength * 0.45), r = Math.max(0.5, p.pod * R * 1.4);
-    const ry = r * (p.podW ?? 1), shape = p.podShape || 'ellipsoid', fore = p.podFore || 0;
-    const hr = shape === 'ellipsoid' ? r : shape === 'box' ? r * 0.7 : shape === 'wedge' ? r * 0.55 : r * 0.5;   // its half-height
+    // its size from the nacelles' (the old coupling), unless podLength, podWidth, podHeight say
+    let len = Math.max(1.5, p.pod * p.nLength * 0.45), r = Math.max(0.5, p.pod * R * 1.4);
+    let ry = r * (p.podW ?? 1);
+    const shape = p.podShape || 'ellipsoid', fore = p.podFore || 0;
+    let hr = shape === 'ellipsoid' ? r : shape === 'box' ? r * 0.7 : shape === 'wedge' ? r * 0.55 : r * 0.5;   // its half-height
+    if (p.podLength > 0) len = p.podLength;
+    if (p.podWidth > 0) ry = p.podWidth / 2;
+    if (p.podHeight > 0) { const k = hr / r; hr = p.podHeight / 2; r = hr / k; }
     if (f.arch) f.pod = { x: f.arch.x + fore, y: 0, h: f.arch.h + hr * 0.85, len, r, ry, shape, hr };
     else if (f.rollbar) f.pod = { x: f.rollbar.x + fore, y: 0, h: f.rollbar.h + r * 0.6, len, r, ry, shape, hr };
     else {
@@ -282,6 +333,44 @@ function makeFrame(p) {
   }
   newParts(f, p);
   return f;
+}
+
+/**
+ * A wide arch (kits' revision 3): a bar over the ship whose half-span is `archSpan` times the
+ * ship's half-beam (nacelles included), so it can reach past the disc; its two halves swept back by
+ * `archSweep` (a chevron from above); its legs down to `archFoot`: the surface under the bar's ends
+ * (`surface`), the secondary hull's flanks (`hull2`) or the outer nacelle pylons near the nacelles
+ * (`pylons`). Each half of the bar and each leg is a flat plate (a `slab` primitive).
+ */
+function archWide(f, p, mount) {
+  const S = f.saucer, H2 = f.hull2;
+  const x = S ? p.archPos * (p.archPos > 0 ? S.af : S.a) * 0.8 : (H2.xr + H2.xf) / 2 + p.archPos * H2.L * 0.4;
+  const span = (xx) => (S ? S.b * Math.sqrt(Math.max(0.05, 1 - (xx / (xx > 0 ? S.af : S.a)) ** 2)) : H2.ry(hullU(H2, xx)));
+  let half = S ? S.b : H2.ry0;
+  for (const N of f.nacelles) half = Math.max(half, Math.abs(N.y) + N.R * N.sw);
+  const yS = p.archSpan > 0 ? Math.max(0.6, p.archSpan * half) : Math.max(0.6, p.arch * span(x) * 0.98);
+  const xe = x - yS * Math.tan((p.archSweep || 0) * RAD);
+  const ch = p.archChord, legW = 0.25 + ch * 0.1, barH = 0.3 + ch * 0.06;
+  // the feet, starboard (the port ones mirror them)
+  const surfaceFoot = () => { const s0 = surfaces(f, xe, yS); return [xe, yS, s0 ? s0.top - 0.15 : (S ? S.top(0.95) : H2.hc)]; };
+  let foot = null;
+  if (p.archFoot === 'pylons') {
+    const P = f.pylons.filter((q) => q.to.y > 0).sort((a, b) => b.to.y - a.to.y)[0];
+    if (P) foot = [0, 1, 2].map((k) => { const a = [P.from.x, P.from.y, P.from.h][k], b = [P.to.x, P.to.y, P.to.h][k]; return a + (b - a) * 0.85; });
+  } else if (p.archFoot === 'hull2' && H2) {
+    const u = clamp(hullU(H2, xe), 0, 1), hc = H2.hcAt ? H2.hcAt(u) : H2.hc;
+    foot = [clamp(xe, H2.xr + 0.3, H2.xf - 0.3), H2.ry(u) * 0.85, hc + H2.rh(u) * 0.35];
+  }
+  if (!foot) foot = surfaceFoot();
+  const s1 = surfaces(f, x, 0);
+  const top = Math.max(s1 ? s1.top : foot[2], foot[2] + 0.3) + p.archH;
+  for (const side of [1, -1]) {
+    f.prims.push({ t: 'slab', pts: [[x + ch / 2, 0, top], [x - ch / 2, 0, top], [xe - ch / 2, side * yS, top], [xe + ch / 2, side * yS, top]], th: barH, floor: false, mat: 'hull', look: 'arch' });
+    const [fx, fy, fh] = foot;
+    f.prims.push({ t: 'slab', pts: [[xe + ch / 2, side * yS, top], [xe - ch / 2, side * yS, top], [fx - ch / 2, side * fy, fh], [fx + ch / 2, side * fy, fh]], th: legW, floor: false, mat: 'hull', look: 'arch' });
+  }
+  f.arch = { x, y: yS, h: top + barH, chord: ch, xe, foot };
+  void mount;
 }
 
 /**
@@ -518,6 +607,7 @@ export function nacSec(N, x, y, h) {
   const ends = Math.max(x0 - x, x - x1);
   if (u < 0 || u > 1) return Math.max(ends, 0.01);
   const s = nacRadius(N, u), ry = N.R * N.sw * s, rh = N.R * N.sh * s;
+  if (N.poly) return Math.max(sdPoly((y - N.y) / ry, (h - N.h) / rh, N.poly) * Math.min(ry, rh), ends);
   return Math.max((Math.hypot((y - N.y) / ry, (h - N.h) / rh) - 1) * Math.min(ry, rh), ends);
 }
 export function neckX(K, h) { return K.rx - (K.sb - h) * Math.tan(K.A); }
@@ -564,6 +654,12 @@ function wingPoly(W, side) {
 export function footprint(f) {
   if (f.tail) return tailFootprint(f);
   const S = f.saucer, H = f.hull2, K = f.neck, B = f.bridge;
+  // before the kits' revision 3, sdConvex had its sign the wrong way round: wings and wing-shaped
+  // pylons never counted in the top view. Drawings made before keep that (the same squares).
+  const convex = f.rev3 ? sdPoly : sdConvex;
+  const wingPylon = f.rev3
+    ? (P) => [[P.from.x - P.chord / 2, P.from.y], [P.from.x + P.chord / 2, P.from.y], [P.to.x + P.chord * 0.3 * (P.taper ?? 1), P.to.y], [P.to.x - P.chord * 0.3 * (P.taper ?? 1), P.to.y]]
+    : (P) => [[P.from.x - P.chord / 2, P.from.y], [P.from.x + P.chord / 2, P.from.y], [P.to.x + P.chord / 4, P.to.y], [P.to.x - P.chord / 2, P.to.y]];
   return (x, y) => {
     let d = Infinity;
     if (S) d = Math.min(d, saucerFoot(S, x, y));
@@ -571,10 +667,10 @@ export function footprint(f) {
     if (K) d = Math.min(d, neckFoot(K, x, y));
     if (f.saucer2) d = Math.min(d, sdEllipse(x - f.saucer2.x, y, f.saucer2.a, f.saucer2.b));
     for (const N of f.nacelles) d = Math.min(d, nacFoot(N, x, y));
-    for (const P of f.pylons) d = Math.min(d, sdSegment(x, y, P.from.x, P.from.y, P.to.x, P.to.y, 0.35), P.shape === 'wing' ? sdConvex(x, y, [[P.from.x - P.chord / 2, P.from.y], [P.from.x + P.chord / 2, P.from.y], [P.to.x + P.chord / 4, P.to.y], [P.to.x - P.chord / 2, P.to.y]]) : Infinity);
+    for (const P of f.pylons) d = Math.min(d, sdSegment(x, y, P.from.x, P.from.y, P.to.x, P.to.y, 0.35), P.shape === 'wing' ? convex(x, y, wingPylon(P)) : Infinity);
     if (f.rollbar) d = Math.min(d, sdBox(x, y, f.rollbar.x, 0, f.rollbar.chord / 2, f.rollbar.y));
     if (f.pod) d = Math.min(d, podFoot(f.pod, x, y));
-    if (f.wings) for (const side of [1, -1]) d = Math.min(d, sdConvex(x, y, wingPoly(f.wings, side)));
+    if (f.wings) for (const side of [1, -1]) d = Math.min(d, convex(x, y, wingPoly(f.wings, side)));
     if (B) d = Math.min(d, Math.hypot(x - B.x, y) - B.r);
     for (const q of f.prims) d = Math.min(d, primTop(q, x, y));
     return d;
@@ -631,6 +727,11 @@ export function surfaces(f, x, y) {
     if (u < 0 || u > 1) continue;
     const s = nacRadius(N, u), ry = N.R * N.sw * s, rh = N.R * N.sh * s;
     if (Math.abs(y - N.y) >= ry) continue;
+    if (N.poly) {
+      const span = polySpan(N.poly, (y - N.y) / ry);
+      if (span) { top = Math.max(top, N.h + span[1] * rh); bottom = Math.min(bottom, N.h + span[0] * rh); }
+      continue;
+    }
     const k = rh * Math.sqrt(1 - ((y - N.y) / ry) ** 2);
     top = Math.max(top, N.h + k); bottom = Math.min(bottom, N.h - k);
   }
@@ -744,7 +845,7 @@ export function extents(f) {
   for (const N of f.nacelles) grow(N.x - N.L / 2, N.x + N.L / 2, Math.abs(N.y) + N.R * N.sw);
   for (const P of f.pylons) grow(Math.min(P.from.x, P.to.x) - P.chord, Math.max(P.from.x, P.to.x) + P.chord, Math.max(Math.abs(P.from.y), Math.abs(P.to.y)) + 0.4);
   if (f.rollbar) grow(f.rollbar.x - f.rollbar.chord, f.rollbar.x + f.rollbar.chord, f.rollbar.y);
-  if (f.pod) grow(f.pod.x - f.pod.len / 2, f.pod.x + f.pod.len / 2, f.pod.r);
+  if (f.pod) grow(f.pod.x - f.pod.len / 2, f.pod.x + f.pod.len / 2, f.rev3 || f.p.podWidth > 0 ? Math.max(f.pod.r, f.pod.ry ?? 0) : f.pod.r);
   if (f.wings) grow(Math.min(f.wings.rootX0, f.wings.tipX1 - f.wings.tipC), Math.max(f.wings.rootX1, f.wings.tipX1), f.wings.y1);
   for (const q of f.prims) grow(q.bb[0], q.bb[1], Math.max(-q.bb[2], q.bb[3]));
   return [x0 - 0.5, -y1 - 0.5, x1 + 0.5, y1 + 0.5];
@@ -886,7 +987,7 @@ function axialFoot(f) {
     }
     if (K) d = Math.min(d, Math.max(Math.abs(y) - K.cb, K.bot - h, h - K.top));
     if (L2) { const r = Math.min(1, Math.abs(y) / L2.b); d = Math.min(d, Math.max((Math.abs(y) / L2.b - 1) * L2.b, Math.abs(h - L2.h) - lensT(L2, r) / 2)); }
-    for (const N of f.nacelles) d = Math.min(d, (Math.hypot((y - N.y) / (N.R * N.sw), (h - N.h) / (N.R * N.sh)) - 1) * N.R * Math.min(N.sw, N.sh));
+    for (const N of f.nacelles) d = Math.min(d, (N.poly ? sdPoly((y - N.y) / (N.R * N.sw), (h - N.h) / (N.R * N.sh), N.poly) : Math.hypot((y - N.y) / (N.R * N.sw), (h - N.h) / (N.R * N.sh)) - 1) * N.R * Math.min(N.sw, N.sh));
     for (const Y of f.pylons) d = Math.min(d, sdSegment(y, h, Y.from.y, Y.from.h, Y.to.y, Y.to.h, 0.35));
     if (R) d = Math.min(d, Math.max(Math.abs(y) - R.y, Math.abs(h - R.h) - 0.22));
     if (P) { const ry = P.ry ?? P.r; d = Math.min(d, (Math.hypot(y / ry, (h - P.h) / (P.hr ?? P.r)) - 1) * Math.min(ry, P.hr ?? P.r)); }

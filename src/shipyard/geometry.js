@@ -2,7 +2,7 @@
 // hull, what fits where, what a change of hull leaves out, the openings' edges, a drawing made safe
 // to show. Pure functions on plain data, tested in Node (test/shipyard.test.mjs).
 
-import { KITS, DEFAULT_KIT } from './kits.js';
+import { KITS, DEFAULT_KIT, KITS_REVISION } from './kits.js';
 import { contours } from './spaceframe.js';
 import { GENERATOR, procParams, model3dBlock } from './model3d.js';
 import { linkKey } from './adapters.js';
@@ -35,6 +35,27 @@ export function paramsFor(kitId, params = {}) {
     out[p.key] = Number(out[p.key].toFixed(4));
   }
   return out;
+}
+
+/**
+ * A new hull's parameters: as paramsFor, and a kit of solids takes the kits' revision of this
+ * editor (its `kitsRevision`, unless the parameters give their own), so new drawings get what the
+ * revision changed while old ones, without it, keep their shapes.
+ */
+export function freshParams(kitId, params = {}) {
+  const kit = kitOf(kitId) || KITS[DEFAULT_KIT];
+  const rev = kit.params.some((p) => p.key === 'kitsRevision') && params?.kitsRevision === undefined ? { kitsRevision: KITS_REVISION } : {};
+  return paramsFor(kitId, { ...rev, ...(params || {}) });
+}
+
+/**
+ * A preset file's parameters (starships-preset/1): its own `kitsRevision` if it has one, else the
+ * one its `requires` names; without either, a preset made before the kits' revision 3 (the old shapes).
+ */
+export function presetParams(pr) {
+  const req = Number(pr?.requires?.kitsRevision);
+  const rev = pr?.params?.kitsRevision === undefined && req >= 1 ? { kitsRevision: Math.min(req, KITS_REVISION) } : {};
+  return paramsFor(pr.kit, { ...rev, ...(pr.params || {}) });
 }
 
 const cache = new Map();
@@ -256,7 +277,7 @@ export function newDrawing({ name = '', sheetKind = '', kitId = DEFAULT_KIT, dec
     id: newId(),
     name: String(name || '').slice(0, LIMITS.name) || 'Unnamed',
     kit: { id, version: kit.version, licence: kit.licence },
-    params: paramsFor(id, {}),
+    params: freshParams(id, {}),
     grid: { cell: 2, unit: 'm' },
     decks: [{ id: 0, name: deckName }],
     parts: [],
