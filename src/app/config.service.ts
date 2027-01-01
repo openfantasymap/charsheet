@@ -42,6 +42,8 @@ export interface AppConfig {
   grapesLicenseKey: string;
   /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
   beyond20?: string;
+  /** Easy reading (src/app/reading): "off" hides its switches and settings (read there, so no default here). */
+  readingMode?: string;
 }
 
 const secure = window.location.protocol === 'https:';

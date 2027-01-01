@@ -78,7 +78,7 @@
         <details class="npc-flags" *ngIf="r.flags.length" [open]="onCount(r) > 0">
           <summary data-npc-flags><mat-icon aria-hidden="true">expand_more</mat-icon>{{ 'npc.flags' | t: { n: onCount(r) } }}</summary>
           <div class="npc-chips">
-            <button type="button" class="live-target" *ngFor="let f of r.flags" [class.active]="f.on" [attr.aria-pressed]="f.on" [disabled]="!f.writable" (click)="toggle(r, f)" [attr.data-npc-flag]="f.slot.id">{{ f.slot.label }}</button>
+            <button type="button" class="live-target" *ngFor="let f of r.flags" [class.active]="f.on" [attr.aria-pressed]="f.on" [disabled]="!f.writable" (click)="toggle(r, f)" [attr.data-npc-flag]="f.slot.id"><app-state-icon [of]="f.slot.id"></app-state-icon>{{ f.slot.label }}</button>
           </div>
         </details>
         <p class="live-hint live-problem" *ngIf="r.error" role="alert" data-npc-problem>{{ r.error }}

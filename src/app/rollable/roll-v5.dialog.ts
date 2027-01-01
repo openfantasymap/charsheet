@@ -46,10 +46,11 @@ export function openV5(dialog: MatDialog, data: RollV5Data): MatDialogRef<RollV5
  * difficulty, roll with the Hunger dice in red, read the outcome in words, re-roll up to three dice
  * with Willpower. Or a Rouse check: one die, Hunger up on a miss (written on the sheet).
  */
+import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({
   selector: 'app-roll-v5',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, TranslatePipe, StateIconComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
 <div class="v5r">
@@ -126,7 +127,7 @@ export function openV5(dialog: MatDialog, data: RollV5Data): MatDialogRef<RollV5
       </ul>
       <p class="v5r-legend">{{ 'v5r.legend' | t }}</p>
       <div class="v5r-verdict" [class.v5r-pass]="result.passed" [class.v5r-fail]="!result.passed" [class.v5r-beast]="result.outcome === 'messy-critical' || result.outcome === 'bestial-failure'" data-v5r-verdict>
-        <strong>{{ ('v5r.out.' + result.outcome) | t }}</strong>
+        <strong><app-state-icon [of]="result.outcome === 'critical' ? 'critical-success' : result.outcome"></app-state-icon>{{ ('v5r.out.' + result.outcome) | t }}</strong>
         <span>{{ result.difficulty !== undefined ? ('v5r.vs' | t: { n: result.successes, d: result.difficulty }) : ('v5r.successes' | t: { n: result.successes }) }}<ng-container *ngIf="result.margin !== undefined && result.passed"> · {{ 'v5r.margin' | t: { m: result.margin } }}</ng-container></span>
         <span class="v5r-why">{{ ('v5r.why.' + result.outcome) | t }}</span>
       </div>

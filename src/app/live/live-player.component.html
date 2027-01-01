@@ -35,7 +35,7 @@
   <app-tavern-notebook *ngIf="live && seat" [live]="live" [seat]="seat"></app-tavern-notebook>
 
   <div class="live-slots" *ngIf="live && summary.length">
-    <span *ngFor="let s of summary">{{ s.label }}: <b>{{ s.value }}</b></span>
+    <span *ngFor="let s of summary"><app-state-icon [of]="s.id"></app-state-icon>{{ s.label }}: <b>{{ s.value }}</b></span>
   </div>
 
   <form class="live-form" *ngIf="showAsk" (ngSubmit)="sendAsk()" [attr.aria-label]="'live.askLabel' | t">
@@ -73,7 +73,7 @@
     <mat-icon aria-hidden="true">{{ c.icon }}</mat-icon>
     <div class="live-card-body">
       <div class="live-card-title">
-        <ng-container *ngIf="c.kind === 'chat' || c.kind === 'result'"><b>{{ c.who }}:</b> </ng-container>{{ c.text }}
+        <ng-container *ngIf="c.kind === 'chat' || c.kind === 'result'"><b>{{ c.who }}: </b></ng-container><app-state-icon [of]="c.mark"></app-state-icon>{{ c.text }}
         <span *ngIf="c.kind === 'change' && c.state" class="live-state live-state-{{ c.state }}">{{ c.state === 'applied' ? ('live.onYourSheet' | t) : ('pstate.' + c.state | t) }}</span>
         <span *ngIf="c.kind === 'request'" class="live-state live-state-{{ c.state }}">{{ c.state === 'declined' ? ('live.refused' | t) : c.state === 'waiting' ? ('live.waitingMaster' | t) : c.state === 'applied' ? ('live.onYourSheet' | t) : ('pstate.' + c.state | t) }}</span>
       </div>
@@ -81,7 +81,7 @@
       <div class="live-why" *ngIf="c.why">{{ 'live.couldNotTake' | t: { why: c.why } }}</div>
       <img class="live-media" *ngIf="c.kind === 'handout' && c.media" [src]="c.media" alt="" loading="lazy" data-handout-media>
       <div class="live-sealed" *ngIf="c.kind === 'handout' && c.opened">{{ c.opened }}</div>
-      <div class="live-why" *ngIf="c.kind === 'roll' && c.answered">{{ 'live.youRolled' | t: { what: resultOf(c) } }}</div>
+      <div class="live-why" *ngIf="c.kind === 'roll' && c.answered"><app-state-icon [of]="c.answered?.body?.outcome"></app-state-icon>{{ 'live.youRolled' | t: { what: resultOf(c) } }}</div>
 
       <form class="live-form" *ngIf="disputing === c.id" (ngSubmit)="dispute(c)">
         <label class="live-field live-wide"><span>{{ 'live.whatWrong' | t }}</span>
@@ -104,7 +104,7 @@
   <ol class="live-history" *ngIf="showHistory" [attr.aria-label]="'live.historyLabel' | t">
     <li class="live-line" *ngFor="let l of history">
       <mat-icon aria-hidden="true">{{ l.icon }}</mat-icon>
-      <div class="live-line-text"><b>{{ l.who }}</b> {{ l.text }}
+      <div class="live-line-text"><b>{{ l.who }} </b><app-state-icon [of]="l.mark"></app-state-icon>{{ l.text }}
         <div class="live-why" *ngIf="l.detail">{{ l.detail }}</div>
       </div>
       <time>{{ l.at | ldate: 'time' }}</time>

@@ -54,10 +54,11 @@ export interface NpcRow {
  * Only the master's page loads this: nothing of an NPC is in anything a player's page asks for.
  * The roster works on the old channel too; only the card needs the live table.
  */
+import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({
   selector: 'app-npc-roster',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatDialogModule, MatIconModule, MatSnackBarModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatDialogModule, MatIconModule, MatSnackBarModule, TranslatePipe, StateIconComponent],
   templateUrl: './npc-roster.component.html',
 })
 export class NpcRosterComponent implements OnChanges, OnDestroy {

@@ -50,10 +50,11 @@ interface Card extends Line {
  * small history; a request form; and changes the player makes to slots the master controls
  * become requests instead of edits.
  */
+import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent, StateIconComponent],
   templateUrl: './live-player.component.html',
   // whose turn it is (a combat at the table): the strip's own styles
   styles: [`
@@ -537,11 +538,11 @@ export class LivePlayerComponent implements OnDestroy {
   }
 
   /** The numbers of this sheet the table talks about (for sheets whose template cannot show them). */
-  get summary(): { label: string; value: string }[] {
+  get summary(): { id: string; label: string; value: string }[] {
     const b = this.book; const sheet = this.char.getData();
     if (!b || !sheet) return [];
     return b.slots.filter((s) => s.kind === 'counter' || s.kind === 'track' || (s.kind === 'flag' && b.read(sheet, s)) || s.kind === 'list')
-      .map((s) => ({ label: s.label, value: s.kind === 'flag' ? t('live.on') : b.display(sheet, s) }))
+      .map((s) => ({ id: s.id, label: s.label, value: s.kind === 'flag' ? t('live.on') : b.display(sheet, s) }))
       .filter((x) => x.value !== '—');
   }
 

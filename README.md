@@ -30,6 +30,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
 | Shipyard presets service (an account's own presets in the shipyard; `off` asks only the API) | `https://starships-presets.fantasymaps.org` | `AOTM_SHIPYARD_PRESETS_URL` |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
+| Easy reading (reading support for dyslexia; `off` hides its switches and settings) | on | `AOTM_READING_MODE` |
 
 - **Netlify**: `src/_redirects` proxies `/api/*` to `https://aotm-api.fantasymaps.org/api/` and
   `/archives/*` to `https://aotm-archives.fantasymaps.org/` (the API's and the archives' own
@@ -535,6 +536,11 @@ and in `LICENSE.md` with the licence's full text. No Product Identity: no deity 
 prestige class kept as the Chronicler; the pages say "PF1e" and "d20 fantasy (PRD)". `character/creation.json`
 only marks the system as having a guided creation.
 
+**Fonts and icons.** Easy reading's fonts (`src/assets/reading/fonts/`): Atkinson Hyperlegible, Lexend, OpenDyslexic,
+each SIL OFL 1.1, unmodified, licence beside each. State icons (`src/assets/icons/states/`): RPG Awesome glyphs
+(© 2014 Daniela Howe; font SIL OFL 1.1, CSS MIT, docs CC BY 3.0, repository BSD-2), made from game-icons.net icons
+(Lorc, Delapouite and others, CC BY 3.0): credited in that folder's `LICENSE.md` and in the terms (§6).
+
 ## Guided creation: step types
 
 `creation.json` lists `steps` and their `sequence`. Words may be `{en, it}` (the page's language is picked when the
@@ -697,6 +703,41 @@ the name and a reference (entry, page; an Advantage's cost), never the book's te
 
 **Test mode.** With `auth.disabled`, "Sign in" asks for a test user name and "Sign out" forgets
 it, so the signed-out landing page can be seen too.
+
+## Easy reading (reading support, "modalità dislessia")
+
+For players who find the sheets hard to read (dyslexia, other reading difficulties). A switch in the user menu (signed
+out: the language menu), a quick **Easy reading** button on every sheet's bar (on a phone its icon; the ⋮ menu has it
+with its word) and on the master's page; its settings (`src/app/reading/reading-settings.dialog.ts`, a chunk of its
+own) open the first time it is turned on, and from the ⚙ beside the button. Kept per device in
+`localStorage['aotm:reading']` (AOTM's API keeps no user preferences, so nothing is synced between devices).
+**Switch**: env.json `readingMode: "off"` (container `AOTM_READING_MODE=off`) hides it all and ignores what a device
+kept; default on.
+
+What it does, from the evidence (British Dyslexia Association style guide; WCAG 2.1 SC 1.4.12 Text Spacing; studies
+find spacing and layout help, the "dyslexia font" itself little): letter, word and line spacing in three steps (the
+widest meets 1.4.12), four text sizes (a zoom of the page's content: sheets are drawn in pixels), one readable font in
+place of every display face (the app's own sans, the default; Atkinson Hyperlegible; Lexend; OpenDyslexic), no italics
+(bold instead), no capitals or wide tracking, left-aligned long text at most ~70 characters a line, lining tabular
+figures, a plain cream or soft dark page (no texture), stronger contrast, and a reading ruler (a band that follows the
+pointer, finger or focused field, `reading-ruler.ts`, its own chunk).
+
+How it covers every system without touching a template: `ReadingService` puts `html.aotm-reading`, `data-rm-*` and
+`--rm-*` on `<html>`; `/assets/reading/reading.css` (loaded only when it is on, with its fonts; never in the app's
+bundle) keeps every rule in the cascade layer `aotm-reading` with `!important`, and a layered important declaration
+beats every unlayered one, whatever its specificity: the scoped `sheet.css` files, inline styles, the live table, the
+master view, dialogs. Icon fonts (Material Icons; a sheet's `::before` icons) are left alone. The cream and dark pages
+set the app's theme through `ThemeService.force` (the sheets follow as with *Same as the app*). Fonts: upstream
+webfont files, unmodified, with their OFL in `src/assets/reading/fonts/*/` (`fonts/README.md`).
+
+**State icons** (`src/app/state-icons`): one table of the states a table talks about (conditions, wounds, stress and
+harm, a roll's outcome) with their English and Italian words and the words that mean them, and an icon each, always
+beside its word (`<app-state-icon of="conditions.prone">`). Shown on a sheet's condition switches (any
+`charsheet-toggle` on a `conditions.` field; `icon="poisoned"` names one, `icon="none"` none), the master grid's
+condition chips and menu, and the live table's lines and cards (a roll's outcome, a condition put on or taken off), in
+both modes. The glyphs are RPG Awesome's (from game-icons.net), out of its font into one small sprite,
+`src/assets/icons/states/states.svg` (`node scripts/gen-state-icons.mjs <rpgawesome-webfont.svg>`), fetched with the
+first icon shown; inline SVG in `currentColor`, never an icon font.
 
 ## Tests
 

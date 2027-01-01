@@ -5,6 +5,7 @@
  * the app's dictionaries (i18n/en.ts, it.ts) in the current language.
  */
 import { t } from '../i18n/i18n';
+import { outcomeKey, stateKey } from '../state-icons/state-icons';
 
 export interface Names {
   /** A seat's player and character, as the table knows them. */
@@ -23,6 +24,8 @@ export interface Line {
   who: string;
   text: string;
   detail?: string;
+  /** A state the line is about, for its icon beside the words (state-icons.ts): a roll's outcome, the one condition changed. */
+  mark?: string;
   /** The seats this entry is for (empty: the whole table). */
   seats: string[];
   type: string;
@@ -101,8 +104,10 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
   switch (e.type) {
     case 'event.raise': {
       const text = (b.effects || []).map((x: any) => effectText(x, names)).join(', ') || b.event;
-      if (e.mode === 'propose') return { ...base, icon: 'help', text: t('msg.asks', { what: text }), detail: b.text };
-      return { ...base, icon: 'tune', text: `${text}${to(b.target?.character)}`, detail: b.text };
+      const one = b.effects?.length === 1 && /^condition\./.test(b.effects[0]?.op || '') ? stateKey(b.effects[0].condition) : null;
+      const st = one ? { mark: one } : {};
+      if (e.mode === 'propose') return { ...base, ...st, icon: 'help', text: t('msg.asks', { what: text }), detail: b.text };
+      return { ...base, ...st, icon: 'tune', text: `${text}${to(b.target?.character)}`, detail: b.text };
     }
     case 'resource.transfer': {
       const give = !!b.to?.character;
@@ -117,7 +122,8 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
       const r = b.roll || {};
       const dice = (r.results || []).join(', ');
       const seat = resultSeat(e);
-      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${checkName(b.check, names)}: ${b.total ?? r.value ?? ''}${b.outcome && (b.dc !== undefined || r.read !== 'sum') ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
+      const out = outcomeKey(b.outcome);
+      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), ...(out ? { mark: out } : {}), icon: 'casino', text: `${checkName(b.check, names)}: ${b.total ?? r.value ?? ''}${b.outcome && (b.dc !== undefined || r.read !== 'sum') ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
     }
     case 'handout.send':
       return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };

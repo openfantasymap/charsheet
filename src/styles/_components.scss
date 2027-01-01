@@ -285,3 +285,7 @@ details[open] summary .mat-icon { transform: rotate(180deg); }
   .cdk-overlay-pane.shipyard-panel { width: calc(100vw - 32px) !important; height: calc(100dvh - 32px) !important; }
   .shipyard-panel .mat-mdc-dialog-surface { border-radius: var(--radius-lg); }
 }
+
+/* ---------------------------------------------------------------- state icons (src/app/state-icons)
+   Always beside the state's word, in its colour; the sprite loads with the first one shown. */
+.aotm-st-ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-inline-end: .25em; fill: currentColor; flex: none; }

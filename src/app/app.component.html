@@ -47,6 +47,14 @@
       <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
         <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}
       </button>
+      <!-- Easy reading (src/app/reading): its switch and settings; none when the server turns it off. -->
+      <ng-container *ngIf="reading.available">
+        <div class="menu-section" role="presentation">{{ 'reading.menu' | t }}</div>
+        <button mat-menu-item (click)="reading.toggle()" role="menuitemcheckbox" [attr.aria-checked]="reading.on" data-menu-reading-toggle>
+          <mat-icon>{{ reading.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon><span>{{ 'reading.menu' | t }}<small class="menu-sub">{{ 'reading.menuHint' | t }}</small></span>
+        </button>
+        <button mat-menu-item (click)="reading.openSettings()" data-menu-reading-settings><mat-icon>tune</mat-icon>{{ 'reading.settings' | t }}</button>
+      </ng-container>
     </ng-container>
   </mat-menu>
 
@@ -65,10 +73,19 @@
       <button mat-menu-item *ngFor="let th of themes" (click)="theme.use(th.id)" role="menuitemradio" [attr.aria-checked]="theme.choice() === th.id">
         <mat-icon>{{ theme.choice() === th.id ? 'radio_button_checked' : th.icon }}</mat-icon>{{ th.label | t }}
       </button>
+      <div class="menu-note" *ngIf="theme.forced()" role="note"><mat-icon aria-hidden="true">info</mat-icon>{{ 'reading.forcedNote' | t }}</div>
       <div class="menu-section" role="presentation">{{ 'sheetTheme.title' | t }}</div>
       <button mat-menu-item *ngFor="let st of sheetThemes" (click)="theme.useSheet(st.id)" role="menuitemradio" [attr.aria-checked]="theme.sheetChoice() === st.id">
         <mat-icon>{{ theme.sheetChoice() === st.id ? 'radio_button_checked' : st.icon }}</mat-icon>{{ st.label | t }}
       </button>
+      <!-- Easy reading (src/app/reading): its switch and settings; none when the server turns it off. -->
+      <ng-container *ngIf="reading.available">
+        <div class="menu-section" role="presentation">{{ 'reading.menu' | t }}</div>
+        <button mat-menu-item (click)="reading.toggle()" role="menuitemcheckbox" [attr.aria-checked]="reading.on" data-menu-reading-toggle>
+          <mat-icon>{{ reading.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon><span>{{ 'reading.menu' | t }}<small class="menu-sub">{{ 'reading.menuHint' | t }}</small></span>
+        </button>
+        <button mat-menu-item (click)="reading.openSettings()" data-menu-reading-settings><mat-icon>tune</mat-icon>{{ 'reading.settings' | t }}</button>
+      </ng-container>
 
       <button mat-menu-item *ngIf="auth.disabled" (click)="auth.switchDevUser()"><mat-icon>switch_account</mat-icon>{{ 'shell.switchUser' | t }}</button>
       <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon>{{ 'shell.signOut' | t }}</button>

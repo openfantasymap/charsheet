@@ -12,6 +12,7 @@
       <mat-icon aria-hidden="true">{{ !editable ? 'lock' : saveState === 'saving' ? 'sync' : saveState === 'error' ? 'error' : 'cloud_done' }}</mat-icon><span class="chip-text">{{ saveLabel }}</span>
     </span>
     <a *ngIf="levelUpOffer" mat-stroked-button class="lvl-btn" [routerLink]="levelUpLink" data-levelup-btn><mat-icon>trending_up</mat-icon><span class="chip-text">{{ 'lvl.button' | t }}</span></a>
+    <app-reading-toggle *ngIf="charData" class="rt-compact"></app-reading-toggle>
     <button *ngIf="charData" mat-icon-button [matMenuTriggerFor]="sheetMenu" [attr.aria-label]="'sheet.menu' | t"><mat-icon>more_vert</mat-icon></button>
     <mat-menu #sheetMenu="matMenu">
       <a mat-menu-item *ngIf="partyId" [routerLink]="['/parties', partyId]"><mat-icon>assignment</mat-icon>{{ 'sheet.openParty' | t }}</a>
@@ -25,6 +26,7 @@
       <button mat-menu-item (click)="exportJson()"><mat-icon>download</mat-icon>{{ 'action.exportJson' | t }}</button>
       <a mat-menu-item *ngIf="ddbOffer" routerLink="/ddb" data-ddb-menu><mat-icon>link</mat-icon>{{ 'ddb.menu' | t }}</a>
       <button mat-menu-item *ngIf="charData?.game === 'vtm5'" (click)="exportProgeny()" data-export-progeny><mat-icon>download</mat-icon>{{ 'action.exportProgeny' | t }}</button>
+      <button mat-menu-item *ngIf="reading.available" (click)="reading.openSettings()" data-menu-reading><mat-icon>text_fields</mat-icon>{{ 'reading.menu' | t }}<span class="menu-on" *ngIf="reading.on"> · {{ 'reading.on' | t }}</span></button>
       <div class="menu-section" role="presentation">{{ 'sheetTheme.title' | t }}</div>
       <button mat-menu-item *ngFor="let st of sheetThemes" (click)="theme.useSheet(st.id)" role="menuitemradio" [attr.aria-checked]="theme.sheetChoice() === st.id">
         <mat-icon>{{ theme.sheetChoice() === st.id ? 'radio_button_checked' : st.icon }}</mat-icon>{{ st.label | t }}

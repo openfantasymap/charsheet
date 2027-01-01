@@ -44,13 +44,14 @@ export interface GridRow {
  * marked. Coins are folded into one column at the end; conditions are chips.
  */
 /** The grid's folding columns and touch sizes (table-grid.scss): their own host, under the style budget. */
+import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({ selector: 'app-table-grid-styles', standalone: true, template: '', styleUrls: ['./table-grid.scss'], encapsulation: ViewEncapsulation.None, styles: [':host { display: none; }'] })
 export class TableGridStyles {}
 
 @Component({
   selector: 'app-table-grid',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, TableGridStyles],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule, TranslatePipe, TableGridStyles, StateIconComponent],
   template: `
   <app-table-grid-styles></app-table-grid-styles>
   <div class="tg-box">
@@ -113,14 +114,14 @@ export class TableGridStyles {}
             </ng-container>
           </td>
           <td class="tg-conds">
-            <span class="tg-chip" *ngFor="let f of onOf(r)">{{ f.label }}</span>
+            <span class="tg-chip" *ngFor="let f of onOf(r)"><app-state-icon [of]="f.id"></app-state-icon>{{ f.label }}</span>
             <span class="live-hint tg-none" *ngIf="!onOf(r).length && r.kind === 'pc'">{{ 'grid.noConditions' | t }}</span>
             <ng-container *ngIf="r.kind === 'npc' && r.conditions.length">
               <button mat-button type="button" class="tg-cond-btn" [matMenuTriggerFor]="condMenu" [attr.aria-label]="'grid.condsFor' | t: { name: r.name }" data-grid-conds>
                 <mat-icon>{{ onOf(r).length ? 'edit' : 'add' }}</mat-icon><span *ngIf="!onOf(r).length">{{ 'grid.conditions' | t }}</span></button>
               <mat-menu #condMenu="matMenu">
                 <button mat-menu-item type="button" *ngFor="let f of r.conditions" [disabled]="!f.writable" (click)="toggle.emit({ row: r, flag: f.id })" [attr.aria-pressed]="f.on" [attr.data-grid-flag]="f.id">
-                  <mat-icon>{{ f.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> {{ f.label }}</button>
+                  <mat-icon>{{ f.on ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> <app-state-icon [of]="f.id"></app-state-icon>{{ f.label }}</button>
               </mat-menu>
             </ng-container>
           </td>

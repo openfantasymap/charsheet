@@ -1,0 +1,155 @@
+/* Reading support (src/app/reading): loaded only once a reader turns it on, never with the app.
+   ReadingService puts html.aotm-reading, data-rm-* and the --rm-* properties on <html>.
+
+   Every rule sits in the cascade layer "aotm-reading" with !important: an important declaration
+   in a layer wins over every unlayered one, important or not, whatever its specificity. So one
+   rule here covers the app, every system's sheet (scoped sheet.css, inline styles), the live
+   table, the master view, dialogs and menus, without touching a template.
+
+   What it does (BDA style guide; WCAG 2.1 SC 1.4.12): one readable sans in place of display faces
+   (gothic, script, typewriter, LCARS…); letter, word and line spacing; no italics, no capitals,
+   no wide tracking; left-aligned prose, lines of at most ~70 characters; lining, tabular figures;
+   a plain cream or dark page; stronger contrast on request. Icon fonts are left alone. */
+
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Regular.woff2") format("woff2"); font-weight: 100 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible/AtkinsonHyperlegible-Bold.woff2") format("woff2"); font-weight: 650 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url("fonts/lexend/Lexend-Regular.woff2") format("woff2"); font-weight: 100 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url("fonts/lexend/Lexend-Bold.woff2") format("woff2"); font-weight: 650 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic/OpenDyslexic-Regular.woff2") format("woff2"); font-weight: 100 649; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("fonts/opendyslexic/OpenDyslexic-Bold.woff2") format("woff2"); font-weight: 650 900; font-style: normal; font-display: swap; }
+
+@layer aotm-reading {
+  html.aotm-reading {
+    --rm-measure: 70ch !important;
+    /* the app's own faces follow the reader's */
+    --font-ui: var(--rm-font) !important;
+    --font-head: var(--rm-font) !important;
+    --font-type: var(--rm-font) !important;
+  }
+
+  /* ---------------------------------------------------------------- type, everywhere
+     Not icon fonts (Material's ligatures break with letter-spacing), code, SVG. Pseudo-elements
+     are not matched, so a sheet's ::before icon (bootstrap-icons, RPG Awesome) keeps its font.
+     .aotm-rm-keep keeps its own face (the settings' font samples). */
+  html.aotm-reading :is(body, body *):not(mat-icon, .mat-icon, .material-icons, [class*="material-icons"], [class*="material-symbols"], .aotm-st-ico, .aotm-rm-keep, code, pre, kbd, samp, svg, svg *) {
+    font-family: var(--rm-font) !important;
+    font-style: normal !important;
+    font-variant-caps: normal !important;
+    font-variant-numeric: lining-nums proportional-nums !important;
+    text-transform: none !important;
+    letter-spacing: var(--rm-letter) !important;
+    word-spacing: var(--rm-word) !important;
+    text-shadow: none !important;
+    text-align-last: auto !important;
+    hyphens: manual !important;
+  }
+  /* a sheet's words drawn by ::before/::after or placeholders: no italics or capitals either (their font is left, for icons) */
+  html.aotm-reading body *::before, html.aotm-reading body *::after, html.aotm-reading ::placeholder {
+    font-style: normal !important;
+    text-transform: none !important;
+    font-variant-caps: normal !important;
+  }
+  /* figures in columns line up (tables, number fields); inline, they stay proportional ("13", not "1 3") */
+  html.aotm-reading :is(td, th, input[type="number"], .tg-num, time) { font-variant-numeric: lining-nums tabular-nums !important; }
+  /* a state or chip stays on one line */
+  html.aotm-reading :is(.live-state, .tg-chip, .save-chip, .live-chip) { white-space: nowrap !important; }
+  /* icons keep their own spacing (letter-spacing would otherwise be inherited, and break ligatures) */
+  html.aotm-reading :is(mat-icon, .mat-icon, .material-icons, [class*="material-icons"], [class*="material-symbols"]) { letter-spacing: normal !important; word-spacing: normal !important; font-style: normal !important; }
+  /* emphasis in bold, not italics */
+  html.aotm-reading :is(em, cite, dfn, var, address, i:not([class])) { font-weight: 700 !important; }
+  html.aotm-reading u { text-decoration: none !important; font-weight: 700 !important; }
+
+  /* ---------------------------------------------------------------- long text
+     Notes, descriptions, the live table's lines, handouts, the compendium, a sheet's notes box:
+     taller lines, left-aligned, at most ~70 characters, a gap after each paragraph. */
+  html.aotm-reading :is(p, dd, blockquote, textarea, figcaption,
+    .live-why, .live-sealed, .live-hint, .cmp-text, .hub-desc, .dossier-text,
+    .npc-card-text, .npc-note, .scribe-text, .scribe-heard-text, .wk-live-text, .menu-note, .notice, .state p,
+    .mat-mdc-dialog-content, .mat-mdc-snack-bar-label, .mat-mdc-tooltip) {
+    line-height: var(--rm-line) !important;
+    max-width: var(--rm-measure) !important;
+  }
+  /* list items and the live table's lines: taller lines, not narrower (a list keeps its width) */
+  html.aotm-reading :is(li, .live-card-title, .live-line-text) { line-height: var(--rm-line) !important; }
+  html.aotm-reading :is(p, li, dd, blockquote, textarea, .live-why, .live-line-text, .live-sealed, .cmp-text, .npc-note, .scribe-text):not(#rollcontainer *),
+  html.aotm-reading #rollcontainer textarea,
+  html.aotm-reading [style*="justify"] {
+    text-align: start !important;
+  }
+  html.aotm-reading p:not(#rollcontainer *) { margin-bottom: calc(var(--rm-line) * .6em) !important; }
+  html.aotm-reading #rollcontainer textarea { line-height: var(--rm-line) !important; }
+
+  /* ---------------------------------------------------------------- text size
+     A zoom of the page's content (the sheets are drawn in pixels) and of dialogs and menus;
+     the bars keep their size, and so does a sheet's own bar (Back, name, save state, ⋮), which
+     must stay one row on a phone. The settings themselves keep their size (all their choices fit). */
+  html.aotm-reading main#main > :not(router-outlet, app-char-view),
+  html.aotm-reading app-char-view > .sheet-page > :not(.sheet-chrome),
+  html.aotm-reading .cdk-overlay-pane:not(.rm-panel) .mat-mdc-dialog-surface,
+  html.aotm-reading .mat-mdc-menu-panel,
+  html.aotm-reading .mat-mdc-snack-bar-container { zoom: var(--rm-zoom) !important; }
+
+  /* ---------------------------------------------------------------- plain backgrounds
+     Cream (light) or soft dark, never pure white or black; no paper texture. The sheet's frame
+     (.folder, which always keeps the light paper) follows the cream. */
+  html.aotm-reading:is([data-rm-bg="cream"], [data-rm-bg="dark"]) body::before { display: none !important; }
+  html.aotm-reading[data-rm-bg="cream"],
+  html.aotm-reading[data-rm-bg="cream"] :is(.folder, .paper-light, .choice) {
+    --paper: #f7f0dc !important;
+    --paper-raised: #fdf8ea !important;
+    --paper-sunk: #efe5cb !important;
+    --label-bg: #fffbf0 !important;
+    --live-bg: #fdf8ea !important;
+    --ink: #221e18 !important;
+    --live-ink: #221e18 !important;
+  }
+  html.aotm-reading[data-rm-bg="cream"] { background-color: #f7f0dc !important; }
+  /* the sheets' paper textures (their own variables) become the plain cream */
+  html.aotm-reading[data-rm-bg="cream"] #rollcontainer,
+  html.aotm-reading[data-rm-bg="cream"] #rollcontainer * {
+    --bd-paper: linear-gradient(#fdf8ea, #fdf8ea) !important;
+    --main-sheet-bg: linear-gradient(#fdf8ea, #fdf8ea) !important;
+    --chat-background: linear-gradient(#fdf8ea, #fdf8ea) !important;
+  }
+  html.aotm-reading[data-rm-bg="dark"] {
+    --paper: #1d1e23 !important;
+    --paper-raised: #26272e !important;
+    --paper-sunk: #30323a !important;
+    --label-bg: #30323a !important;
+    --live-bg: #26272e !important;
+    --ink: #e9e3d3 !important;
+    --live-ink: #e9e3d3 !important;
+    background-color: #1d1e23 !important;
+  }
+
+  /* ---------------------------------------------------------------- stronger contrast */
+  html.aotm-reading[data-rm-contrast] {
+    --ink-2: var(--ink) !important;
+    --ink-3: var(--ink) !important;
+    --live-muted: var(--live-ink) !important;
+    --line: var(--line-strong) !important;
+  }
+  html.aotm-reading[data-rm-contrast] :is(.folder, .paper-light, .choice) {
+    --ink-2: var(--ink) !important;
+    --ink-3: var(--ink) !important;
+    --line: var(--line-strong) !important;
+  }
+  html.aotm-reading[data-rm-contrast] ::placeholder { color: var(--ink) !important; opacity: .8 !important; }
+  /* a sheet's thin, pale strokes a little heavier (its colours stay its own) */
+  html.aotm-reading[data-rm-contrast] #rollcontainer :is(span, label, p, div, td, th, li, input, textarea, h1, h2, h3, h4, h5, h6) { -webkit-text-stroke: .25px currentColor !important; }
+
+  /* ---------------------------------------------------------------- state icons: a touch larger */
+  html.aotm-reading .aotm-st-ico { width: 1.25em !important; height: 1.25em !important; }
+
+  /* ---------------------------------------------------------------- the reading ruler (reading-ruler.ts) */
+  .aotm-rm-ruler {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 99990; pointer-events: none;
+    height: 2.4em; transform: translateY(-50%);
+    background: rgba(255, 214, 90, .16);
+    border-block: 2px solid rgba(160, 110, 0, .55);
+    box-shadow: 0 0 0 100vmax rgba(20, 16, 10, .14);
+    transition: top 60ms linear, height 60ms linear;
+  }
+  html[data-rm-bg="dark"] .aotm-rm-ruler { background: rgba(255, 214, 90, .10); border-color: rgba(240, 190, 80, .6); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .3); }
+  @media (prefers-reduced-motion: reduce) { .aotm-rm-ruler { transition: none; } }
+}

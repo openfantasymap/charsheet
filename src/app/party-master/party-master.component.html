@@ -22,6 +22,7 @@
         <button mat-stroked-button *ngIf="offline" (click)="tryLive()" [disabled]="!!busy"><mat-icon>refresh</mat-icon> {{ 'action.retry' | t }}</button>
         <button mat-button *ngIf="tabula" (click)="switchTo('mqtt')" [disabled]="!!busy"
           [matTooltip]="'master.oldTip' | t">{{ 'glossary.oldChannel' | t }}</button>
+        <app-reading-toggle></app-reading-toggle>
         <button mat-stroked-button (click)="showJoinLink()"><mat-icon>qr_code_2</mat-icon> {{ 'qr.title' | t }}</button>
         <a mat-button [routerLink]="['/parties', partyId]"><mat-icon>arrow_back</mat-icon> {{ 'master.backToParty' | t }}</a>
       </div>

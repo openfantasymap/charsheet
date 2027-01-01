@@ -14,6 +14,8 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
   emit grapesLicenseKey "$AOTM_GRAPES_LICENSE_KEY"
   # D&D Beyond characters through Beyond20 (src/app/ddb); "off" turns them off.
   emit beyond20 "$AOTM_BEYOND20"
+  # Easy reading (reading support for dyslexia, src/app/reading); "off" hides it.
+  emit readingMode "$AOTM_READING_MODE"
   # The shipyard's presets service; "off" asks only the API.
   emit shipyardPresetsUrl "$AOTM_SHIPYARD_PRESETS_URL"
   if [ -n "$AOTM_AUTH_ISSUER$AOTM_AUTH_CLIENT_ID$AOTM_AUTH_DISABLED" ]; then

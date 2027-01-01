@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
+import { STATE_SPRITE, stateGlyph } from '../state-icons/state-icons';
 
 /** Toggles that are one choice among several (`group`): turning one on turns the others off. */
 const GROUPS = new Map<string, Set<ToggleComponent>>();
@@ -37,9 +38,17 @@ export class ToggleComponent {
   ){}
 
   @Input() index = "0";
+  /**
+   * A state icon beside the label (state-icons.ts): `icon="poisoned"` names one; a condition
+   * (a field under `conditions.`) gets its own by itself. `icon="none"`: no icon.
+   */
+  @Input() icon = "";
+  glyph: string | null = null;
+  readonly sprite = STATE_SPRITE;
 
   ngOnInit(){
     this.field = contextField(this.context, this.field, this.index);
+    this.glyph = this.icon === 'none' ? null : this.icon ? stateGlyph(this.icon) : /(^|\.)conditions\./.test(this.field) ? stateGlyph(this.field) || stateGlyph(this.label) : null;
     const v = this.char.getField(this.field);
     this.value = typeof v === 'string' ? !['', '0', 'off', 'false', 'no'].includes(v.trim().toLowerCase()) : !!v;
     if (this.group) {

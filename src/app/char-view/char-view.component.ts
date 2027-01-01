@@ -20,6 +20,8 @@ import { I18nService } from '../i18n/i18n.service';
 import { errorText, StateComponent } from '../ui/state.component';
 import { SystemsService } from '../systems.service';
 import { SHEET_THEMES, ThemeService } from '../theme.service';
+import { ReadingService } from '../reading/reading.service';
+import { ReadingToggleComponent } from '../reading/reading-toggle.component';
 import { SheetCompendiumComponent, LiveAsk } from '../compendium/sheet-compendium.component';
 import { liveItemId } from '../compendium/compendium';
 import { EssentialHost } from '../essential/essential-sheet.component';
@@ -60,7 +62,7 @@ const PING_MS = 5000;
 @Component({
   selector: 'app-char-view',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent, ShipPlanComponent],
+  imports: [CommonModule, MatIconModule, MatButtonModule, MatMenuModule, RouterModule, LivePlayerComponent, TranslatePipe, StateComponent, SheetCompendiumComponent, SheetStageComponent, PlayerSignalsComponent, TeamFrameComponent, TeamCrewComponent, TeamPrepComponent, ShipPlanComponent, ReadingToggleComponent],
   templateUrl: './char-view.component.html',
 })
 export class CharViewComponent implements OnInit, OnDestroy {
@@ -125,6 +127,7 @@ export class CharViewComponent implements OnInit, OnDestroy {
     private i18n: I18nService,
     private cd: ChangeDetectorRef,
     public theme: ThemeService,
+    public reading: ReadingService,
     private host: EssentialHost,
     private config: ConfigService,
     private dialog: MatDialog,

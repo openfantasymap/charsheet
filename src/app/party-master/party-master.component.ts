@@ -86,13 +86,14 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
  * the legacy MQTT channel only changes, rolls and messages work, and nothing is kept.
  */
 /** The master view's tablet and laptop styles (master-styles.scss): their own host, under the style budget. */
+import { ReadingToggleComponent } from '../reading/reading-toggle.component';
 @Component({ selector: 'app-master-styles', standalone: true, template: '', styleUrls: ['./master-styles.scss'], encapsulation: ViewEncapsulation.None, styles: [':host { display: none; }'] })
 export class MasterStyles {}
 
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent, ReadingToggleComponent],
   templateUrl: './party-master.component.html',
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`

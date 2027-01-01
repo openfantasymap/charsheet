@@ -11,6 +11,7 @@ import { I18nService } from './i18n/i18n.service';
 import { TranslatePipe } from './i18n/t.pipe';
 import { LANGS } from './i18n/i18n';
 import { SHEET_THEMES, ThemeService } from './theme.service';
+import { ReadingService } from './reading/reading.service';
 
 /**
  * The shell: a top bar with the seal, Archive · Characters, Missions · Parties, "New", the
@@ -40,6 +41,7 @@ export class AppComponent implements OnInit {
     public session: SessionService,
     public i18n: I18nService,
     public theme: ThemeService,
+    public reading: ReadingService,
     injector: Injector,
   ) {
     dt.rolling.subscribe((status) => (this.dstatus = status));

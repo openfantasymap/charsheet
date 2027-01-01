@@ -54,10 +54,11 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
  * and the complication range, roll, read the result (each die coloured), reroll chosen dice when
  * the game allows it.
  */
+import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({
   selector: 'app-roll-2d20',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, TranslatePipe, StateIconComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
 <div class="r2d" [class.r2d-is-result]="phase === 'result'">
@@ -144,9 +145,9 @@ export function open2d20(dialog: MatDialog, data: Roll2d20Data): MatDialogRef<Ro
       </ul>
       <p class="r2d-legend">{{ 'r2d.legend' | t }}</p>
       <div class="r2d-verdict" [class.r2d-pass]="result.passed" [class.r2d-fail]="!result.passed" data-r2d-verdict>
-        <strong>{{ result.passed ? ('r2d.passed' | t) : ('r2d.failed' | t) }}</strong>
+        <strong><app-state-icon [of]="result.passed ? 'success' : 'failure'"></app-state-icon>{{ result.passed ? ('r2d.passed' | t) : ('r2d.failed' | t) }}</strong>
         <span>{{ 'r2d.successesVs' | t: { n: result.successes, d: result.difficulty } }}<ng-container *ngIf="result.passed"> · {{ result.surplus ? ('r2d.surplus' | t: { n: result.surplus, extra: extraName }) : ('r2d.surplusNone' | t: { extra: extraName }) }}</ng-container>
-          · <span [class.r2d-has-comp]="result.complications">{{ result.complications ? ('r2d.complications' | t: { n: result.complications }) : ('r2d.noComplications' | t) }}</span></span>
+          · <span [class.r2d-has-comp]="result.complications"><app-state-icon *ngIf="result.complications" of="complication"></app-state-icon>{{ result.complications ? ('r2d.complications' | t: { n: result.complications }) : ('r2d.noComplications' | t) }}</span></span>
       </div>
       <p class="r2d-legend" *ngIf="result.passed && result.surplus">{{ 'r2d.surplusHelp' | t: { extra: extraName } }}</p>
       <div class="r2d-reroll" *ngIf="canReroll">

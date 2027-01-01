@@ -80,6 +80,14 @@ export const EN: Record<string, string> = {
   'sheetTheme.paper': 'Paper (light)',
   'sheetTheme.dark': 'Dark',
   'sheetTheme.paperOnly': 'This sheet has paper only',
+'reading.menu': 'Easy reading',
+'reading.menuHint': 'For dyslexia and reading difficulties',
+'reading.quick': 'Easy reading',
+'reading.quickOnTip': 'Easy reading is on. Press to turn it off',
+'reading.quickOffTip': 'Easy reading: wider spacing, plain page, one readable font (for dyslexia and reading difficulties)',
+'reading.settings': 'Reading settings',
+'reading.on': 'on',
+'reading.forcedNote': 'Easy reading sets the page colour now',
 
   // ------------------------------------------------------------ common actions and states
   'action.signIn': 'Sign in',

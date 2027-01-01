@@ -24,6 +24,8 @@ export class ThemeService {
   readonly appDark = signal(false);
   /** Whether sheets should be dark now. */
   readonly sheetDark = computed(() => sheetIsDark(this.sheetChoice(), this.appDark()));
+  /** A theme reading support asks for (its cream or dark page), over the choice while it lasts. */
+  readonly forced = signal<'light' | 'dark' | null>(null);
   private media?: MediaQueryList;
 
   constructor(@Inject(DOCUMENT) private document: Document) {
@@ -44,6 +46,8 @@ export class ThemeService {
 
   /** The theme in use now. */
   get dark(): boolean {
+    const f = this.forced();
+    if (f) return f === 'dark';
     const c = this.choice();
     return c === 'dark' || (c === 'system' && !!this.media?.matches);
   }
@@ -54,6 +58,13 @@ export class ThemeService {
       if (c === 'system') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, c);
     } catch { /* this visit only */ }
+    this.apply();
+  }
+
+  /** Reading support's page (cream: light, dark: dark), or null to follow the choice again. Not remembered here. */
+  force(f: 'light' | 'dark' | null) {
+    if (this.forced() === f) return;
+    this.forced.set(f);
     this.apply();
   }
 
