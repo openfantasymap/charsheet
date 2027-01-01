@@ -1,166 +1,369 @@
-/* Forged in the Dark, the party's crew: an AOTM layout of its own (no art, no logo, no trade
-   dress): old paper, an oxblood accent, ember for heat, slate for rep, brass for coin. Field names
-   and numbers only, empty for the party to fill in; claims, abilities, contacts and cohorts in the
-   party's own words. 360 px and up. Labels come in English and Italian (span pairs): the page's
-   language picks one. */
-.bc-sheet {
-  --bc-ink: #1f1b17; --bc-ink-2: #5e554b; --bc-accent: #7c1d16; --bc-band: #f0e4de; --bc-line: #d6cbbd;
-  --bc-paper: #f6f1e8; --bc-box: #fffdf9; --bc-heat: #b04a14; --bc-rep: #3b4a5c; --bc-coin: #7f6210; --bc-held: #2f5d3a;
-  --bc-shadow: rgba(40, 25, 15, .14);
-  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--bc-ink); background: var(--bc-paper);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+/* A Nocturne, the crew's craft (the party's crew sheet), with the character sheet's rules first: AOTM's own CSS after the official v1.2 sheet's structure and visual language
+   (spaced monospace caps, black and grey bars, hexagon action dots, slanted stress boxes). No image, art or font
+   of the book: Share Tech Mono and Crimson Pro (both SIL Open Font License, Google Fonts) stand in for its faces.
+   Three columns on a desktop, two on a tablet, one on a phone. Labels in English and Italian (span pairs):
+   the page's language picks one. What shows for a playbook follows its ticked toggle (:has). */
+@import "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Share+Tech+Mono&display=swap";
+
+.nx {
+  --nx-paper: #fff; --nx-ink: #151515; --nx-ink-2: #55575b; --nx-line: #151515; --nx-rule: #b9babd;
+  --nx-grey: #a5a6a9; --nx-grey-ink: #fff; --nx-black: #151515; --nx-black-ink: #fff;
+  --nx-cell: #ebebec; --nx-fill: #151515; --nx-mark: #a3261c; --nx-box: #fff;
+  --nx-mono: "Share Tech Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --nx-serif: "Crimson Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --nx-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  max-width: 1200px; margin: 0 auto; padding: 16px 16px 28px; box-sizing: border-box;
+  background: var(--nx-paper); color: var(--nx-ink); font: 400 16px/1.3 var(--nx-serif);
 }
+.nx *, .nx *::before, .nx *::after { box-sizing: border-box; }
 
 /* One language at a time: the page's (<html lang>, kept by the app). */
-.bc-sheet .l-it:not(:lang(it)) { display: none; }
-.bc-sheet .l-en:lang(it) { display: none; }
+.nx .l-it:not(:lang(it)) { display: none; }
+.nx .l-en:lang(it) { display: none; }
+.nx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.bc-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
-  border-left: 4px solid var(--bc-accent); border-radius: 0 6px 6px 0; background: var(--bc-band); color: var(--bc-accent);
-  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .02em; }
-.bc-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-.bc-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--bc-ink-2); letter-spacing: 0; }
-.bc-label, .bc-mini { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-.bc-mini { font-size: 10px; }
-.bc-small { font: 400 12px/1.3 system-ui, sans-serif; color: var(--bc-ink-2); }
-.bc-big { display: block; font: 800 26px/1.2 system-ui, sans-serif; color: var(--bc-ink); }
+/* What a playbook brings shows when its toggle is ticked; "choose one" shows until then. */
+.nx .nx-for { display: none; }
+.nx:has(.nx-pb-broken .checked) .nx-for-broken,
+.nx:has(.nx-pb-forgotten .checked) .nx-for-forgotten,
+.nx:has(.nx-pb-killer .checked) .nx-for-killer,
+.nx:has(.nx-pb-outlaw .checked) .nx-for-outlaw,
+.nx:has(.nx-pb-pilot .checked) .nx-for-pilot,
+.nx:has(.nx-pb-witch .checked) .nx-for-witch { display: var(--nx-show, block); }
+.nx:has(.nx-pb .checked) .nx-none { display: none; }
+.nx:not(:has(.nx-pb .checked)) .nx-pb-only { display: none; }
+span.nx-for { --nx-show: inline; }
+.nx-item-cols { --nx-show: grid; }
+li.nx-for { --nx-show: list-item; }
 
-/* Head: picture, name, crew type, reputation, lair. */
-.bc-head { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 2px solid var(--bc-accent); }
-.bc-portrait { margin: 0; padding: 6px; background: var(--bc-box); border: 1px solid var(--bc-line); border-radius: 8px; box-shadow: 0 3px 8px var(--bc-shadow); }
-.bc-portrait charsheet-image, .bc-portrait img { display: block; width: 100%; }
-.bc-portrait img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
-.bc-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--bc-accent); }
-.bc-name { margin: 2px 0 10px; font: 800 26px/1.15 system-ui, sans-serif; overflow-wrap: anywhere; }
-.bc-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
-.bc-who-item { min-width: 0; border-bottom: 1px solid var(--bc-line); padding-bottom: 4px; }
-.bc-who-item.bc-wide { grid-column: 1 / -1; }
-.bc-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-.bc-who dd { margin: 2px 0 0; font-weight: 600; min-height: 1.3em; overflow-wrap: anywhere; }
-/* read only (no field to type in): no "type it" hint, no Clear buttons */
-.bc-sheet:has(.cs-edit) .bc-how-read, .bc-sheet:not(:has(.cs-edit)) .bc-how-edit, .bc-sheet:not(:has(.cs-edit)) .clear { display: none; }
-.bc-sheet:not(:has(.cs-edit)) .indicator, .bc-sheet:not(:has(.cs-edit)) .checkmark { cursor: default; }
-.bc-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--bc-line); border-radius: 6px; font-size: 13px; color: var(--bc-ink-2); }
+/* Bars: black and grey, spaced monospace caps. */
+.nx-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; min-height: 26px; margin: 0; padding: 2px 8px;
+  font: 400 15px/1.2 var(--nx-mono); letter-spacing: .3em; text-transform: uppercase; }
+.nx-black { background: var(--nx-black); color: var(--nx-black-ink); }
+.nx-grey { background: var(--nx-grey); color: var(--nx-grey-ink); }
+.nx-right { justify-content: flex-end; text-align: right; }
+.nx-italic { font-style: oblique 10deg; }
+.nx-bar-label { white-space: nowrap; }
+.nx-bar .nx-hint { letter-spacing: 0; text-transform: none; color: inherit; opacity: .9; }
+.nx-hint { font: italic 400 14px/1.3 var(--nx-serif); color: var(--nx-ink-2); }
+.nx-mini { display: block; font: 400 12px/1.2 var(--nx-mono); letter-spacing: .25em; text-transform: uppercase; }
+.nx-key { font-weight: 700; }
+.nx-val { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.nx-big { font: 400 24px/1.1 var(--nx-mono); }
 
-/* the roll button: a chip with a die, plainly a button */
-.bc-roll { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 36px; margin-top: 6px; padding: 4px 8px; border: 1px solid var(--bc-accent); border-radius: 18px; background: var(--bc-band);
-  color: var(--bc-accent); font: 800 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; overflow-wrap: anywhere; }
-.bc-roll .material-icons { font-size: 16px; flex: none; }
-.bc-roll:hover { background: var(--bc-accent); color: var(--bc-box); }
-.bc-roll:focus-visible { outline: 2px solid var(--bc-accent); outline-offset: 2px; }
+/* Head: the game's name, the playbook's bar, the playbook picker. */
+.nx-head { display: flex; align-items: stretch; gap: 0 16px; flex-wrap: wrap; }
+.nx-game { flex: 1 1 280px; margin: 0; padding: 6px 12px; border-bottom: 1.5px solid var(--nx-line); font: 400 24px/1.2 var(--nx-mono); letter-spacing: .35em; }
+.nx-pbbar { flex: 0 1 38%; min-width: 240px; margin: 0; padding: 6px 14px; background: var(--nx-black); color: var(--nx-black-ink); font: 400 24px/1.2 var(--nx-mono); letter-spacing: .3em; text-align: right; }
+.nx-pbbar .nx-none { font-size: 16px; letter-spacing: .12em; text-transform: uppercase; }
+.nx-pbpick { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin: 8px 0 0; }
+.nx-pbpick-h { font: 400 13px/1.2 var(--nx-mono); letter-spacing: .25em; text-transform: uppercase; margin-right: 4px; }
+.nx-pb .checkmark { display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border: 1.5px solid var(--nx-line); border-radius: 16px;
+  background: var(--nx-box); font: 400 13px/1.2 var(--nx-mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.nx-pb .checkmark.checked { background: var(--nx-black); color: var(--nx-black-ink); }
+.nx:not(:has(.nx-pb .checked)) .nx-pb .checkmark { border-style: dashed; }
+.nx-how { margin: 10px 0 0; padding: 7px 12px; border: 1px dashed var(--nx-rule); font: 400 14px/1.35 var(--nx-serif); color: var(--nx-ink-2); }
+/* read only (no field to type in): no "tap" hint, no Clear buttons */
+.nx:has(.cs-edit) .nx-how-read, .nx:not(:has(.cs-edit)) .nx-how-edit, .nx:not(:has(.cs-edit)) .clear { display: none; }
+.nx:not(:has(.cs-edit)) .indicator, .nx:not(:has(.cs-edit)) .checkmark { cursor: default; }
 
-/* Checkboxes (charsheet-toggle): a square the finger finds; the words beside it. */
-.bc-sheet .togglable { display: inline-flex; }
-.bc-sheet .checkmark { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--bc-accent); border-radius: 5px;
-  color: transparent; font-size: 0; cursor: pointer; background: var(--bc-box); flex: none; }
-.bc-sheet .checkmark.checked { background: var(--bc-accent); }
-.bc-sheet .checkmark.checked::after { content: "✓"; color: var(--bc-box); font-size: 16px; font-weight: 800; }
-.bc-sheet .checkmark:focus-visible { outline: 2px solid var(--bc-accent); outline-offset: 2px; }
-.bc-sheet [role="radio"].checkmark { border-radius: 50%; }
+/* The three columns. */
+.nx-grid { display: grid; gap: 14px 22px; margin-top: 14px;
+  grid-template-columns: minmax(250px, 1fr) minmax(290px, 1.15fr) minmax(290px, 1.2fr);
+  grid-template-areas: "attrs who play" "attrs items play"; align-items: start; }
+.nx-attrs { grid-area: attrs; }
+.nx-who { grid-area: who; }
+.nx-items { grid-area: items; }
+.nx-play { grid-area: play; grid-row: 1 / span 2; }
+.nx-grid > section { min-width: 0; }
 
-/* Standing: tier, hold, wanted; then rep, heat, coin. */
-.bc-standing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.bc-stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--bc-line); border-top: 3px solid var(--bc-accent); border-radius: 8px; background: var(--bc-box); }
-.bc-tier .cs-edit { min-width: 2ch; }
-.bc-choice { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-weight: 600; }
-.bc-stat .charsheet-boxed, .bc-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 8px; }
-.bc-stat .charsheet-boxed { margin-top: 6px; }
-.bc-sheet .indicators { display: flex; flex-wrap: wrap; gap: 5px; }
-.bc-sheet .indicator { --bc-c: var(--bc-accent); position: relative; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--bc-c); border-radius: 4px; background: var(--bc-box); cursor: pointer; }
-.bc-sheet .indicator.full { background: var(--bc-c); box-shadow: inset 0 0 0 3px var(--bc-box); }
-.bc-track-rep .indicator { --bc-c: var(--bc-rep); }
-.bc-track-heat .indicator { --bc-c: var(--bc-heat); }
-.bc-track-coin .indicator { --bc-c: var(--bc-coin); border-radius: 50%; }
-.bc-sheet .clear { padding: 2px 8px; border: 1px solid var(--bc-line); border-radius: 6px; background: transparent; color: var(--bc-ink-2); font: 600 11px/1.2 system-ui, sans-serif; cursor: pointer; }
-.bc-sheet .clear:hover { border-color: var(--bc-accent); color: var(--bc-accent); }
-.bc-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-top: 10px; }
-.bc-track { --bc-t: var(--bc-accent); min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--bc-line); border-top: 3px solid var(--bc-t); border-radius: 8px; background: var(--bc-box); }
-.bc-track-rep { --bc-t: var(--bc-rep); }
-.bc-track-heat { --bc-t: var(--bc-heat); }
-.bc-track-coin { --bc-t: var(--bc-coin); }
-.bc-track-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
-.bc-track-head .bc-label { color: var(--bc-t); font-size: 12px; }
-.bc-max { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 700; }
-.bc-max .cs-edit { min-width: 2.5ch; padding: 0 4px; border: 1px solid var(--bc-t); border-radius: 4px; text-align: center; font-weight: 800; color: var(--bc-t); }
+/* Toggles (charsheet-toggle): the word, with a box, a circle or a ring as the sheet draws them. */
+.nx .togglable { display: inline-flex; }
+.nx .checkmark { position: relative; cursor: pointer; }
+.nx .checkmark:focus-visible { outline: 2px solid var(--nx-ink); outline-offset: 2px; }
 
-/* Claims: a map of named squares, ticked when held. */
-.bc-claims { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.bc-claim { display: flex; align-items: flex-start; gap: 6px; min-width: 0; min-height: 52px; padding: 6px; border: 1px solid var(--bc-line); border-radius: 6px; background: var(--bc-box); }
-.bc-claim:has(.checkmark.checked) { border-color: var(--bc-held); box-shadow: inset 0 0 0 1px var(--bc-held); }
-.bc-claim .checkmark { border-color: var(--bc-held); }
-.bc-claim .checkmark.checked { background: var(--bc-held); }
-.bc-claim-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+/* Words to circle (clade, background, outlet, traumas, shell type): italic, slashes between, the chosen one ringed. */
+.nx-words { display: inline; }
+.nx-words charsheet-toggle + charsheet-toggle::before { content: "/"; margin: 0 .2em; color: var(--nx-ink-2); font-style: normal; }
+.nx-words .checkmark { font-style: italic; padding: 0 .3em; border: 1.5px solid transparent; border-radius: 999px; }
+.nx-words .checkmark.checked { border-color: var(--nx-ink); font-weight: 700; }
+.nx-choice { margin: 10px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--nx-line); line-height: 1.65; }
 
-/* Abilities: a name and notes; upgrades: ticks by name. */
-.bc-sheet .cs-edit { min-width: 4ch; min-height: 1.4em; }
-.bc-who dd charsheet-field, .bc-card charsheet-field, .bc-tr charsheet-field, .bc-claim-name charsheet-field, .bc-up-name charsheet-field,
-.bc-cohort charsheet-field, .bc-notes charsheet-field { display: block; }
-.bc-who dd .cs-edit, .bc-card .cs-edit, .bc-tr .cs-edit, .bc-claim-name .cs-edit, .bc-up-name .cs-edit, .bc-cohort .cs-edit, .bc-notes .cs-edit { display: block; width: 100%; box-sizing: border-box; }
-.bc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
-.bc-card { min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--bc-line); border-radius: 8px; background: var(--bc-box); box-shadow: 0 2px 5px var(--bc-shadow); }
-.bc-card-name { font-weight: 800; min-height: 1.3em; overflow-wrap: anywhere; }
-.bc-card-notes { margin-top: 4px; font-size: 14px; color: var(--bc-ink-2); min-height: 1.3em; overflow-wrap: anywhere; }
-.bc-upgrades { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px; }
-.bc-up-group { min-width: 0; padding: 8px 12px; border: 1px solid var(--bc-line); border-radius: 8px; background: var(--bc-box); }
-.bc-up-all { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 0 14px; }
-.bc-up { display: flex; align-items: center; gap: 4px 8px; min-height: 34px; font-weight: 600; }
-.bc-up > span:last-child { margin-left: 4px; }
-.bc-up-name { flex: 1; min-width: 0; }
+/* Identity. */
+.nx-namerow { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: end; }
+.nx-portrait { margin: 0; border: 1.5px solid var(--nx-line); }
+.nx-portrait charsheet-image, .nx-portrait img { display: block; width: 100%; }
+.nx-portrait img { aspect-ratio: 1; object-fit: cover; }
+.nx-line { display: flex; align-items: baseline; gap: 8px; min-height: 34px; padding: 6px 0 4px; border-bottom: 1px solid var(--nx-line); }
+.nx-name { font-size: 20px; font-weight: 600; }
 
-/* Contacts: a row each, the favourite a radio. Cohorts: a card each. */
-.bc-table { display: grid; gap: 0; }
-.bc-tr { display: grid; grid-template-columns: 90px minmax(0, 2fr) minmax(0, 3fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--bc-line); min-height: 1.4em; }
-.bc-th { padding-top: 0; border-bottom: 1px solid var(--bc-line); font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-.bc-tr span { min-width: 0; overflow-wrap: anywhere; }
-.bc-cohorts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
-.bc-cohort { min-width: 0; padding: 8px 12px 10px; border: 1px solid var(--bc-line); border-top: 3px solid var(--bc-accent); border-radius: 8px; background: var(--bc-box); }
-.bc-cohort-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
-.bc-cohort-name .cs-edit { font-weight: 800; }
-.bc-cohort-q { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 10px; margin-top: 6px; }
-.bc-cohort-q .bc-mini { grid-column: 1 / -1; }
-.bc-cohort-q .bc-big { min-width: 2.5ch; }
-.bc-cohort-words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0; }
-.bc-cohort-words dt { font: 700 10px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-.bc-cohort-words dd { margin: 2px 0 0; font-size: 14px; min-height: 1.3em; overflow-wrap: anywhere; }
-.bc-notes { min-height: 3em; white-space: pre-wrap; overflow-wrap: anywhere; }
-.bc-notes .cs-edit { min-height: 3em; }
-.bc-credit { margin: 28px 0 0; padding-top: 10px; border-top: 1px solid var(--bc-line); font-size: 12px; line-height: 1.45; color: var(--bc-ink-2); }
-.bc-credit a { color: var(--bc-accent); }
+/* Actions: grey attribute bars with their xp, four actions of hexagon dots, a die to roll. */
+.nx-attr { margin-bottom: 8px; }
+.nx-attr-bar { margin-bottom: 4px; }
+.nx-action { display: block; }
+.nx-action .charsheet-boxed { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ind title roll"; align-items: center; gap: 0 12px; min-height: 34px; padding: 0 2px 0 8px; }
+.nx-action .title { grid-area: title; font: 400 15px/1.2 var(--nx-mono); letter-spacing: .25em; text-transform: uppercase; }
+.nx-action .clear { display: none; }
+.nx-action .indicators { grid-area: ind; position: relative; display: flex; gap: 9px; }
+.nx-action .indicators::after { content: ""; position: absolute; left: 28px; top: -7px; bottom: -7px; border-left: 1px solid var(--nx-rule); }
+.nx-action .indicator { position: relative; width: 20px; height: 23px; clip-path: var(--nx-hex); background: var(--nx-ink); cursor: pointer; }
+.nx-action .indicator.itm-0 { margin-right: 8px; }
+.nx-action .indicator.empty::after { content: ""; position: absolute; inset: 1.7px; clip-path: var(--nx-hex); background: var(--nx-paper); }
+.nx-action .roll { grid-area: roll; }
+.nx-action .roll > div { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--nx-line); border-radius: 50%; background: var(--nx-box); color: var(--nx-ink); font-size: 0; cursor: pointer; }
+.nx-action .roll > div::before { content: "casino"; font: normal 20px/1 "Material Icons"; font-feature-settings: "liga"; }
+.nx-action .roll > div:hover { background: var(--nx-black); color: var(--nx-black-ink); }
+.nx .charsheet-boxed.highlight { outline: 2px solid var(--nx-mark); outline-offset: 2px; }
 
-@media (max-width: 760px) {
-  .bc-claims { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Tall xp boxes in the bars (6 per attribute, 8 for the playbook). */
+.nx-xp .clear { display: none; }
+.nx-xp .indicators { display: flex; gap: 3px; }
+.nx-xp .indicator { width: 11px; height: 20px; border: 1.5px solid var(--nx-black); background: var(--nx-box); cursor: pointer; }
+.nx-xp .indicator.full { background: var(--nx-black); }
+
+/* Stress: slanted boxes on the black bar. Trauma: four squares, the last one heavier. */
+.nx-stress { margin-top: 10px; }
+.nx-slant .charsheet-boxed, .nx-squares .charsheet-boxed { display: flex; align-items: center; gap: 8px; }
+.nx-slant .indicators { display: flex; gap: 4px; padding: 0 6px; }
+.nx-slant .indicator { width: 13px; height: 20px; transform: skewX(-28deg); border: 2px solid var(--nx-black-ink); background: var(--nx-black-ink); cursor: pointer; }
+.nx-slant .indicator.full { background: var(--nx-mark); }
+.nx .clear { order: 2; min-height: 24px; padding: 0 6px; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: inherit; font: 400 11px/1 var(--nx-mono); letter-spacing: .08em; cursor: pointer; }
+.nx-squares .indicators { display: flex; gap: 5px; }
+.nx-squares .indicator { width: 18px; height: 18px; border: 1.5px solid var(--nx-black); background: var(--nx-box); cursor: pointer; }
+.nx-squares .indicator.itm-3 { border-width: 3px; }
+.nx-squares .indicator.full { background: var(--nx-mark); }
+.nx-traumas { display: block; padding: 6px 4px 0; text-align: center; line-height: 1.75; }
+
+/* Items: the load bar, the playbook's items, the common ones; boxes drawn before each name. */
+.nx-items-box { border: 1.5px solid var(--nx-line); border-top: 0; padding: 6px 8px 4px; }
+.nx-loadbar { justify-content: flex-start; gap: 4px 14px; }
+.nx-load-opt .checkmark { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0; text-transform: none; font: italic 400 15px/1.2 var(--nx-serif); }
+.nx-load-opt .checkmark::before { content: ""; width: 16px; height: 16px; border: 1.5px solid var(--nx-black); background: var(--nx-box); }
+.nx-load-opt .checkmark.checked::before { background: var(--nx-black); box-shadow: inset 0 0 0 2px var(--nx-box); }
+.nx-item-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.nx-pb-items { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--nx-line); }
+.nx-item { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; min-height: 30px; }
+.nx-item .checkmark { display: inline-flex; align-items: center; gap: 8px; }
+.nx-item .checkmark::before { content: ""; flex: none; width: 15px; height: 15px; border: 1.5px solid var(--nx-ink); background: var(--nx-box); }
+.nx-item .checkmark.checked::before { background: var(--nx-fill); }
+.nx-load-0 .checkmark { font-style: italic; }
+.nx-fine .checkmark { font-weight: 700; }
+/* two joined boxes: 2 load (the second box is ::after, the bar between them a background) */
+.nx-load-2 .checkmark { padding-left: 38px; background: linear-gradient(var(--nx-ink), var(--nx-ink)) no-repeat 12px 50% / 7px 3px; }
+.nx-load-2 .checkmark::before, .nx-load-2 .checkmark::after { content: ""; position: absolute; top: 50%; width: 13px; height: 15px; transform: translateY(-50%); border: 1.5px solid var(--nx-ink); background: var(--nx-box); }
+.nx-load-2 .checkmark::before { left: 0; }
+.nx-load-2 .checkmark::after { left: 18px; }
+.nx-load-2 .checkmark.checked::before, .nx-load-2 .checkmark.checked::after { background: var(--nx-fill); }
+.nx-belt .clear { display: none; }
+.nx-belt .indicators { display: flex; gap: 4px; }
+.nx-belt .indicator { width: 13px; height: 13px; border: 1.5px solid var(--nx-rule); background: var(--nx-box); cursor: pointer; }
+.nx-belt .indicator.full { background: var(--nx-ink-2); border-color: var(--nx-ink-2); }
+.nx-legend { margin: 4px 0 2px; font-size: 13px; }
+.nx-armour { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 0; }
+.nx-armour .checkmark, .nx-shell-armour .checkmark { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.nx-armour .checkmark::before, .nx-shell-armour .checkmark::before { content: ""; width: 18px; height: 18px; border: 1.5px solid var(--nx-ink); background: var(--nx-box); }
+.nx-armour .checkmark.checked::before, .nx-shell-armour .checkmark.checked::before { background: var(--nx-fill); }
+
+/* Special abilities: a circle before each name; under a ticked one, the player's note. */
+.nx-play > .nx-hint { margin: 6px 0 4px; }
+.nx-empty { padding: 14px 12px; border: 1px dashed var(--nx-rule); font-size: 15px; }
+.nx-abilities { margin: 6px 0 0; padding: 0; list-style: none; }
+.nx-ab { padding: 5px 0; }
+.nx-ab .checkmark { display: inline-flex; align-items: center; gap: 9px; font: italic 700 18px/1.2 var(--nx-serif); }
+.nx-ab .checkmark::before { content: ""; flex: none; width: 17px; height: 17px; border: 1.5px solid var(--nx-ink); border-radius: 50%; background: var(--nx-box); }
+.nx-ab .checkmark.checked::before { background: var(--nx-fill); box-shadow: inset 0 0 0 2.5px var(--nx-box); }
+.nx-ab-note { display: none; margin: 2px 0 0 26px; font-size: 15px; }
+.nx-ab:has(.checked) .nx-ab-note { display: block; }
+.nx-veteran { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 10px 0 8px; padding: 6px 0; border-top: 1px solid var(--nx-rule); }
+.nx-circles .clear { display: none; }
+.nx-circles .indicators { display: flex; gap: 6px; }
+.nx-circles .indicator { width: 17px; height: 17px; border: 1.5px solid var(--nx-ink); border-radius: 50%; background: var(--nx-box); cursor: pointer; }
+.nx-circles .indicator.full { background: var(--nx-fill); }
+.nx-ab-name { font: italic 700 18px/1.2 var(--nx-serif); }
+.nx-veteran .nx-val { flex: 1 1 160px; }
+
+/* The xp triggers, on grey bands as on the sheet. */
+.nx-triggers { margin: 0; padding: 8px 10px; list-style: none; background: var(--nx-cell); font-size: 15px; }
+.nx-triggers li { margin: 0 0 6px; }
+.nx-trigger-first, .nx-trigger { position: relative; padding-left: 70px; font-style: italic; min-height: 20px; }
+.nx-trigger-first::before, .nx-trigger::before { content: ""; position: absolute; left: 0; top: 4px; width: 58px; height: 12px; background: var(--nx-grey); }
+
+/* The shell: who wears it, harm, edges and flaws, auto-doc time, scale. */
+.nx-shell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px 22px; margin-top: 22px; padding: 12px; border: 1.5px solid var(--nx-line); }
+.nx-shell > div { min-width: 0; }
+.nx-shell-who .nx-bar.nx-right { margin-top: 10px; }
+.nx-shell-type { display: block; padding: 6px 0; }
+.nx-shell-armour { gap: 12px; }
+.nx-harmbar { justify-content: center; padding: 4px 8px; background: transparent; color: var(--nx-ink); font-size: 22px; border-bottom: 5px solid var(--nx-grey); }
+.nx-harm-grid { border: 5px solid var(--nx-grey); border-top: 0; }
+.nx-harm-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 80px; align-items: stretch; min-height: 50px; border-top: 2px solid var(--nx-paper); }
+.nx-harm-row:first-child { border-top: 0; }
+.nx-harm-n { display: grid; place-items: center; background: var(--nx-paper); font: 400 24px/1 var(--nx-mono); border-right: 5px solid var(--nx-grey); }
+.nx-harm-cell { padding: 6px 8px; background: var(--nx-cell); border-right: 2px solid var(--nx-paper); overflow-wrap: anywhere; }
+.nx-harm-wide { grid-column: span 2; }
+.nx-harm-fx { display: grid; place-items: start end; padding: 4px 6px; background: var(--nx-cell); color: var(--nx-ink-2); font: 400 10px/1.2 var(--nx-mono); letter-spacing: .18em; text-align: right; }
+.nx-box { min-height: 78px; padding: 4px 8px; border: 1.5px solid var(--nx-line); border-top: 0; line-height: 26px; background-image: repeating-linear-gradient(to bottom, transparent 0 25px, var(--nx-rule) 25px 26px); }
+.nx-shell-pair { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.nx-autodoc, .nx-scale { display: grid; gap: 6px; justify-items: center; align-content: start; padding: 6px; border: 1.5px solid var(--nx-line); }
+.nx-autodoc .nx-mini { font-style: oblique 10deg; }
+/* the auto-doc clock: four quarters of a circle */
+.nx-clock .charsheet-boxed { display: flex; align-items: center; gap: 8px; }
+.nx-clock .indicators { display: grid; grid-template-columns: 24px 24px; grid-template-rows: 24px 24px; }
+.nx-clock .indicator { border: 1.5px solid var(--nx-ink); background: var(--nx-box); cursor: pointer; }
+.nx-clock .indicator.itm-0 { grid-area: 1 / 2; border-top-right-radius: 100%; }
+.nx-clock .indicator.itm-1 { grid-area: 2 / 2; border-bottom-right-radius: 100%; }
+.nx-clock .indicator.itm-2 { grid-area: 2 / 1; border-bottom-left-radius: 100%; }
+.nx-clock .indicator.itm-3 { grid-area: 1 / 1; border-top-left-radius: 100%; }
+.nx-clock .indicator.full { background: var(--nx-fill); }
+
+.nx-notes { margin-top: 18px; }
+.nx-notes-box { min-height: 104px; }
+.nx-credit { margin-top: 22px; padding-top: 10px; border-top: 1px solid var(--nx-rule); font: 400 13px/1.4 var(--nx-serif); color: var(--nx-ink-2); }
+.nx-credit a { color: inherit; }
+
+/* Empty fields say what goes in them (the app's "…" elsewhere). */
+.nx .cs-edit:empty::before { content: "…"; }
+.nx-ab-note .cs-edit:empty::before { content: "your note: what it does"; font-style: italic; }
+.nx-ab-note .cs-edit:lang(it):empty::before { content: "la tua nota: cosa fa"; }
+.nx-veteran .cs-edit:empty::before { content: "its name"; font-style: italic; }
+.nx-veteran .cs-edit:lang(it):empty::before { content: "il suo nome"; }
+.nx-scale .cs-edit:empty::before { content: "0"; }
+.nx-harm-cell .cs-edit:empty::before { content: "harm"; font-style: italic; }
+.nx-harm-cell .cs-edit:lang(it):empty::before { content: "danno"; }
+.nx-box .cs-edit:empty::before { content: "write here"; font-style: italic; }
+.nx-box .cs-edit:lang(it):empty::before { content: "scrivi qui"; }
+.nx-xp-label { margin-left: auto; font-size: 11px; letter-spacing: .15em; opacity: .9; }
+.nx-armour .nx-hint { flex-basis: 100%; text-align: center; }
+/* the load is one choice of three: round boxes */
+.nx-load-opt .checkmark::before { border-radius: 50%; }
+
+/* A tablet: two columns, the abilities under the actions. */
+@media (max-width: 1100px) {
+  .nx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "attrs who" "attrs items" "play play"; }
+  .nx-play { grid-row: auto; }
+  .nx-shell { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .nx-shell-more { grid-column: 1 / -1; }
 }
-@media (max-width: 560px) {
-  .bc-sheet { padding: 10px 10px 32px; font-size: 14px; }
-  .bc-head { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
-  .bc-name { font-size: 22px; }
-  .bc-who { grid-template-columns: 1fr; }
-  .bc-standing { grid-template-columns: 1fr 1fr; }
-  .bc-standing .bc-wanted { grid-column: 1 / -1; }
-  .bc-claims { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bc-th { display: none; }
-  .bc-tr { grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; padding: 8px 0; }
-  .bc-tr .bc-fav { grid-row: span 2; }
-  .bc-tr span[data-l]::before { content: attr(data-l); display: block; font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--bc-ink-2); }
-  .bc-sheet:lang(it) .bc-tr span[data-l="Name"]::before { content: "Nome"; }
-  .bc-sheet:lang(it) .bc-tr span[data-l="Notes"]::before { content: "Note"; }
+/* A phone: one column: who you are, actions, abilities, items, the shell. */
+@media (max-width: 700px) {
+  .nx { padding: 12px 12px 24px; }
+  .nx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "who" "attrs" "play" "items"; }
+  .nx-game { flex-basis: 100%; font-size: 20px; }
+  .nx-pbbar { flex: 1 1 100%; min-width: 0; font-size: 20px; text-align: left; }
+  .nx-pbpick { justify-content: flex-start; }
+  .nx-shell { grid-template-columns: minmax(0, 1fr); }
+  .nx-shell-more { grid-column: auto; }
+  .nx-item-cols { grid-template-columns: minmax(0, 1fr); }
+  .nx-action .charsheet-boxed { min-height: 44px; }
+  .nx-action .roll > div { width: 42px; height: 42px; }
+  .nx-action .indicator { width: 24px; height: 27px; }
+  .nx-action .indicators::after { left: 32px; }
 }
-/* Touch screens: every box answers a 40px finger. */
 @media (pointer: coarse) {
-  .bc-sheet .indicators { gap: 10px; }
-  .bc-sheet .indicator::after, .bc-sheet .checkmark::before { content: ""; position: absolute; inset: -8px; }
-  .bc-roll { min-height: 44px; }
-  .bc-sheet .clear { min-height: 40px; min-width: 40px; }
+  .nx-item, .nx-ab { min-height: 40px; }
+  .nx-pb .checkmark { min-height: 40px; }
 }
 
-/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
-   The crew at night: soot-black paper, the oxblood turned to a readable red, the tracks lifted. The
-   light values above stay for paper and print. */
+@media print {
+  .nx-how, .nx .clear, .nx-pbpick, .nx-action .roll { display: none !important; }
+  .nx { max-width: none; padding: 0; }
+}
+
+/* ------------------------------------------------------------------ the craft (crew sheet) */
+.nx-craft .nx-for { display: none; }
+.nx-craft:has(.nx-pb-cannibal .checked) .nx-for-cannibal,
+.nx-craft:has(.nx-pb-dark_orb .checked) .nx-for-dark_orb,
+.nx-craft:has(.nx-pb-planet_splitter .checked) .nx-for-planet_splitter,
+.nx-craft:has(.nx-pb-god_machine .checked) .nx-for-god_machine { display: var(--nx-show, block); }
+.nx-hexes { --nx-show: flex; }
+.nx-cgrid { display: grid; gap: 14px 22px; margin-top: 14px; align-items: start;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.1fr) minmax(290px, 1.15fr); grid-template-areas: "who mid play"; }
+.nx-cwho { grid-area: who; min-width: 0; }
+.nx-cmid { grid-area: mid; min-width: 0; }
+.nx-cplay { grid-area: play; min-width: 0; }
+.nx-profitbar { margin-top: 12px; align-items: flex-start; padding: 6px 8px; }
+.nx-profit .indicators { display: grid; grid-template-columns: repeat(7, 18px); gap: 5px; }
+.nx-craft .nx-squares .indicator.full { background: var(--nx-fill); }
+.nx-craft .nx-ctrauma .indicator.full { background: var(--nx-mark); box-shadow: none; }
+.nx-craft .nx-profit .indicator.full { background: var(--nx-grey); box-shadow: inset 0 0 0 2px var(--nx-box); }
+.nx-ctrauma .indicator.itm-3 { border-width: 1.5px; }
+.nx-ctrauma .indicator.itm-4 { border-style: dashed; }
+.nx-craft .nx-slant .indicator { width: 10px; }
+.nx-rollrow { margin: 6px 0 8px; }
+.nx-roll { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border: 1.5px solid var(--nx-line); border-radius: 18px;
+  background: var(--nx-box); color: var(--nx-ink); font: 400 13px/1.2 var(--nx-mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.nx-roll .material-icons { font-size: 18px; }
+.nx-roll:hover { background: var(--nx-black); color: var(--nx-black-ink); }
+.nx-roll:focus-visible { outline: 2px solid var(--nx-ink); outline-offset: 2px; }
+.nx-tiny { margin: 4px 0 0; font-size: 13px; }
+.nx-harmbar-c { margin-top: 12px; }
+.nx-charm { border: 1.5px solid var(--nx-line); border-top: 0; }
+.nx-charm-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr); min-height: 46px; border-top: 1px solid var(--nx-line); }
+.nx-charm-row:first-child { border-top: 0; }
+.nx-charm .nx-harm-n { border-right: 1.5px solid var(--nx-line); }
+.nx-charm .nx-harm-cell { background: var(--nx-paper); border-right: 1px solid var(--nx-line); }
+.nx-charm .nx-harm-cell:last-child { border-right: 0; }
+
+/* the modules around the core, as hexagons */
+.nx-hexes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 12px 4px; background: var(--nx-cell); }
+.nx-hex { display: grid; place-items: center; width: 104px; height: 92px; clip-path: var(--nx-hex-flat); background: var(--nx-grey); padding: 2px; }
+.nx-hex > charsheet-toggle, .nx-hex > span { display: grid; place-items: center; width: 100%; height: 100%; clip-path: var(--nx-hex-flat); background: var(--nx-box); }
+.nx-hex .togglable { width: 100%; height: 100%; }
+.nx-hex .checkmark { display: grid; place-items: center; width: 100%; height: 100%; padding: 4px 16px; text-align: center; font: 600 14px/1.1 var(--nx-serif); }
+.nx-hex .checkmark.checked { background: var(--nx-black); color: var(--nx-black-ink); }
+.nx-hex-core { background: var(--nx-black); }
+.nx-hex-core > span { background: var(--nx-black); color: var(--nx-black-ink); font: 400 17px/1 var(--nx-mono); letter-spacing: .25em; }
+.nx-craft { --nx-hex-flat: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.nx-cmid .nx-xpbox { margin-top: 14px; }
+
+.nx-core { padding: 8px 10px 10px; border: 1.5px solid var(--nx-line); border-top: 0; margin-bottom: 12px; }
+.nx-core-name { --nx-show: block; margin: 0 0 4px; font: 400 17px/1.2 var(--nx-mono); letter-spacing: .25em; font-style: oblique 10deg; }
+.nx-core-note { min-height: 26px; font-style: italic; }
+.nx-upgrades { padding: 8px 10px; border: 1.5px solid var(--nx-line); border-top: 0; }
+.nx-up-own { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--nx-line); }
+.nx-up-list { --nx-show: block; }
+.nx-up { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.nx-up .charsheet-boxed { display: flex; }
+.nx-up .indicators { display: flex; gap: 4px; }
+.nx-upgrades .nx-squares .indicator { width: 16px; height: 16px; }
+.nx-upgrades .nx-squares .indicator.itm-3 { border-width: 1.5px; }
+.nx-up .clear, .nx-hexes .clear { display: none; }
+.nx-up-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.nx-up-h { margin: 0; min-height: 28px; font-weight: 700; display: flex; align-items: center; }
+
+.nx-cohorts { margin-top: 20px; }
+.nx-coh-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+.nx-coh { padding: 8px 10px; border: 1.5px solid var(--nx-line); }
+.nx-coh-kind, .nx-coh-harm { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 30px; align-items: center; }
+.nx-coh-kind { justify-content: flex-end; }
+.nx-coh-kind .checkmark, .nx-coh-harm .checkmark { display: inline-flex; align-items: center; gap: 6px; }
+.nx-coh-kind .checkmark { font-weight: 700; }
+.nx-coh-kind .checkmark::before, .nx-coh-harm .checkmark::before { content: ""; width: 15px; height: 15px; border: 1.5px solid var(--nx-ink); background: var(--nx-box); }
+.nx-coh-kind .checkmark.checked::before, .nx-coh-harm .checkmark.checked::before { background: var(--nx-fill); }
+.nx-coh-armour .checkmark { font-weight: 700; }
+.nx-coh-type { font: italic 700 18px/1.2 var(--nx-serif); }
+.nx-coh-notes { border-top: 0; border-left: 0; border-right: 0; padding: 4px 0; min-height: 56px; }
+
+@media (max-width: 1100px) {
+  .nx-cgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "who play" "mid mid"; }
+  .nx-coh-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .nx-cgrid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "who" "play" "mid"; }
+  .nx-coh-list, .nx-up-cols { grid-template-columns: minmax(0, 1fr); }
+  .nx-hex { width: 96px; height: 84px; }
+}
+
 @media screen {
-  :scope.sheet-dark .bc-sheet {
-    --bc-ink: #ece5db; --bc-ink-2: #b5aa9c; --bc-accent: #f08a7c; --bc-band: #34201c; --bc-line: #463d36;
-    --bc-paper: #141210; --bc-box: #1d1a17; --bc-heat: #f0a060; --bc-rep: #a9bdd6; --bc-coin: #e2c26a; --bc-held: #8fcb9f;
-    --bc-shadow: rgba(0, 0, 0, .5);
-    --cs-edit-line: rgba(236, 229, 219, .4); --cs-edit-focus-bg: rgba(240, 138, 124, .16); --cs-edit-focus-line: #f08a7c;
+  :scope.sheet-dark .nx {
+    --nx-paper: #16181b; --nx-ink: #e7e5e0; --nx-ink-2: #a9aab0; --nx-line: #c9c8c4; --nx-rule: #4a4d53;
+    --nx-grey: #454950; --nx-grey-ink: #f1efea; --nx-black: #e7e5e0; --nx-black-ink: #16181b;
+    --nx-cell: #24272c; --nx-fill: #e7e5e0; --nx-mark: #e06a5c; --nx-box: #1d2024;
   }
+  :scope.sheet-dark .nx-slant .indicator { border-color: var(--nx-paper); background: var(--nx-paper); }
+  :scope.sheet-dark .nx-slant .indicator.full { background: var(--nx-mark); }
+  :scope.sheet-dark .nx-grey .nx-xp .indicator, :scope.sheet-dark .nx-squares .indicator, :scope.sheet-dark .nx-load-opt .checkmark::before { border-color: var(--nx-grey-ink); }
+  :scope.sheet-dark .nx-grey .nx-xp .indicator.full, :scope.sheet-dark .nx-load-opt .checkmark.checked::before { background: var(--nx-grey-ink); box-shadow: inset 0 0 0 2px var(--nx-box); }
+  :scope.sheet-dark .nx-grey .nx-xp .indicator.full { box-shadow: none; }
+  :scope.sheet-dark .nx-hex-core, :scope.sheet-dark .nx-hex-core > span { background: var(--nx-black); color: var(--nx-black-ink); }
 }

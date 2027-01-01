@@ -312,7 +312,7 @@ describe('team sheets: the Coriolis ship', () => {
 });
 
 describe('team sheets: the Forged in the Dark crew', () => {
-  for (const sys of ['bitd', 'nocturne']) {
+  for (const sys of ['bitd']) {
     const rules = rulesOf(sys);
     const kind = kindOf(rules, 'crew')!;
 
@@ -355,6 +355,47 @@ describe('team sheets: the Forged in the Dark crew', () => {
       expect({ ...r, name: undefined, intro: undefined, choose: undefined }).toEqual({ ...rules.rules.roll.default, name: undefined, intro: undefined, choose: undefined });
     });
   }
+
+  it('nocturne: names its crew kind, beside its character sheet, with its own guided creation', () => {
+    const rules = rulesOf('nocturne');
+    const kind = kindOf(rules, 'crew')!;
+    const s = systems.find((x: any) => x.id === 'nocturne');
+    expect(s.teams).toEqual(['crew']);
+    expect(s.sheets).toEqual(['character']);
+    expect(s.guided).toEqual(['character']);
+    expect(kindLabel(kind, 'crew', 'it')).toBe('Equipaggio');
+    expect(words(kind.roster!.station, 'en')).toBe('Role');
+  });
+
+  it('nocturne: the craft keeps its promises: fields, tracks, both languages, names only (no rules text), the SRD credit', () => {
+    const { page, sheet } = sheetPromises('nocturne', 'crew', /Thysane Press|<img|Each PC may add|During downtime|When you roll/i);
+    // the craft's stress is what it rolls (the Witch's The Churn rolls it too)
+    expect(rollablesOf(page)).toEqual(['system.stress.value']);
+    // the four craft types, each with its special abilities, core and modules, named only
+    for (const k of ['cannibal', 'dark_orb', 'planet_splitter', 'god_machine']) {
+      expect(page).toContain(`field="system.crafttype.${k}"`);
+      expect(page).toContain(`nx-for-${k}`);
+    }
+    for (const n of ['Scavengers', 'The Gullet'.toUpperCase(), 'Lethe Field Generator', 'Holy Raiment', 'Mastery']) expect(page).toContain(n);
+    expect(page.includes('One Seven Design')).toBeTrue();
+    // three cohorts, sixteen stress boxes, room for fourteen profit
+    expect(Object.keys(sheet.system.cohorts)).toEqual(['c1', 'c2', 'c3']);
+    expect(page).toMatch(/field="system\.stress\.value" maxvalue="16"/);
+    expect(page).toMatch(/field="system\.profit" maxvalue="14"/);
+  });
+
+  it('nocturne: rolls the highest die, two dice keeping the lowest at 0', () => {
+    const rules = rulesOf('nocturne');
+    const kind = kindOf(rules, 'crew')!;
+    const r = kind.roll! as any;
+    expect(r.mode).toBe('highest');
+    expect(isPoolRoll(r)).toBeTrue();
+    expect(judgePool(r, [5, 6, 6], 3).outcome).toBe('critical');
+    expect(judgePool(r, [5, 1], 0)).toEqual(jasmine.objectContaining({ value: 1, outcome: 'failure' }));
+    expect(diceThrown(r, 0)).toBe(2);
+    expect(poolOptions(r, { system: { stress: { value: 3 } } }, 'it')).toEqual([{ key: 'stress', label: 'Lo stress della nave', dice: 3 }]);
+    expect({ ...r, name: undefined, intro: undefined, choose: undefined }).toEqual({ ...rules.rules.roll.default, name: undefined, intro: undefined, choose: undefined });
+  });
 
   it('bitd: credits the SRD as its licence asks, on the sheets and in the wizard', () => {
     const credit = 'This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).';

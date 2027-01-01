@@ -1,0 +1,375 @@
+{
+ "_about": "A Nocturne's slot table, by hand: its sheet (src/assets/templates/nocturne/character) is AOTM's own, with no Foundry or Roll20 format to follow. The sheet's many other toggles (abilities, items, clade...) are the player's, not the table's.",
+ "tabula": {},
+ "slots": [
+  {
+   "id": "tracks.stress",
+   "label": "Stress",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 9,
+   "maxAt": {
+    "aotm": "system.stress.max"
+   },
+   "control": "player",
+   "at": {
+    "aotm": "system.stress.value"
+   }
+  },
+  {
+   "id": "tracks.trauma",
+   "label": "Trauma",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 4,
+   "maxAt": {
+    "aotm": "system.trauma.max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.value"
+   }
+  },
+  {
+   "id": "tracks.healing-clock",
+   "label": "Auto-doc Time",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 4,
+   "maxAt": {
+    "aotm": "system.healing_clock.max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.healing_clock.value"
+   }
+  },
+  {
+   "id": "experience",
+   "label": "Playbook Xp",
+   "kind": "track",
+   "group": "Experience",
+   "min": 0,
+   "max": 8,
+   "maxAt": {
+    "aotm": "system.experience_max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.experience"
+   }
+  },
+  {
+   "id": "experience.guts",
+   "label": "Guts Xp",
+   "kind": "track",
+   "group": "Experience",
+   "min": 0,
+   "max": 6,
+   "maxAt": {
+    "aotm": "system.attributes.guts.exp_max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.attributes.guts.exp"
+   }
+  },
+  {
+   "id": "experience.savvy",
+   "label": "Savvy Xp",
+   "kind": "track",
+   "group": "Experience",
+   "min": 0,
+   "max": 6,
+   "maxAt": {
+    "aotm": "system.attributes.savvy.exp_max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.attributes.savvy.exp"
+   }
+  },
+  {
+   "id": "experience.systems",
+   "label": "Systems Xp",
+   "kind": "track",
+   "group": "Experience",
+   "min": 0,
+   "max": 6,
+   "maxAt": {
+    "aotm": "system.attributes.systems.exp_max"
+   },
+   "control": "master",
+   "at": {
+    "aotm": "system.attributes.systems.exp"
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Items",
+   "kind": "list",
+   "group": "Items",
+   "control": "master",
+   "at": {
+    "aotm": {
+     "array": "items",
+     "type": "item",
+     "name": "name"
+    }
+   }
+  },
+  {
+   "id": "conditions.cold",
+   "label": "Cold",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.cold"
+   }
+  },
+  {
+   "id": "conditions.haunted",
+   "label": "Haunted",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.haunted"
+   }
+  },
+  {
+   "id": "conditions.obsessed",
+   "label": "Obsessed",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.obsessed"
+   }
+  },
+  {
+   "id": "conditions.paranoid",
+   "label": "Paranoid",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.paranoid"
+   }
+  },
+  {
+   "id": "conditions.reckless",
+   "label": "Reckless",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.reckless"
+   }
+  },
+  {
+   "id": "conditions.ruthless",
+   "label": "Ruthless",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.ruthless"
+   }
+  },
+  {
+   "id": "conditions.secretive",
+   "label": "Secretive",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.secretive"
+   }
+  },
+  {
+   "id": "conditions.soft",
+   "label": "Soft",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.soft"
+   }
+  },
+  {
+   "id": "conditions.unstable",
+   "label": "Unstable",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.unstable"
+   }
+  },
+  {
+   "id": "conditions.vicious",
+   "label": "Vicious",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "master",
+   "at": {
+    "aotm": "system.trauma.list.vicious"
+   }
+  },
+  {
+   "id": "conditions.armor",
+   "label": "Armour",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.armor-uses.armor"
+   }
+  },
+  {
+   "id": "conditions.heavy",
+   "label": "Heavy",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.armor-uses.heavy"
+   }
+  },
+  {
+   "id": "conditions.special",
+   "label": "Special Armour",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.armor-uses.special"
+   }
+  },
+  {
+   "id": "roll.fight",
+   "label": "Fight",
+   "kind": "rollable",
+   "group": "Guts",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.guts.skills.fight.value"
+   }
+  },
+  {
+   "id": "roll.hunt",
+   "label": "Hunt",
+   "kind": "rollable",
+   "group": "Guts",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.guts.skills.hunt.value"
+   }
+  },
+  {
+   "id": "roll.pilot",
+   "label": "Pilot",
+   "kind": "rollable",
+   "group": "Guts",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.guts.skills.pilot.value"
+   }
+  },
+  {
+   "id": "roll.scramble",
+   "label": "Scramble",
+   "kind": "rollable",
+   "group": "Guts",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.guts.skills.scramble.value"
+   }
+  },
+  {
+   "id": "roll.command",
+   "label": "Command",
+   "kind": "rollable",
+   "group": "Savvy",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.savvy.skills.command.value"
+   }
+  },
+  {
+   "id": "roll.consort",
+   "label": "Consort",
+   "kind": "rollable",
+   "group": "Savvy",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.savvy.skills.consort.value"
+   }
+  },
+  {
+   "id": "roll.sneak",
+   "label": "Sneak",
+   "kind": "rollable",
+   "group": "Savvy",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.savvy.skills.sneak.value"
+   }
+  },
+  {
+   "id": "roll.sway",
+   "label": "Sway",
+   "kind": "rollable",
+   "group": "Savvy",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.savvy.skills.sway.value"
+   }
+  },
+  {
+   "id": "roll.analyse",
+   "label": "Analyse",
+   "kind": "rollable",
+   "group": "Systems",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.systems.skills.analyse.value"
+   }
+  },
+  {
+   "id": "roll.operate",
+   "label": "Operate",
+   "kind": "rollable",
+   "group": "Systems",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.systems.skills.operate.value"
+   }
+  },
+  {
+   "id": "roll.scan",
+   "label": "Scan",
+   "kind": "rollable",
+   "group": "Systems",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.systems.skills.scan.value"
+   }
+  },
+  {
+   "id": "roll.hack",
+   "label": "Hack",
+   "kind": "rollable",
+   "group": "Systems",
+   "dice": "pool:d6",
+   "at": {
+    "aotm": "system.attributes.systems.skills.hack.value"
+   }
+  }
+ ]
+}

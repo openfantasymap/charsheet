@@ -38,13 +38,12 @@ test('a system with a model gets the model\'s canonical slots with Foundry and R
   assert.equal(r.tabula.model, 'blades');
 });
 
-test('a system without one gets slots from its old master columns and its sheet', () => {
-  // (Vampire 5e has a curated table since its sheet keeps Progeny's field names: the test below)
-  const n = generate('nocturne', json(join(T, 'nocturne/rules.json')));
-  // Its actions from the old master columns roll pools of d6; its sheet adds the tracks and flags.
+test('a system without one gets slots from its old master columns', () => {
+  // (Nocturne and Vampire 5e have curated tables now; its master columns, under a name with no sheet or table, still make rollables)
+  const n = generate('no-such-system', json(join(T, 'nocturne/rules.json')));
   const rolls = n.slots.filter((s) => s.kind === 'rollable');
-  assert.ok(rolls.length >= 12 && rolls.every((s) => s.dice === 'pool:d6'));
-  assert.ok(n.slots.some((s) => s.kind === 'track' || s.kind === 'counter'));
+  assert.ok(rolls.length === 12 && rolls.every((s) => s.dice === 'pool:d6'));
+  assert.ok(rolls.some((s) => s.id === 'roll.scramble' && s.at.aotm === 'system.attributes.guts.skills.scramble.value'));
 });
 
 test('every system has a well-formed slot table; the generated ones are what the generator makes', () => {
@@ -84,7 +83,7 @@ test('Vampire 5e: Hunger and damage where Progeny keeps them', () => {
 
 test('a system with a curated table (scripts/slots-curated) gets exactly that table', async () => {
   const { curatedTable } = await import('./gen-slots.mjs');
-  for (const d of ['pf1e', 'pf2e', 'coc7', 'fallout', 'armakitten']) {
+  for (const d of ['pf1e', 'pf2e', 'coc7', 'fallout', 'armakitten', 'nocturne']) {
     const c = curatedTable(d);
     const r = generate(d, json(join(T, d, 'rules.json')));
     assert.deepEqual(r.slots, c.slots, d);

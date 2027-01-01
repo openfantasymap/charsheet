@@ -1,218 +1,216 @@
 {
- "_about": "The party's crew as it starts (core/team_views.py makes it from the party page): field names and numbers only, empty for the party to fill in; room for 4 coin until the party types another number.",
+ "_about": "The party's crew and their craft as it starts (core/team_views.py makes it from the party page): field names and numbers only, empty for the party to fill in.",
  "type": "crew",
  "system": {
-  "crewtype": "",
-  "reputation": "",
-  "lair": "",
-  "tier": 0,
-  "hold": {
-   "strong": false,
-   "weak": false
+  "crafttype": {
+   "cannibal": false,
+   "dark_orb": false,
+   "planet_splitter": false,
+   "god_machine": false
   },
-  "rep": 0,
-  "heat": 0,
-  "wanted": 0,
-  "coin": 0,
-  "coinmax": 4,
-  "claims": {
-   "c1": {
-    "name": "",
-    "taken": false
-   },
-   "c2": {
-    "name": "",
-    "taken": false
-   },
-   "c3": {
-    "name": "",
-    "taken": false
-   },
-   "c4": {
-    "name": "",
-    "taken": false
-   },
-   "c5": {
-    "name": "",
-    "taken": false
-   },
-   "c6": {
-    "name": "",
-    "taken": false
-   },
-   "c7": {
-    "name": "",
-    "taken": false
-   },
-   "c8": {
-    "name": "",
-    "taken": false
-   },
-   "c9": {
-    "name": "",
-    "taken": false
-   },
-   "c10": {
-    "name": "",
-    "taken": false
-   },
-   "c11": {
-    "name": "",
-    "taken": false
-   },
-   "c12": {
-    "name": "",
-    "taken": false
-   },
-   "c13": {
-    "name": "",
-    "taken": false
-   },
-   "c14": {
-    "name": "",
-    "taken": false
-   },
-   "c15": {
-    "name": "",
-    "taken": false
+  "look": "",
+  "background": {
+   "alien": false,
+   "ancient": false,
+   "mothballed": false,
+   "retrofitted_wreck": false,
+   "revered": false,
+   "reviled": false,
+   "stolen": false
+  },
+  "ai": {
+   "alien": false,
+   "corpulent": false,
+   "creepy": false,
+   "eager": false,
+   "friendly": false,
+   "glitched": false,
+   "listless": false,
+   "old": false,
+   "proud": false,
+   "violent": false
+  },
+  "profit": 0,
+  "stress": {
+   "value": 0
+  },
+  "trauma": {
+   "value": 0,
+   "list": {
+    "cold": false,
+    "haunted": false,
+    "obsessed": false,
+    "paranoid": false,
+    "reckless": false,
+    "ruthless": false,
+    "secretive": false,
+    "soft": false,
+    "unstable": false,
+    "vicious": false
    }
   },
+  "harm": {
+   "heavy": {
+    "one": ""
+   },
+   "medium": {
+    "one": "",
+    "two": ""
+   },
+   "light": {
+    "one": "",
+    "two": ""
+   }
+  },
+  "modules": {
+   "advanced_targeting": false,
+   "afterburners": false,
+   "ancient_archives": false,
+   "antimatter_payload": false,
+   "baffler_array": false,
+   "cloning_vats": false,
+   "counter_causal": false,
+   "covert_entry_pods": false,
+   "data_war_matrix": false,
+   "diagnostic_matrix": false,
+   "drive_regulator": false,
+   "empathy_scrubbers": false,
+   "grand_reliquary": false,
+   "hazardous_storage": false,
+   "holy_relay": false,
+   "incarnation_throne": false,
+   "lethe_field": false,
+   "maintenance_shafts": false,
+   "military_hangar": false,
+   "nanoswarm": false,
+   "oracular_interface": false,
+   "precision_cutters": false,
+   "refinery": false,
+   "sacrificial_chambers": false,
+   "secure_relay": false,
+   "surplus_hangar": false,
+   "torsion_drive": false,
+   "war_mind": false
+  },
+  "experience": 0,
   "abilities": {
-   "a1": {
-    "name": "",
-    "notes": ""
+   "cannibal": {
+    "scavengers": false,
+    "all_hands": false,
+    "magpies": false,
+    "scrap_eaters": false,
+    "belly_of_the_beast": false,
+    "plague_of_locusts": false
    },
-   "a2": {
-    "name": "",
-    "notes": ""
+   "dark_orb": {
+    "creatures_of_the_night": false,
+    "forget_me_now": false,
+    "synchronised": false,
+    "interlopers": false,
+    "hunter_killer": false,
+    "decoys": false
    },
-   "a3": {
-    "name": "",
-    "notes": ""
+   "planet_splitter": {
+    "war_mongers": false,
+    "brothers_in_arms": false,
+    "sword_of_heaven": false,
+    "tactical_superiority": false,
+    "nuclear_option": false,
+    "blood_money": false
    },
-   "a4": {
-    "name": "",
-    "notes": ""
-   },
-   "a5": {
-    "name": "",
-    "notes": ""
-   },
-   "a6": {
-    "name": "",
-    "notes": ""
+   "god_machine": {
+    "voices_of_god": false,
+    "eyes_and_ears": false,
+    "puppetmasters": false,
+    "behold_a_throne": false,
+    "divine_programming": false,
+    "bloodthirst": false
    }
   },
+  "ability_notes": {
+   "cannibal": {
+    "scavengers": "",
+    "all_hands": "",
+    "magpies": "",
+    "scrap_eaters": "",
+    "belly_of_the_beast": "",
+    "plague_of_locusts": ""
+   },
+   "dark_orb": {
+    "creatures_of_the_night": "",
+    "forget_me_now": "",
+    "synchronised": "",
+    "interlopers": "",
+    "hunter_killer": "",
+    "decoys": ""
+   },
+   "planet_splitter": {
+    "war_mongers": "",
+    "brothers_in_arms": "",
+    "sword_of_heaven": "",
+    "tactical_superiority": "",
+    "nuclear_option": "",
+    "blood_money": ""
+   },
+   "god_machine": {
+    "voices_of_god": "",
+    "eyes_and_ears": "",
+    "puppetmasters": "",
+    "behold_a_throne": "",
+    "divine_programming": "",
+    "bloodthirst": ""
+   }
+  },
+  "veteran": 0,
+  "veteran_abilities": "",
+  "core_notes": "",
   "upgrades": {
-   "own1": {
-    "name": "",
-    "on": false
-   },
-   "own2": {
-    "name": "",
-    "on": false
-   },
-   "own3": {
-    "name": "",
-    "on": false
-   },
-   "own4": {
-    "name": "",
-    "on": false
-   },
-   "own5": {
-    "name": "",
-    "on": false
-   },
-   "own6": {
-    "name": "",
-    "on": false
-   },
-   "own7": {
-    "name": "",
-    "on": false
-   },
-   "own8": {
-    "name": "",
-    "on": false
-   },
-   "own9": {
-    "name": "",
-    "on": false
-   },
-   "own10": {
-    "name": "",
-    "on": false
-   },
-   "own11": {
-    "name": "",
-    "on": false
-   },
-   "own12": {
-    "name": "",
-    "on": false
-   }
-  },
-  "contacts": {
-   "k1": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   },
-   "k2": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   },
-   "k3": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   },
-   "k4": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   },
-   "k5": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   },
-   "k6": {
-    "name": "",
-    "notes": "",
-    "fav": false
-   }
+   "harness": 0,
+   "elite1": 0,
+   "elite2": 0,
+   "hardened": 0,
+   "armour": 0,
+   "brig": 0,
+   "security": 0,
+   "storage": 0,
+   "weapons": 0,
+   "workshop": 0,
+   "training_guts": 0,
+   "training_savvy": 0,
+   "training_systems": 0,
+   "training_personal": 0,
+   "mastery": 0
   },
   "cohorts": {
-   "h1": {
-    "name": "",
+   "c1": {
+    "gang": false,
+    "expert": false,
+    "weak": false,
+    "impaired": false,
+    "broken": false,
+    "armour": false,
     "type": "",
-    "quality": "",
-    "edges": "",
-    "flaws": ""
+    "notes": ""
    },
-   "h2": {
-    "name": "",
+   "c2": {
+    "gang": false,
+    "expert": false,
+    "weak": false,
+    "impaired": false,
+    "broken": false,
+    "armour": false,
     "type": "",
-    "quality": "",
-    "edges": "",
-    "flaws": ""
+    "notes": ""
    },
-   "h3": {
-    "name": "",
+   "c3": {
+    "gang": false,
+    "expert": false,
+    "weak": false,
+    "impaired": false,
+    "broken": false,
+    "armour": false,
     "type": "",
-    "quality": "",
-    "edges": "",
-    "flaws": ""
-   },
-   "h4": {
-    "name": "",
-    "type": "",
-    "quality": "",
-    "edges": "",
-    "flaws": ""
+    "notes": ""
    }
   },
   "notes": ""

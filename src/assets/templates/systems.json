@@ -258,7 +258,9 @@
   "sheets": [
    "character"
   ],
-  "guided": [],
+  "guided": [
+   "character"
+  ],
   "external": "",
   "teams": [
    "crew"
@@ -267,20 +269,20 @@
    "crew": {
     "label": {
      "en": "Crew",
-     "it": "Banda"
+     "it": "Equipaggio"
     },
     "create": {
      "en": "New crew",
-     "it": "Nuova banda"
+     "it": "Nuovo equipaggio"
     },
     "add": {
-     "en": "Add the party’s crew",
-     "it": "Aggiungi la banda del gruppo"
+     "en": "Add the party’s crew and craft",
+     "it": "Aggiungi l’equipaggio e la nave del gruppo"
     },
-    "icon": "groups",
+    "icon": "rocket_launch",
     "newName": {
      "en": "A new crew",
-     "it": "Una nuova banda"
+     "it": "Un nuovo equipaggio"
     }
    }
   }
