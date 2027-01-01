@@ -614,7 +614,7 @@ switched off for the platform (AOTM's `AOTM_SAFETY_*`) and the first two by the 
 - **About** (`/safety/about`): the tools' designers credited; our own words throughout.
 
 All of it is one lazy route (`safety/safety.routes.ts`) and its styles travel with it
-(`safety-styles.component.ts`): the initial bundle has almost no room left (36 bytes after this).
+(`safety-styles.component.ts`), out of the initial bundle (see [Bundle size](#bundle-size)).
 
 ## Words (glossary, EN · IT)
 
@@ -638,6 +638,10 @@ English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
   messages: `{name}` arguments, `{n, plural, one {...} other {...}}`, `{x, select, ...}`
   (`format.ts`, a small formatter with `Intl.PluralRules`; no dependency). In Italian use the
   typographic apostrophe (’): a straight one before `{` is an ICU escape.
+- English is in the first bundle (every key falls back to it); Italian is a chunk of its own
+  (`loadLang('it')`): an `APP_INITIALIZER` loads the start language next to `env.json`, and a switch
+  to Italian waits for it, then re-renders. A spec that reads Italian starts with
+  `beforeAll(() => loadLang('it'))`.
 - Strings of lazily loaded parts live with them and join the dictionaries when their chunk loads
   (`addStrings`): e.g. `live/scribe-tavern-strings.ts` (the scribe and the tavern), `ddb/ddb-strings.ts`,
   the workshop's, safety's. The first bundle keeps only what the shell and the titles need.
@@ -652,6 +656,35 @@ English and Italian, switched at run time (no separate builds): `src/app/i18n/`.
 Why not Angular's `@angular/localize`: it translates at build time, one bundle per language, and
 can't switch while the app runs; ngx-translate/Transloco would add a dependency for what a
 150-line module does, and wouldn't reach the plain-TypeScript live table code as easily.
+
+## Bundle size
+
+The first download (the "initial" chunks: `main`, what it imports, polyfills, `styles.css`) is the
+shell only: the top bar, the router, auth, the English strings, the theme. Every page is a lazy
+route (`loadComponent`/`loadChildren` in `app.routes.ts`); heavy engines load when used (the dice
+box with the first roll, MQTT with a party on the old channel, GrapesJS with the sheet editor,
+Tabula with the live table, the game's rules and roll evaluation with a sheet). The budgets in
+`angular.json` (production) keep it so: **initial** warns at 950 kB and fails at 1 MB (it was
+1.10 MB, 38 bytes under the old warning, before the diet of January 2027; now about 860 kB, so the
+warning leaves ~10% headroom).
+
+What to keep out of the first bundle:
+
+- Anything `app.config.ts`, `app.component.ts` or a service they inject imports is initial, **whole
+  file**: esbuild splits chunks by module, so importing one token from `@angular/material/form-field`
+  ships all of form-field. Outlined form fields are therefore a component provider
+  (`providers: [OUTLINED_FIELDS]` from `ui/form-fields.ts`) on each component with a
+  `<mat-form-field>`, not an app-wide default; a root service that needs something heavy only
+  sometimes gets it with `import()` (`dice-tower.service.ts` → `GamerulesService`).
+- Strings of a lazy part go in its own `*-strings.ts` with `addStrings`, not in `en.ts`/`it.ts`.
+- Global styles are initial too. The Material theme (`styles/_theme.scss`) includes only the
+  components the app imports (`used-component-themes`/`-colors`; the sheet's `.folder` only those
+  that can sit on a sheet): using a new Material component means adding it there. Big styles of a
+  single page go with that page.
+
+To look: `npx ng build --configuration production --stats-json`, then open
+`dist/charsheet/stats.json` in https://esbuild.github.io/analyze/ (or `npx esbuild-visualizer
+--metadata dist/charsheet/stats.json`).
 
 ## Look (Bureau dossier)
 
