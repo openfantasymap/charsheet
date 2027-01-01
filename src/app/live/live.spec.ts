@@ -5,7 +5,7 @@ import dndRules from '../../assets/templates/dnd5e/rules.json';
 import vtmRules from '../../assets/templates/vtm5/rules.json';
 import blades from '../../assets/tabula/models/blades.json';
 import dnd from '../../assets/tabula/models/dnd-5.2.json';
-import { rollSlot, SlotBook } from './slots';
+import { rollDiceText, rollSlot, SlotBook } from './slots';
 import { applyEntries, effectsOn, stampOf } from './holder';
 import { withParents } from '../sheet-summary';
 import { describe as say, forSeat, receiptKey, resultSeat, stateFor } from './messages';
@@ -219,5 +219,21 @@ describe('rolls and receipts made in a VTT for a seat', () => {
     const names = { seat: (s: string) => ({ s1: 'Isra', s2: 'Pell' } as any)[s] || s, character: (c: string) => c, slot: (x: string) => x, master: 'you' };
     const l = say({ id: 'r1', type: 'roll.result', from: { role: 'master', user: 'mira' }, body: { seat: 's2', check: { slot: 'roll.prowl', label: 'Prowl' }, roll: { results: [5] }, total: 5 } }, names as any);
     expect(l?.who).toBe('Pell');
+  });
+});
+
+describe("an NPC roll's dice in the master's log", () => {
+  it('shows a d20 bonus once (the notation holds it)', () => {
+    expect(rollDiceText(rollSlot(5, '1d20+', undefined, () => 12))).toBe('1d20+5 [12]');
+    expect(rollDiceText(rollSlot(-1, '1d20+', undefined, () => 12))).toBe('1d20-1 [12]');
+  });
+  it('7th Sea: a Villainy of 3 is three d10s, not a bonus of 3', () => {
+    const out = rollSlot(3, 'raises', undefined, () => 5);
+    expect(out.read).toBe('raises');
+    expect(rollDiceText(out)).toBe('3d10 [5, 5, 5]');
+  });
+  it('a pool is its dice, never a bonus', () => {
+    expect(rollDiceText(rollSlot(2, 'pool:d6', undefined, () => 4))).toBe('2d6 [4, 4]');
+    expect(rollDiceText(rollSlot(3, 'pool:d6>=6', undefined, () => 6))).toBe('3d6 [6, 6, 6]');
   });
 });

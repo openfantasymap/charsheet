@@ -18,7 +18,7 @@ import { ConfigService } from '../config.service';
 import { QrComponent } from './qr/qr.component';
 import { LiveService, TableLinkInfo } from '../live/live.service';
 import { LiveTable } from '../live/live-table';
-import { cryptoDie, rollSlot, Slot, SlotBook } from '../live/slots';
+import { cryptoDie, rollDiceText, rollSlot, Slot, SlotBook } from '../live/slots';
 import { groupOf } from '../live/tabula/index.js';
 import { INIT_SLOT, InitState, initBody, initFromLog, initOrder, initResults, isInitEntry, isTurnEntry, nextTurn, NO_COMBAT, setInit, startCombat, tieSlotOf, turnBody, turnFromLog, turnView, withRows } from '../live/initiative';
 import { DiceTowerService } from '../dice-tower.service';
@@ -700,7 +700,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
   npcRemove(row: GridRow) { const r = this.npcOf(row); if (r) void this.npcs?.remove(r); }
 
   /** Rolls one of an NPC's rolls with its sheet's number, on the dice tower (WebCrypto when it can't). */
-  private async rollNpc(r: NpcRow, slotId: string): Promise<{ total: number; dice: string; label: string } | null> {
+  private async rollNpc(r: NpcRow, slotId: string): Promise<{ total: number; shown: string; dice: string; label: string } | null> {
     const book = r.book; const slot = book?.slot(slotId);
     if (!book || !slot || !r.sheet) return null;
     const n = book.rollNumber(r.sheet, slot);
@@ -710,7 +710,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     let k = 0;
     const die = (sides: number) => (faces && k < faces.length ? faces[k++] : cryptoDie(sides));
     const out = rollSlot(n, slot.dice, undefined, die, book.rollOptionsFor(r.sheet, slot));
-    return { total: out.total, dice: `${out.dice} [${out.results.join(', ')}]${n ? ` ${n > 0 ? '+' : ''}${n}` : ''}`, label: slot.label };
+    return { total: out.total, shown: out.read === 'raises' ? t('grid.raises', { n: out.total }) : String(out.total), dice: rollDiceText(out), label: slot.label };
   }
 
   async npcRoll(ev: { row: GridRow; slot: string }) {
@@ -719,7 +719,7 @@ export class PartyMasterComponent implements OnInit, OnDestroy {
     if (ev.slot.startsWith('atk:')) return this.npcAttack(r, ev.slot);
     const got = await this.rollNpc(r, ev.slot);
     if (!got) return;
-    this.sb.open(t('grid.rolled', { name: r.name, what: got.label, total: got.total, dice: got.dice }), t('action.ok'), { duration: 6000 });
+    this.sb.open(t('grid.rolled', { name: r.name, what: got.label, total: got.shown, dice: got.dice }), t('action.ok'), { duration: 6000 });
     // an initiative rolled during a combat goes in the order
     if (ev.slot === INIT_SLOT && this.combat.on) this.setCombat(setInit(this.combat, ev.row.key, got.total, this.tieOf(r.book, r.sheet)));
   }

@@ -281,6 +281,15 @@ export interface RollOutcome {
   outcome: string;
 }
 
+/**
+ * A roll's dice as the master's log shows them: the notation the roll made (`1d20+5`, which already
+ * holds the bonus) and the faces. The slot's number is never added again: in a pool it is the dice
+ * count (7th Sea's Raises, Forged in the Dark, Year Zero), in a roll-under or 2d20 the target.
+ */
+export function rollDiceText(out: Pick<RollOutcome, 'dice' | 'results'>): string {
+  return `${out.dice} [${out.results.join(', ')}]`;
+}
+
 /** Year Zero dice on a slot (the essential sheet's roll `pool:d6>=6`): count the 6s; the player may push. */
 export const YZE_DICE = 'pool:d6>=6';
 
