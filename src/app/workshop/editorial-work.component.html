@@ -120,6 +120,35 @@
         </ng-container>
       </section>
 
+      <!-- Its language and the same book in other languages (gm-central §7.39): display only, never access. -->
+      <section class="section card ed-block" aria-labelledby="wk-lang" data-wk-lang>
+        <h3 id="wk-lang">{{ 'wl.section' | t }}</h3>
+        <p class="hint">{{ 'wl.sectionHelp' | t }}</p>
+        <form class="lib-add-row ed-byid" (ngSubmit)="saveLang()" autocomplete="off">
+          <label class="wk-field"><span>{{ 'wl.lang' | t }}</span>
+            <select name="lang" [(ngModel)]="langPick" data-wk-lang-pick>
+              <option value="">{{ 'wl.auto' | t }}<ng-container *ngIf="d.lang?.guess"> ({{ langName(d.lang?.guess) }})</ng-container></option>
+              <option *ngFor="let l of langs" [value]="l">{{ langName(l) }} ({{ l }})</option></select></label>
+          <button mat-stroked-button type="submit" [disabled]="langPick === (d.lang?.source === 'editor' ? d.lang?.lang || '' : '') || !!busy" data-wk-lang-save><mat-icon>save</mat-icon> {{ 'wl.save' | t }}</button>
+        </form>
+        <p class="row-sub" data-wk-lang-now>{{ langNow(d) }}</p>
+        <p class="row-sub" *ngIf="langConflict(d) as c" data-wk-lang-conflict><mat-icon inline aria-hidden="true">warning</mat-icon> {{ c }}</p>
+        <h4>{{ 'wl.translations' | t }}</h4>
+        <p class="hint" *ngIf="!d.translations?.length">{{ 'wl.noTranslations' | t }}</p>
+        <ul class="rows" *ngIf="d.translations?.length">
+          <li class="row" *ngFor="let r of d.translations" [attr.data-wk-translation]="r.workId">
+            <div class="row-main"><mat-icon aria-hidden="true">translate</mat-icon><div><a class="row-title" [routerLink]="['/editorial', 'works', r.workId]">{{ r.title || r.workId }}</a>
+              <div class="row-sub">{{ r.lang ? langName(r.lang) : ('wl.unmarked' | t) }}</div></div></div>
+            <div class="row-actions"><button mat-button type="button" class="wk-danger" (click)="translation(r.workId, true)" [disabled]="!!busy">{{ 'wl.remove' | t }}</button></div>
+          </li>
+        </ul>
+        <form class="lib-add-row ed-byid" (ngSubmit)="translation(trPick)" autocomplete="off">
+          <label class="wk-field"><span>{{ 'wl.addTranslation' | t }}</span>
+            <select name="trpick" [(ngModel)]="trPick" data-wk-tr-pick><option value="">{{ 'wrk.relChoose' | t }}</option><option *ngFor="let x of all" [value]="x.workId">{{ title(x) }}</option></select></label>
+          <button mat-stroked-button type="submit" [disabled]="!trPick || !!busy" data-wk-tr-add><mat-icon>add_link</mat-icon> {{ 'wl.addGo' | t }}</button>
+        </form>
+      </section>
+
       <section class="section card ed-block" aria-labelledby="wk-vis" data-ed-visibility>
         <h3 id="wk-vis">{{ 'ed.visTitle' | t }}</h3>
         <p class="hint">{{ 'wrk.visHelp' | t }}</p>

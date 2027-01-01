@@ -120,7 +120,7 @@ export interface BookAdventure { id: string; title: string; tier: string; mine?:
 /** One store listing of a work (where a GM owns it, or where to get it). */
 export interface WorkListing { productId: string; title?: string | null; store?: string | null; url?: string | null; owned?: boolean; active?: boolean; hiddenReason?: string | null; workId?: string | null; accounts?: AccountRef[] }
 /** A related work (an expansion's core): display only, never access. */
-export interface WorkRelation { workId: string; title?: string | null; owned: boolean; ownedOn: string[]; listings: WorkListing[] }
+export interface WorkRelation { workId: string; title?: string | null; owned: boolean; ownedOn: string[]; listings: WorkListing[]; lang?: string | null }
 /** One entry per work (a book owned on two stores is one entry); `workId` null for a product no editor grouped. */
 export interface Book extends Product {
   owned: boolean; index: BookIndex; storeUrl?: string | null; adventures: BookAdventure[];
@@ -130,12 +130,16 @@ export interface Book extends Product {
   includes?: WorkRelation[]; includedIn?: WorkRelation[];
   /** Paper books (§7.19): declared or verified on paper; `digital`: also held through a store. */
   paper?: PaperLevel | null; digital?: boolean;
+  /** Its language (BCP-47, §7.39) and the same book in other languages, owned or not (never access). */
+  lang?: string | null; translations?: WorkRelation[];
 }
 /** `offer`: a DriveThruRPG listing's price and formats from gm-central's catalogue cache, with the date read (§7.22). */
-export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[] }
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[]; lang?: string | null; otherLanguages?: { workId: string; title?: string | null; lang?: string | null; owned?: boolean }[] }
 export interface Work {
   workId: string; title: { en?: string; it?: string }; publisher?: string | null; kind: string; listings: WorkListing[];
   requires: WorkRelation[]; supplements: WorkRelation[]; includes?: WorkRelation[]; includedIn?: WorkRelation[]; index: ProductIndex | null; active?: boolean; hiddenReason?: string | null; adventureCount?: number;
+  /** Its language (§7.39: an editor's, or inferred from a title marker or the store) and its translations. */
+  lang?: import('./work-lang').WorkLanguage; translations?: WorkRelation[];
 }
 export interface WorkDetail extends Work { adventures: BookAdventure[]; audit: AuditEvent[]; github?: { configured: boolean; appUrl?: string | null }; rule?: string }
 export interface WorkSuggestion { title?: string | null; publisher?: string | null; action: 'create' | 'attach' | 'merge'; workIds: string[]; listings: WorkListing[] }

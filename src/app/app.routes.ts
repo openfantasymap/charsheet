@@ -30,8 +30,11 @@ export const routes: Routes = [
   { path: 'sheets', title: 'title.archive', canActivate: [AuthGuard], loadComponent: () => import('./char-list/char-list.component').then((m) => m.CharListComponent) },
   { path: 'sheets/new', title: 'title.newCharacter', canActivate: [AuthGuard], loadComponent: () => import('./add-dialog/add-dialog.component').then((m) => m.AddDialogComponent) },
   // A 5e character's next level (src/app/char-creation/level-up), from the sheet's ⋮ menu.
+  // A PF1e character's next level, and a new one (src/app/pf1e): pages of their own, the rules' data loaded with them.
+  { path: 'sheets/:character/level-up/pf1e', title: 'title.levelUp', canActivate: [AuthGuard], data: { mode: 'level' }, loadComponent: () => import('./pf1e/pf1e-wizard.component').then((m) => m.Pf1eWizardComponent) },
   { path: 'sheets/:character/level-up', title: 'title.levelUp', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/level-up/level-up.component').then((m) => m.LevelUpComponent) },
   { path: 'sheets/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
+  { path: 'create/pf1e/character', title: 'title.creation', canActivate: [AuthGuard], data: { mode: 'create' }, loadComponent: () => import('./pf1e/pf1e-wizard.component').then((m) => m.Pf1eWizardComponent) },
   { path: 'create/:game/:type', title: 'title.creation', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/char-creation.component').then((m) => m.CharCreationComponent) },
   { path: 'create/:game', redirectTo: 'sheets/new' },
   { path: 'create', redirectTo: 'sheets/new' },
@@ -49,6 +52,7 @@ export const routes: Routes = [
   // The party's compendium: its ruleset's entries as this table may read them, and one entry.
   { path: 'parties/:party/compendium', title: 'title.compendium', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
   { path: 'parties/:party/compendium/:entry', title: 'title.compendiumEntry', canActivate: [AuthGuard], loadComponent: () => import('./compendium/compendium-page.component').then((m) => m.CompendiumPageComponent) },
+  { path: 'parties/:party/:character/level-up/pf1e', title: 'title.levelUp', canActivate: [AuthGuard], data: { mode: 'level' }, loadComponent: () => import('./pf1e/pf1e-wizard.component').then((m) => m.Pf1eWizardComponent) },
   { path: 'parties/:party/:character/level-up', title: 'title.levelUp', canActivate: [AuthGuard], loadComponent: () => import('./char-creation/level-up/level-up.component').then((m) => m.LevelUpComponent) },
   { path: 'parties/:party/:character', title: 'title.sheet', canActivate: [AuthGuard], loadComponent: () => import('./char-view/char-view.component').then((m) => m.CharViewComponent) },
 

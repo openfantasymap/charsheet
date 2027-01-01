@@ -1,0 +1,38 @@
+{
+ "name": "",
+ "type": "character",
+ "img": "",
+ "system": {
+  "abilities": {
+   "str": { "value": 10 },
+   "dex": { "value": 10 },
+   "con": { "value": 10 },
+   "int": { "value": 10 },
+   "wis": { "value": 10 },
+   "cha": { "value": 10 }
+  },
+  "attributes": {
+   "hp": { "value": null, "temp": 0, "nonlethal": 0 },
+   "init": { "value": 0 },
+   "speed": { "land": { "base": 30 } },
+   "naturalAC": 0,
+   "conditions": {}
+  },
+  "details": {
+   "alignment": "",
+   "deity": "",
+   "gender": "",
+   "age": "",
+   "xp": { "value": 0 },
+   "notes": ""
+  },
+  "skills": {},
+  "traits": { "size": "med", "languages": { "value": [] } },
+  "currency": { "pp": 0, "gp": 0, "sp": 0, "cp": 0 },
+  "conditions": {},
+  "aotm": {}
+ },
+ "items": [],
+ "flags": {},
+ "_stats": { "systemId": "pf1", "systemVersion": "", "coreVersion": "" }
+}

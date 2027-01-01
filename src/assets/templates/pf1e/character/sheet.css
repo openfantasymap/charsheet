@@ -1,11 +1,17 @@
-/* Pathfinder 1e: an AOTM layout (light paper, oxblood rules). Readable from 390 px up. */
+/* PF1e: an AOTM layout (light paper, oxblood rules). Labels in English and Italian (span pairs): the page's language
+   picks one. Grey boxes: numbers worked out from the scores, levels, ranks and gear (derive.ts). Readable from 360 px up. */
 .pf1-sheet {
   --pf1-ink: #1f2328; --pf1-ink-2: #4b5560; --pf1-accent: #6b2a1f; --pf1-accent-2: #24506b;
   --pf1-line: #d6c8bc; --pf1-paper: #fbfaf6; --pf1-box: #ffffff;
-  --pf1-on-accent: #ffffff; --pf1-chip: #ffffff; --pf1-chip-line: var(--pf1-line); --pf1-roll: #f3e6e1; --pf1-wash: #f2ece6;
+  --pf1-on-accent: #ffffff; --pf1-chip: #ffffff; --pf1-chip-line: var(--pf1-line); --pf1-roll: #f3e6e1; --pf1-wash: #f2ece6; --pf1-calc: #eeeae4;
   max-width: 980px; margin: 0 auto; padding: 12px 14px 40px; color: var(--pf1-ink); background: var(--pf1-paper);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
 }
+.pf1-sheet .l-it:not(:lang(it)) { display: none; }
+.pf1-sheet .l-en:lang(it) { display: none; }
+.pf1-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pf1-kicker { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pf1-ink-2); }
+.pf1-how { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--pf1-accent-2); background: var(--pf1-wash); font-size: 14px; }
 .pf1-sheet h3 { font: 700 14px/1.2 Georgia, "Times New Roman", serif; text-transform: uppercase; letter-spacing: .08em;
   color: var(--pf1-accent); border-bottom: 2px solid var(--pf1-accent); padding-bottom: 3px; margin: 18px 0 8px; }
 .pf1-hint { font: 400 12px/1 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--pf1-ink-2); margin-left: 6px; }
@@ -57,6 +63,26 @@
 .pf1-qty { color: var(--pf1-ink-2); }
 .pf1-credit { margin-top: 24px; font-size: 12px; color: var(--pf1-ink-2); }
 
+
+/* Worked-out numbers: grey wells. Skills: name, ranks (typed), total (worked out), what applies. */
+.pf1-calc { background: var(--pf1-calc); }
+.pf1-calc .pf1-roll { margin: 0 0 2px -2px; }
+.pf1-skillhead { display: none; }
+.pf1-skills { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 18px; }
+.pf1-skill { display: grid; grid-template-columns: minmax(0, 1fr) 3.2em 3.2em; grid-template-areas: "name rank total" "ab note note"; align-items: center; column-gap: 8px;
+  padding: 3px 0; border-bottom: 1px dotted var(--pf1-line); }
+.pf1-skill charsheet-rollable { grid-area: name; min-width: 0; }
+.pf1-skill .pf1-roll { padding: 0 8px; overflow-wrap: anywhere; }
+.pf1-ab { grid-area: ab; color: var(--pf1-ink-2); font-size: 12px; }
+.pf1-rank { grid-area: rank; text-align: center; font-weight: 700; border: 1px solid var(--pf1-line); border-radius: 4px; background: var(--pf1-box); min-height: 30px; display: flex; align-items: center; justify-content: center; }
+.pf1-total { grid-area: total; text-align: right; font: 700 18px/1 Georgia, serif; background: var(--pf1-calc); border-radius: 4px; padding: 5px 4px; }
+.pf1-note { grid-area: note; text-align: right; font-size: 11px; color: var(--pf1-accent); }
+.pf1-tag { display: inline-block; margin-left: 4px; padding: 0 4px; border: 1px solid var(--pf1-line); border-radius: 3px; font-size: 10px; font-weight: 700; color: var(--pf1-ink-2); }
+.pf1-list .item, .pf1-sheet charsheet-table.pf1-list .item { padding: 6px 0; }
+.pf1-text { display: block; color: var(--pf1-ink-2); font-size: 13px; }
+.pf1-perday { font: 600 15px/1.4 Georgia, serif; }
+.pf1-load { margin: 8px 0 0; font-size: 14px; }
+
 @media (pointer: coarse) {
   .pf1-roll { min-height: 44px; }
   .pf1-sheet .togglable .checkmark { min-height: 44px; padding: 0 16px; border-radius: 22px; }
@@ -72,11 +98,11 @@
 }
 
 /* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
-   Pathfinder by lamplight: warm charcoal, the oxblood rules turned to ember, the blue to steel. */
+   PF1e by lamplight: warm charcoal, the oxblood rules turned to ember, the blue to steel. */
 @media screen {
   :scope.sheet-dark .pf1-sheet {
     --pf1-ink: #ece7e1; --pf1-ink-2: #b9b0a7; --pf1-accent: #ef9a85; --pf1-accent-2: #8fc3e3;
     --pf1-line: #4a403b; --pf1-paper: #1b1918; --pf1-box: #242120;
-    --pf1-on-accent: #161414; --pf1-chip: #242120; --pf1-chip-line: #8a7b70; --pf1-roll: #3a2521; --pf1-wash: #2c2725;
+    --pf1-on-accent: #161414; --pf1-chip: #242120; --pf1-chip-line: #8a7b70; --pf1-roll: #3a2521; --pf1-wash: #2c2725; --pf1-calc: #2e2a28;
   }
 }

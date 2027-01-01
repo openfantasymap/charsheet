@@ -121,6 +121,9 @@
         </ul>
       </section>
 
+      <!-- The same book in another language (gm-central §7.39): an indication, never a merge. -->
+      <app-translation-suggestions (changed)="search()"></app-translation-suggestions>
+
       <section class="section card ed-block" aria-labelledby="ed-rules" *ngIf="rules" data-ed-rules>
         <h3 id="ed-rules">{{ 'ed.rulesTitle' | t }}</h3>
         <p class="hint">{{ 'ed.rulesHelp' | t }}</p>

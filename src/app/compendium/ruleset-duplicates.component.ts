@@ -13,6 +13,8 @@ import { keepWords, Merge, Pair, pairReasonWords, survivorFirst, titled, undoWor
 import { RulesetMergePanelComponent } from './ruleset-merge-panel.component';
 import './rulesets-strings';
 import './ruleset-merge-strings';
+import '../workshop/work-lang-strings';
+import { rulesetIndication } from '../workshop/work-lang';
 
 /**
  * The editors' "Possible duplicates" (gm-central §7.29): pairs of rulesets that look like one game
@@ -46,6 +48,8 @@ import './ruleset-merge-strings';
           <span class="wk-chip" [class.ok]="p.level === 'high'" [class.warn]="p.level === 'low'">{{ 'rsb.confidence' | t }}: {{ 'rsb.level.' + p.level | t }} ({{ pct(p.confidence) }})</span>
           <ul class="rsb-reasons" [attr.aria-label]="'rsmg.why' | t"><li *ngFor="let w of reasons(p)">{{ w.key | t: w.v }}</li></ul>
           <p class="hint" data-rs-pair-why>{{ 'rsmg.why.' + (p.suggested.why || 'older') | t: { title: titleOf(p, p.suggested.survivor) } }}</p>
+          <p class="rsd-bg" *ngIf="langNote(p) as w" data-rs-pair-lang><mat-icon inline aria-hidden="true">translate</mat-icon>
+            <span>{{ w.key | t: w.v }}</span></p>
           <p class="rsd-bg" *ngIf="p.relation === 'base-and-game' && opened !== p.key" data-rs-pair-basegame><mat-icon inline aria-hidden="true">account_tree</mat-icon>
             {{ 'rsmg.baseGame' | t: { base: baseOf(p).title, game: gameOf(p).title } }}</p>
           <p class="hint" *ngIf="p.dismissed">{{ 'rsmg.dismissedBy' | t: { date: day(p.dismissed.at) } }}<ng-container *ngIf="p.dismissed.note"> · “{{ p.dismissed.note }}”</ng-container></p>
@@ -136,6 +140,8 @@ export class RulesetDuplicatesComponent implements OnInit {
     return s;
   }
   reasons(p: Pair): Words[] { return p.reasons.map(pairReasonWords); }
+  /** One side looks like the other's edition in another language (§7.39): the merge keeps each language's books apart. */
+  langNote(p: Pair) { return rulesetIndication(p, this.i18n.lang()); }
   pct(c: number) { return percent(c); }
   titleOf(p: Pair, id: string) { return p.a.id === id ? p.a.title : p.b.title; }
   baseOf(p: Pair) { return p.a.kind === 'base' ? p.a : p.b; }

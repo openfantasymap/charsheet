@@ -360,9 +360,10 @@ export class CharViewComponent implements OnInit, OnDestroy {
     return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !this.showDdb && ddbOn(this.config.config);
   }
 
-  /** A fifth-edition character of yours, not synced from D&D Beyond: "Level up" (src/app/char-creation/level-up). */
+  /** A fifth-edition character of yours, not synced from D&D Beyond, or a PF1e one: "Level up" (src/app/char-creation/level-up, src/app/pf1e). */
   get levelUpOffer(): boolean {
-    return this.charData?.game === 'dnd5e' && this.editable && !this.team && !this.npc && !isLinked(this.charData);
+    const g = this.charData?.game;
+    return (g === 'dnd5e' || g === 'pf1e') && this.editable && !this.team && !this.npc && !(g === 'dnd5e' && isLinked(this.charData));
   }
 
   /** A linked one: its levels come from D&D Beyond (said in the ⋮ menu instead). */
@@ -371,7 +372,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
   }
 
   get levelUpLink(): any[] {
-    return this.partyId ? ['/parties', this.partyId, this.charId, 'level-up'] : ['/sheets', this.charId, 'level-up'];
+    const pf1 = this.charData?.game === 'pf1e' ? ['pf1e'] : [];
+    return this.partyId ? ['/parties', this.partyId, this.charId, 'level-up', ...pf1] : ['/sheets', this.charId, 'level-up', ...pf1];
   }
 
   /** The last level-up this sheet can undo ("Fighter 5"), or ''. */

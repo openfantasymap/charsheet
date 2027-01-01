@@ -1,0 +1,6 @@
+{
+ "reference": "PF1e guided creation and level-up: a page of its own (src/app/pf1e, the route create/pf1e/character), from the PRD's Core Rulebook (Open Game Content, OGL 1.0a) as scripts/gen-pf1e-creation.mjs bakes it into data/. This file marks the system as having a guided creation.",
+ "wizard": "pf1e",
+ "sequence": [],
+ "steps": {}
+}
