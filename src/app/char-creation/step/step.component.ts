@@ -10,6 +10,7 @@ import { fillTemplate, getPath } from '../../field-path';
 import { TranslatePipe } from '../../i18n/t.pipe';
 import { PickOption, abilityMod, describeRoll, pointBuy, pointCost, rollFormula } from '../creation-rules';
 import '../creation-strings';
+import { OUTLINED_FIELDS } from '../../ui/form-fields';
 
 /** A die from WebCrypto: the player's own dice. */
 const cryptoDie = (sides: number) => { const a = new Uint32Array(1); globalThis.crypto.getRandomValues(a); return 1 + (a[0] % sides); };
@@ -26,6 +27,7 @@ const cryptoDie = (sides: number) => { const a = new Uint32Array(1); globalThis.
   selector: 'character-creation-step',
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatIconModule, MatInputModule, FormsModule, MatFormFieldModule, TranslatePipe],
+  providers: [OUTLINED_FIELDS],
   templateUrl: './step.component.html',
   styleUrl: './step.component.css',
   // the styles' classes are the wizard's own (abl-, pick-): no attribute on every selector

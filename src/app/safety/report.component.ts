@@ -14,6 +14,7 @@ import { SafetyService } from './safety.service';
 import { ABOUT, ReportForm, reportBody, reportProblem, SIGNALS, Theme, themeName } from './safety';
 import { SafetyStylesComponent } from './safety-styles.component';
 import './strings';
+import { OUTLINED_FIELDS } from '../ui/form-fields';
 
 /**
  * "Report a problem with the master": to AOTM's moderators (and the officers of the agency the
@@ -24,6 +25,7 @@ import './strings';
   selector: 'app-safety-report',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, TranslatePipe, StateComponent, SafetyStylesComponent],
+  providers: [OUTLINED_FIELDS],
   template: `<app-safety-styles></app-safety-styles>
     <div class="page page-narrow">
       <a class="back-link" [routerLink]="['/parties', pid]"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ party?.name || ('nav.parties' | t) }}</a>

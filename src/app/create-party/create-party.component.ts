@@ -31,6 +31,7 @@ import { TeamApiService } from '../team/team-api.service';
 import { blankFrom } from '../essential';
 import '../team/prep-strings';
 import { withinMs } from './within-ms';
+import { OUTLINED_FIELDS } from '../ui/form-fields';
 
 /**
  * "New party": name, system, who gets in (anyone with the link, or the master accepts), seats,
@@ -42,6 +43,7 @@ import { withinMs } from './within-ms';
   selector: 'app-create-party',
   standalone: true,
   imports: [MatInputModule, MatChipsModule, MatIconModule, MatSlideToggleModule, MatFormFieldModule, FormsModule, MatButtonModule, CommonModule, MatSelectModule, RouterModule, TranslatePipe],
+  providers: [OUTLINED_FIELDS],
   templateUrl: './create-party.component.html',
 })
 export class CreatePartyComponent implements OnInit {

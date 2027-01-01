@@ -15,6 +15,7 @@ import { SafetyService } from './safety.service';
 import { RULES, rulesText, themeName } from './safety';
 import { SafetyStylesComponent } from './safety-styles.component';
 import './strings';
+import { OUTLINED_FIELDS } from '../ui/form-fields';
 
 /**
  * The safety moderation queue (/safety/moderation; /admin/safety for the administration panel):
@@ -26,6 +27,7 @@ import './strings';
   selector: 'app-safety-moderation',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, MatSlideToggleModule, TranslatePipe, LocalDatePipe, StateComponent, SafetyStylesComponent],
+  providers: [OUTLINED_FIELDS],
   template: `<app-safety-styles></app-safety-styles>
     <div class="page">
       <header class="page-head"><div>

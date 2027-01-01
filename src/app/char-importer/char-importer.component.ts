@@ -18,6 +18,7 @@ import '../import/import-strings';
 import '../import/importer-strings';
 import { preparedKind, prepLabel } from '../team/prep';
 import '../team/prep-strings';
+import { OUTLINED_FIELDS } from '../ui/form-fields';
 
 interface ImportResult {
   file: string;
@@ -44,6 +45,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
   selector: 'app-char-importer',
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatSelectModule, TranslatePipe],
+  providers: [OUTLINED_FIELDS],
   templateUrl: './char-importer.component.html',
 })
 export class CharImporterComponent implements OnInit {

@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '../i18n/t.pipe';
+import { OUTLINED_FIELDS } from './form-fields';
 
 export interface ConfirmData {
   title: string;
@@ -22,6 +23,7 @@ export interface ConfirmData {
   selector: 'app-confirm',
   standalone: true,
   imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  providers: [OUTLINED_FIELDS],
   template: `
     <form (ngSubmit)="ok()">
       <h2 mat-dialog-title>{{ data.title }}</h2>
