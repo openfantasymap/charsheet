@@ -1,0 +1,256 @@
+<p class="notice error" *ngIf="loadError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ loadError }}</span></p>
+<p class="loading" *ngIf="!creating && !detail && !loadError" role="status">{{ 'state.loading' | t }}</p>
+
+<ng-container *ngIf="creating || detail">
+  <header class="ag-title">
+    <h2>{{ creating ? ('adm.ag.newTitle' | t) : (detail.name) }}</h2>
+    <p class="hint" *ngIf="creating">{{ 'adm.ag.newLede' | t }}</p>
+    <div class="cp-chips" *ngIf="detail && !creating">
+      <span class="cp-chip cp-code">{{ detail.slug }}</span>
+      <span class="cp-chip gold" *ngIf="detail.default"><mat-icon aria-hidden="true">star</mat-icon>{{ 'adm.ag.default' | t }}</span>
+      <span class="cp-chip" *ngIf="detail.public"><mat-icon aria-hidden="true">visibility</mat-icon>{{ 'adm.ag.public' | t }}</span>
+      <span class="cp-chip cp-warn" *ngIf="!detail.public"><mat-icon aria-hidden="true">visibility_off</mat-icon>{{ 'adm.ag.hidden' | t }}</span>
+      <span class="cp-chip">{{ 'adm.ag.nAwards' | t: { n: detail.awards } }}</span>
+    </div>
+  </header>
+
+  <p class="notice" *ngIf="!editable" role="status"><mat-icon aria-hidden="true">do_not_disturb_on</mat-icon><span>{{ (creating ? 'adm.ag.createOff' : 'adm.ag.editOff') | t }}</span></p>
+  <p class="notice warn" *ngIf="detail && !creating && !detail.public" role="status" data-hidden-note>
+    <mat-icon aria-hidden="true">visibility_off</mat-icon><span>{{ 'adm.ag.hiddenNote' | t }}</span></p>
+  <p class="notice" *ngIf="detail && !creating && !detail.signing" role="status" data-signing-note>
+    <mat-icon aria-hidden="true">key_off</mat-icon><span>{{ 'adm.ag.noKey' | t: { slug: detail.slug } }}</span></p>
+
+  <div class="ag-edit">
+    <!-- the card, drawn live from the form -->
+    <aside class="ag-preview" [attr.aria-label]="'adm.ag.preview' | t">
+      <div class="ag-preview-head">
+        <h3>{{ 'adm.ag.preview' | t }}</h3>
+        <div class="ag-seg" role="group" [attr.aria-label]="'adm.ag.previewLang' | t">
+          <button type="button" *ngFor="let l of langs" [attr.aria-pressed]="previewLang === l" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
+        </div>
+      </div>
+      <p class="hint">{{ 'adm.ag.previewHint' | t }}</p>
+      <figure *ngFor="let th of themes" class="ag-fig">
+        <figcaption>{{ 'adm.ag.theme.' + th | t }}</figcaption>
+        <agent-card [data]="card" [attr.theme]="th" [attr.lang]="previewLang" size="full" face-only></agent-card>
+      </figure>
+      <label class="cp-field" *ngIf="detail?.ranks?.length"><span>{{ 'adm.ag.previewRank' | t }}</span>
+        <select class="cp-select" [(ngModel)]="previewRank" (ngModelChange)="refresh()" name="previewRank">
+          <option *ngFor="let r of detail.ranks" [ngValue]="r.id">{{ r.order }}. {{ previewLang === 'it' && r.name_it ? r.name_it : r.name }}</option>
+        </select></label>
+      <div class="ag-contrast" *ngIf="warnings.length" role="status" data-contrast>
+        <b><mat-icon aria-hidden="true">contrast</mat-icon>{{ 'adm.ag.contrastTitle' | t }}</b>
+        <ul><li *ngFor="let w of warnings">{{ warnWords(w) }}</li></ul>
+      </div>
+    </aside>
+
+    <form class="ag-form" (ngSubmit)="save()" (input)="refresh()" (change)="refresh()" (focusout)="leave($event)" novalidate>
+      <fieldset [disabled]="!editable || busy">
+        <!-- name and address -->
+        <section class="card ag-sec" aria-labelledby="ag-h-id">
+          <h3 id="ag-h-id">{{ 'adm.ag.sec.id' | t }}</h3>
+          <div class="ag-grid">
+            <label class="cp-field"><span>{{ 'adm.ag.f.name' | t }} *</span>
+              <input class="cp-input" name="name" [(ngModel)]="form.name" (ngModelChange)="onName()" maxlength="200" required
+                     [attr.aria-invalid]="!!err('name')" [placeholder]="'adm.ag.ph.name' | t">
+              <small class="ag-err" *ngIf="err('name')">{{ err('name') }}</small></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.name_it' | t }}</span>
+              <input class="cp-input" name="name_it" [(ngModel)]="form.name_it" maxlength="200" [placeholder]="'adm.ag.ph.sameAsEn' | t"></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.short_name' | t }}</span>
+              <input class="cp-input" name="short_name" [(ngModel)]="form.short_name" maxlength="40" [placeholder]="'adm.ag.ph.short' | t">
+              <small class="hint">{{ 'adm.ag.h.short' | t }}</small></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.slug' | t }} *</span>
+              <input class="cp-input cp-code" name="slug" [(ngModel)]="form.slug" (ngModelChange)="onSlug()" maxlength="63" required autocomplete="off" spellcheck="false"
+                     [readonly]="!!detail?.slugLocked" [attr.aria-invalid]="!!err('slug')" data-slug>
+              <small class="ag-err" *ngIf="err('slug')">{{ err('slug') }}</small>
+              <small class="hint" *ngIf="!detail?.slugLocked">{{ 'adm.ag.h.slug' | t }}</small>
+              <small class="hint" *ngIf="detail?.slugLocked"><mat-icon aria-hidden="true" class="ag-inline">lock</mat-icon>{{ 'adm.ag.h.slugLocked.' + detail.slugLocked | t }}</small></label>
+            <label class="cp-field ag-wide"><span>{{ 'adm.ag.f.url' | t }}</span>
+              <input class="cp-input" name="url" type="url" [(ngModel)]="form.url" maxlength="200" placeholder="https://" [attr.aria-invalid]="!!err('url')">
+              <small class="ag-err" *ngIf="err('url')">{{ err('url') }}</small>
+              <small class="hint">{{ 'adm.ag.h.url' | t }}</small></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.order' | t }}</span>
+              <input class="cp-input" name="order" type="number" [(ngModel)]="form.order" step="1">
+              <small class="hint">{{ 'adm.ag.h.order' | t }}</small></label>
+            <label class="ag-check" *ngIf="creating"><input type="checkbox" name="public" [(ngModel)]="form.public">
+              <span><b>{{ 'adm.ag.f.public' | t }}</b><small class="hint">{{ 'adm.ag.h.publicNew' | t }}</small></span></label>
+          </div>
+        </section>
+
+        <!-- words on the card -->
+        <section class="card ag-sec" aria-labelledby="ag-h-words">
+          <h3 id="ag-h-words">{{ 'adm.ag.sec.words' | t }}</h3>
+          <div class="ag-grid">
+            <label class="cp-field"><span>{{ 'adm.ag.f.motto' | t }}</span>
+              <input class="cp-input" name="motto" [(ngModel)]="form.motto" maxlength="300"></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.motto_it' | t }}</span>
+              <input class="cp-input" name="motto_it" [(ngModel)]="form.motto_it" maxlength="300" [placeholder]="'adm.ag.ph.sameAsEn' | t"></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.description' | t }}</span>
+              <textarea class="cp-input" name="description" rows="3" [(ngModel)]="form.description" maxlength="4000"></textarea>
+              <small class="hint">{{ 'adm.ag.h.description' | t }}</small></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.description_it' | t }}</span>
+              <textarea class="cp-input" name="description_it" rows="3" [(ngModel)]="form.description_it" maxlength="4000" [placeholder]="'adm.ag.ph.sameAsEn' | t"></textarea></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.stamp' | t }}</span>
+              <input class="cp-input" name="stamp" [(ngModel)]="form.stamp" maxlength="40">
+              <small class="hint">{{ 'adm.ag.h.stamp' | t }}</small></label>
+            <label class="cp-field"><span>{{ 'adm.ag.f.stamp_it' | t }}</span>
+              <input class="cp-input" name="stamp_it" [(ngModel)]="form.stamp_it" maxlength="40" [placeholder]="'adm.ag.ph.sameAsEn' | t"></label>
+          </div>
+          <fieldset class="ag-layouts">
+            <legend>{{ 'adm.ag.f.layout' | t }}</legend>
+            <label class="ag-check" *ngFor="let l of layouts"><input type="radio" name="layout" [value]="l" [(ngModel)]="form.layout">
+              <span><b>{{ 'adm.ag.layout.' + l | t }}</b><small class="hint">{{ 'adm.ag.layout.' + l + 'Hint' | t }}</small></span></label>
+          </fieldset>
+          <details class="ag-labels">
+            <summary><mat-icon aria-hidden="true" class="ag-inline">expand_more</mat-icon>{{ 'adm.ag.labels' | t }}</summary>
+            <p class="hint">{{ 'adm.ag.labelsHint' | t }}</p>
+            <div class="ag-label-row ag-label-head" aria-hidden="true"><span></span><span>English</span><span>Italiano</span></div>
+            <div class="ag-label-row" *ngFor="let k of labelKeys">
+              <span class="ag-label-key">{{ 'adm.ag.label.' + k | t }}</span>
+              <input *ngFor="let l of langs" class="cp-input" [name]="'label-' + l + '-' + k" [attr.name]="'label-' + l + '-' + k" [(ngModel)]="form.labels[l][k]" maxlength="200"
+                     [placeholder]="detail?.defaultLabels?.[l]?.[k] || ''" [attr.aria-label]="('adm.ag.label.' + k | t) + ' (' + l.toUpperCase() + ')'">
+            </div>
+          </details>
+        </section>
+
+        <!-- the seal -->
+        <section class="card ag-sec" aria-labelledby="ag-h-seal">
+          <h3 id="ag-h-seal">{{ 'adm.ag.sec.seal' | t }}</h3>
+          <div class="ag-file">
+            <div class="ag-seal-box">
+              <img *ngIf="!sealRemove && (seal?.data || detail?.seal?.data)" [src]="seal?.data || detail?.seal?.data" alt="">
+              <mat-icon *ngIf="sealRemove || !(seal?.data || detail?.seal?.data)" aria-hidden="true">shield</mat-icon>
+            </div>
+            <div class="ag-file-main">
+              <p class="ag-file-state" role="status">
+                <ng-container *ngIf="seal">{{ 'adm.ag.sealChosen' | t: { name: seal.name, size: size(seal.size) } }}</ng-container>
+                <ng-container *ngIf="!seal && sealRemove">{{ 'adm.ag.sealWillGo' | t }}</ng-container>
+                <ng-container *ngIf="!seal && !sealRemove && detail?.seal?.stored">{{ 'adm.ag.sealStored' | t: { size: size(detail.seal.bytes) } }}</ng-container>
+                <ng-container *ngIf="!seal && !sealRemove && !detail?.seal?.stored">{{ 'adm.ag.noSeal' | t }}</ng-container>
+              </p>
+              <div class="cp-form-actions">
+                <label class="ag-upload"><mat-icon aria-hidden="true">upload</mat-icon>{{ (seal || detail?.seal?.stored ? 'adm.ag.sealReplace' : 'adm.ag.sealUpload') | t }}
+                  <input type="file" accept="image/png,image/webp,image/jpeg,image/gif" (change)="pick($event, 'seal')" data-seal-file></label>
+                <button mat-button type="button" *ngIf="(seal || detail?.seal?.stored) && !sealRemove" (click)="dropSeal()">{{ (seal ? 'adm.ag.undoChoice' : 'adm.ag.sealRemove') | t }}</button>
+                <button mat-button type="button" *ngIf="sealRemove" (click)="keepSeal()">{{ 'adm.ag.keep' | t }}</button>
+              </div>
+              <small class="hint">{{ 'adm.ag.h.seal' | t }}</small>
+            </div>
+          </div>
+          <p class="notice error" *ngIf="fileError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ fileError }}</span></p>
+          <label class="ag-check"><input type="checkbox" name="seal_on_disc" [(ngModel)]="form.seal_on_disc">
+            <span><b>{{ 'adm.ag.f.seal_on_disc' | t }}</b><small class="hint">{{ 'adm.ag.h.seal_on_disc' | t }}</small></span></label>
+          <label class="cp-field"><span>{{ 'adm.ag.f.seal_url' | t }}</span>
+            <input class="cp-input" name="seal_url" [(ngModel)]="form.seal_url" maxlength="500" placeholder="https://" [attr.aria-invalid]="!!err('seal_url')">
+            <small class="ag-err" *ngIf="err('seal_url')">{{ err('seal_url') }}</small>
+            <small class="hint">{{ 'adm.ag.h.seal_url' | t }}</small></label>
+        </section>
+
+        <!-- colours -->
+        <section class="card ag-sec" aria-labelledby="ag-h-col">
+          <h3 id="ag-h-col">{{ 'adm.ag.sec.colours' | t }}</h3>
+          <p class="hint">{{ 'adm.ag.h.colours' | t }}</p>
+          <div class="ag-contrast" *ngIf="warnings.length" role="status">
+            <b><mat-icon aria-hidden="true">contrast</mat-icon>{{ 'adm.ag.contrastTitle' | t }}</b>
+            <ul><li *ngFor="let w of warnings">{{ warnWords(w) }}</li></ul>
+          </div>
+          <div class="ag-colours">
+            <fieldset *ngFor="let th of themes" class="ag-theme" [attr.data-theme-set]="th">
+              <legend>{{ 'adm.ag.theme.' + th | t }}</legend>
+              <div class="ag-colour" *ngFor="let r of roles">
+                <input type="color" [name]="'pick-' + field(r, th)" [attr.name]="'pick-' + field(r, th)" [(ngModel)]="form[field(r, th)]" [attr.aria-label]="('adm.ag.col.' + r | t) + ', ' + ('adm.ag.theme.' + th | t)">
+                <label class="cp-field"><span>{{ 'adm.ag.col.' + r | t }}</span>
+                  <input class="cp-input cp-code" [name]="field(r, th)" [attr.name]="field(r, th)" [(ngModel)]="form[field(r, th)]" maxlength="7" spellcheck="false" autocomplete="off"
+                         [attr.aria-invalid]="!!err(field(r, th))"></label>
+                <small class="ag-err" *ngIf="err(field(r, th))">{{ err(field(r, th)) }}</small>
+              </div>
+            </fieldset>
+          </div>
+        </section>
+
+        <!-- fonts -->
+        <section class="card ag-sec" aria-labelledby="ag-h-fonts">
+          <h3 id="ag-h-fonts">{{ 'adm.ag.sec.fonts' | t }}</h3>
+          <p class="hint">{{ 'adm.ag.h.fonts' | t }}</p>
+          <ng-container *ngFor="let w of fontKinds">
+            <div class="ag-font" *ngIf="w === 'code' || form.code_font_decorative" [attr.data-font]="w">
+              <h4>{{ 'adm.ag.font.' + w | t }}</h4>
+              <p class="ag-file-state" role="status">
+                <ng-container *ngIf="fonts[w] as f">{{ 'adm.ag.fontChosen' | t: { name: f.name, size: size(f.size) } }}</ng-container>
+                <ng-container *ngIf="!fonts[w] && fontRemove[w]">{{ 'adm.ag.fontWillGo' | t }}</ng-container>
+                <ng-container *ngIf="!fonts[w] && !fontRemove[w] && detail?.fonts?.[w]?.stored">{{ 'adm.ag.fontStored' | t: { size: size(detail.fonts[w].bytes) } }}</ng-container>
+                <ng-container *ngIf="!fonts[w] && !fontRemove[w] && !detail?.fonts?.[w]?.stored">{{ 'adm.ag.noFont' | t }}</ng-container>
+              </p>
+              <div class="cp-form-actions">
+                <label class="ag-upload"><mat-icon aria-hidden="true">upload</mat-icon>{{ 'adm.ag.fontUpload' | t }}
+                  <input type="file" accept=".woff2,font/woff2" (change)="pick($event, w)"></label>
+                <button mat-button type="button" *ngIf="(fonts[w] || detail?.fonts?.[w]?.stored) && !fontRemove[w]" (click)="dropFont(w)">{{ (fonts[w] ? 'adm.ag.undoChoice' : 'adm.ag.fontRemove') | t }}</button>
+                <button mat-button type="button" *ngIf="fontRemove[w]" (click)="keepFont(w)">{{ 'adm.ag.keep' | t }}</button>
+              </div>
+              <div class="ag-grid">
+                <label class="cp-field"><span>{{ 'adm.ag.f.family' | t }}</span>
+                  <input class="cp-input" [name]="w + '_font_family'" [attr.name]="w + '_font_family'" [(ngModel)]="form[w + '_font_family']" maxlength="80" placeholder="VT323"
+                         [attr.aria-invalid]="!!err(w + '_font_family')">
+                  <small class="ag-err" *ngIf="err(w + '_font_family')">{{ err(w + '_font_family') }}</small></label>
+                <label class="cp-field"><span>{{ 'adm.ag.f.licence' | t }}</span>
+                  <input class="cp-input" [name]="w + '_font_licence'" [attr.name]="w + '_font_licence'" [(ngModel)]="form[w + '_font_licence']" maxlength="300" [placeholder]="'adm.ag.ph.licence' | t"
+                         [attr.aria-invalid]="!!err(w + '_font_licence')">
+                  <small class="ag-err" *ngIf="err(w + '_font_licence')">{{ err(w + '_font_licence') }}</small></label>
+              </div>
+              <label class="ag-check" *ngIf="w === 'code'"><input type="checkbox" name="code_font_decorative" [(ngModel)]="form.code_font_decorative">
+                <span><b>{{ 'adm.ag.f.decorative' | t }}</b><small class="hint">{{ 'adm.ag.h.decorative' | t }}</small></span></label>
+            </div>
+          </ng-container>
+        </section>
+      </fieldset>
+
+      <!-- save: one reason for everything sent -->
+      <div class="ag-save" [class.ag-live]="dirty()" *ngIf="editable" data-save>
+        <p class="hint ag-save-scope">{{ (creating ? 'adm.ag.saveScopeNew' : 'adm.ag.saveScope') | t }}</p>
+        <p class="ag-save-state" role="status">{{ creating ? ('adm.ag.createState' | t) : dirty() ? ('adm.ag.unsaved' | t: { n: pendingCount() }) : ('adm.ag.nothing' | t) }}</p>
+        <label class="cp-field"><span>{{ 'adm.reason' | t }}</span>
+          <input class="cp-input" name="reason" [(ngModel)]="reason" maxlength="500" [placeholder]="(creating ? 'adm.ag.ph.reasonNew' : 'adm.ag.ph.reason') | t" [disabled]="busy || !dirty()"
+                 [attr.aria-invalid]="reasonMissing()">
+          <small class="ag-err" *ngIf="reasonMissing()">{{ 'adm.ag.err.reason' | t }}</small></label>
+        <p class="notice error" *ngIf="saveError" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ saveError }}</span></p>
+        <p class="ag-err" *ngIf="tried && (errors | keyvalue).length" role="alert" data-fix-first>{{ 'adm.ag.fixFirst' | t: { list: invalidNames() } }}</p>
+        <div class="cp-form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="!canTry()" data-save-btn>
+            <mat-icon>{{ creating ? 'add' : 'save' }}</mat-icon>{{ (busy ? 'adm.ag.saving' : creating ? 'adm.ag.create' : 'adm.ag.save') | t }}</button>
+          <button mat-button type="button" (click)="discard()" [disabled]="busy || (!creating && !dirty())">{{ (creating ? 'adm.cancel' : 'adm.ag.discard') | t }}</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-container *ngIf="detail && !creating">
+    <app-admin-agency-ranks [detail]="detail" [editable]="features.edit" (changed)="onAgency($event)"></app-admin-agency-ranks>
+    <app-admin-agency-officers [detail]="detail" (changed)="onAgency($event)"></app-admin-agency-officers>
+
+    <!-- hide, show, delete -->
+    <section class="card ag-sec ag-danger" aria-labelledby="ag-h-danger" *ngIf="features.edit && !detail.default" data-danger>
+      <h3 id="ag-h-danger">{{ 'adm.ag.sec.danger' | t }}</h3>
+      <p class="hint">{{ (detail.public ? 'adm.ag.archiveWhat' : 'adm.ag.restoreWhat') | t }}</p>
+      <div class="cp-form-actions" *ngIf="!danger">
+        <button mat-stroked-button type="button" *ngIf="detail.public" (click)="startDanger('archive')" data-archive><mat-icon>visibility_off</mat-icon>{{ 'adm.ag.archive' | t }}</button>
+        <button mat-stroked-button type="button" *ngIf="!detail.public" (click)="startDanger('restore')"><mat-icon>visibility</mat-icon>{{ 'adm.ag.restore' | t }}</button>
+        <button mat-button type="button" class="danger-btn" *ngIf="isDeletable()" (click)="startDanger('delete')"><mat-icon>delete</mat-icon>{{ 'adm.ag.delete' | t }}</button>
+      </div>
+      <p class="hint" *ngIf="!isDeletable()">{{ 'adm.ag.noDelete' | t: { awards: detail.awards, honours: detail.honours, tables: detail.tables } }}</p>
+      <form class="cp-form" [class.danger]="danger.kind !== 'restore'" *ngIf="danger" (ngSubmit)="doDanger()">
+        <b>{{ 'adm.ag.' + danger.kind + 'Q' | t: { name: detail.name } }}</b>
+        <span class="hint" *ngIf="danger.kind === 'archive'">{{ 'adm.ag.archiveImpact' | t: { n: detail.awards } }}</span>
+        <span class="hint" *ngIf="danger.kind === 'delete'">{{ 'adm.ag.deleteImpact' | t: { ranks: detail.ranks.length, officers: detail.officers.length } }}</span>
+        <label class="cp-field" *ngIf="danger.kind === 'delete'"><span>{{ 'adm.ag.confirmSlug' | t: { slug: detail.slug } }}</span>
+          <input class="cp-input cp-code" name="confirm" [(ngModel)]="danger.confirm" autocomplete="off" spellcheck="false"></label>
+        <label class="cp-field"><span>{{ 'adm.reason' | t }}</span>
+          <input class="cp-input" name="dreason" [(ngModel)]="danger.reason" maxlength="500" required></label>
+        <p class="notice error" *ngIf="danger.error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ danger.error }}</span></p>
+        <div class="cp-form-actions">
+          <button mat-flat-button [color]="danger.kind === 'restore' ? 'primary' : 'warn'" type="submit" [disabled]="!canDanger()">{{ 'adm.ag.' + danger.kind + 'Do' | t }}</button>
+          <button mat-button type="button" (click)="danger = null">{{ 'adm.cancel' | t }}</button>
+        </div>
+      </form>
+    </section>
+  </ng-container>
+</ng-container>

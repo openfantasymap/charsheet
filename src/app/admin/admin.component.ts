@@ -13,9 +13,10 @@ import './admin-strings';
 import { AdminStatusComponent } from './admin-status.component';
 import { AdminPeopleComponent } from './admin-people.component';
 import { AdminCatalogueComponent } from './admin-catalogue.component';
+import { AdminAgenciesComponent } from './admin-agencies.component';
 
 /**
- * /admin, /admin?section=people, /admin?section=catalogue: the platform's administration, for gm-central's admins
+ * /admin, /admin?section=people, /admin?section=agencies[&agency=slug|new], /admin?section=catalogue: the platform's administration, for gm-central's admins
  * (GMC_ADMINS and the roles granted here). Status first (is everything working), then people and
  * roles, then the catalogue at a glance. Editing books and rulesets stays on the Editorial pages;
  * safety reports are moderated on their own page (/safety/moderation), linked from the tabs.
@@ -25,7 +26,7 @@ import { AdminCatalogueComponent } from './admin-catalogue.component';
   standalone: true,
   encapsulation: ViewEncapsulation.None,
   imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, TranslatePipe, StateComponent,
-    AdminStatusComponent, AdminPeopleComponent, AdminCatalogueComponent],
+    AdminStatusComponent, AdminPeopleComponent, AdminCatalogueComponent, AdminAgenciesComponent],
   styles: [SHELL_CSS],
   template: `
 <div class="page cp-page">
@@ -58,16 +59,27 @@ import { AdminCatalogueComponent } from './admin-catalogue.component';
     <app-admin-status *ngIf="current === 'status'"></app-admin-status>
     <app-admin-people *ngIf="current === 'people'"></app-admin-people>
     <app-admin-catalogue *ngIf="current === 'catalogue'"></app-admin-catalogue>
+    <!-- the agency editor: its own chunk, loaded when the tab opens -->
+    @if (current === 'agencies') {
+      @defer (on immediate) {
+        <app-admin-agencies [agency]="agency"></app-admin-agencies>
+      } @placeholder {
+        <p class="loading" role="status">{{ 'adm.tab.loading' | t }}</p>
+      }
+    }
   </ng-container>
 </div>`,
 })
 export class AdminComponent implements OnChanges {
-  /** Query param (withComponentInputBinding): status (none), people, catalogue. */
+  /** Query param (withComponentInputBinding): status (none), people, agencies, catalogue. */
   @Input() section = '';
+  /** Query param: the agency open in the editor (a slug, or `new`). */
+  @Input() agency = '';
   current: Section = 'status';
   readonly tabs = [
     { id: 'status', icon: 'monitor_heart', label: 'adm.tab.status' },
     { id: 'people', icon: 'manage_accounts', label: 'adm.tab.people' },
+    { id: 'agencies', icon: 'shield', label: 'adm.tab.agencies' },
     { id: 'catalogue', icon: 'menu_book', label: 'adm.tab.catalogue' },
   ] as const;
 

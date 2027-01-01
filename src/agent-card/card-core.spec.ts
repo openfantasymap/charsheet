@@ -51,6 +51,11 @@ describe('agent card core', () => {
     expect(safeUrl('javascript:alert(1)')).toBe('');
     expect(safeUrl('//evil.test/x.png')).toBe('');
     expect(safeUrl('/assets/general/award-medal.svg')).toBe('/assets/general/award-medal.svg');
+    // inline pictures and woff2 fonts (the admin panel's preview), never inline SVG or HTML
+    expect(safeUrl('data:font/woff2;base64,d09GMg==')).toBe('data:font/woff2;base64,d09GMg==');
+    expect(safeUrl('data:image/png;base64,iVBO')).toBe('data:image/png;base64,iVBO');
+    expect(safeUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBe('');
+    expect(safeUrl('data:text/html;base64,PGI+')).toBe('');
     const vars = themeVars(agency({ colors: { light: { band: 'red;}</style>' }, dark: {} } }));
     expect(vars).toContain('--l-band:#1e1a15');
     expect(vars).not.toContain('</style>');

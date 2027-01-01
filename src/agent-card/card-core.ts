@@ -104,10 +104,11 @@ export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-/** Only http(s) URLs, site paths and inline images: nothing that runs. */
+/** Only http(s) URLs, site paths, inline images and inline woff2 fonts (the admin panel's
+ *  preview of an agency that isn't public yet): nothing that runs. */
 export function safeUrl(u: unknown): string {
   const s = String(u ?? '').trim();
-  if (/^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//')) || /^data:image\/(png|webp|jpeg|gif);base64,/i.test(s)) return s;
+  if (/^https?:\/\//i.test(s) || (s.startsWith('/') && !s.startsWith('//')) || /^data:(image\/(png|webp|jpeg|gif)|font\/woff2);base64,/i.test(s)) return s;
   return '';
 }
 

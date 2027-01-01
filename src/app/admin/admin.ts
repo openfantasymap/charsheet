@@ -7,7 +7,7 @@
 export type State = 'ok' | 'warn' | 'down' | 'off' | 'loading';
 export type Role = 'admin' | 'editor' | 'curator';
 export const ROLES: Role[] = ['admin', 'editor', 'curator'];
-export const SECTIONS = ['status', 'people', 'catalogue'] as const;
+export const SECTIONS = ['status', 'people', 'agencies', 'catalogue'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export function section(s: string | null | undefined): Section {
