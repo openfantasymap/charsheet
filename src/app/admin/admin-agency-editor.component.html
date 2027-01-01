@@ -15,7 +15,7 @@
   </header>
 
   <p class="notice" *ngIf="!editable" role="status"><mat-icon aria-hidden="true">do_not_disturb_on</mat-icon><span>{{ (creating ? 'adm.ag.createOff' : 'adm.ag.editOff') | t }}</span></p>
-  <p class="notice warn" *ngIf="detail && !creating && !detail.public" role="status" data-hidden-note>
+  <p class="notice" *ngIf="detail && !creating && !detail.public" role="status" data-hidden-note>
     <mat-icon aria-hidden="true">visibility_off</mat-icon><span>{{ 'adm.ag.hiddenNote' | t }}</span></p>
   <p class="notice" *ngIf="detail && !creating && !detail.signing" role="status" data-signing-note>
     <mat-icon aria-hidden="true">key_off</mat-icon><span>{{ 'adm.ag.noKey' | t: { slug: detail.slug } }}</span></p>
@@ -237,7 +237,7 @@
         <button mat-button type="button" class="danger-btn" *ngIf="isDeletable()" (click)="startDanger('delete')"><mat-icon>delete</mat-icon>{{ 'adm.ag.delete' | t }}</button>
       </div>
       <p class="hint" *ngIf="!isDeletable()">{{ 'adm.ag.noDelete' | t: { awards: detail.awards, honours: detail.honours, tables: detail.tables } }}</p>
-      <form class="cp-form" [class.danger]="danger.kind !== 'restore'" *ngIf="danger" (ngSubmit)="doDanger()">
+      <form class="cp-form" [class.danger]="danger.kind === 'delete'" *ngIf="danger" (ngSubmit)="doDanger()">
         <b>{{ 'adm.ag.' + danger.kind + 'Q' | t: { name: detail.name } }}</b>
         <span class="hint" *ngIf="danger.kind === 'archive'">{{ 'adm.ag.archiveImpact' | t: { n: detail.awards } }}</span>
         <span class="hint" *ngIf="danger.kind === 'delete'">{{ 'adm.ag.deleteImpact' | t: { ranks: detail.ranks.length, officers: detail.officers.length } }}</span>
@@ -247,7 +247,7 @@
           <input class="cp-input" name="dreason" [(ngModel)]="danger.reason" maxlength="500" required></label>
         <p class="notice error" *ngIf="danger.error" role="alert"><mat-icon aria-hidden="true">error</mat-icon><span>{{ danger.error }}</span></p>
         <div class="cp-form-actions">
-          <button mat-flat-button [color]="danger.kind === 'restore' ? 'primary' : 'warn'" type="submit" [disabled]="!canDanger()">{{ 'adm.ag.' + danger.kind + 'Do' | t }}</button>
+          <button mat-flat-button [color]="danger.kind === 'delete' ? 'warn' : 'primary'" type="submit" [disabled]="!canDanger()">{{ 'adm.ag.' + danger.kind + 'Do' | t }}</button>
           <button mat-button type="button" (click)="danger = null">{{ 'adm.cancel' | t }}</button>
         </div>
       </form>

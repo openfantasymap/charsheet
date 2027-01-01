@@ -29,7 +29,7 @@ export const AGENCIES_EN: Record<string, string> = {
 
   'adm.ag.newTitle': 'New agency',
   'adm.ag.newLede': 'Fill in at least the name and the address name. The agency starts hidden: nobody sees it until you make it public. Ranks and officers are added once it exists.',
-  'adm.ag.hiddenNote': 'This agency is hidden. Agents don’t see its card, and its public pages (the badge issuer, its keys, its revocation list) are offline, so any credential it issued can’t be checked until you show it again.',
+  'adm.ag.hiddenNote': 'This agency is hidden: it isn’t in the list of agencies and agents’ pages don’t show its card. The credentials it issued can still be checked (its badge pages stay online), and its officers can still revoke them.',
   'adm.ag.noKey': 'No signing key yet for “{slug}”: its cards work, but its ranks and honours aren’t issued as Open Badges until whoever runs the server adds a key for it (AOTM_BADGE_KEYS).',
 
   'adm.ag.preview': 'Card preview',
@@ -58,7 +58,7 @@ export const AGENCIES_EN: Record<string, string> = {
   'adm.ag.f.order': 'Position in lists',
   'adm.ag.h.order': 'Lower numbers come first.',
   'adm.ag.f.public': 'Public',
-  'adm.ag.h.publicNew': 'Leave this off while you set it up: a hidden agency shows nowhere.',
+  'adm.ag.h.publicNew': 'Leave this off while you set it up: a hidden agency isn’t listed anywhere, and agents’ pages don’t show its card.',
 
   'adm.ag.sec.words': 'Words on the card',
   'adm.ag.f.motto': 'Motto (English)',
@@ -174,8 +174,8 @@ export const AGENCIES_EN: Record<string, string> = {
   'adm.ag.officersLede': 'Officers award and revoke this agency’s ranks and honours on its office page.',
 
   'adm.ag.sec.danger': 'Hide or delete',
-  'adm.ag.archiveWhat': 'Hiding takes the agency off agents’ pages and puts its public pages offline. Nothing is lost: you can show it again.',
-  'adm.ag.restoreWhat': 'Showing it again puts its cards back on agents’ pages and its public pages online.',
+  'adm.ag.archiveWhat': 'Hiding takes the agency out of the list of agencies and its card off agents’ pages. Its credentials stay verifiable and nothing is lost: you can show it again.',
+  'adm.ag.restoreWhat': 'Showing it again lists the agency and puts its cards back on agents’ pages.',
   'adm.ag.archive': 'Hide the agency',
   'adm.ag.restore': 'Show the agency again',
   'adm.ag.delete': 'Delete for good',
@@ -183,7 +183,7 @@ export const AGENCIES_EN: Record<string, string> = {
   'adm.ag.archiveQ': 'Hide {name}?',
   'adm.ag.restoreQ': 'Show {name} again?',
   'adm.ag.deleteQ': 'Delete {name} for good?',
-  'adm.ag.archiveImpact': '{n, plural, =0 {It has awarded nothing yet.} one {It has awarded once: that credential can’t be checked while the agency is hidden.} other {It has awarded # times: those credentials can’t be checked while the agency is hidden.}}',
+  'adm.ag.archiveImpact': '{n, plural, =0 {It has awarded nothing yet.} one {It has awarded once: that credential can still be checked while the agency is hidden.} other {It has awarded # times: those credentials can still be checked while the agency is hidden.}}',
   'adm.ag.confirmSlug': 'Type {slug} to confirm',
   'adm.ag.archiveDo': 'Hide it',
   'adm.ag.restoreDo': 'Show it',
@@ -237,7 +237,7 @@ export const AGENCIES_IT: Record<string, string> = {
 
   'adm.ag.newTitle': 'Nuova agenzia',
   'adm.ag.newLede': 'Compila almeno il nome e il nome per gli indirizzi. L’agenzia nasce nascosta: nessuno la vede finché non la rendi pubblica. Gradi e ufficiali si aggiungono dopo averla creata.',
-  'adm.ag.hiddenNote': 'Questa agenzia è nascosta. Gli agenti non vedono il suo tesserino e le sue pagine pubbliche (l’emittente dei badge, le chiavi, l’elenco delle revoche) sono spente: le credenziali che ha rilasciato non si possono verificare finché non la mostri di nuovo.',
+  'adm.ag.hiddenNote': 'Questa agenzia è nascosta: non è nell’elenco delle agenzie e le pagine degli agenti non mostrano il suo tesserino. Le credenziali che ha rilasciato si possono ancora verificare (le sue pagine dei badge restano attive) e i suoi ufficiali possono ancora revocarle.',
   'adm.ag.noKey': 'Per «{slug}» non c’è ancora una chiave di firma: i tesserini funzionano, ma gradi e onorificenze non diventano Open Badges finché chi gestisce il server non aggiunge una chiave (AOTM_BADGE_KEYS).',
 
   'adm.ag.preview': 'Anteprima del tesserino',
@@ -266,7 +266,7 @@ export const AGENCIES_IT: Record<string, string> = {
   'adm.ag.f.order': 'Posizione negli elenchi',
   'adm.ag.h.order': 'I numeri più bassi vengono prima.',
   'adm.ag.f.public': 'Pubblica',
-  'adm.ag.h.publicNew': 'Lasciala spenta mentre la prepari: un’agenzia nascosta non compare da nessuna parte.',
+  'adm.ag.h.publicNew': 'Lasciala spenta mentre la prepari: un’agenzia nascosta non compare in nessun elenco e le pagine degli agenti non mostrano il suo tesserino.',
 
   'adm.ag.sec.words': 'Testi del tesserino',
   'adm.ag.f.motto': 'Motto (inglese)',
@@ -382,8 +382,8 @@ export const AGENCIES_IT: Record<string, string> = {
   'adm.ag.officersLede': 'Gli ufficiali assegnano e revocano gradi e onorificenze dell’agenzia dalla sua pagina d’ufficio.',
 
   'adm.ag.sec.danger': 'Nascondi o elimina',
-  'adm.ag.archiveWhat': 'Nascondere toglie l’agenzia dalle pagine degli agenti e spegne le sue pagine pubbliche. Non si perde nulla: puoi mostrarla di nuovo.',
-  'adm.ag.restoreWhat': 'Mostrarla di nuovo rimette i suoi tesserini sulle pagine degli agenti e riaccende le sue pagine pubbliche.',
+  'adm.ag.archiveWhat': 'Nascondere toglie l’agenzia dall’elenco delle agenzie e il suo tesserino dalle pagine degli agenti. Le sue credenziali restano verificabili e non si perde nulla: puoi mostrarla di nuovo.',
+  'adm.ag.restoreWhat': 'Mostrarla di nuovo la rimette nell’elenco e rimette i suoi tesserini sulle pagine degli agenti.',
   'adm.ag.archive': 'Nascondi l’agenzia',
   'adm.ag.restore': 'Mostra di nuovo l’agenzia',
   'adm.ag.delete': 'Elimina per sempre',
@@ -391,7 +391,7 @@ export const AGENCIES_IT: Record<string, string> = {
   'adm.ag.archiveQ': 'Nascondere {name}?',
   'adm.ag.restoreQ': 'Mostrare di nuovo {name}?',
   'adm.ag.deleteQ': 'Eliminare {name} per sempre?',
-  'adm.ag.archiveImpact': '{n, plural, =0 {Non ha ancora assegnato nulla.} one {Ha assegnato una volta: quella credenziale non si può verificare mentre l’agenzia è nascosta.} other {Ha assegnato # volte: quelle credenziali non si possono verificare mentre l’agenzia è nascosta.}}',
+  'adm.ag.archiveImpact': '{n, plural, =0 {Non ha ancora assegnato nulla.} one {Ha assegnato una volta: quella credenziale resta verificabile anche mentre l’agenzia è nascosta.} other {Ha assegnato # volte: quelle credenziali restano verificabili anche mentre l’agenzia è nascosta.}}',
   'adm.ag.confirmSlug': 'Scrivi {slug} per confermare',
   'adm.ag.archiveDo': 'Nascondila',
   'adm.ag.restoreDo': 'Mostrala',
