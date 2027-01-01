@@ -252,13 +252,26 @@ export function applySnapshot(sheet: any, s: DdbSnapshot, now: string): any {
   }
   const was = out.ddb && typeof out.ddb === 'object' ? out.ddb : {};
   const { id, url, ...numbers } = s;
+  // a snapshot with only some of the character (hit points, conditions) keeps what the sheet knew of the rest
+  const kept: any = {};
+  if (!isWholeCharacter(s) && was.id === id) {
+    const { source: _s, id: _i, url: _u, sync: _y, syncedAt: _a, ...before } = was;
+    Object.assign(kept, before);
+    for (const k of ['classes', 'abilities', 'spells'] as const) if (!Object.keys(numbers[k] || {}).length) delete (numbers as any)[k];
+  }
   out.ddb = defined({
+    ...kept,
     ...numbers,
     source: 'ddb', id, url,
     sync: was.sync !== false,
     syncedAt: now,
   }) as DdbLink;
   return out;
+}
+
+/** Whether a snapshot is the whole character (abilities, AC, level or classes), not only its hit points and conditions. */
+export function isWholeCharacter(s: Partial<DdbSnapshot> | undefined): boolean {
+  return !!s && Object.keys(s.abilities || {}).length > 0 && s.ac !== undefined && (s.level !== undefined || Object.keys(s.classes || {}).length > 0);
 }
 
 /** JSON with the keys of every object in order (a sheet back from the API has its keys reordered). */

@@ -7,12 +7,15 @@ import { Subscription } from 'rxjs';
 import { CharacterService } from '../character.service';
 import { ConfigService } from '../config.service';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
-import { has, t } from '../i18n/i18n';
+import { formatDate, has, t } from '../i18n/i18n';
 import type { LivePlayerComponent } from '../live/live-player.component';
 import {
-  ABILITIES, applySnapshot, DdbLink, isSyncing, outcomeOf, requestAnswered, rollEntryId, rollOf, rollWords, snapshotChanges, TableRoll, withSync,
+  ABILITIES, applySnapshot, DdbLink, DdbSnapshot, isSyncing, outcomeOf, requestAnswered, rollEntryId, rollOf, rollWords, snapshotChanges, TableRoll, withSync,
 } from './beyond20';
 import { B20Event, Beyond20Hub, ddbOn, touchOnly } from './hub';
+import {
+  Change, Heard, heardOf, kindOfEvent, pendingOf, secondsLeft, startWait, Wait, WAIT_MS, waitHear, waitOther, waitTick,
+} from './resync';
 import { DdbStylesComponent } from './ddb-styles.component';
 import './ddb-strings';
 
@@ -29,7 +32,7 @@ export function rollText(r: TableRoll): string {
   });
 }
 
-interface Heard { text: string; state: string; bad?: boolean; at: number }
+interface Roll { text: string; state: string; bad?: boolean; at: number }
 
 /**
  * A character linked to D&D Beyond, on its sheet: "Linked to D&D Beyond", when it last synced, a
@@ -44,6 +47,27 @@ interface Heard { text: string; state: string; bad?: boolean; at: number }
   selector: 'app-ddb-panel',
   standalone: true,
   imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, TranslatePipe, LocalDatePipe, DdbStylesComponent],
+  // the listening part's own styles (ddb.scss is the part's shared ones)
+  styles: [`
+.ddb-listen { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ddb-listen-head { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--ok); }
+.ddb-listen-head.off { color: var(--stamp); }
+.ddb-listen-head .mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.ddb-listen-head b { color: var(--ink); }
+.ddb-wait { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-sunk); font-size: 14px; }
+.ddb-wait p { margin: 0; }
+.ddb-wait p + p, .ddb-wait ol + p, .ddb-wait ul + p { margin-top: 6px; }
+.ddb-wait-head { display: flex; align-items: center; gap: 8px; }
+.ddb-wait-steps { margin: 6px 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.ddb-wait-ok, .ddb-wait-bad { display: flex; gap: 6px; align-items: flex-start; font-weight: 600; }
+.ddb-wait-ok { color: var(--ok); }
+.ddb-wait-bad { color: var(--stamp); }
+.ddb-wait-ok span, .ddb-wait-bad span { color: var(--ink); }
+.ddb-wait-ok .mat-icon, .ddb-wait-bad .mat-icon { font-size: 20px; width: 20px; height: 20px; flex: none; }
+.ddb-spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--gold-deep); animation: ddb-spin 0.9s linear infinite; }
+@keyframes ddb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ddb-spin { animation-duration: 3s; } }
+  `],
   template: `<app-ddb-styles></app-ddb-styles>
     <section class="ddb-panel" *ngIf="on && link as d" [attr.aria-label]="'ddb.linked' | t" data-ddb-panel>
       <div class="ddb-top">
@@ -81,6 +105,32 @@ interface Heard { text: string; state: string; bad?: boolean; at: number }
         <p class="ddb-note" *ngIf="atTable">{{ 'ddb.masterChanges' | t }}</p>
       </ng-container>
 
+      <div class="ddb-listen" *ngIf="editable && !touch && d.sync !== false" data-ddb-listen>
+        <p class="ddb-listen-head" role="status" [class.off]="!hub.connected" data-ddb-listen-head>
+          <mat-icon aria-hidden="true">{{ hub.connected ? 'hearing' : 'hearing_disabled' }}</mat-icon>
+          <b>{{ (hub.connected ? 'ddb.listening' : 'ddb.notListening') | t }}</b></p>
+        <p class="ddb-note" *ngIf="!hub.connected" data-ddb-no-b20>{{ 'ddb.notListeningHint' | t }}</p>
+        <p class="ddb-note" *ngIf="hub.connected && wait?.state !== 'waiting'" data-ddb-refresh-how>{{ 'ddb.refreshHow' | t }}</p>
+        <p class="ddb-note" data-ddb-last>{{ lastText() }}</p>
+
+        <div class="ddb-wait" *ngIf="wait as w" [attr.data-ddb-wait]="w.state" aria-live="polite">
+          <ng-container *ngIf="w.state === 'waiting'">
+            <p class="ddb-wait-head"><span class="ddb-spin" aria-hidden="true"></span><b data-ddb-countdown>{{ 'ddb.waitingFor' | t: { n: left } }}</b></p>
+            <ol class="ddb-wait-steps"><li>{{ 'ddb.refresh1' | t }}</li><li>{{ 'ddb.refresh2' | t }}</li></ol>
+            <p class="ddb-note" *ngIf="w.heard && !w.heard.whole" data-ddb-wait-partial>{{ 'ddb.waitPartial' | t }}</p>
+          </ng-container>
+          <ng-container *ngIf="w.state === 'heard' && w.heard as h">
+            <p class="ddb-wait-ok" data-ddb-wait-result><mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ resultText(h) }}</span></p>
+            <p class="ddb-note" *ngIf="!h.changes.length">{{ 'ddb.unchangedHint' | t }}</p>
+          </ng-container>
+          <ng-container *ngIf="w.state === 'timeout'">
+            <p class="ddb-wait-bad" data-ddb-wait-result><mat-icon aria-hidden="true">schedule</mat-icon><span>{{ 'ddb.timeout' | t: { s: waitSeconds } }}</span></p>
+            <ul class="ddb-wait-steps"><li>{{ 'ddb.refresh1' | t }} {{ 'ddb.refresh2' | t }}</li><li>{{ 'ddb.check1' | t: { url: d.url } }}</li><li>{{ 'ddb.check2' | t }}</li></ul>
+          </ng-container>
+          <p class="ddb-note ddb-wait-other" *ngIf="w.other as o" data-ddb-wait-other>{{ 'ddb.waitOther' | t: { name: o.name || '—', id: o.id, mine: d.id } }}</p>
+        </div>
+      </div>
+
       <ul class="ddb-rolls" *ngIf="heard.length" [attr.aria-label]="'ddb.recent' | t" aria-live="polite" data-ddb-rolls>
         <li *ngFor="let h of heard"><mat-icon inline aria-hidden="true">casino</mat-icon><span>{{ h.text }}</span><span class="ddb-state" [class.bad]="h.bad">— {{ h.state }}</span></li>
       </ul>
@@ -88,6 +138,10 @@ interface Heard { text: string; state: string; bad?: boolean; at: number }
       <div class="ddb-actions">
         <button *ngIf="editable" mat-stroked-button type="button" (click)="setSync(d.sync === false)" [disabled]="busy" data-ddb-sync>
           <mat-icon>{{ d.sync === false ? 'sync' : 'sync_disabled' }}</mat-icon>{{ (d.sync === false ? 'ddb.resume' : 'ddb.stop') | t }}</button>
+        <button *ngIf="editable && !touch && d.sync !== false && hub.connected && wait?.state !== 'waiting'" mat-flat-button color="primary" type="button" (click)="refresh()" data-ddb-refresh>
+          <mat-icon>refresh</mat-icon>{{ 'ddb.refresh' | t }}</button>
+        <button *ngIf="wait?.state === 'waiting'" mat-stroked-button type="button" (click)="stopWait()" data-ddb-refresh-cancel>
+          <mat-icon>close</mat-icon>{{ 'ddb.refreshCancel' | t }}</button>
         <a *ngIf="!hub.connected && editable && !touch" mat-button routerLink="/ddb" data-ddb-howto><mat-icon>help</mat-icon>{{ 'ddb.howTo' | t }}</a>
       </div>
     </section>`,
@@ -106,7 +160,14 @@ export class DdbPanelComponent implements OnInit, OnDestroy {
   readonly touch = touchOnly();
   on = true;
   busy = false;
-  heard: Heard[] = [];
+  heard: Roll[] = [];
+  /** The last thing this page heard from D&D Beyond about this character (since it opened). */
+  last?: Heard;
+  /** "Refresh from D&D Beyond": waiting for Beyond20 to send the whole character. */
+  wait?: Wait;
+  left = 0;
+  readonly waitSeconds = Math.round(WAIT_MS / 1000);
+  private timer?: ReturnType<typeof setInterval>;
   private sub?: Subscription;
   private queue: Promise<void> = Promise.resolve();
 
@@ -119,18 +180,75 @@ export class DdbPanelComponent implements OnInit, OnDestroy {
     this.on = ddbOn(this.config.config);
     if (!this.on) return;
     // Beyond20's events come from outside Angular: each one in turn, inside it.
-    this.sub = this.hub.events.subscribe((e) => this.zone.run(() => { this.queue = this.queue.then(() => this.take(e)).catch((x) => console.warn('ddb', x)); }));
+    this.sub = this.hub.events.subscribe((e) => this.zone.run(() => this.then(() => this.take(e))));
+    // what Beyond20 said before this part loaded (the hub keeps it): taken now
+    this.then(() => this.catchUp());
+  }
+
+  /** Beyond20's events (and the catching up) one after the other. */
+  private then(f: () => Promise<void>) {
+    this.queue = this.queue.then(f).catch((x) => console.warn('ddb', x));
   }
 
   private async take(e: B20Event) {
     const sheet = this.char.getData();
-    if (!this.editable || !isSyncing(sheet) || !e.character || e.character.id !== sheet.ddb.id) return;
-    if (snapshotChanges(sheet, e.character)) {
-      await this.char.replace(applySnapshot(sheet, e.character, new Date().toISOString()));
-      this.onRerender?.();
-      this.player()?.live?.hintSheet(this.charId);
-    }
+    if (!this.editable || !isSyncing(sheet) || !e.character) return;
+    if (e.character.id !== sheet.ddb.id) { this.wait = waitOther(this.wait, e.character); return; }
+    const kind = kindOfEvent(e.name);
+    if (kind) await this.write(heardOf(kind, e.character, sheet.ddb, e.at), e.character);
     if (e.name === 'RenderedRoll') await this.sendRoll(e.detail[0]);
+  }
+
+  /** A character Beyond20 sent, written on the sheet if it changes it; what was heard, told. */
+  private async write(h: Heard, snap: DdbSnapshot) {
+    const sheet = this.char.getData();
+    if (snapshotChanges(sheet, snap)) {
+      try {
+        await this.char.replace(applySnapshot(sheet, snap, new Date().toISOString()));
+        this.onRerender?.();
+        this.player()?.live?.hintSheet(this.charId);
+      } catch (x: any) {
+        h = { ...h, failed: x?.body?.why || x?.message || String(x) };
+      }
+    }
+    this.last = h;
+    this.wait = waitHear(this.wait, h);
+    if (this.wait?.state !== 'waiting') this.stopTimer();
+  }
+
+  /**
+   * The latest character Beyond20 told this page about (the hub keeps it) that the sheet has not
+   * taken: heard before this part loaded, or while syncing was off.
+   */
+  private async catchUp(earlier = false) {
+    const sheet = this.char.getData();
+    if (!this.editable || !isSyncing(sheet)) return;
+    const p = pendingOf(this.hub.seen.get(sheet.ddb.id), sheet.ddb);
+    const kind = p && kindOfEvent(p.name);
+    if (!p || !kind || (this.last && this.last.at >= p.at)) return;
+    await this.write({ ...heardOf(kind, p.snap, sheet.ddb, p.at), ...(earlier ? { earlier: true } : {}) }, p.snap);
+  }
+
+  /** "Refresh from D&D Beyond": the way to do it, and a short wait for the whole character. */
+  refresh() {
+    this.stopTimer();
+    this.wait = startWait(Date.now());
+    this.left = secondsLeft(this.wait, Date.now());
+    this.timer = setInterval(() => {
+      this.wait = waitTick(this.wait, Date.now());
+      this.left = secondsLeft(this.wait, Date.now());
+      if (this.wait?.state !== 'waiting') this.stopTimer();
+    }, 1000);
+  }
+
+  stopWait() {
+    this.stopTimer();
+    this.wait = undefined;
+  }
+
+  private stopTimer() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = undefined;
   }
 
   /** A roll made on D&D Beyond, as this character's roll at the live table. */
@@ -162,7 +280,11 @@ export class DdbPanelComponent implements OnInit, OnDestroy {
     this.heard = [{ text, state, bad, at: Date.now() }, ...this.heard].slice(0, 3);
   }
 
-  /** "Stop syncing" / "Sync again": saved on the sheet (the read-only fields follow). */
+  /**
+   * "Stop syncing" / "Sync again": saved on the sheet (the read-only fields follow). Syncing again
+   * takes what Beyond20 said meanwhile, and waits for D&D Beyond as "Refresh from D&D Beyond" does
+   * (nothing can be asked of it: it speaks when its page opens, when hit points or conditions change, with each roll).
+   */
   async setSync(sync: boolean) {
     this.busy = true;
     try {
@@ -171,6 +293,39 @@ export class DdbPanelComponent implements OnInit, OnDestroy {
     } finally {
       this.busy = false;
     }
+    if (!sync) { this.stopWait(); return; }
+    await new Promise<void>((done) => this.then(async () => { try { await this.catchUp(true); } finally { done(); } }));
+    if (this.hub.connected && !this.touch) this.refresh();
+  }
+
+  /** A changed number in words ("AC 15 → 16"). */
+  changeText(c: Change): string {
+    const [key, cls] = c.key.split(':');
+    const label = (ABILITIES as readonly string[]).includes(key) ? key.toUpperCase() : t(`ddb.k.${key}`, { cls: cls || '' });
+    const v = (x: string) => (key === 'conditions' && !x ? t('ddb.noConditions') : x);
+    return c.from !== undefined ? `${label} ${v(c.from)} → ${v(c.to)}` : `${label} ${v(c.to)}`;
+  }
+
+  private list(cs: Change[]): string {
+    return cs.map((c) => this.changeText(c)).join(', ');
+  }
+
+  /** "Last heard from D&D Beyond at 10:32: a roll, with the whole character. Changed here: AC 15 → 16." */
+  lastText(): string {
+    const h = this.last;
+    if (!h) return t('ddb.lastNone');
+    const head = t(h.earlier ? 'ddb.lastEarlier' : 'ddb.last', { when: formatDate(h.at, 'time'), kind: t(`ddb.kind.${h.kind}`), contents: t(h.whole ? 'ddb.whole' : 'ddb.partial') });
+    if (h.failed) return `${head} ${t('ddb.syncFailed', { why: h.failed })}`;
+    if (h.first) return `${head} ${t('ddb.lastFirst', { summary: this.list(h.summary) })}`;
+    return `${head} ${h.changes.length ? t('ddb.lastChanged', { changes: this.list(h.changes) }) : t('ddb.lastSame')}`;
+  }
+
+  /** The end of the wait: what the whole character changed, and what it says now. */
+  resultText(h: Heard): string {
+    if (h.failed) return t('ddb.syncFailed', { why: h.failed });
+    const summary = this.list(h.summary);
+    if (!h.changes.length) return t('ddb.unchanged', { summary });
+    return `${t('ddb.updated', { changes: this.list(h.changes) })}${summary ? ' ' + t('ddb.now', { summary }) : ''}`;
   }
 
   classes(d: DdbLink): string {
@@ -187,5 +342,6 @@ export class DdbPanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.sub?.unsubscribe();
+    this.stopTimer();
   }
 }

@@ -338,8 +338,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
     if (w.__b20hub?.connected || (Array.isArray(w.__b20?.q) && w.__b20.q.length)) { this.vttUp(); return; }
     if (this.vttUnwatch) return;
     const heard = () => { this.vttUnwatch?.(); this.vttUp(); };
-    document.addEventListener('Beyond20_Loaded', heard);
-    this.vttUnwatch = () => { document.removeEventListener('Beyond20_Loaded', heard); this.vttUnwatch = undefined; };
+    for (const n of ['Beyond20_Loaded', 'Beyond20_NewSettings']) document.addEventListener(n, heard);
+    this.vttUnwatch = () => { for (const n of ['Beyond20_Loaded', 'Beyond20_NewSettings']) document.removeEventListener(n, heard); this.vttUnwatch = undefined; };
   }
 
   private vttUp() {

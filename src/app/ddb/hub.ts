@@ -7,9 +7,10 @@
  */
 import { Subject } from 'rxjs';
 import { characterOfEvent, DdbSnapshot, isAotmEcho } from './beyond20';
+import { B20_PRESENCE } from './detect';
 export { ddbOn } from './beyond20';
 
-export type B20Name = 'Loaded' | 'RenderedRoll' | 'UpdateHP' | 'UpdateConditions';
+export type B20Name = 'Loaded' | 'NewSettings' | 'RenderedRoll' | 'UpdateHP' | 'UpdateConditions' | 'UpdateCombat';
 
 export interface B20Event {
   name: B20Name;
@@ -23,6 +24,8 @@ export interface B20Event {
 export class Beyond20Hub {
   /** Beyond20 runs in this page (this origin is in its custom domains). */
   connected = false;
+  /** How that is known: one of its events, or only its styles in the page (it spoke before this page listened). */
+  via: 'event' | 'styles' | '' = '';
   /** When Beyond20 last said something here (ms). */
   lastAt = 0;
   readonly events = new Subject<B20Event>();
@@ -32,7 +35,7 @@ export class Beyond20Hub {
    */
   readonly echoes = new Subject<any>();
   /** D&D Beyond characters heard of since this page loaded, by their id. */
-  readonly seen = new Map<string, { snap: DdbSnapshot; at: number }>();
+  readonly seen = new Map<string, { snap: DdbSnapshot; at: number; name: B20Name }>();
 
   private constructor() {
     const w = window as any;
@@ -41,6 +44,34 @@ export class Beyond20Hub {
     b.q = [];
     b.f = (name: B20Name, detail: any) => this.take(name, detail);
     for (const [name, detail] of waiting) this.take(name, detail);
+    // Beyond20 injects itself once the page has loaded; if it spoke before src/main.ts listened, its styles tell
+    if (!this.connected) for (const ms of [0, 1500, 4000, 10000]) setTimeout(() => this.probe(), ms);
+  }
+
+  /** Beyond20's styles in this document (alertify's dimmer is fixed): Beyond20 was injected here. */
+  static stylesHere(): boolean {
+    try {
+      const outer = document.createElement('div');
+      outer.className = 'alertify';
+      outer.setAttribute('aria-hidden', 'true');
+      outer.style.cssText = 'visibility:hidden;pointer-events:none;';
+      const inner = document.createElement('div');
+      inner.className = 'ajs-dimmer';
+      outer.appendChild(inner);
+      document.body.appendChild(outer);
+      const fixed = getComputedStyle(inner).position === 'fixed';
+      outer.remove();
+      return fixed;
+    } catch {
+      return false;
+    }
+  }
+
+  private probe() {
+    if (this.connected || !Beyond20Hub.stylesHere()) return;
+    this.connected = true;
+    this.via = 'styles';
+    this.events.next({ name: 'Loaded', detail: [], character: null, at: Date.now() });
   }
 
   static get(): Beyond20Hub {
@@ -51,11 +82,13 @@ export class Beyond20Hub {
   private take(name: B20Name, detail: any) {
     const at = Date.now();
     this.connected = true;
+    this.via = 'event';
     this.lastAt = at;
-    const args = name === 'Loaded' || !Array.isArray(detail) ? [] : detail;
+    // its settings (they may hold Discord secrets) and the turn order are not kept
+    const args = B20_PRESENCE.includes(name) || !Array.isArray(detail) ? [] : detail;
     if (name === 'RenderedRoll' && isAotmEcho(args[0])) { this.echoes.next(args[0]); return; }
     const character = characterOfEvent(name, args);
-    if (character) this.seen.set(character.id, { snap: character, at });
+    if (character) this.seen.set(character.id, { snap: character, at, name });
     this.events.next({ name, detail: args, character, at });
   }
 }

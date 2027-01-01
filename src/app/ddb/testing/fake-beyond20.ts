@@ -180,3 +180,14 @@ export function relay(o: { echo?: boolean; delay?: number } = {}): { sent: any[]
   document.addEventListener('Beyond20_SendMessage', on);
   return { sent, refused, stop: () => document.removeEventListener('Beyond20_SendMessage', on) };
 }
+
+/**
+ * The styles Beyond20 injects in a custom domain's page with its script (alertify's, among them
+ * `.alertify .ajs-dimmer { position: fixed }`): one invented rule of that shape, nothing of theirs.
+ */
+export function injectStyles() {
+  const s = document.createElement('style');
+  s.setAttribute('data-fake-beyond20', '');
+  s.textContent = '.alertify .ajs-dimmer { position: fixed; }';
+  (document.head || document.documentElement).appendChild(s);
+}

@@ -15,6 +15,7 @@ import { t } from '../i18n/i18n';
 import { errorText } from '../ui/state.component';
 import { applySnapshot, ddbIdOf, DdbSnapshot, isLinked, isSyncing, pendingSheet, sheetFrom, snapshotChanges } from './beyond20';
 import { B20Event, Beyond20Hub, ddbOn, touchOnly } from './hub';
+import { diagnose, Diagnosis } from './detect';
 import { DdbStylesComponent } from './ddb-styles.component';
 import { withCleanDdb } from './link-shape';
 import { sendOn, setSendOn } from './vtt';
@@ -38,6 +39,14 @@ interface Mine { id: string; sheet: any }
     .vtt-mine { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
     .vtt-mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); }
     .vtt-game { color: var(--ink-3); font-size: 14px; }
+    .ddb-diag { padding: 14px 16px; border: 1px solid var(--stamp-border); border-left: 4px solid var(--stamp); border-radius: var(--radius-lg); background: var(--paper-raised); }
+    .ddb-diag h2 { margin-top: 0; }
+    .ddb-facts { display: grid; gap: 6px; margin: 0 0 12px; }
+    .ddb-facts div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+    .ddb-facts dt { color: var(--ink-3); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; min-width: 12em; }
+    .ddb-facts dd { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+    .ddb-facts code { font-family: var(--font-type); font-size: 15px; padding: 4px 8px; background: var(--paper-sunk); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow-wrap: anywhere; user-select: all; }
+    .ddb-diag-bad { color: var(--stamp); font-weight: 600; }
   `],
   template: `<app-ddb-styles></app-ddb-styles>
   <div class="page page-narrow ddb-page" data-ddb-page>
@@ -55,6 +64,26 @@ interface Mine { id: string; sheet: any }
     <p class="notice warn" *ngIf="touch" role="note" data-ddb-touch><mat-icon aria-hidden="true">desktop_windows</mat-icon><span>{{ 'ddb.touch' | t }}</span></p>
     <p class="notice" role="status"><mat-icon aria-hidden="true">{{ hub.connected ? 'check_circle' : 'info' }}</mat-icon>
       <span>{{ (hub.connected ? 'ddb.connectedHint' : 'ddb.notDetectedHint') | t }} {{ 'ddb.privacy' | t }}</span></p>
+    <p class="notice warn" *ngIf="hub.connected && hub.via === 'styles'" role="status" data-ddb-silent><mat-icon aria-hidden="true">sync_problem</mat-icon><span>{{ 'ddb.silent' | t }}</span></p>
+
+    <section class="section ddb-diag" *ngIf="!hub.connected && !touch && diag as g" data-ddb-diag>
+      <h2>{{ 'ddb.diag' | t }}</h2>
+      <dl class="ddb-facts">
+        <div><dt>{{ 'ddb.diagOrigin' | t }}</dt><dd><code data-ddb-diag-origin>{{ g.origin }}</code></dd></div>
+        <div><dt>{{ 'ddb.diagLineK' | t }}</dt><dd><code data-ddb-diag-line>{{ g.line }}</code>
+          <button mat-stroked-button type="button" (click)="copy()"><mat-icon>{{ copied ? 'check' : 'content_copy' }}</mat-icon>{{ (copied ? 'ddb.copied' : 'ddb.copy') | t }}</button></dd></div>
+        <div><dt>{{ 'ddb.diagBrowserK' | t }}</dt><dd data-ddb-diag-browser>{{ 'ddb.browser.' + g.browser | t }}</dd></div>
+        <div><dt>{{ 'ddb.diagFrameK' | t }}</dt><dd data-ddb-diag-frame>{{ (g.inFrame ? 'ddb.yes' : 'ddb.no') | t }}</dd></div>
+      </dl>
+      <ol class="ddb-steps">
+        <li *ngIf="g.inFrame" class="ddb-diag-bad" data-ddb-diag-inframe>{{ 'ddb.diagFrame' | t: { href: href } }}</li>
+        <li *ngIf="g.unsupported || g.browser === 'other'" class="ddb-diag-bad">{{ 'ddb.diagBrowser' | t }}</li>
+        <li>{{ 'ddb.diagLine' | t: { line: g.line } }}</li>
+        <li data-ddb-diag-perm>{{ (g.browser === 'firefox' ? 'ddb.diagPermFirefox' : 'ddb.diagPermChrome') | t: { host: g.host, page: g.browser === 'edge' ? 'edge://extensions' : 'chrome://extensions' } }}</li>
+        <li>{{ 'ddb.diagIcon' | t }}</li>
+        <li>{{ 'ddb.diagReload' | t }}</li>
+      </ol>
+    </section>
 
     <section class="section" data-ddb-heard>
       <h2>{{ 'ddb.heard' | t }}</h2>
@@ -159,6 +188,7 @@ interface Mine { id: string; sheet: any }
         <li>{{ 'ddb.noteNames' | t }}</li>
         <li>{{ 'ddb.noteWhisper' | t }}</li>
         <li>{{ 'ddb.noteStop' | t }}</li>
+        <li data-ddb-note-refresh>{{ 'ddb.noteRefresh' | t }}</li>
       </ul>
     </section>
     </ng-container>
@@ -168,6 +198,9 @@ export class DdbPageComponent implements OnInit, OnDestroy {
   readonly hub = Beyond20Hub.get();
   on = true;
   readonly touch = touchOnly();
+  /** Why Beyond20 might not be here: this page's address, the line, the browser, a frame. */
+  readonly diag: Diagnosis = diagnose({ origin: location.origin, hostname: location.hostname, inFrame: (() => { try { return window.top !== window.self; } catch { return true; } })(), ua: navigator.userAgent });
+  readonly href = location.href;
   /** This site, as Beyond20's custom domains want it (`https://host/*`). */
   readonly domain = `${window.location.origin}/*`;
   heard: DdbSnapshot[] = [];
