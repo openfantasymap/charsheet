@@ -10,7 +10,7 @@
       <span class="hp-fake-btn"><mat-icon aria-hidden="true">upload_file</mat-icon> {{ (uploading ? 'ho.uploading' : 'ho.upload') | t }}</span>
     </label>
     <button mat-stroked-button type="button" *ngIf="makerBase" (click)="openMaker()" data-handout-maker><mat-icon>draw</mat-icon> {{ 'ho.maker' | t }}</button>
-    <small class="hp-hint">{{ (makerOpen ? 'ho.makerWaiting' : 'ho.uploadHint') | t }}</small>
+    <small class="hp-hint">{{ (makerOpen ? 'ho.makerWaiting' : 'ho.uploadHint') | t: { mb: maxMb } }}</small>
   </div>
 
   <p class="hp-error" *ngIf="error" role="alert">{{ error }}</p>

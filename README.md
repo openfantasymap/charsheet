@@ -30,6 +30,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
 | Shipyard presets service (an account's own presets in the shipyard; `off` asks only the API) | `https://starships-presets.fantasymaps.org` | `AOTM_SHIPYARD_PRESETS_URL` |
 | Handout maker (its own web tool; "Create with the handout maker" on the master's Handouts panel; `off` hides it) | `https://handouts.ofthemultiverse.org/` | `AOTM_HANDOUT_MAKER_URL` (env.json `handoutMaker.url`) |
+| Handout files' API (uploads and the files themselves, at the API's own origin: Netlify's `/api` proxy cuts bodies at ~10 MB; `proxy`: through the API URL, files up to 9 MB) | `https://aotm-api.fantasymaps.org/api/` (an absolute API URL when env.json gives one) | `AOTM_FILES_API_URL` (env.json `filesApiUrl`) |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 | Easy reading (reading support for dyslexia; `off` hides its switches and settings) | on | `AOTM_READING_MODE` |
 

@@ -45,7 +45,6 @@ interface Item {
   busy: boolean;
 }
 
-const UPLOAD_MAX = 24 * 1024 * 1024;
 const ACCEPT = 'image/png,image/jpeg,image/webp,audio/wav,audio/x-wav,audio/ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/webm,.m4a,.mp3,.ogg,.wav';
 
 /**
@@ -75,6 +74,7 @@ export class HandoutsPanelComponent implements OnChanges, OnDestroy {
   @Input() adventureId: string | null = null;
 
   readonly accept = ACCEPT;
+  get maxMb(): number { return Math.round(this.files.maxUpload / (1024 * 1024)); }
   items: Item[] = [];
   /** The items by group (made when they change: the template's lists must keep their identity). */
   groups: { id: Group; items: Item[] }[] = [];
@@ -308,7 +308,7 @@ export class HandoutsPanelComponent implements OnChanges, OnDestroy {
     const f = input.files?.[0];
     input.value = '';
     if (!f) return;
-    if (f.size > UPLOAD_MAX) { this.sb.open(t('ho.tooBig', { mb: UPLOAD_MAX / (1024 * 1024) }), t('action.ok'), { duration: 6000 }); return; }
+    if (f.size > this.files.maxUpload) { this.sb.open(t('ho.tooBig', { mb: Math.round(this.files.maxUpload / (1024 * 1024)) }), t('action.ok'), { duration: 6000 }); return; }
     await this.addFile(f, f.name, titleOfFile(f.name), '', '', '');
   }
 

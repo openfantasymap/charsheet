@@ -18,6 +18,8 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
   emit readingMode "$AOTM_READING_MODE"
   # The shipyard's presets service; "off" asks only the API.
   emit shipyardPresetsUrl "$AOTM_SHIPYARD_PRESETS_URL"
+  # Handout files go straight to the API's origin (Netlify's /api proxy cuts bodies at ~10 MB); "proxy": through apiUrl, 9 MB.
+  emit filesApiUrl "$AOTM_FILES_API_URL"
   if [ -n "$AOTM_AUTH_ISSUER$AOTM_AUTH_CLIENT_ID$AOTM_AUTH_DISABLED" ]; then
     printf '%s"auth": {' "$sep"; sep=''
     emit issuer "$AOTM_AUTH_ISSUER"; emit clientId "$AOTM_AUTH_CLIENT_ID"

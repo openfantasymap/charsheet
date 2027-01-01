@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { ConfigService } from '../config.service';
 import { absoluteApi } from '../team/ship-plan';
 import { parseFileRef } from './handouts';
+import { t } from '../i18n/i18n';
+import './strings';
 
 /** A table's own handout file as AOTM's API answers it (core/handout_views.py). */
 export interface TableFile {
@@ -31,17 +33,28 @@ export class HandoutFilesService {
 
   private url(pid: string, rest = '') { return this.config.api(`parties/${encodeURIComponent(pid)}/handout-files${rest}`); }
 
-  /** An API address (`handout-files/…?e=&s=`) made absolute on this origin. */
-  absolute(rel: string): string { return absoluteApi(this.config.config.apiUrl, rel, window.location.origin); }
+  /**
+   * Uploads and the files themselves go straight to the API's own origin (`filesApiUrl`: Netlify's
+   * /api proxy cuts request bodies at about 10 MB), with the bearer token (the interceptor counts it
+   * as our API) and no cookies; without it, through the proxy, files up to 9 MB.
+   */
+  private get filesBase(): string { return this.config.config.filesApiUrl || this.config.config.apiUrl; }
+  get direct(): boolean { return !!this.config.config.filesApiUrl; }
+  /** The largest file the page may send (bytes). */
+  get maxUpload(): number { return this.direct ? 24 * 1024 * 1024 : 9 * 1024 * 1024; }
+
+  /** An API address (`handout-files/…?e=&s=`) made absolute (on the files' API). */
+  absolute(rel: string): string { return absoluteApi(this.filesBase, rel, window.location.origin); }
 
   list(pid: string): Promise<{ files: TableFile[] }> { return firstValueFrom(this.h.get<{ files: TableFile[] }>(this.url(pid))); }
 
   /** multipart/form-data: the file streams to the API (outside its 2.5 MB limit for the rest of a request). */
   upload(pid: string, file: Blob, name: string, o: { title?: string; text?: string; source?: string; origin?: string; config?: string } = {}): Promise<TableFile> {
+    if (file.size > this.maxUpload) return Promise.reject(new Error(t('ho.tooBig', { mb: Math.round(this.maxUpload / (1024 * 1024)) })));
     const form = new FormData();
     form.append('file', file, name || 'handout');
     for (const [k, v] of Object.entries(o)) if (v) form.append(k, v);
-    return firstValueFrom(this.h.post<TableFile>(this.url(pid), form));
+    return firstValueFrom(this.h.post<TableFile>(absoluteApi(this.filesBase, `parties/${encodeURIComponent(pid)}/handout-files`, window.location.origin), form, { withCredentials: false }));
   }
 
   share(pid: string, fid: string, to: { all?: boolean; characters?: string[] }): Promise<TableFile> {

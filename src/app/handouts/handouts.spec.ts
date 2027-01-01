@@ -1,6 +1,7 @@
 import {
   deliveries, documentsFor, fileRef, titleOfFile, makerAnswer, makerOpen, makerUrl, mediaOf, parseFileRef, publicHandout, readMakerMessage, sealedContent, textToSend, viewOf,
 } from './handouts';
+import { filesApiFor } from '../config.service';
 
 const REF = fileRef('party-1', 'abcdefghijklmnopqrstuvwx');
 const pub = (id: string, media: any, refs: string[] = [], to = ['table']) => ({ id, type: 'handout.send', to, refs, at: { real: `2027-01-01T20:0${id.length}:00Z` }, body: { title: `T ${id}`, public: { text: 'words', media } } });
@@ -116,3 +117,17 @@ describe('the handout maker’s contract (v1, handout-maker docs/CONTRACT.md)', 
     expect(makerUrl('javascript:alert(1)', 'https://a.test', 'en')).toBe('');
   });
 });
+
+describe('where handout files are uploaded', () => {
+  const PROD = 'https://aotm-api.fantasymaps.org/api/';
+  it('goes straight to the API (Netlify cuts bodies at ~10 MB), or through the proxy when asked', () => {
+    expect(filesApiFor(undefined, undefined, PROD)).toBe(PROD);
+    expect(filesApiFor(undefined, '/api/', PROD)).toBe(PROD);
+    expect(filesApiFor(undefined, 'http://127.0.0.1:58741/api/', PROD)).toBe('http://127.0.0.1:58741/api/');
+    expect(filesApiFor('https://api.test/api', '/api/', PROD)).toBe('https://api.test/api/');
+    expect(filesApiFor('proxy', undefined, PROD)).toBe('');
+    expect(filesApiFor('', undefined, PROD)).toBe('');
+    expect(filesApiFor('javascript:x', undefined, PROD)).toBe('');
+  });
+});
+

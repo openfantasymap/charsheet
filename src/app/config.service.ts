@@ -47,6 +47,14 @@ export interface AppConfig {
    * "off": no button.
    */
   handoutMaker: { url: string };
+  /**
+   * Where the handout files are uploaded and served from: AOTM's API at its own origin, called with
+   * the bearer token and no cookies (it answers CORS for the app's origins), because Netlify's /api
+   * proxy cuts request bodies at about 10 MB. Left out of env.json: the production API, or `apiUrl`
+   * when that is already an absolute address (a test stack). "proxy" (or empty): through `apiUrl`,
+   * with files up to 9 MB.
+   */
+  filesApiUrl: string;
   /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
   beyond20?: string;
   /** Easy reading (src/app/reading): "off" hides its switches and settings (read there, so no default here). */
@@ -72,8 +80,20 @@ export const DEFAULT_CONFIG: AppConfig = {
   gmCentral: { url: 'https://gm.fantasymaps.org/api/v1' },
   shipyardPresetsUrl: 'https://starships-presets.fantasymaps.org',
   handoutMaker: { url: 'https://handouts.ofthemultiverse.org/' },
+  filesApiUrl: 'https://aotm-api.fantasymaps.org/api/',
   grapesLicenseKey: '',
 };
+
+/**
+ * Where handout files go (`filesApiUrl`): env.json's value ("proxy"/"off"/empty: '' = through apiUrl),
+ * else an absolute env.json `apiUrl` (a test stack), else the production API. With a trailing slash.
+ */
+export function filesApiFor(given: unknown, apiUrl: unknown, fallback: string): string {
+  let v = given === undefined || given === null ? (/^https?:\/\//i.test(String(apiUrl || '')) ? String(apiUrl) : fallback) : String(given);
+  v = v.trim();
+  if (v === 'proxy' || v === 'off' || !/^https?:\/\//i.test(v)) return '';
+  return v.endsWith('/') ? v : v + '/';
+}
 
 function withSlash(url: string): string {
   return url.endsWith('/') ? url : url + '/';
@@ -109,6 +129,9 @@ export class ConfigService {
     };
     this.cfg.handoutMaker.url = String(this.cfg.handoutMaker.url || '').trim();
     if (this.cfg.handoutMaker.url === 'off') this.cfg.handoutMaker.url = '';
+    // handout files straight to the API (Netlify's proxy cuts bodies at ~10 MB): a test stack whose
+    // apiUrl is already absolute uses it, unless env.json names another address or "proxy"
+    this.cfg.filesApiUrl = filesApiFor(overrides.filesApiUrl, overrides.apiUrl, d.filesApiUrl);
     this.cfg.tabula.url = this.cfg.tabula.url.replace(/\/+$/, '');
     this.cfg.scribe.url = String(this.cfg.scribe.url || '').replace(/\/+$/, '');
     if (this.cfg.scribe.url === 'off') this.cfg.scribe.url = '';
@@ -126,7 +149,7 @@ export class ConfigService {
   /** True if `url` points at our API (the only place the ID token may be sent). */
   isApiUrl(url: string): boolean {
     const abs = (u: string) => new URL(u, window.location.origin).href;
-    return abs(url).startsWith(abs(this.cfg.apiUrl));
+    return abs(url).startsWith(abs(this.cfg.apiUrl)) || (!!this.cfg.filesApiUrl && abs(url).startsWith(abs(this.cfg.filesApiUrl)));
   }
 
   /** Resolves `archives:<path>` references used in creation.json against archivesUrl. */
