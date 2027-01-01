@@ -1,9 +1,302 @@
 {
-  "_about": "Drukmahora – L'ultimo Branco (MP Edizioni). A stub until its sheet is built: the game is not a 2d20 game. Its own engine (the quickstart 2.5): a test rolls two dice of the characteristic's size (d4 to d12) and adds them against a difficulty (5+ to 13+); Vantaggio rolls a third die and keeps the best two; the Master never rolls. No roll here until the dice box has that mode.",
+  "version": "1.0",
   "id": "drukmahora",
   "name": "Drukmahora",
-  "version": "1.0",
+  "sheetDark": "tuned",
+  "about": "AOTM's own sheet for Drukmahora – L'ultimo Branco (MP Edizioni): the game's field names and numbers, empty for the player to fill in. No rules text and no list of the book's content in these files: the pregenerated Indomiti come at run time from gm-central's compendium, only for readers who hold the book (creation.json, compendium-ref.ts). Its own dice engine, not 2d20: a test rolls two dice of the characteristic's size (d4 to d12) and adds them against a difficulty; Vantaggio a third die keeping the best two (roll-druk.ts).",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "druk",
+        "at": "system.characteristics",
+        "visAt": "system.vis"
+      }
+    }
+  },
+  "style": {
+    "dice": {
+      "default": "#8f1d14"
+    }
+  },
+  "master": [
+    {
+      "field": "name",
+      "pinned": "left"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "VIS",
+      "field": "system.vis"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "PV",
+      "field": "system.hp.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "PA",
+      "field": "system.armor_points.value"
+    }
+  ],
   "tabula": {},
-  "slots": [],
+  "slots": [
+    {
+      "id": "tracks.vis",
+      "label": "VIS",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "aotm": "system.vis"
+      }
+    },
+    {
+      "id": "tracks.hp",
+      "label": "PV",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "aotm": "system.hp.value"
+      }
+    },
+    {
+      "id": "tracks.armor-points",
+      "label": "PA",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "master",
+      "at": {
+        "aotm": "system.armor_points.value"
+      }
+    },
+    {
+      "id": "tracks.advancement",
+      "label": "Pack oath",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "swear.horde.advancement"
+      }
+    },
+    {
+      "id": "tracks.personal-oath",
+      "label": "Personal oath",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 5,
+      "control": "master",
+      "at": {
+        "aotm": "swear.personal.advancement"
+      }
+    },
+    {
+      "id": "conditions.used-this-session",
+      "label": "Used this session",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.nickname_used"
+      }
+    },
+    {
+      "id": "conditions.vital-organ-carried",
+      "label": "Vital organ carried",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.vital_organ"
+      }
+    },
+    {
+      "id": "conditions.blinded",
+      "label": "Blinded",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.accecato"
+      }
+    },
+    {
+      "id": "conditions.poisoned",
+      "label": "Poisoned",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.avvelenato"
+      }
+    },
+    {
+      "id": "conditions.held",
+      "label": "Held",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.bloccato"
+      }
+    },
+    {
+      "id": "conditions.burning",
+      "label": "Burning",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.incendiato"
+      }
+    },
+    {
+      "id": "conditions.bleeding",
+      "label": "Bleeding",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.sanguinante"
+      }
+    },
+    {
+      "id": "conditions.choking",
+      "label": "Choking",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.soffocato"
+      }
+    },
+    {
+      "id": "conditions.stunned",
+      "label": "Stunned",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.stordito"
+      }
+    },
+    {
+      "id": "conditions.slowed",
+      "label": "Slowed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.rallentato"
+      }
+    },
+    {
+      "id": "conditions.paralysed",
+      "label": "Paralysed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.paralizzato"
+      }
+    },
+    {
+      "id": "conditions.short-circuit",
+      "label": "Short circuit",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.cortocircuito"
+      }
+    },
+    {
+      "id": "conditions.knocked-out-ko",
+      "label": "Knocked out (KO)",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.conditions.ko"
+      }
+    },
+    {
+      "id": "roll.possanza",
+      "label": "Possanza",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.possanza"
+      }
+    },
+    {
+      "id": "roll.agilita",
+      "label": "Agilita",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.agilita"
+      }
+    },
+    {
+      "id": "roll.arguzia",
+      "label": "Arguzia",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.arguzia"
+      }
+    },
+    {
+      "id": "roll.volonta",
+      "label": "Volonta",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.volonta"
+      }
+    },
+    {
+      "id": "roll.presenza",
+      "label": "Presenza",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.presenza"
+      }
+    },
+    {
+      "id": "roll.fato",
+      "label": "Fato",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "2dX",
+      "at": {
+        "aotm": "system.characteristics.fato"
+      }
+    }
+  ],
   "slotsGenerated": "scripts/gen-slots.mjs"
 }

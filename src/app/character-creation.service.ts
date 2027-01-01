@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, firstValueFrom, map, shareReplay, tap } from 'rxjs';
+import { Observable, firstValueFrom, from, map, shareReplay, tap } from 'rxjs';
 import { ConfigService } from './config.service';
 import { AotmService } from './aotm.service';
 import { getPath, setPath } from './field-path';
@@ -9,6 +9,8 @@ import {
   BoostSource, PickOption, assignOk, assignedScores, boostMods, boostPicksOk, evalFormula, finalScores, increasesOk, localize, pickOk, pickOptions, pointBuy, pointCost,
 } from './char-creation/creation-rules';
 import { lang } from './i18n/i18n';
+import { isCompendiumRef, loadCompendiumRef, pickValue } from './compendium-ref';
+import { GmCentralService } from './workshop/gm-central.service';
 
 /** A `pick` step's section as the choices so far make it (creation.json `sections[]`, resolved). */
 export interface PickSection {
@@ -49,6 +51,7 @@ export class CharacterCreationService {
     private h: HttpClient,
     private config: ConfigService,
     private aotm: AotmService,
+    private gmc?: GmCentralService,
   ) { }
 
   /**
@@ -74,7 +77,11 @@ export class CharacterCreationService {
   getRef(ref: string): Observable<any[]> {
     let o = this.refs.get(ref);
     if (!o) {
-      o = this.h.get<any[]>(this.config.resolveRef(ref)).pipe(
+      // a class of a ruleset's entries in gm-central's compendium (the gated book: compendium-ref.ts)
+      const src = isCompendiumRef(ref)
+        ? from(loadCompendiumRef(ref, (m, p, b, q) => (this.gmc ? this.gmc.call(m, p, b, q) : Promise.reject(new Error('no gm-central'))), lang()))
+        : this.h.get<any[]>(this.config.resolveRef(ref));
+      o = src.pipe(
         map((x) => localize(x, lang())),
         tap({ next: (x) => (this.loaded[ref] = Array.isArray(x) ? x : []), error: () => this.refs.delete(ref) }),
         shareReplay(1),
@@ -104,7 +111,8 @@ export class CharacterCreationService {
     const s = this.ccdata?.steps?.[id];
     // `after`: a step that depends on others (its lists come from them) is done only once they are
     if (Array.isArray(s?.after) && s.after.some((x: string) => x !== id && !this.isComplete(x))) return false;
-    if (s?.mode === 'choice' && s.ref) return (this.choices[id]?.length ?? 0) >= this.choiceCount(id);
+    // `optional`: the step may be left without a pick (a list from a gated book the reader may not have)
+    if (s?.mode === 'choice' && s.ref) return s.optional === true || (this.choices[id]?.length ?? 0) >= this.choiceCount(id);
     if (s?.mode === 'abilities') return this.abilitiesOk(id);
     if (s?.mode === 'pick') return this.pickSections(id).every((sec) => this.sectionOk(id, sec));
     if (s?.mode === 'form') return !s.fields?.some((f: any) => f.name === 'name') || !!String(this.forms[id]?.['name'] ?? '').trim();
@@ -140,7 +148,20 @@ export class CharacterCreationService {
   fromChoice(ref: any): any {
     if (!ref || typeof ref !== 'object' || !ref.from) return ref;
     const picked = this.choices[ref.from]?.[0];
-    return picked ? getPath(picked, ref.path) : undefined;
+    // `match`: a value read out of the pick's text (a compendium entry's summary: compendium-ref.ts)
+    return picked ? (ref.match ? pickValue(picked, ref) : getPath(picked, ref.path)) : undefined;
+  }
+
+  /** A form step's values as the player left them, else each field's `default` (`{from: step, path | match}`). */
+  formStart(id: string): Record<string, any> {
+    const out: Record<string, any> = { ...(this.forms[id] ?? {}) };
+    for (const f of this.ccdata?.steps?.[id]?.fields ?? []) {
+      if (f?.default === undefined || (out[f.name] !== undefined && out[f.name] !== '')) continue;
+      const v = this.resolve(f.default, id);
+      if (v !== undefined && v !== null && typeof v !== 'object') out[f.name] = v;
+    }
+    this.forms[id] = { ...out };   // the defaults count as typed (a name the step needs)
+    return out;
   }
 
   /** A points step's budget: a formula of the scores, or one an earlier choice gives. */
@@ -170,7 +191,7 @@ export class CharacterCreationService {
 
   /** The character as the steps so far make it, with its system's derived values (bases). */
   preview(): { actor: any; derived: Record<string, any> } {
-    const actor: any = { system: {}, items: Object.values(this.choices).flat().map((i: any) => this.stripped(i)) };
+    const actor: any = { system: {}, items: this.keptChoices().map((i: any) => this.stripped(i)) };
     // what a fresh character starts with (`reset`: 5e's edition field) counts for the numbers too
     for (const [path, value] of Object.entries(this.ccdata?.reset ?? {})) setPath(actor, path, structuredClone(value));
     this.applySteps(actor, { points: false });
@@ -236,7 +257,7 @@ export class CharacterCreationService {
    */
   resolve(spec: Spec, step?: string): any {
     if (!spec || typeof spec !== 'object' || Array.isArray(spec)) return spec;
-    if ('from' in spec && 'path' in spec) return this.fromChoice(spec);
+    if ('from' in spec && ('path' in spec || 'match' in spec)) return this.fromChoice(spec);
     if ('pick' in spec) {
       const [st, sec] = String(spec.pick).split('.');
       const keys = (this.forms[st]?.[sec] || []).map((o: PickOption) => o?.key);
@@ -507,8 +528,8 @@ export class CharacterCreationService {
     for (const [id, st] of Object.entries<any>(steps)) {
       const picked = this.choices[id]?.[0];
       if (st?.mode === 'choice' && picked && st.set) {
-        for (const [target, src] of Object.entries<string>(st.set)) {
-          const v = getPath(picked, src);
+        for (const [target, src] of Object.entries<any>(st.set)) {
+          const v = pickValue(picked, src);   // a path of the pick, or {path, match, as} (compendium-ref.ts)
           if (v !== undefined) setPath(actor, target, structuredClone(v));
         }
       }
@@ -587,6 +608,11 @@ export class CharacterCreationService {
    * A picked item as the sheet keeps it: without the card's words (`template`) and without what
    * only the wizard reads (creation.json `strip`: paths such as `system.aotm`).
    */
+  /** The picks kept on the character as items: a step with `"item": false` only sets values (a compendium entry's). */
+  keptChoices(): any[] {
+    return Object.entries(this.choices).filter(([id]) => this.ccdata?.steps?.[id]?.item !== false).flatMap(([, v]) => v);
+  }
+
   stripped(item: any): any {
     const out = { ...structuredClone(item), template: undefined };
     for (const p of this.ccdata?.strip || []) {
@@ -610,7 +636,7 @@ export class CharacterCreationService {
     actor.system = actor.system ?? {};
     delete actor._id;
 
-    const chosen = Object.values(this.choices).flat();
+    const chosen = this.keptChoices();
     const chosenTypes = new Set(chosen.map((i: any) => i.type).filter(Boolean));
     actor.items = (actor.items ?? []).filter((i: any) => !chosenTypes.has(i.type));
     actor.items.push(...chosen.map((i: any) => this.stripped(i)));

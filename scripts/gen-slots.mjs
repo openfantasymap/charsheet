@@ -144,6 +144,7 @@ const DICE_OF = (rules) => {
   if (mode === 'highest') return 'pool:d6';
   if (mode === 'separate' || mode === '2d20') return '2d20<=';
   if (mode === 'percentile') return '1d100<=';
+  if (mode === 'druk') return '2dX';   // Drukmahora: two dice of the characteristic's size (live/slots.ts)
   if (mode === 'pool') return `pool:${rules?.rules?.dice?.roll || 'd10'}`;
   return '1d20+';
 };
@@ -226,7 +227,10 @@ export function generate(slugName, rules, { models = modelIndex() } = {}) {
   ];
   for (const c of counters) {
     if (rollFields.has(c.field) || /\.skills\./.test(c.field)) continue;
-    const id = canonicalGuess(c.field, c.label);
+    let id = canonicalGuess(c.field, c.label);
+    // two boxes whose fields end alike (Drukmahora's two oaths' "advancement"): the second by its title
+    const taken = slots.find((s) => s.id === id);
+    if (taken && taken.at[native] && taken.at[native] !== c.field && c.label) id = `tracks.${slug(c.label)}`;
     const known = slots.find((s) => s.id === id);
     if (known) { if (!known.at[native] && !model) known.at[native] = c.field; continue; }
     if (slots.some((s) => Object.values(s.at).includes(c.field))) continue;
@@ -239,6 +243,8 @@ export function generate(slugName, rules, { models = modelIndex() } = {}) {
   }
   // Flags: the sheet's toggles (Blades' traumas...).
   for (const w of widgets(html).filter((x) => x.tag === 'toggle' && x.field)) {
+    // one flag per field: a sheet with a toggle per language (Drukmahora's) names it once, by its first
+    if (slots.some((s) => Object.values(s.at).includes(w.field))) continue;
     const id = `conditions.${slug(w.label || NAME_OF(w.field))}`;
     const at = { [native]: w.field };
     if (curated.toggleRoll20) at.roll20 = curated.toggleRoll20(NAME_OF(w.field));

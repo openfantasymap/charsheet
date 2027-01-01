@@ -1,0 +1,4 @@
+/* Drukmahora's guided creation: the pregenerated Indomiti's cards (their book lines, read from the compendium). */
+.dkc { padding: 10px 48px 12px 14px; }
+.dkc .choice-title { display: block; margin: 0 0 6px; font: 800 19px/1.2 system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+.dkc-card { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }

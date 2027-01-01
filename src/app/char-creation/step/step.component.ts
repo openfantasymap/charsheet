@@ -54,7 +54,7 @@ export class StepComponent implements OnChanges {
     this.loadError = false;
     // Restore what was picked/typed when coming back to this step.
     this.selecteds = [...(this.cc.choices[this.step] ?? [])];
-    this.data = { ...(this.cc.forms[this.step] ?? {}) };
+    this.data = this.cc.formStart(this.step);
     this.groups = Object.entries(this.stepData?.groups ?? {}).map(([id, keys]) => ({ id, keys: keys as string[] }));
     if (this.stepData && 'ref' in this.stepData) this.loadItems();
     if (this.stepData?.mode === 'pick') this.openPick();
@@ -488,7 +488,7 @@ export class StepComponent implements OnChanges {
     else if (picks.length < sec.count) picks = [...picks, o];
     else return;
     this.cc.setPicks(this.step, sec.id, picks);
-    this.data = { ...(this.cc.forms[this.step] ?? {}) };
+    this.data = this.cc.formStart(this.step);
     this.refreshSections();
     this.changed.emit();
   }

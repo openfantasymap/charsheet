@@ -4,6 +4,7 @@
  * Foundry, Roll20 or AOTM sheet. Each system's rules.json carries its table (`slots`, `tabula`;
  * scripts/gen-slots.mjs makes the first version). Pure logic: no Angular here.
  */
+import { dieOf, judgeDruk } from '../roll-druk';
 import {
   effectFor, formatOf, lowerOnSheet, modelForSlots, originOf, readPath, readSlot, groupOf,
 } from './tabula/index.js';
@@ -292,6 +293,8 @@ export function rollDiceText(out: Pick<RollOutcome, 'dice' | 'results'>): string
 
 /** Year Zero dice on a slot (the essential sheet's roll `pool:d6>=6`): count the 6s; the player may push. */
 export const YZE_DICE = 'pool:d6>=6';
+/** Drukmahora on a slot: two dice of the number's size (d4-d12), added (src/app/roll-druk.ts). */
+export const DRUK_DICE = '2dX';
 
 /** 7th Sea (second edition) on a slot: as many d10 as the number, grouped into sets of 10, each a Raise (src/app/seventh/s7.ts). */
 export const RAISES_DICE = 'raises';
@@ -311,6 +314,13 @@ export function rollSlot(number: number, dice: string | undefined, dc: number | 
     // a Villain's Villainy, or a quick roll: the best grouping, no Skill ranks (the player's dialog has them)
     const q = quickRaises(number, () => die(10));
     return { dice: q.dice, results: q.results, value: q.raises, total: q.raises, read: 'raises', outcome: q.raises ? 'raises' : 'no-raises' };
+  }
+  if (d === DRUK_DICE) {
+    // two dice of the characteristic's size, added; a DC is the difficulty (both at maximum, or it beaten by 5: critical)
+    const sides = dieOf(number);
+    const results = [die(sides), die(sides)];
+    const j = judgeDruk(results, sides, null, dc ?? undefined);
+    return { dice: `2d${sides}`, results, value: j.total, total: j.total, read: 'sum', critical: j.critical, outcome: j.outcome };
   }
   if (d === YZE_DICE) {
     // Year Zero: as many d6 as the rating (one at least), each 6 a success; a DC is the successes needed

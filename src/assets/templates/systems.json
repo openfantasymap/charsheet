@@ -205,8 +205,12 @@
   "id": "drukmahora",
   "name": "Drukmahora",
   "tile": "/assets/templates/drukmahora/tile.webp",
-  "sheets": [],
-  "guided": [],
+  "sheets": [
+   "character"
+  ],
+  "guided": [
+   "character"
+  ],
   "external": ""
  },
  {

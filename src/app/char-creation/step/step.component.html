@@ -13,7 +13,7 @@
     <p>{{ 'wizard.loadError' | t }}</p>
     <button mat-stroked-button type="button" (click)="loadItems()">{{ 'action.retry' | t }}</button>
   </div>
-  <p class="muted" *ngIf="!loading && !loadError && !items.length && stepData.ref">{{ 'wizard.noOptions' | t }}</p>
+  <p class="muted" *ngIf="!loading && !loadError && !items.length && stepData.ref">{{ stepData.empty || ('wizard.noOptions' | t) }}</p>
   <fieldset class="choices" *ngIf="items.length">
     <legend class="visually-hidden">{{ stepData.name }}</legend>
     <label class="choice" *ngFor="let itm of items" [class.checked]="isSelected(itm)">

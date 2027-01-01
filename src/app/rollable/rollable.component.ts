@@ -186,8 +186,25 @@ export class RollableComponent {
     }));
   }
 
+  /** Drukmahora: the test dialog (its own chunk): the characteristic clicked, a difficulty, Advantages. */
+  private async openDruk(): Promise<void> {
+    const rule = this.gr.rollRule;
+    const at = String(rule['at'] || 'system.characteristics');
+    const { openDruk } = await import('./roll-druk.dialog');
+    const key = this.field.startsWith(at + '.') ? this.field.slice(at.length + 1) : '';
+    this.zone.run(() => openDruk(this.dialog, {
+      characteristic: key, at, visAt: rule['visAt'], target: this.target ? this.evalNow(this.target) : undefined,
+      get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
+      onRolled: (r) => this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: {
+        notation: r.notation, value: r.result.total, line: r.line,
+        rolls: r.result.faces.map((value, i) => ({ value, sides: r.result.die, kept: r.result.kept.includes(i) })),
+        results: { total: r.result.total, target: r.result.target, outcome: r.result.outcome } } }),
+    }));
+  }
+
   doRoll() {
     if (this.gr.rollRule.mode === 'v5' && this.pick !== 'off') { this.openV5(); return; }
+    if (this.gr.rollRule.mode === 'druk' && this.pick !== 'off' && this.sum !== 'true') { this.openDruk(); return; }
     const pick = this.pick !== 'off' ? pickFor(this.gr.rollRule, this.char.getData(), '', '') : undefined;
     if (pick) { this.open2d20(pick); return; }
     // The field as it is now: a value typed in a moment ago, or one derived from others.

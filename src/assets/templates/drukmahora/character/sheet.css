@@ -1,0 +1,124 @@
+/* Drukmahora – L'ultimo Branco: an AOTM layout of its own (no art, no logo, no trade dress from the
+   book): bone paper, charcoal ink, a rust-red accent for the Indomiti's VIS. The game's field names and
+   numbers only, empty for the player to fill in. 360 px and up. Labels come in English and Italian
+   (span pairs): the page's language picks one. */
+.dk-sheet {
+  --dk-ink: #1d1b1a; --dk-ink-2: #5b5552; --dk-accent: #8f1d14; --dk-band: #efe6dc; --dk-line: #d6cbbf;
+  --dk-paper: #faf6f0; --dk-box: #ffffff; --dk-steel: #3f4a52; --dk-shadow: rgba(40, 20, 10, .13);
+  max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; color: var(--dk-ink); background: var(--dk-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.dk-sheet .l-it:not(:lang(it)) { display: none; }
+.dk-sheet .l-en:lang(it) { display: none; }
+
+.dk-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 5px solid var(--dk-accent); background: var(--dk-band); color: var(--dk-ink);
+  font: 800 16px/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.dk-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dk-ink-2); }
+.dk-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--dk-ink-2); letter-spacing: 0; text-transform: none; }
+.dk-label { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dk-ink-2); }
+.dk-small { font: 400 13px/1.3 system-ui, sans-serif; color: var(--dk-ink-2); }
+.dk-big { font: 800 20px/1.2 system-ui, sans-serif; margin: 0 0 10px; }
+.dk-sheet p { margin: 0 0 8px; }
+
+/* Head: portrait, name, nickname, progeny, bloodline, gift. */
+.dk-head { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 3px solid var(--dk-ink); }
+.dk-portrait { margin: 0; padding: 6px; background: var(--dk-box); border: 1px solid var(--dk-line); box-shadow: 0 3px 8px var(--dk-shadow); }
+.dk-portrait charsheet-image, .dk-portrait img { display: block; width: 100%; }
+.dk-portrait img { aspect-ratio: 4 / 5; object-fit: cover; }
+.dk-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-accent); }
+.dk-name { margin: 2px 0 8px; font: 900 28px/1.1 system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; min-height: 1.1em; border-bottom: 1px solid var(--dk-line); }
+.dk-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.dk-who-item { min-width: 0; }
+.dk-who-item.dk-wide { grid-column: 1 / -1; }
+.dk-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--dk-ink-2); }
+.dk-who dd { margin: 0; min-height: 1.4em; border-bottom: 1px solid var(--dk-line); font-weight: 600; overflow-wrap: anywhere; }
+.dk-once { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: var(--dk-ink-2); }
+
+.dk-how { margin: 12px 0 0; padding: 8px 12px; border: 1px dashed var(--dk-line); font-size: 14px; color: var(--dk-ink-2); }
+
+/* Tracks (VIS, Hit Points, Armour, the Oaths): boxes to tap, the reset button after them. */
+.dk-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.dk-track .indicators { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-track .indicator { position: relative; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--dk-ink); background: var(--dk-box); cursor: pointer; }
+.dk-track .indicator.full { background: var(--dk-accent); border-color: var(--dk-accent); box-shadow: inset 0 0 0 3px var(--dk-box); }
+.dk-vis .dk-track .indicator { border-radius: 50%; }
+.dk-track .clear { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--dk-line); border-radius: 4px; background: transparent; color: var(--dk-ink-2); font: 600 12px/1.2 system-ui, sans-serif; cursor: pointer; }
+.dk-track .clear:hover { border-color: var(--dk-accent); color: var(--dk-accent); }
+.dk-track .clear:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
+
+/* Toggles: chips that say their state. */
+.dk-sheet .togglable .checkmark { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border: 1px solid var(--dk-line); border-radius: 17px;
+  background: var(--dk-box); color: var(--dk-ink-2); font-weight: 600; cursor: pointer; }
+.dk-sheet .togglable .checkmark.checked { background: var(--dk-accent); border-color: var(--dk-accent); color: #fff; }
+.dk-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
+.dk-sheet .togglable .checkmark:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
+.dk-sheet .cs-edit { min-width: 3ch; min-height: 1.4em; }
+
+/* The six characteristics: the name rolls, the die size is typed. */
+.dk-chars { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.dk-char { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; background: var(--dk-box); border: 1px solid var(--dk-line); border-top: 4px solid var(--dk-steel); box-shadow: 0 2px 6px var(--dk-shadow); }
+.dk-roll { display: inline-block; padding: 6px 10px; min-height: 24px; border: 2px solid var(--dk-accent); border-radius: 4px; color: var(--dk-accent);
+  font: 800 13px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; text-align: center; }
+.dk-roll:hover { background: var(--dk-accent); color: #fff; }
+.dk-die { display: flex; align-items: baseline; gap: 1px; font: 900 26px/1 system-ui, sans-serif; }
+.dk-2d { color: var(--dk-ink-2); font-size: 18px; }
+.dk-die charsheet-field { min-width: 1.4em; text-align: left; border-bottom: 2px solid var(--dk-line); }
+
+.dk-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+.dk-box { padding: 10px 12px; background: var(--dk-box); border: 1px solid var(--dk-line); box-shadow: 0 2px 6px var(--dk-shadow); min-width: 0; }
+.dk-box > p { min-height: 1.4em; border-bottom: 1px solid var(--dk-line); overflow-wrap: anywhere; }
+
+.dk-vis charsheet-boxed { display: block; margin-bottom: 10px; }
+.dk-ref { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; font-size: 13px; }
+.dk-ref ul { margin: 0; padding: 0; list-style: none; }
+.dk-ref li { display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--dk-line); }
+.dk-ref b { color: var(--dk-accent); white-space: nowrap; }
+
+.dk-oath { margin-bottom: 12px; }
+.dk-motto { min-height: 1.4em; border-bottom: 1px solid var(--dk-line); font-style: italic; overflow-wrap: anywhere; }
+
+.dk-combat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; }
+.dk-def { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dk-wrow { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--dk-line); }
+.dk-wrow charsheet-field { min-height: 1.4em; overflow-wrap: anywhere; }
+.dk-whead { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--dk-ink-2); }
+
+.dk-conds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.dk-cond { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+
+.dk-traits, .dk-gift, .dk-back { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.dk-quote { font-style: italic; }
+
+@media (max-width: 760px) {
+  .dk-chars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dk-combat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dk-weapons { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .dk-head { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+  .dk-name { font-size: 22px; }
+  .dk-who { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dk-two, .dk-traits, .dk-gift, .dk-back, .dk-combat { grid-template-columns: minmax(0, 1fr); }
+  .dk-ref { grid-template-columns: minmax(0, 1fr); }
+  .dk-wrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dk-whead { display: none; }
+}
+@media (pointer: coarse) {
+  .dk-roll { min-height: 32px; padding: 9px 12px; }
+  .dk-track .indicators { gap: 10px; }
+  .dk-track .indicator::after { content: ""; position: absolute; inset: -7px; }
+  .dk-track .clear, .dk-sheet .togglable .checkmark { min-height: 40px; }
+}
+
+@media screen {
+  :scope.sheet-dark .dk-sheet {
+    --dk-ink: #ece6df; --dk-ink-2: #b3aaa2; --dk-accent: #f07a62; --dk-band: #2c2220; --dk-line: #4a403b;
+    --dk-paper: #161312; --dk-box: #201b19; --dk-steel: #8ea1ad; --dk-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(236, 230, 223, .4); --cs-edit-focus-bg: rgba(240, 122, 98, .18); --cs-edit-focus-line: #f07a62;
+  }
+  :scope.sheet-dark .dk-roll:hover { color: #161312; }
+  :scope.sheet-dark .dk-sheet .togglable .checkmark.checked { color: #161312; }
+}

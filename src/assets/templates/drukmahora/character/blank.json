@@ -1,0 +1,86 @@
+{
+ "_about": "A blank Drukmahora Indomito for AOTM's sheet: field names and starting values only (VIS starts at 1 every encounter).",
+ "img": "",
+ "nickname": "",
+ "origin": "",
+ "bloodline": "",
+ "swear": {
+  "horde": {
+   "motto": "",
+   "advancement": 0
+  },
+  "personal": {
+   "motto": "",
+   "advancement": 0
+  }
+ },
+ "armor": {
+  "name": ""
+ },
+ "system": {
+  "characteristics": {
+   "possanza": "",
+   "agilita": "",
+   "arguzia": "",
+   "volonta": "",
+   "presenza": "",
+   "fato": ""
+  },
+  "vis": 1,
+  "nickname_used": false,
+  "vital_organ": false,
+  "hp": {
+   "value": 0,
+   "max": ""
+  },
+  "armor_points": {
+   "value": 0
+  },
+  "weapons": [
+   {
+    "name": "",
+    "characteristic": "",
+    "damage": "",
+    "reach": ""
+   },
+   {
+    "name": "",
+    "characteristic": "",
+    "damage": "",
+    "reach": ""
+   },
+   {
+    "name": "",
+    "characteristic": "",
+    "damage": "",
+    "reach": ""
+   }
+  ],
+  "conditions": {
+   "accecato": false,
+   "avvelenato": false,
+   "bloccato": false,
+   "incendiato": false,
+   "sanguinante": false,
+   "soffocato": false,
+   "stordito": false,
+   "rallentato": false,
+   "paralizzato": false,
+   "cortocircuito": false,
+   "ko": false
+  },
+  "progeny_traits": "",
+  "bloodline_trait": "",
+  "competences": "",
+  "gift": {
+   "name": "",
+   "effect": "",
+   "notes": ""
+  },
+  "equipment": "",
+  "keywords": "",
+  "quote": "",
+  "play_if": "",
+  "description": ""
+ }
+}

@@ -1,0 +1,166 @@
+{
+ "_about": "Guided creation for Drukmahora (AOTM's own words; no text of the book). The quickstart has no creation rules: this offers its pregenerated Indomiti, read at run time from gm-central's compendium for readers who hold the book (compendium-ref.ts); the pick sets the sheet's values (names and dice) and is not kept as an item. A reader without the book skips the step and starts a blank Indomito.",
+ "reference": "MP Edizioni, Drukmahora – L'ultimo Branco, Quickstart 2.5",
+ "sequence": [
+  "pregen",
+  "identification"
+ ],
+ "reset": {
+  "system.vis": 1,
+  "swear.horde.advancement": 0,
+  "swear.personal.advancement": 0,
+  "system.nickname_used": false
+ },
+ "steps": {
+  "pregen": {
+   "title": {
+    "en": "Indomito",
+    "it": "Indomito"
+   },
+   "name": {
+    "en": "Choose a pregenerated Indomito",
+    "it": "Scegli un Indomito pregenerato"
+   },
+   "description": {
+    "en": "The quickstart’s pregenerated Indomiti (the Artigli Bianchi), from your copy of the book: each card lists the Indomito’s progeny, bloodline, competences, gift and the dice of its characteristics (the book’s own Italian names). Your choice fills the sheet in; you can change anything afterwards. No book here? Go on: you start from a blank Indomito.",
+    "it": "Gli Indomiti pregenerati della Quickstart (gli Artigli Bianchi), dalla tua copia del libro: ogni scheda riporta progenie, linea di sangue, competenze, dono e i dadi delle caratteristiche. La scelta compila la scheda; potrai cambiare tutto dopo. Non hai il libro qui? Vai avanti: parti da un Indomito vuoto."
+   },
+   "mode": "choice",
+   "choice": 1,
+   "optional": true,
+   "item": false,
+   "ref": "compendium:aotm:drukmahora?class=Indomito",
+   "empty": {
+    "en": "No pregenerated Indomito to show: the quickstart is not in your library on this platform. Go on to start a blank one.",
+    "it": "Nessun Indomito pregenerato da mostrare: la Quickstart non è nella tua biblioteca su questa piattaforma. Vai avanti per partire da uno vuoto."
+   },
+   "template": "<div class='dkc'><b class='choice-title'>{{name}}</b><p class='dkc-card'>{{summary}}</p></div>",
+   "set": {
+    "name": "name",
+    "system.pregen": "ref",
+    "nickname": {
+     "path": "summary",
+     "match": "Soprannome: ([^;]+)"
+    },
+    "origin": {
+     "path": "summary",
+     "match": "Progenie: ([^;(]+)"
+    },
+    "system.progeny_traits": {
+     "path": "summary",
+     "match": "Progenie: [^;(]+\\(Tratti: ([^)]+)\\)"
+    },
+    "bloodline": {
+     "path": "summary",
+     "match": "Linea di sangue: ([^;(]+)"
+    },
+    "system.bloodline_trait": {
+     "path": "summary",
+     "match": "Linea di sangue: [^;(]+\\(Tratto: ([^)]+)\\)"
+    },
+    "system.competences": {
+     "path": "summary",
+     "match": "Competenze: ([^;]+)"
+    },
+    "system.gift.name": {
+     "path": "summary",
+     "match": "Dono: ([^;(]+)"
+    },
+    "system.gift.effect": {
+     "path": "summary",
+     "match": "Dono: [^;(]+\\(Effetto: ([^)]+)\\)"
+    },
+    "system.characteristics.possanza": {
+     "path": "summary",
+     "match": "Possanza 2d(\\d+)",
+     "as": "number"
+    },
+    "system.characteristics.agilita": {
+     "path": "summary",
+     "match": "Agilità 2d(\\d+)",
+     "as": "number"
+    },
+    "system.characteristics.arguzia": {
+     "path": "summary",
+     "match": "Arguzia 2d(\\d+)",
+     "as": "number"
+    },
+    "system.characteristics.volonta": {
+     "path": "summary",
+     "match": "Volontà 2d(\\d+)",
+     "as": "number"
+    },
+    "system.characteristics.presenza": {
+     "path": "summary",
+     "match": "Presenza 2d(\\d+)",
+     "as": "number"
+    },
+    "system.characteristics.fato": {
+     "path": "summary",
+     "match": "Fato 2d(\\d+)",
+     "as": "number"
+    }
+   }
+  },
+  "identification": {
+   "title": {
+    "en": "Name",
+    "it": "Nome"
+   },
+   "name": {
+    "en": "Name and oaths",
+    "it": "Nome e giuramenti"
+   },
+   "description": {
+    "en": "Keep the Indomito’s name or give yours. The pack oath is shared by the whole pack; the personal oath is yours.",
+    "it": "Tieni il nome dell’Indomito o dagli il tuo. Il Giuramento di Branco è comune a tutto il Branco; quello personale è solo tuo."
+   },
+   "mode": "form",
+   "fields": [
+    {
+     "label": {
+      "en": "Name",
+      "it": "Nome"
+     },
+     "name": "name",
+     "field": "text",
+     "default": {
+      "from": "pregen",
+      "path": "name"
+     }
+    },
+    {
+     "label": {
+      "en": "Nickname or keepsake",
+      "it": "Soprannome o cimelio"
+     },
+     "name": "nickname",
+     "field": "text",
+     "path": "nickname",
+     "default": {
+      "from": "pregen",
+      "match": "Soprannome: ([^;]+)"
+     }
+    },
+    {
+     "label": {
+      "en": "Pack oath",
+      "it": "Giuramento di Branco"
+     },
+     "name": "packOath",
+     "field": "text",
+     "path": "swear.horde.motto"
+    },
+    {
+     "label": {
+      "en": "Personal oath",
+      "it": "Giuramento personale"
+     },
+     "name": "personalOath",
+     "field": "text",
+     "path": "swear.personal.motto"
+    }
+   ]
+  }
+ }
+}
