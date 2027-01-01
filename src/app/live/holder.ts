@@ -18,6 +18,23 @@ export function withStamp(sheet: any, pid: string, seq: number): any {
   return { ...sheet, _tabula: { ...(sheet?._tabula || {}), [pid]: { seq } } };
 }
 
+/**
+ * The stored sheet, when it already reflects more of party `pid`'s log than the one in hand: another
+ * holder of the same character (a second device, the Roll20 extension keeping a Roll20 sheet and
+ * this AOTM sheet in step) applied and saved it meanwhile. The holder then takes the stored sheet
+ * instead of applying those entries a second time. Null: keep the one in hand.
+ */
+export function newerStored(inHand: any, stored: any, pid: string): any | null {
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return null;
+  return stampOf(stored, pid) > stampOf(inHand, pid) ? stored : null;
+}
+
+/** Whether a log has entries after the sheet's stamp that change character `cid` (the holder has work). */
+export function pendingFor(sheet: any, cid: string, pid: string, entries: any[], byId: Map<string, any>): boolean {
+  const stamp = stampOf(sheet, pid);
+  return entries.some((e) => typeof e?.seq === 'number' && e.seq > stamp && !e.redacted && effectsOn(e, cid, byId).length > 0);
+}
+
 /** The entry whose effects an entry carries: the proposal an accept takes, or itself. */
 export function decided(e: any, byId: Map<string, any>): any {
   if (e.type === 'accept') return byId.get(e.body?.ref) || null;

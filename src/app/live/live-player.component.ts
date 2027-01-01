@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, NgZone, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { t } from '../i18n/i18n';
@@ -11,7 +11,7 @@ import { CharacterService } from '../character.service';
 import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
 import { RAISES_DICE, rollSlot, Slot, SlotBook, YZE_DICE } from './slots';
-import { applyEntries, effectsOn } from './holder';
+import { applyEntries, effectsOn, newerStored, pendingFor } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 import { listenOffer } from './scribe';
 import { ScribeListenComponent } from './scribe-listen.component';
@@ -200,9 +200,9 @@ export class LivePlayerComponent implements OnDestroy {
     get master() { return t('msg.theMaster'); },
   };
 
-  private schedule() {
+  private schedule(ms = 120) {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.process(), 120);
+    this.timer = setTimeout(() => this.process(), ms);
   }
 
   /** Applies what the table decided about this character, saves it, and answers with receipts. */
@@ -212,6 +212,16 @@ export class LivePlayerComponent implements OnDestroy {
     if (!live || !book) return;
     this.working = true;
     try {
+      // another holder of this character (a second device, the Roll20 extension) may have applied
+      // these entries and saved the sheet already: take the stored sheet rather than apply them twice
+      if (pendingFor(this.char.getData(), this.charId, live.o.pid, live.entries, live.byId)) {
+        const stored = await firstValueFrom(this.char.peekCharacter(this.charId)).catch(() => null);
+        const newer = newerStored(this.char.getData(), stored, live.o.pid);
+        if (newer) {
+          if (!this.char.adoptStored(newer)) { this.again = false; this.schedule(1500); return; }
+          this.rerender.emit();
+        }
+      }
       const r = applyEntries(book, this.char.getData(), this.charId, live.o.pid, live.entries, live.byId);
       if (r.changed) {
         await this.char.replace(r.sheet);

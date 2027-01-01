@@ -127,6 +127,18 @@ export class CharacterService {
   }
 
   /**
+   * Takes a newer stored copy of the open sheet (saved meanwhile by another holder of the same
+   * character: live/holder.ts newerStored) without saving anything. Refused (false) while an edit
+   * made here waits for its save: the caller tries again once it is saved.
+   */
+  adoptStored(charData: any): boolean {
+    if (this.dirty || !charData) return false;
+    this.data = charData;
+    this.derivedCache = undefined;
+    return true;
+  }
+
+  /**
    * Replaces the sheet with one the live table folded (the master's changes applied) and saves
    * it now, so that the stored sheet and the log agree.
    */

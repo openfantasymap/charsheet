@@ -6,7 +6,7 @@ import vtmRules from '../../assets/templates/vtm5/rules.json';
 import blades from '../../assets/tabula/models/blades.json';
 import dnd from '../../assets/tabula/models/dnd-5.2.json';
 import { rollDiceText, rollSlot, SlotBook } from './slots';
-import { applyEntries, effectsOn, stampOf } from './holder';
+import { applyEntries, effectsOn, newerStored, pendingFor, stampOf } from './holder';
 import { withParents } from '../sheet-summary';
 import { describe as say, forSeat, receiptKey, resultSeat, stateFor } from './messages';
 
@@ -235,5 +235,24 @@ describe("an NPC roll's dice in the master's log", () => {
   it('a pool is its dice, never a bonus', () => {
     expect(rollDiceText(rollSlot(2, 'pool:d6', undefined, () => 4))).toBe('2d6 [4, 4]');
     expect(rollDiceText(rollSlot(3, 'pool:d6>=6', undefined, () => 6))).toBe('3d6 [6, 6, 6]');
+  });
+});
+
+describe('two holders of one character (a second device, the Roll20 extension)', () => {
+  const hit = (seq: number) => ({ id: `e${seq}`, seq, type: 'event.raise', mode: 'commit', body: { event: 'slot', target: { character: 'c1' }, effects: [{ op: 'adjust', target: { character: 'c1' }, field: 'tracks.hp', delta: -2 }] } });
+  it('takes the stored sheet when it reflects more of the log than the one in hand', () => {
+    const inHand = { name: 'Isra', _tabula: { p: { seq: 3 } } };
+    const stored = { name: 'Isra', _tabula: { p: { seq: 5 } } };
+    expect(newerStored(inHand, stored, 'p')).toBe(stored);
+    expect(newerStored(stored, inHand, 'p')).toBeNull();
+    expect(newerStored(inHand, { name: 'Isra' }, 'p')).toBeNull();
+    expect(newerStored(inHand, null, 'p')).toBeNull();
+  });
+  it('knows when the log has work for the holder (entries after the stamp that change the character)', () => {
+    const byId = new Map<string, any>();
+    const log = [hit(4), hit(5)];
+    expect(pendingFor({ _tabula: { p: { seq: 3 } } }, 'c1', 'p', log, byId)).toBeTrue();
+    expect(pendingFor({ _tabula: { p: { seq: 5 } } }, 'c1', 'p', log, byId)).toBeFalse();
+    expect(pendingFor({ _tabula: { p: { seq: 3 } } }, 'c2', 'p', log, byId)).toBeFalse();
   });
 });

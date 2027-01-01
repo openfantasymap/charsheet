@@ -211,6 +211,19 @@
       }
     },
     {
+      "id": "tracks.hp-temp",
+      "label": "Temporary Hit Points",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.hp.temp",
+        "roll20": "@hp_temp",
+        "aotm": "system.attributes.hp.temp"
+      }
+    },
+    {
       "id": "experience",
       "label": "Experience Points",
       "kind": "counter",
