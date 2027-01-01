@@ -312,4 +312,11 @@ describe('the viewer bridge: sources and lookups', () => {
       expect(BOOKS_IT[`ed.action.${k}`]).withContext(k).toBeTruthy();
     }
   });
+
+  it('names every kind of work an editor can pick, the quickstart among them', () => {
+    for (const k of ['core', 'quickstart', 'expansion', 'adventure', 'setting', 'supplement', 'other']) {
+      expect(BOOKS_EN[`bk.kind.${k}`]).withContext(k).toBeTruthy();
+      expect(BOOKS_IT[`bk.kind.${k}`]).withContext(k).toBeTruthy();
+    }
+  });
 });

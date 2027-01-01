@@ -186,7 +186,7 @@ export class EditorialDtrpgComponent implements OnInit {
   next: number | null = null;
   staleOn = '';
   works: Work[] = [];
-  kinds: string[] = ['core', 'expansion', 'adventure', 'setting', 'supplement', 'other'];
+  kinds: string[] = ['core', 'quickstart', 'expansion', 'adventure', 'setting', 'supplement', 'other'];
   open: Open | null = null;
   rowError: Record<number, { text: string; conflict: boolean }> = {};
   workId = '';

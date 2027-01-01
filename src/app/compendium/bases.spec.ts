@@ -81,7 +81,7 @@ describe('merged entries', () => {
     expect(provenanceVals(e.sources![1].source)).toEqual({ base: '2d20 System', edition: '' });
     expect(provenanceVals(e.sources![2].source).edition).toBe('1st edition');
     expect(provenanceKey({ key: 'o-x', type: 'open', title: 'X' })).toBe('cmp.prov.open');  // an older gm-central
-    for (const k of ['core', 'expansion', 'supplement', 'open', 'base', 'compatible']) {
+    for (const k of ['core', 'quickstart', 'expansion', 'supplement', 'open', 'base', 'compatible']) {
       expect(COMPENDIUM_EN[`cmp.prov.${k}`]).toBeTruthy();
       expect(COMPENDIUM_IT[`cmp.prov.${k}`]).toBeTruthy();
     }

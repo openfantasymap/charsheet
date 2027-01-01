@@ -30,7 +30,7 @@ export interface EntrySource {
   provenance?: Provenance; provenanceLabel?: string; inherited?: boolean; base?: string | null; baseTitle?: string | null;
 }
 
-export type Provenance = 'core' | 'expansion' | 'supplement' | 'open' | 'base' | 'compatible';
+export type Provenance = 'core' | 'quickstart' | 'expansion' | 'supplement' | 'open' | 'base' | 'compatible';
 
 /** One source of a merged entry: the same thing in another book or dataset, read as that source allows. */
 export interface EntryMember {
