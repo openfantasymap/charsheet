@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { EventEmitter, Injectable } from '@angular/core';
-import { ColDef } from 'ag-grid-community';
 import { Observable } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { evaluate, describe, diceNotation, RollRule } from './roll-eval';
@@ -30,10 +29,6 @@ export class GamerulesService {
   transform(value: string): string {
     const parts = (value || '').split('.');
     return parts.length > 1 ? parts[parts.length - 2] : value;
-  }
-
-  masterView(coltypes?: any): ColDef<any, any>[] {
-    return this.rules?.master ?? [{ field: 'name', pinned: 'left' }];
   }
 
   getDice(set: string) {

@@ -1,5 +1,4 @@
-import { EventEmitter, Injectable } from '@angular/core';
-import { GamerulesService } from './gamerules.service';
+import { EventEmitter, Injectable, Injector } from '@angular/core';
 
 const CONTAINER = '#dice-box';
 const SHOW_RESULT_MS = 2500;
@@ -25,7 +24,14 @@ export class DiceTowerService {
   /** {title, roll, words} after a roll the live table asked for was sent there (live-player: a requested roll, a team sheet's). */
   public tableRolled: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor(private gr: GamerulesService) {}
+  // The shell holds this service for the box's visibility; the game's rules (and the snack bar and
+  // roll evaluation they bring) load with the first roll, when a sheet has them loaded already.
+  constructor(private injector: Injector) {}
+
+  private async diceColor(set: string): Promise<string> {
+    const { GamerulesService } = await import('./gamerules.service');
+    return this.injector.get(GamerulesService).getDice(set);
+  }
 
   private getBox(): Promise<any> {
     if (!this.box) {
@@ -54,7 +60,7 @@ export class DiceTowerService {
     this.rolling.emit(true);
     try {
       const box = await this.getBox();
-      await box.updateConfig({ themeColor: this.gr.getDice(set) });
+      await box.updateConfig({ themeColor: await this.diceColor(set) });
       box.clear();
       box.show();
       await box.roll(notation);
@@ -76,7 +82,7 @@ export class DiceTowerService {
     this.rolling.emit(true);
     try {
       const box = await this.getBox();
-      await box.updateConfig({ themeColor: this.gr.getDice(set) });
+      await box.updateConfig({ themeColor: await this.diceColor(set) });
       box.clear();
       box.show();
       const want = groups.filter((g) => g.qty > 0);
