@@ -96,6 +96,45 @@ picks it in place. The guided creation (`creation.json`, `playbooks.json`) write
 four, one of its abilities, clade, background, outlet, name. A ticked ability gets a note line: the ability's text is the
 book's, not ours. Its slot table is curated (`scripts/slots-curated/nocturne.json`).
 
+**Vaesen** (`templates/vaesen/`, written by `scripts/vaesen/gen_vaesen.py` except `character/sheet.css`, the icon and
+the tile, from `scripts/vaesen/emblem.svg`; Free League's game, under no open licence: field names, numbers and terms only,
+no text, art, logo or fonts of the book; EB Garamond and Cormorant Garamond, OFL): name, archetype, age group and age,
+key attribute and skill; the four attributes (2–5) with their three skills each (0–5), each skill a roll button
+`pool="attribute + skill"`; three physical and three mental Conditions and Broken for each; Resources (1–8, a Resources
+test), experience; the Fear test (Logic or Empathy, + the characters present, up to 3); Advantage (+2 dice, once per
+session, "used"); motivation and memento; trauma, dark secret and relationships **private** (`visibility="owner"`, below);
+six talents, four weapons (damage, range, bonus), ten items with their bonus, four critical injuries (D66, injury, lethal,
+time limit, effect), Insights, Afflictions, notes. **The roll** (`rules.roll.default`: `mode: "pool"`, `dialog: "before"`,
+`push.onPush: "condition"`): a roll button opens the pool dialog *before* rolling: the dice are attribute + skill, a die
+less for each marked Condition of the roll's track (`push.tracks`: Physique and Precision are physical, Logic and Empathy
+mental; `penalty: true`), the player adds dice (Advantage, gear) or takes them, rolls on the 3D dice and may push once:
+every die that isn't a 6 again, the 1s don't matter, and the push **marks the track's next Condition on the sheet** (Broken
+when all three are; "Mark one physical Condition" when the one rolling can't change the sheet), said in the dialog and in
+the log's line. At the live table a skill's slot (`pool:d6>=6`, `at` the attribute, `plus` the skill) opens the same
+dialog with the same penalty and the same push (`live-player.component.ts`). Logic in `team/team-pool.ts` (`pushOf`,
+`trackOf`, `conditionPenalty`, `nextCondition`, `pushCost`). **The Society** (`vaesen/society`, a team sheet: `teams.society`,
+aotm `TEAM_KINDS`): headquarters and where, development points (a track at the table), creed, upgrades in the party's own
+words (facilities, contacts, personnel: cost, what it needs first, notes), the **threats, the master's alone**
+(`visibility="gm"`), notes; the roster is "Members" with a role. **The guided creation** (`src/app/vaesen`, the route
+`create/vaesen/character`, the generic route: creation.json `wizard: "vaesen"` loads it in its own chunk; `character/creation.json` has the book's twelve steps in our words, the age groups' points
+15/14/13 and 10/12/14, the limits: key attribute 5, others 4, key skill 3, others 2): the archetypes and talents come from
+the compendium at run time (gm-central `GET /compendium/vaesen?class=Archetype|Talent&fields=true`, §7.46: the key attribute
+and key skill of an archetype and each talent's archetype, for who owns the book; names only otherwise, and the player
+picks the key attribute and skill, or types an archetype of their own when gm-central has none). The character keeps
+names and numbers, and the entries' references (`system.creation.refs`), never their text. Specs: `src/app/vaesen/vaesen.spec.ts`.
+
+**Private parts of a sheet** (`src/app/visibility.ts`, aotm `core/visibility.py`): rules.json `private` names, per kind of
+sheet, what only the character's player and the game master see (`owner`) and what only the master sees (`gm`), with their
+names (`labels`); the sheet marks the same parts with `visibility="owner"` or `"gm"` on the section or row around the widgets.
+**The API keeps them**: a reader who may not see a part gets the sheet without it and the list of what was left out
+(`_hidden`), so the other players at the live table, public and shared sheets, exports, print, the Roll20 and Foundry bridges
+(which read as their user) never have it; a save keeps what the writer couldn't see; `_hidden` and `_shared` are never saved
+(the API drops them; `visibility.ts` `withoutView` for a page that hands a sheet on). The sheet page says, in place of a part left out, who sees it, and on a part the reader sees
+that it is private (`sheet-stage.component.ts` `markPrivate`). **House rule** (the party page, `party-detail/house-rules.component.ts`):
+the master may share the players' private parts with everyone seated ("open secrets", `PUT /api/parties/{pid}/house-rules
+{private_fields: "table"}`); a part shown by it says so; the master's own parts are never shared. No slot may point into a
+private part (the Tabula log is the whole table's): `visibility.spec` in `vaesen.spec.ts` checks every system.
+
 **Progeny** (progeny.odin-matthias.de, a fan-made VtM 5 creator, AGPL): the importer recognises its
 saved JSON and keeps it as it is (the VtM 5 sheet uses Progeny's field names: `attributes`, `skills`,
 `disciplines`, `ephemeral.hunger`...), naming the game (`src/app/import/progeny.ts`; nothing of
@@ -451,6 +490,7 @@ crew roster offers, and `roster`, the roster's own words); `gen-systems.mjs` lis
   `ship-drawing:saved` or `{type:'ship-drawing:error', message}`. Only the parent window, only from this origin and
   those in `src/shipyard/hosts.json`. Format: Starships' `docs/FORMAT.md`. Specs: `scripts/shipyard.test.mjs` (kits, inside the hull, overlap, prune, openings, the
   schema with ajv, hostile drawings, adapters, relabelling), `src/app/team/ship-plan.spec.ts`.
+- **Vaesen's Society** (`vaesen/society`): see Vaesen above; its threats are the master's alone (`visibility="gm"`).
 - **More kinds** need a `teams.<kind>` block and a template: a Fallout settlement, a Mothership ship. The API
   knows AOTM's kinds too (aotm `core/team_views.py` `TEAM_KINDS`, or a ruleset's `rules.teams`): add the new one there.
 

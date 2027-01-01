@@ -73,7 +73,7 @@
   <div class="table-log" *ngIf="partyId && messages.length" aria-live="polite">
     <div *ngFor="let m of messages.slice(0, 5)">
       <ng-container *ngIf="m.op === 'msg'">💬 {{ m.msg }}</ng-container>
-      <ng-container *ngIf="m.op === 'roll'">🎲 {{ m.field }}: {{ m.result?.value }}</ng-container>
+      <ng-container *ngIf="m.op === 'roll'">🎲 {{ m.label || m.field }}: {{ m.result?.value }}</ng-container>
     </div>
   </div>
 </div>

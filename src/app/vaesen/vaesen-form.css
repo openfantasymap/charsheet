@@ -1,0 +1,14 @@
+/* Vaesen's guided creation, its form fields and summary (the frame is global; the picks are step.component.css, level-up.component.css). */
+.pf1-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px 18px; margin: 6px 0 10px; }
+.pf1-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.pf1-field > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.pf1-field small { color: var(--ink-3); }
+.pf1-field input, .pf1-field select, .pf1-field textarea, .pf1-num { min-height: 44px; font: 16px system-ui, sans-serif; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px;
+  background: var(--paper-raised); color: var(--ink); box-sizing: border-box; width: 100%; }
+.pf1-field textarea { resize: vertical; line-height: 1.4; }
+.pf1-num { width: 110px !important; }
+.pf1-dl > div { display: grid; grid-template-columns: minmax(0, 36%) 1fr; gap: 4px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pf1-dl dt { font-weight: 600; color: var(--ink-2); }
+.pf1-dl dd { margin: 0; overflow-wrap: anywhere; }
+.vsw-summary { max-width: 760px; }
+@media (max-width: 560px) { .pf1-dl > div { grid-template-columns: 1fr; gap: 0; } }

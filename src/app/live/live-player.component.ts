@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { t } from '../i18n/i18n';
+import { lang, t } from '../i18n/i18n';
 import { TranslatePipe, LocalDatePipe } from '../i18n/t.pipe';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CharacterService } from '../character.service';
@@ -21,7 +21,7 @@ import { documentsFor, Doc, viewOf } from '../handouts/handouts';
 import { HandoutMediaComponent } from '../handouts/handout-media.component';
 import { DocumentsFolderComponent, seenDocs } from '../handouts/documents-folder.component';
 import { MatDialog } from '@angular/material/dialog';
-import { liveOutcome, pickFor } from '../roll-2d20';
+import { liveOutcome, pickFor, words } from '../roll-2d20';
 import { open2d20 } from '../rollable/roll-2d20.dialog';
 import { teamOf } from '../team/team';
 import { NO_TURN, TurnView, turnFromLog } from './initiative';
@@ -446,10 +446,28 @@ export class LivePlayerComponent implements OnDestroy {
     if (slot?.dice === YZE_DICE) {
       const title = e.body.check?.label || slot.label;
       const push = this.book.table.roll?.['push'] || true;
-      import('../team/team-pool.dialog').then(({ openTeamPool }) => openTeamPool(this.dialog, {
-        title, rule: { mode: 'pool', threshold: 6, push }, options: [{ key: slot.id, label: slot.label, dice: Math.max(0, n) }],
-        onRolled: (x, p) => { void this.sendRoll(e, x, p.line); },
-      }));
+      const rule = { mode: 'pool' as const, threshold: 6, push };
+      Promise.all([import('../team/team-pool.dialog'), import('../team/team-pool')]).then(([{ openTeamPool }, tp]) => {
+        // Vaesen: the roll's Condition track (its attribute's), a die less for each marked one; a push marks the next
+        const get = (p: string) => this.char.getField(p);
+        const pr = tp.pushOf(rule);
+        const track = tp.trackOf(pr, [slot.at?.['aotm'], slot.plus?.['aotm']].filter((x): x is string => typeof x === 'string'));
+        const penalty = tp.conditionPenalty(pr, track, get);
+        const trackWords = words(pr?.tracks?.[track]?.label, lang());
+        openTeamPool(this.dialog, {
+          title, rule, options: [{ key: slot.id, label: slot.label, dice: Math.max(0, n - penalty), ...(penalty ? { parts: `${n} − ${penalty}` } : {}) }],
+          ...(penalty ? { note: t('yze.penalty', { n: penalty, track: trackWords }) } : {}),
+          condition: {
+            track,
+            mark: () => {
+              const m = tp.nextCondition(pr, track, get);
+              if (!m || !this.char.setField(m.at, true)) return null;
+              return { label: words(m.label, lang()) || m.at.split('.').pop() || '', broken: !!m.broken };
+            },
+          },
+          onRolled: (x, p) => { void this.sendRoll(e, x, p.line); },
+        });
+      });
       return;
     }
     await this.sendRoll(e, rollSlot(n, slot?.dice, e.body.dc, undefined, this.book.rollOptionsFor(sheet, slot)));

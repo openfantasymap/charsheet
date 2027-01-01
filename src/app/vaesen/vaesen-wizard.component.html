@@ -1,0 +1,223 @@
+<div class="page wizard lvl vsw">
+  <a class="back-link" routerLink="/sheets/new"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'action.newCharacter' | t }}</a>
+
+  <p class="loading" *ngIf="loading" role="status">{{ 'state.loading' | t }}</p>
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()"></app-state>
+
+  <ng-container *ngIf="!loading && !error && c">
+    <header class="page-head wizard-head">
+      <div>
+        <span class="eyebrow">{{ 'vsw.eyebrow' | t }}</span>
+        <h1>{{ 'vsw.title' | t }}</h1>
+        <p class="lvl-now">{{ 'vsw.lead' | t }}</p>
+      </div>
+      <div class="wizard-progress">
+        <span>{{ 'wizard.progress' | t: { n: doneCount, total: steps.length } }}</span>
+        <span class="bar" role="progressbar" [attr.aria-valuenow]="doneCount" aria-valuemin="0" [attr.aria-valuemax]="steps.length" [attr.aria-label]="'wizard.progressLabel' | t"><span [style.width.%]="100 * doneCount / steps.length"></span></span>
+      </div>
+    </header>
+
+    <nav [attr.aria-label]="'wizard.stepsLabel' | t">
+      <ol class="stepper">
+        <li *ngFor="let s of steps; let i = index">
+          <button type="button" (click)="goTo(i)" [class.current]="i === index" [class.done]="done(s)" [attr.aria-current]="i === index ? 'step' : null" [attr.data-vsw-stepbtn]="s">
+            <span class="step-dot" aria-hidden="true"><mat-icon *ngIf="done(s)">check</mat-icon><ng-container *ngIf="!done(s)">{{ i + 1 }}</ng-container></span>
+            {{ stepName(s) }}
+            <span class="visually-hidden">{{ done(s) ? ('wizard.stepDone' | t) : ('wizard.stepTodo' | t) }}</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+
+    <section class="step-panel" aria-live="polite" [attr.data-vsw-step]="step">
+      <span id="vsw-top" tabindex="-1" class="eyebrow">{{ 'lvl.stepOf' | t: { n: index + 1, total: steps.length, name: stepName(step) } }}</span>
+      <h2 class="step-name">{{ stepName(step) }}</h2>
+      <p class="vsw-intro">{{ stepIntro(step) }}</p>
+
+      <!-- ============================================================ 1 archetype -->
+      <ng-container *ngIf="step === 'archetype'">
+        <p class="vsw-note" *ngIf="cmp === 'loading'" role="status">{{ 'vsw.cmp.loading' | t }}</p>
+        <p class="vsw-note" *ngIf="cmp === 'none'" role="note" data-vsw-cmp="none"><mat-icon aria-hidden="true">menu_book</mat-icon> {{ 'vsw.cmp.none' | t }}</p>
+        <p class="vsw-note" *ngIf="cmp === 'stub'" role="note" data-vsw-cmp="stub"><mat-icon aria-hidden="true">lock</mat-icon> {{ 'vsw.cmp.stub' | t }}</p>
+        <div class="pick-options pick-wide" role="radiogroup" [attr.aria-label]="stepName('archetype')" *ngIf="archetypes.length">
+          <button type="button" class="pick-opt" *ngFor="let a of archetypes" role="radio" [attr.aria-checked]="!other && ch.archetype === a.id" [class.on]="!other && ch.archetype === a.id" (click)="pickArchetype(a)" [attr.data-vsw-arch]="a.name">
+            <mat-icon aria-hidden="true">{{ !other && ch.archetype === a.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+            <span class="pick-body"><b>{{ a.name }}</b>
+              <small *ngIf="a.keyAttribute && a.keySkill">{{ attrLabel(a.keyAttribute) }} · {{ skillLabel(a.keySkill) }}</small>
+              <small *ngIf="a.summary" class="vsw-quote">{{ a.summary }}</small></span>
+          </button>
+          <button type="button" class="pick-opt" role="radio" [attr.aria-checked]="other" [class.on]="other" (click)="pickOther()" data-vsw-arch-other>
+            <mat-icon aria-hidden="true">{{ other ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+            <span class="pick-body"><b>{{ 'vsw.other' | t }}</b></span>
+          </button>
+        </div>
+        <div class="pf1-form vsw-form">
+          <label class="pf1-field" *ngIf="other"><span>{{ 'vsw.otherName' | t }} *</span><input type="text" [(ngModel)]="ch.archetypeName" name="vsw-arch" maxlength="120" autocomplete="off" data-vsw-arch-name></label>
+          <p class="vsw-from-book" *ngIf="keysFromBook" role="status" data-vsw-keys>{{ 'vsw.cmp.fromBook' | t: { attr: attrLabel(ch.keyAttribute), skill: skillLabel(ch.keySkill) } }}</p>
+          <ng-container *ngIf="!keysFromBook && (other || ch.archetype)">
+            <label class="pf1-field"><span>{{ 'vsw.keyAttribute' | t }} *</span>
+              <select [ngModel]="ch.keyAttribute" (ngModelChange)="setKey('keyAttribute', $event)" name="vsw-kattr" data-vsw-kattr>
+                <option value="">{{ 'vsw.choose' | t }}</option>
+                <option *ngFor="let a of c.attributes" [value]="a.key">{{ w(a.label) }}</option>
+              </select></label>
+            <label class="pf1-field"><span>{{ 'vsw.keySkill' | t }} *</span>
+              <select [ngModel]="ch.keySkill" (ngModelChange)="setKey('keySkill', $event)" name="vsw-kskill" data-vsw-kskill>
+                <option value="">{{ 'vsw.choose' | t }}</option>
+                <option *ngFor="let s of c.skills" [value]="s.key">{{ w(s.label) }} ({{ attrLabel(s.attribute) }})</option>
+              </select></label>
+          </ng-container>
+        </div>
+        <p class="hint">{{ 'vsw.keyNote' | t: { a: c.limits.attribute.keyMax, s: c.limits.skill.keyMax } }}</p>
+      </ng-container>
+
+      <!-- ============================================================ 2 age -->
+      <ng-container *ngIf="step === 'age'">
+        <div class="pick-options" role="radiogroup" [attr.aria-label]="stepName('age')">
+          <button type="button" class="pick-opt" *ngFor="let g of c.ageGroups" role="radio" [attr.aria-checked]="ch.age === g.key" [class.on]="ch.age === g.key" (click)="pickAge(g.key)" [attr.data-vsw-age]="g.key">
+            <mat-icon aria-hidden="true">{{ ch.age === g.key ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+            <span class="pick-body"><b>{{ w(g.label) }}</b><small>{{ w(g.years) }}</small><small>{{ 'vsw.agePoints' | t: { a: g.attributePoints, s: g.skillPoints } }}</small></span>
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- ============================================================ 3 attributes -->
+      <ng-container *ngIf="step === 'attributes'">
+        <p class="vsw-note" *ngIf="!age" role="note">{{ 'vsw.ageFirst' | t }} <button type="button" class="linklike" (click)="goTo(steps.indexOf('age'))">{{ stepName('age') }}</button></p>
+        <ng-container *ngIf="age">
+          <p class="vsw-left" role="status" [class.done]="aPoints.left === 0" [class.over]="aPoints.left < 0" data-vsw-left="attributes">
+            {{ (aPoints.left < 0 ? 'vsw.pointsOver' : 'vsw.pointsLeft') | t: { n: aPoints.left < 0 ? -aPoints.left : aPoints.left, total: aPoints.total } }}</p>
+          <ul class="vsw-steppers">
+            <li *ngFor="let a of c.attributes" class="vsw-stepper" [class.key]="a.key === ch.keyAttribute" [attr.data-vsw-attr]="a.key">
+              <span class="vsw-sname"><b>{{ w(a.label) }}</b><small *ngIf="a.key === ch.keyAttribute" class="vsw-key">{{ 'vsw.key' | t }}</small><small>{{ 'vsw.max' | t: { n: aMax(a.key) } }}</small></span>
+              <button mat-stroked-button type="button" (click)="stepA(a.key, -1)" [disabled]="ch.attributes[a.key] <= c.limits.attribute.min" [attr.aria-label]="'vsw.less' | t: { name: w(a.label) }">−</button>
+              <b class="vsw-n" aria-live="polite">{{ ch.attributes[a.key] }}</b>
+              <button mat-stroked-button type="button" (click)="stepA(a.key, 1)" [disabled]="!canUpA(a.key)" [attr.aria-label]="'vsw.more' | t: { name: w(a.label) }">+</button>
+            </li>
+          </ul>
+        </ng-container>
+      </ng-container>
+
+      <!-- ============================================================ 4 skills -->
+      <ng-container *ngIf="step === 'skills'">
+        <p class="vsw-note" *ngIf="!age" role="note">{{ 'vsw.ageFirst' | t }} <button type="button" class="linklike" (click)="goTo(steps.indexOf('age'))">{{ stepName('age') }}</button></p>
+        <ng-container *ngIf="age">
+          <p class="vsw-left" role="status" [class.done]="sPoints.left === 0" [class.over]="sPoints.left < 0" data-vsw-left="skills">
+            {{ (sPoints.left < 0 ? 'vsw.pointsOver' : 'vsw.pointsLeft') | t: { n: sPoints.left < 0 ? -sPoints.left : sPoints.left, total: sPoints.total } }}</p>
+          <div class="vsw-skillgroups">
+            <section *ngFor="let a of c.attributes" class="vsw-sg">
+              <h3>{{ w(a.label) }} <small>{{ ch.attributes[a.key] }}</small></h3>
+              <ul class="vsw-steppers">
+                <li *ngFor="let s of skillsOf(a.key)" class="vsw-stepper" [class.key]="s.key === ch.keySkill" [attr.data-vsw-skill]="s.key">
+                  <span class="vsw-sname"><b>{{ w(s.label) }}</b><small *ngIf="s.key === ch.keySkill" class="vsw-key">{{ 'vsw.key' | t }}</small>
+                    <small>{{ 'vsw.dice' | t: { attr: ch.attributes[a.key], skill: ch.skills[s.key], n: ch.attributes[a.key] + ch.skills[s.key] } }}</small></span>
+                  <button mat-stroked-button type="button" (click)="stepS(s.key, -1)" [disabled]="ch.skills[s.key] <= c.limits.skill.min" [attr.aria-label]="'vsw.less' | t: { name: w(s.label) }">−</button>
+                  <b class="vsw-n" aria-live="polite">{{ ch.skills[s.key] }}</b>
+                  <button mat-stroked-button type="button" (click)="stepS(s.key, 1)" [disabled]="!canUpS(s.key)" [attr.aria-label]="'vsw.more' | t: { name: w(s.label) }">+</button>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </ng-container>
+      </ng-container>
+
+      <!-- ============================================================ 5 talent -->
+      <ng-container *ngIf="step === 'talent'">
+        <div class="pick-options pick-wide" role="radiogroup" [attr.aria-label]="stepName('talent')" *ngIf="talentOptions.length">
+          <button type="button" class="pick-opt" *ngFor="let tl of talentOptions" role="radio" [attr.aria-checked]="ch.talent === tl.id" [class.on]="ch.talent === tl.id" (click)="pickTalent(tl)" [attr.data-vsw-talent]="tl.name">
+            <mat-icon aria-hidden="true">{{ ch.talent === tl.id ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+            <span class="pick-body"><b>{{ tl.name }}</b><small *ngIf="tl.summary">{{ tl.summary }}</small></span>
+          </button>
+        </div>
+        <ng-container *ngIf="!talentOptions.length">
+          <p class="vsw-note" role="note"><mat-icon aria-hidden="true">menu_book</mat-icon> {{ 'vsw.cmp.talentsNone' | t }}</p>
+          <div class="pf1-form vsw-form"><label class="pf1-field"><span>{{ 'vsw.talentName' | t }} *</span><input type="text" [(ngModel)]="ch.talentName" name="vsw-talent" maxlength="120" autocomplete="off" data-vsw-talent-name></label></div>
+        </ng-container>
+      </ng-container>
+
+      <!-- ============================================================ 6 resources -->
+      <ng-container *ngIf="step === 'resources'">
+        <div class="pf1-form vsw-form">
+          <label class="pf1-field"><span>{{ 'vsw.resources' | t }} *</span>
+            <input type="number" inputmode="numeric" class="pf1-num" [min]="resourceRange.min" [max]="resourceRange.max" [ngModel]="ch.resources" (ngModelChange)="setResources($event)" name="vsw-res" data-vsw-res></label>
+        </div>
+        <p class="hint">{{ (arch?.resources ? 'vsw.resRange' : 'vsw.resAny') | t: { min: resourceRange.min, max: resourceRange.max } }}</p>
+      </ng-container>
+
+      <!-- ============================================================ 7–9 motivation, trauma, dark secret -->
+      <ng-container *ngIf="step === 'hooks'">
+        <div class="vsw-hooks">
+          <label class="pf1-field"><span>{{ 'vsw.motivation' | t }} *</span><small>{{ 'vsw.motivationHelp' | t }}</small>
+            <textarea rows="3" [(ngModel)]="ch.motivation" name="vsw-mot" maxlength="2000" data-vsw-motivation></textarea></label>
+          <label class="pf1-field vsw-private"><span><mat-icon aria-hidden="true">lock</mat-icon> {{ 'vsw.trauma' | t }}</span><small>{{ 'vsw.traumaHelp' | t }} {{ 'vsw.private' | t }}</small>
+            <textarea rows="3" [(ngModel)]="ch.trauma" name="vsw-trauma" maxlength="2000" data-vsw-trauma></textarea></label>
+          <label class="pf1-field vsw-private"><span><mat-icon aria-hidden="true">lock</mat-icon> {{ 'vsw.darkSecret' | t }}</span><small>{{ 'vsw.darkSecretHelp' | t }} {{ 'vsw.private' | t }}</small>
+            <textarea rows="3" [(ngModel)]="ch.darkSecret" name="vsw-secret" maxlength="2000" data-vsw-secret></textarea></label>
+        </div>
+        <p class="hint">{{ 'vsw.later' | t }}</p>
+      </ng-container>
+
+      <!-- ============================================================ 10 relationships -->
+      <ng-container *ngIf="step === 'relationships'">
+        <p class="vsw-note vsw-private" role="note"><mat-icon aria-hidden="true">lock</mat-icon> {{ 'vsw.private' | t }}</p>
+        <div class="vsw-rows">
+          <div class="vsw-row" *ngFor="let r of ch.relationships; let i = index; trackBy: trackIndex" [attr.data-vsw-rel]="i">
+            <label class="pf1-field"><span>{{ 'vsw.relWho' | t }}</span><input type="text" [(ngModel)]="r.who" [name]="'vsw-rw' + i" maxlength="120" autocomplete="off"></label>
+            <label class="pf1-field vsw-grow"><span>{{ 'vsw.relWhat' | t }}</span><input type="text" [(ngModel)]="r.what" [name]="'vsw-rt' + i" maxlength="500" autocomplete="off"></label>
+            <button mat-icon-button type="button" (click)="removeRow('relationships', i)" [attr.aria-label]="'vsw.relRemove' | t"><mat-icon>close</mat-icon></button>
+          </div>
+        </div>
+        <button mat-stroked-button type="button" (click)="addRow('relationships')" [disabled]="ch.relationships.length >= c.relationships.max"><mat-icon>add</mat-icon> {{ 'vsw.relAdd' | t }}</button>
+        <p class="hint">{{ 'vsw.later' | t }}</p>
+      </ng-container>
+
+      <!-- ============================================================ 11 memento -->
+      <ng-container *ngIf="step === 'memento'">
+        <div class="pf1-form vsw-form"><label class="pf1-field vsw-grow"><span>{{ 'vsw.memento' | t }}</span><input type="text" [(ngModel)]="ch.memento" name="vsw-mem" maxlength="500" autocomplete="off" data-vsw-memento></label></div>
+      </ng-container>
+
+      <!-- ============================================================ 12 gear -->
+      <ng-container *ngIf="step === 'gear'">
+        <div class="vsw-rows">
+          <div class="vsw-row" *ngFor="let g of ch.gear; let i = index; trackBy: trackIndex" [attr.data-vsw-gear]="i">
+            <label class="pf1-field vsw-grow"><span>{{ 'vsw.gearName' | t }}</span><input type="text" [(ngModel)]="g.name" [name]="'vsw-gn' + i" maxlength="120" autocomplete="off"></label>
+            <label class="pf1-field vsw-bonus"><span>{{ 'vsw.gearBonus' | t }}</span><input type="text" [(ngModel)]="g.bonus" [name]="'vsw-gb' + i" maxlength="20" autocomplete="off" placeholder="+1"></label>
+            <button mat-icon-button type="button" (click)="removeRow('gear', i)" [attr.aria-label]="'vsw.relRemove' | t"><mat-icon>close</mat-icon></button>
+          </div>
+        </div>
+        <button mat-stroked-button type="button" (click)="addRow('gear')" [disabled]="ch.gear.length >= c.gear.max"><mat-icon>add</mat-icon> {{ 'vsw.gearAdd' | t }}</button>
+      </ng-container>
+
+      <!-- ============================================================ name -->
+      <ng-container *ngIf="step === 'name'">
+        <div class="pf1-form vsw-form">
+          <label class="pf1-field"><span>{{ 'vsw.name' | t }} *</span><input type="text" [(ngModel)]="ch.name" name="vsw-name" maxlength="200" autocomplete="off" required data-vsw-name></label>
+          <label class="pf1-field"><span>{{ 'vsw.years' | t }}</span><input type="text" inputmode="numeric" [(ngModel)]="ch.years" name="vsw-years" maxlength="20" autocomplete="off" data-vsw-years>
+            <small *ngIf="age">{{ 'vsw.yearsHelp' | t: { years: w(age.years) } }}</small></label>
+        </div>
+      </ng-container>
+
+      <!-- ============================================================ summary -->
+      <ng-container *ngIf="step === 'summary'">
+        <dl class="pf1-dl vsw-summary" data-vsw-summary>
+          <div *ngFor="let r of summary"><dt>{{ ('vsw.s.' + r.key) | t }}</dt><dd>{{ r.value }}</dd></div>
+        </dl>
+        <p class="hint"><mat-icon aria-hidden="true" class="vsw-inline-ico">lock</mat-icon> {{ 'vsw.s.private' | t }}</p>
+        <p class="wizard-foot-hint" *ngIf="missingSteps.length" role="alert">{{ 'lvl.missing' | t }}
+          <ng-container *ngFor="let m of missingSteps; let l = last"><button type="button" class="linklike" (click)="goTo(steps.indexOf(m))">{{ stepName(m) }}</button>{{ l ? '' : ', ' }}</ng-container></p>
+      </ng-container>
+
+      <p class="vsw-todo" *ngIf="step !== 'summary' && todo(step).length" role="status" data-vsw-todo>
+        {{ 'vsw.missing' | t }} {{ needWords(step) }}</p>
+    </section>
+
+    <footer class="wizard-foot">
+      <button mat-stroked-button type="button" (click)="goTo(index - 1)" [disabled]="index === 0"><mat-icon>arrow_back</mat-icon> {{ 'action.back' | t }}</button>
+      <span class="spacer"></span>
+      <button *ngIf="!last" mat-flat-button color="primary" type="button" (click)="goTo(index + 1)" data-vsw-next>{{ 'action.next' | t }} <mat-icon iconPositionEnd>arrow_forward</mat-icon></button>
+      <button *ngIf="last" mat-flat-button color="accent" type="button" (click)="finish()" [disabled]="saving || missingSteps.length > 0" data-vsw-finish><mat-icon>check</mat-icon>
+        {{ (saving ? 'vsw.creating' : 'vsw.create') | t }}</button>
+    </footer>
+
+    <p class="wizard-credit">{{ 'vsw.credit' | t }}</p>
+  </ng-container>
+</div>

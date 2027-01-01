@@ -80,13 +80,46 @@ export function judgePool(rule: RollRule, faces: number[], n: number) {
  * die that isn't a 6, once. What it costs is the game's: rules.json `push` on the roll rule
  * (`rules.roll.default`, `teams.<kind>.roll`): `{label, onPush}`, `label` the game's word for it
  * (Coriolis: praying to the Icons), `onPush` what the table is told: `darkness` (the GM gains a
- * Darkness point), `stress` (each 1 after the push costs stress or damage, as the game says), or
- * `none`. `true` is the generic push.
+ * Darkness point), `stress` (each 1 after the push costs stress or damage, as the game says),
+ * `condition` (Vaesen: the push itself costs one Condition of the roll's track, physical for
+ * Physique and Precision, mental for Logic and Empathy; the 1s don't matter), or `none`. `true` is
+ * the generic push.
+ *
+ * With `condition`, `tracks` names each track's Conditions on the sheet (in the order they are
+ * marked), the Broken toggle that follows a full track, the attribute paths that roll on it, and
+ * its words: `{physical: {label, attributes: [...], conditions: [{at, label}], broken: {at, label}}}`.
+ * Each marked Condition of a track is one die less on that track's rolls (`penalty: true`).
  */
-export interface PushRule { label?: Words; onPush?: 'darkness' | 'stress' | 'none' }
+export interface ConditionMark { at: string; label?: Words }
+export interface ConditionTrack { label?: Words; attributes?: string[]; conditions: ConditionMark[]; broken?: ConditionMark }
+export interface PushRule {
+  label?: Words;
+  onPush?: 'darkness' | 'stress' | 'condition' | 'none';
+  tracks?: Record<string, ConditionTrack>;
+  /** Each marked Condition of the roll's track takes one die off the pool. */
+  penalty?: boolean;
+}
 
 /** The generic push (an essential sheet that rolls Year Zero dice, a game with no word of its own). */
 export const GENERIC_PUSH: PushRule = { onPush: 'stress' };
+
+const PATH_RE = /^[\w@.-]{1,200}$/;
+const mark = (m: any): ConditionMark | null =>
+  m && typeof m === 'object' && typeof m.at === 'string' && PATH_RE.test(m.at) ? { at: m.at, ...(m.label ? { label: m.label } : {}) } : null;
+
+/** The tracks of a `condition` push, as checked values (paths only, no more than 12 Conditions each). */
+function cleanTracks(raw: unknown): Record<string, ConditionTrack> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, ConditionTrack> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, any>)) {
+    if (!/^[a-z][\w-]{0,30}$/.test(k) || !v || typeof v !== 'object') continue;
+    const conditions = (Array.isArray(v.conditions) ? v.conditions : []).map(mark).filter((x: ConditionMark | null): x is ConditionMark => !!x).slice(0, 12);
+    const attributes = (Array.isArray(v.attributes) ? v.attributes : []).filter((a: unknown) => typeof a === 'string' && PATH_RE.test(a)).slice(0, 12);
+    const broken = mark(v.broken);
+    out[k] = { ...(v.label ? { label: v.label } : {}), attributes, conditions, ...(broken ? { broken } : {}) };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 /** A roll rule's push, or null when its rolls can't be pushed (not a pool with 6 a success, no `push`). */
 export function pushOf(rule: { mode?: string; threshold?: number; push?: unknown } | undefined | null): PushRule | null {
@@ -94,8 +127,41 @@ export function pushOf(rule: { mode?: string; threshold?: number; push?: unknown
   if (rule.push === true) return { ...GENERIC_PUSH };
   if (typeof rule.push !== 'object') return null;
   const p = rule.push as PushRule;
-  const onPush = p.onPush === 'darkness' || p.onPush === 'stress' || p.onPush === 'none' ? p.onPush : 'none';
-  return { ...(p.label ? { label: p.label } : {}), onPush };
+  const onPush = p.onPush === 'darkness' || p.onPush === 'stress' || p.onPush === 'none' || p.onPush === 'condition' ? p.onPush : 'none';
+  const tracks = onPush === 'condition' ? cleanTracks(p.tracks) : undefined;
+  return { ...(p.label ? { label: p.label } : {}), onPush, ...(tracks ? { tracks } : {}), ...(tracks && p.penalty ? { penalty: true } : {}) };
+}
+
+/** The Condition track a roll is on: the one whose attributes its pool reads (Physique: physical), else ''. */
+export function trackOf(p: PushRule | null, paths: string[]): string {
+  if (!p?.tracks) return '';
+  for (const [k, tr] of Object.entries(p.tracks)) if ((tr.attributes || []).some((a) => paths.includes(a))) return k;
+  return '';
+}
+
+/** The paths an expression reads (`a.b + c.d - 1` → [a.b, c.d]). */
+export function poolPaths(expr: string): string[] {
+  return String(expr || '').trim().split(/\s+[+-]\s+/).map((x) => x.trim()).filter((x) => x && !/^-?\d+(\.\d+)?$/.test(x));
+}
+
+const marked = (v: unknown): boolean => (typeof v === 'string' ? !['', '0', 'off', 'false', 'no'].includes(v.trim().toLowerCase()) : !!v);
+
+/** The dice a track's marked Conditions take off (one each), when the game says so; 0 otherwise. */
+export function conditionPenalty(p: PushRule | null, track: string, get: (path: string) => unknown): number {
+  const tr = p?.penalty ? p.tracks?.[track] : undefined;
+  return tr ? tr.conditions.filter((c) => marked(get(c.at))).length : 0;
+}
+
+/**
+ * The Condition a push marks on a track: the first one not marked yet; with all of them marked,
+ * Broken (when the track has it and it isn't marked already); null when there is nothing to mark.
+ */
+export function nextCondition(p: PushRule | null, track: string, get: (path: string) => unknown): (ConditionMark & { broken?: boolean }) | null {
+  const tr = p?.tracks?.[track];
+  if (!tr) return null;
+  const free = tr.conditions.find((c) => !marked(get(c.at)));
+  if (free) return free;
+  return tr.broken && !marked(get(tr.broken.at)) ? { ...tr.broken, broken: true } : null;
 }
 
 /** Whether a roll may still be pushed: some die isn't a 6. */
@@ -112,10 +178,29 @@ export function pushFaces(faces: number[], fresh: () => number, threshold = 6): 
 
 export const onesOf = (faces: number[]): number => faces.filter((f) => f === 1).length;
 
-/** What the push costs, in words for the player and the table ('' when the game says nothing). */
-export function pushCost(p: PushRule | null, ones: number, auto = false): string {
+/**
+ * What the push costs, in words for the player and the table ('' when the game says nothing).
+ * A Condition push: `cond` is the track and, once marked, the Condition's name (or Broken).
+ */
+export function pushCost(p: PushRule | null, ones: number, auto = false, cond?: { track?: string; marked?: string; broken?: boolean }): string {
   if (!p || p.onPush === 'none' || !p.onPush) return '';
+  if (p.onPush === 'condition') {
+    const tr = words(p.tracks?.[cond?.track || '']?.label, lang());
+    if (cond?.marked) return t(cond.broken ? 'yze.condBroken' : 'yze.condMarked', { track: tr || '', name: cond.marked });
+    return tr ? t('yze.condTrack', { track: tr }) : t('yze.condAny');
+  }
   return p.onPush === 'darkness' ? t(auto ? 'yze.darkAuto' : 'yze.darkness') : t('yze.stress', { n: ones });
+}
+
+/** What pushing will cost, said before the push ('' when the game says nothing). */
+export function pushCostBefore(p: PushRule | null, track = ''): string {
+  if (p?.onPush === 'darkness') return t('yze.pushCost.darkness');
+  if (p?.onPush === 'stress') return t('yze.pushCost.stress');
+  if (p?.onPush === 'condition') {
+    const tr = words(p.tracks?.[track]?.label, lang());
+    return tr ? t('yze.pushCost.conditionTrack', { track: tr }) : t('yze.pushCost.condition');
+  }
+  return '';
 }
 
 /** The push's name: the game's own word, else "Push the roll". */
@@ -123,8 +208,9 @@ export function pushLabel(p: PushRule | null, l: string = lang()): string {
   return words(p?.label, l) || t('yze.push');
 }
 
-/** The line the table's log gets with a pushed roll (roll.result `text`). */
-export function pushedLine(p: PushRule | null, before: number[], after: number[], l: string = lang(), auto = false): string {
-  const cost = pushCost(p, onesOf(after), auto);
-  return t('yze.logPushed', { label: pushLabel(p, l), before: before.join(', '), after: after.join(', '), ones: onesOf(after) }) + (cost ? ` · ${cost}` : '');
+/** The line the table's log gets with a pushed roll (roll.result `text`); a Condition push doesn't count the 1s. */
+export function pushedLine(p: PushRule | null, before: number[], after: number[], l: string = lang(), auto = false, cond?: { track?: string; marked?: string; broken?: boolean }): string {
+  const cost = pushCost(p, onesOf(after), auto, cond);
+  const key = p?.onPush === 'condition' ? 'yze.logPushedPlain' : 'yze.logPushed';
+  return t(key, { label: pushLabel(p, l), before: before.join(', '), after: after.join(', '), ones: onesOf(after) }) + (cost ? ` · ${cost}` : '');
 }

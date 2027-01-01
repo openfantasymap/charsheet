@@ -17,6 +17,15 @@ import { SheetDarkMode, sheetDarkClass, sheetDarkMode, ThemeService } from '../t
 import { NightLens } from '../sheet-night';
 import { ESSENTIAL } from '../essential';
 import '../essential/essential-strings';
+import { partState, Visibility } from '../visibility';
+import '../visibility-strings';
+
+/** A sheet's private parts (visibility.ts): left out for this reader, the note says who sees them; seen, a small badge says they're private. */
+const PRIVATE_CSS = `#rollcontainer .cs-private-note{display:flex;align-items:flex-start;gap:6px;margin:0 0 6px;padding:6px 10px;border:1px dashed currentColor;border-radius:6px;font:600 13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;opacity:.85}
+#rollcontainer .cs-private-note::before{content:"lock";font-family:'Material Icons';font-size:18px;line-height:1;font-weight:normal;flex:none}
+#rollcontainer .cs-private-shared>.cs-private-note::before{content:"visibility"}
+#rollcontainer .cs-private-open>.cs-private-note,#rollcontainer .cs-private-shared>.cs-private-note{border-style:solid;font-weight:500;font-size:12px;padding:3px 8px}
+#rollcontainer .cs-private-hidden>:not(.cs-private-note):not(h2):not(h3):not(h4):not(dt){display:none!important}`;
 
 /**
  * A sheet in its system's own skin, inside the file-folder frame: the template's page (first-party
@@ -156,7 +165,44 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.cd.detectChanges();
     this.content = c;
     this.cd.detectChanges();
+    this.markPrivate();
     if (this.missing) this.buildReadable();
+  }
+
+  /**
+   * The sheet's private parts (`visibility="owner"` or `"gm"` on the section or row around the widgets,
+   * visibility.ts): a part the API left out for this reader says who sees it, instead of looking
+   * empty; a part this reader sees says it is private (or shared by the table's house rule).
+   */
+  private markPrivate() {
+    const root = this.sheetEl?.nativeElement;
+    const data = this.char.getData() || this.data;
+    if (!root || !data) return;
+    if (root.querySelector('[visibility]') && !this.document.getElementById('cs-private-css')) {
+      // the notes' looks, with the sheet's page only (not in the first download)
+      const st = this.document.createElement('style');
+      st.id = 'cs-private-css';
+      st.textContent = PRIVATE_CSS;
+      this.document.head.appendChild(st);
+    }
+    root.querySelectorAll<HTMLElement>('[visibility]').forEach((el) => {
+      const level: Visibility = el.getAttribute('visibility') === 'gm' ? 'gm' : 'owner';
+      const fields = [el, ...Array.from(el.querySelectorAll<HTMLElement>('[field]'))].map((x) => x.getAttribute('field') || x.getAttribute('data-field') || '').filter(Boolean);
+      const state = partState(data, fields, level);
+      el.classList.remove('cs-private-hidden', 'cs-private-open', 'cs-private-shared');
+      el.classList.add(`cs-private-${state}`);
+      el.querySelectorAll(':scope > .cs-private-note').forEach((n) => n.remove());
+      const note = this.document.createElement('p');
+      note.className = 'cs-private-note';
+      note.setAttribute('role', 'note');
+      note.setAttribute('data-private-note', state);
+      // the words only (textContent): a lock, then who sees this part
+      // the master reading a player's part (it is shown, and the sheet isn't theirs to change): "…and you, the game master"
+      note.textContent = this.i18n.t(state === 'open' && level === 'owner' && this.char.readOnly ? 'vis.open.master' : `vis.${state}.${level}`);
+      // after the part's heading or label, when it starts with one (it stays: the reader knows what is private)
+      const head = el.firstElementChild && /^(H[2-4]|DT)$/.test(el.firstElementChild.tagName) ? el.firstElementChild : null;
+      el.insertBefore(note, head ? head.nextSibling : el.firstChild);
+    });
   }
 
   /** Loads the game's sheet (first-party files under /assets/templates). */
@@ -188,6 +234,7 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.cd.detectChanges();
         // One h1 per page (the character's name in the chrome): a sheet's own h1s read as h2s.
         this.document.querySelectorAll('#rollcontainer h1').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
+        this.markPrivate();
         this.rendered.emit();
       },
       error: () => this.noSheet(),

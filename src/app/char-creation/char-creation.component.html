@@ -1,4 +1,4 @@
-<div class="page wizard">
+<div class="page wizard" *ngIf="!own">
   <a class="back-link" routerLink="/sheets/new"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'action.newCharacter' | t }}</a>
 
   <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()">

@@ -1,0 +1,187 @@
+/* Vaesen, a character: an AOTM layout of its own (no art, no logo, no fonts of the book): a nineteenth-century
+   notebook, warm paper and brown-black ink, oxblood for the body (Physique, Precision, physical Conditions) and a
+   slate blue for the mind (Logic, Empathy, mental Conditions). EB Garamond and Cormorant Garamond (both SIL Open
+   Font License, Google Fonts). Four attribute cards on a laptop, two on a tablet, one on a phone. Labels in English
+   and Italian (span pairs): the page's language picks one. The Society's sheet (../society) shares this file. */
+@import "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap";
+
+.vs {
+  --vs-ink: #241c16; --vs-ink-2: #65584b; --vs-paper: #f3ede1; --vs-box: #fbf8f1; --vs-line: #d6cab5; --vs-rule: #b9a98e;
+  --vs-body: #7a2b22; --vs-body-wash: #f2e1da; --vs-mind: #2d4d63; --vs-mind-wash: #dfe8ee; --vs-gold: #8a6a1f;
+  --vs-shadow: rgba(50, 35, 20, .13);
+  --vs-serif: "EB Garamond", "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --vs-display: "Cormorant Garamond", "EB Garamond", Palatino, Georgia, serif;
+  max-width: 1120px; margin: 0 auto; padding: 16px 16px 36px; box-sizing: border-box;
+  background: var(--vs-paper); color: var(--vs-ink); font: 400 16px/1.35 var(--vs-serif);
+}
+.vs *, .vs *::before, .vs *::after { box-sizing: border-box; }
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.vs .l-it:not(:lang(it)) { display: none; }
+.vs .l-en:lang(it) { display: none; }
+
+.vs h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 26px 0 10px; padding: 0 0 4px;
+  border-bottom: 1.5px solid var(--vs-ink); font: 700 22px/1.15 var(--vs-display); letter-spacing: .02em; color: var(--vs-ink); }
+.vs-hint { font: italic 400 14px/1.3 var(--vs-serif); color: var(--vs-ink-2); letter-spacing: 0; }
+.vs-label { margin: 0; font: 700 12px/1.3 var(--vs-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--vs-ink-2); }
+.vs-small { font: italic 400 13px/1.3 var(--vs-serif); color: var(--vs-ink-2); text-transform: none; letter-spacing: 0; }
+.vs-big { display: block; margin: 2px 0; font: 700 30px/1.1 var(--vs-display); color: var(--vs-ink); }
+.vs-text { display: block; margin: 0; min-height: 1.4em; overflow-wrap: anywhere; }
+.vs-inline { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; }
+
+/* Head: portrait, name, archetype and the rest. */
+.vs-head { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 18px; align-items: start; padding-bottom: 14px; border-bottom: 3px double var(--vs-ink); }
+.vs-head-soc { grid-template-columns: minmax(0, 1fr) 190px; }
+.vs-portrait { margin: 0; padding: 6px 6px 18px; background: var(--vs-box); border: 1px solid var(--vs-line); box-shadow: 0 3px 8px var(--vs-shadow); transform: rotate(-1.2deg); }
+.vs-portrait charsheet-image, .vs-portrait img { display: block; width: 100%; }
+.vs-portrait img { aspect-ratio: 3 / 4; object-fit: cover; }
+.vs-kicker { margin: 0; font: 600 13px/1.2 var(--vs-serif); text-transform: uppercase; letter-spacing: .16em; color: var(--vs-body); }
+.vs-name { margin: 2px 0 10px; font: 700 34px/1.05 var(--vs-display); overflow-wrap: anywhere; }
+.vs-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.vs-who-item { min-width: 0; border-bottom: 1px solid var(--vs-line); padding-bottom: 3px; }
+.vs-who-item.vs-wide { grid-column: span 2; }
+.vs-who dt { font: 700 11px/1.3 var(--vs-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--vs-ink-2); }
+.vs-who dd { margin: 2px 0 0; font-weight: 600; font-size: 17px; min-height: 1.35em; overflow-wrap: anywhere; }
+.vs-dev { padding: 10px 12px; border: 1px solid var(--vs-line); background: var(--vs-box); text-align: center; }
+
+/* Read only (nothing to type in): no "type it" hint, the reading one instead. */
+.vs:has(.cs-edit) .vs-how-read, .vs:not(:has(.cs-edit)) .vs-how-edit { display: none; }
+/* Read only: a table's empty rows are left out, and a table with none filled says so with a dash. */
+.vs:not(:has(.cs-edit)) .vs-tr:not(.vs-th):not(:has(charsheet-field span:not(:empty))) { display: none; }
+.vs:not(:has(.cs-edit)) .vs-table:not(:has(.vs-tr:not(.vs-th) charsheet-field span:not(:empty))) .vs-th { display: none; }
+.vs:not(:has(.cs-edit)) .vs-table:not(:has(.vs-tr:not(.vs-th) charsheet-field span:not(:empty)))::after { content: "—"; color: var(--vs-ink-2); }
+.vs-how { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--vs-gold); background: var(--vs-box); font-size: 15px; color: var(--vs-ink-2); }
+.vs-legend { margin: 8px 0 0; font-size: 14px; color: var(--vs-ink-2); font-style: italic; }
+
+/* Attributes and their skills: a card each; the skill's name is its roll button. */
+.vs-attrs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.vs-attr { --vs-c: var(--vs-body); --vs-wash: var(--vs-body-wash); min-width: 0; padding: 10px 12px 12px; background: var(--vs-box); border: 1px solid var(--vs-line); border-top: 4px solid var(--vs-c); box-shadow: 0 2px 6px var(--vs-shadow); }
+.vs-attr[data-track="mental"] { --vs-c: var(--vs-mind); --vs-wash: var(--vs-mind-wash); }
+.vs-attr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--vs-line); }
+.vs-attr-name { font: 700 22px/1.1 var(--vs-display); color: var(--vs-c); text-transform: uppercase; letter-spacing: .06em; min-width: 0; overflow-wrap: anywhere; }
+.vs-attr-val { flex: none; display: grid; place-items: center; min-width: 46px; height: 46px; border: 2px solid var(--vs-c); border-radius: 50%; font: 700 24px/1 var(--vs-display); color: var(--vs-c); background: var(--vs-paper); }
+.vs-attr-val .cs-edit { min-width: 2ch; text-align: center; border-bottom: 0; }
+.vs-attr-track { margin: 4px 0 6px; font: italic 400 12.5px/1.25 var(--vs-serif); color: var(--vs-ink-2); }
+.vs-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vs-skill { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vs-skill charsheet-rollable { flex: 1; min-width: 0; }
+.vs-roll { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 4px 10px; border: 1px solid var(--vs-c, var(--vs-body)); border-radius: 19px;
+  background: var(--vs-wash, var(--vs-body-wash)); color: var(--vs-c, var(--vs-body)); font: 600 15px/1.15 var(--vs-serif); text-align: left; cursor: pointer; overflow-wrap: anywhere; hyphens: auto; }
+.vs-roll .material-icons { font-size: 17px; flex: none; }
+.vs-roll:hover { background: var(--vs-c, var(--vs-body)); color: var(--vs-box); }
+.vs-roll:focus-visible { outline: 2px solid var(--vs-c, var(--vs-body)); outline-offset: 2px; }
+.vs-skill-val { flex: none; display: grid; place-items: center; width: 40px; height: 38px; border: 1px solid var(--vs-line); border-radius: 6px; background: var(--vs-paper); font: 700 20px/1 var(--vs-display); }
+.vs-skill-val .cs-edit { min-width: 2ch; text-align: center; border-bottom: 0; }
+
+/* Conditions: two cards, chips to mark. */
+.vs-conds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vs-cond { --vs-c: var(--vs-body); --vs-wash: var(--vs-body-wash); min-width: 0; padding: 10px 12px; background: var(--vs-box); border: 1px solid var(--vs-line); border-left: 4px solid var(--vs-c); }
+.vs-cond-mental { --vs-c: var(--vs-mind); --vs-wash: var(--vs-mind-wash); }
+.vs-cond .vs-label { color: var(--vs-c); }
+.vs-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.vs .togglable { display: inline-block; }
+.vs .togglable .checkmark { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1.5px solid var(--vs-c, var(--vs-ink-2)); border-radius: 18px;
+  background: var(--vs-paper); color: var(--vs-c, var(--vs-ink)); cursor: pointer; user-select: none; font: 600 15px/1.2 var(--vs-serif); }
+.vs .togglable .checkmark.checked { background: var(--vs-c, var(--vs-ink)); color: var(--vs-box); }
+.vs .togglable .checkmark.checked::before { content: "\2715\00a0"; }
+.vs .vs-broken .togglable .checkmark { border-style: dashed; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
+.vs .vs-broken .togglable .checkmark.checked { border-style: solid; }
+
+/* Resources, experience, Fear, Advantage. */
+.vs-boxes { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 12px; }
+.vs-box { min-width: 0; padding: 10px 12px; background: var(--vs-box); border: 1px solid var(--vs-line); }
+.vs-box .vs-small { margin: 2px 0 6px; }
+.vs-fear, .vs-adv { --vs-c: var(--vs-mind); --vs-wash: var(--vs-mind-wash); }
+.vs-adv { --vs-c: var(--vs-gold); --vs-wash: #f3ead2; }
+.vs-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.vs-roll-wide { margin-top: 8px; justify-content: center; }
+.vs-small-num .cs-edit { min-width: 2.5ch; text-align: center; font-weight: 700; font-size: 18px; }
+.vs-adv .vs-text { margin: 4px 0 8px; font-size: 15px; }
+
+/* Who they are: motivation, memento, and the private ones (trauma, dark secret). */
+.vs-story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; margin: 0; }
+.vs-story > div { min-width: 0; }
+.vs-story .vs-wide { grid-column: 1 / -1; }
+.vs-story dt { font: 700 12px/1.3 var(--vs-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--vs-ink-2); }
+.vs-story dt .vs-small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.vs-story dd { margin: 3px 0 0; min-height: 3em; padding: 6px 8px; background: var(--vs-box); border: 1px solid var(--vs-line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vs charsheet-field { max-width: 100%; }
+.vs-story dd charsheet-field, .vs-tr charsheet-field, .vs-text charsheet-field, .vs-who dd charsheet-field { display: block; }
+.vs-story dd .cs-edit, .vs-tr .cs-edit, .vs-text .cs-edit, .vs-who dd .cs-edit { display: block; width: 100%; }
+.vs-story .cs-edit { min-height: 2.6em; }
+.vs-private { position: relative; }
+.vs-private:not(.cs-private-shared) > dt::after { content: "lock"; font-family: 'Material Icons'; font-size: 14px; vertical-align: -2px; margin-left: 6px; color: var(--vs-body); text-transform: none; letter-spacing: 0; }
+
+/* Tables: a row each; on a phone each row a small card, its labels beside the values. */
+.vs-table { display: grid; }
+.vs-tr { display: grid; gap: 10px; padding: 6px 0; border-bottom: 1px dotted var(--vs-rule); min-height: 1.5em; }
+.vs-th { padding-top: 0; border-bottom: 1px solid var(--vs-ink); font: 700 11px/1.3 var(--vs-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--vs-ink-2); }
+.vs-tr > span { min-width: 0; overflow-wrap: anywhere; }
+.vs-rel .vs-tr, .vs-tal .vs-tr, .vs-thr .vs-tr { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.vs-eq .vs-tr { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+.vs-wpn .vs-tr { grid-template-columns: minmax(0, 2fr) minmax(0, .7fr) minmax(0, .7fr) minmax(0, .7fr) minmax(0, 2fr); }
+.vs-inj .vs-tr { grid-template-columns: minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .7fr) minmax(0, 1fr) minmax(0, 2.4fr); }
+.vs-up .vs-tr { grid-template-columns: minmax(0, 2fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, 2fr); }
+
+.vs-creed { padding: 8px 10px; background: var(--vs-box); border: 1px solid var(--vs-line); font-style: italic; font-size: 18px; min-height: 2.6em; }
+.vs-credit { margin: 28px 0 0; font-size: 13px; color: var(--vs-ink-2); font-style: italic; text-align: center; }
+
+@media (max-width: 1000px) {
+  .vs-attrs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .vs { padding: 10px 10px 28px; font-size: 15px; }
+  .vs-head { grid-template-columns: 86px minmax(0, 1fr); gap: 12px; }
+  .vs-head-soc { grid-template-columns: 1fr; }
+  .vs-name { font-size: 28px; }
+  .vs-attrs, .vs-conds, .vs-boxes, .vs-story { grid-template-columns: 1fr; }
+  .vs h3 { font-size: 20px; }
+  .vs-th { display: none; }
+  .vs-tr { grid-template-columns: 1fr 1fr !important; gap: 2px 10px; padding: 8px 0; }
+  .vs-tr > span:first-child { grid-column: 1 / -1; }
+  .vs-rel .vs-tr > span, .vs-tal .vs-tr > span, .vs-thr .vs-tr > span, .vs-eq .vs-tr > span:first-child { grid-column: 1 / -1; }
+  .vs-tr > span::before { content: attr(data-l); display: block; font: 700 10px/1.2 var(--vs-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--vs-ink-2); }
+  .vs:lang(it) .vs-tr span[data-l="Character"]::before { content: "Personaggio"; }
+  .vs:lang(it) .vs-tr span[data-l="Relationship"]::before { content: "Cosa è per te"; }
+  .vs:lang(it) .vs-tr span[data-l="Talent"]::before { content: "Talento"; }
+  .vs:lang(it) .vs-tr span[data-l="Notes"]::before { content: "Note"; }
+  .vs:lang(it) .vs-tr span[data-l="Weapon"]::before { content: "Arma"; }
+  .vs:lang(it) .vs-tr span[data-l="Damage"]::before { content: "Danno"; }
+  .vs:lang(it) .vs-tr span[data-l="Range"]::before { content: "Gittata"; }
+  .vs:lang(it) .vs-tr span[data-l="Item"]::before { content: "Oggetto"; }
+  .vs:lang(it) .vs-tr span[data-l="Injury"]::before { content: "Ferita"; }
+  .vs:lang(it) .vs-tr span[data-l="Lethal"]::before { content: "Letale"; }
+  .vs:lang(it) .vs-tr span[data-l="Time limit"]::before { content: "Tempo limite"; }
+  .vs:lang(it) .vs-tr span[data-l="Effect"]::before { content: "Effetto"; }
+  .vs:lang(it) .vs-tr span[data-l="Upgrade"]::before { content: "Miglioria"; }
+  .vs:lang(it) .vs-tr span[data-l="Cost"]::before { content: "Costo"; }
+  .vs:lang(it) .vs-tr span[data-l="Needs first"]::before { content: "Richiede prima"; }
+  .vs:lang(it) .vs-tr span[data-l="Threat"]::before { content: "Minaccia"; }
+}
+/* Touch screens: every chip and button answers a 44px finger. */
+@media (pointer: coarse) {
+  .vs-roll { min-height: 44px; }
+  .vs .togglable .checkmark { min-height: 44px; }
+  .vs-skill-val { height: 44px; }
+}
+@media print {
+  .vs { max-width: none; padding: 0; background: #fff; }
+  .vs-how, .vs-roll .material-icons { display: none; }
+  .vs-attr, .vs-box, .vs-cond { box-shadow: none; break-inside: avoid; }
+  .vs-portrait { transform: none; box-shadow: none; }
+}
+
+/* ---------------------------------------------------------------- dark (rules.json sheetDark: "tuned")
+   The notebook by lamplight: a warm near-black, the ink a pale parchment, the two accents lifted to read on dark.
+   The light values above stay for paper and print. */
+@media screen {
+  :scope.sheet-dark .vs {
+    --vs-ink: #ece3d3; --vs-ink-2: #b5a893; --vs-paper: #15120f; --vs-box: #1e1a16; --vs-line: #3d352c; --vs-rule: #52483c;
+    --vs-body: #e3907f; --vs-body-wash: #36201b; --vs-mind: #93b9d3; --vs-mind-wash: #1b2a34; --vs-gold: #d8b566;
+    --vs-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(236, 227, 211, .4); --cs-edit-focus-bg: rgba(216, 181, 102, .18); --cs-edit-focus-line: #d8b566;
+  }
+  :scope.sheet-dark .vs-adv { --vs-wash: #2e2716; }
+}

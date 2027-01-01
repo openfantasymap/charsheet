@@ -140,7 +140,8 @@ export class CharViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dt.rolled.pipe(takeUntil(this.destroy$)).subscribe((roll) => {
-      if (this.partyId && this.charId && this.legacy) this.messages.unshift(this.conn.sendRoll(this.charId, this.partyId, roll.field, roll.result));
+      // the roll's own words in the list ("Stealth"), not its path (a pool roll's is an expression)
+      if (this.partyId && this.charId && this.legacy) this.messages.unshift({ ...this.conn.sendRoll(this.charId, this.partyId, roll.field, roll.result), label: roll.label });
     });
     this.char.saveState.pipe(takeUntil(this.destroy$)).subscribe((s) => (this.saveState = s));
     this.load();

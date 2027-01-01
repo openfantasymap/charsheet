@@ -96,6 +96,9 @@
     <!-- The party's own sheets (a starship, a crew): everyone seated sees them; the master adds them. -->
     <app-team-section *ngIf="(role === 'master' && party.team?.length) || role === 'player'" [party]="party"></app-team-section>
 
+    <!-- The house rule about the sheets' private parts (a Vaesen character's dark secret...): the master sets it, the players read it. -->
+    <app-house-rules *ngIf="role === 'master' || role === 'player'" [party]="party" [gameName]="party.game_label"></app-house-rules>
+
     <!-- Player safety: the session-zero survey (players), the session prep and the tools at this table (the master). -->
     <app-party-safety *ngIf="role === 'master' || role === 'player'" [party]="party"></app-party-safety>
 

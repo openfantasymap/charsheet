@@ -128,6 +128,15 @@ export const TEAM_EN: Record<string, string> = {
   'yze.logPushed': 'Pushed ({label}), replacing the roll before: {before} → {after}; {ones, plural, =0 {no die shows 1} one {one die shows 1} other {# dice show 1}}',
   'yze.sentAgain': 'The pushed roll was sent to the table: it replaces the first.',
   'yze.allSixes': 'Every die is a 6: nothing to push.',
+  // a Condition push (Vaesen: rules.json push.onPush "condition")
+  'yze.pushCost.condition': 'Pushing costs you one Condition (physical or mental, as the roll is): the next free one is marked on your sheet, change it there if you like.',
+  'yze.pushCost.conditionTrack': 'Pushing costs you one {track} Condition: the next free one is marked on your sheet (change it there if you like).',
+  'yze.condTrack': 'Mark one {track} Condition',
+  'yze.condAny': 'Mark one Condition (physical or mental, as the GM says)',
+  'yze.condMarked': '+1 {track} Condition: {name} (marked on the sheet)',
+  'yze.condBroken': 'Every {track} Condition was marked: now Broken (marked on the sheet)',
+  'yze.logPushedPlain': 'Pushed ({label}), replacing the roll before: {before} → {after}',
+  'yze.penalty': '{n, plural, one {−1 die} other {−# dice}} for {track} Conditions',
   'team.pool.sentPushable': 'Sent to the table. You may still push it: the pushed roll replaces this one.',
 };
 
@@ -248,6 +257,14 @@ export const TEAM_IT: Record<string, string> = {
   'yze.logPushed': 'Forzato ({label}), al posto del tiro di prima: {before} → {after}; {ones, plural, =0 {nessun dado mostra 1} one {un dado mostra 1} other {# dadi mostrano 1}}',
   'yze.sentAgain': 'Il tiro forzato è stato inviato al tavolo: sostituisce il primo.',
   'yze.allSixes': 'Tutti i dadi sono 6: niente da forzare.',
+  'yze.pushCost.condition': 'Forzare ti costa una Condizione (fisica o mentale, come il tiro): la prossima libera viene segnata sulla scheda, lì puoi cambiarla.',
+  'yze.pushCost.conditionTrack': 'Forzare ti costa una Condizione {track}: la prossima libera viene segnata sulla scheda (lì puoi cambiarla).',
+  'yze.condTrack': 'Segna una Condizione {track}',
+  'yze.condAny': 'Segna una Condizione (fisica o mentale, come dice il master)',
+  'yze.condMarked': '+1 Condizione {track}: {name} (segnata sulla scheda)',
+  'yze.condBroken': 'Tutte le Condizioni {track} erano segnate: ora A pezzi (segnato sulla scheda)',
+  'yze.logPushedPlain': 'Forzato ({label}), al posto del tiro di prima: {before} → {after}',
+  'yze.penalty': '{n, plural, one {−1 dado} other {−# dadi}} per le Condizioni {track}',
   'team.pool.sentPushable': 'Inviato al tavolo. Puoi ancora forzarlo: il tiro forzato sostituisce questo.',
 };
 

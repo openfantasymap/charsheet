@@ -1,0 +1,543 @@
+{
+ "_about": "Written by scripts/vaesen/gen_vaesen.py: edit that, not this file. Vaesen (Free League): the game's field names, numbers and terms only; what archetypes and talents are comes from the compendium (gm-central) at run time.",
+ "version": "1.0",
+ "name": "Vaesen",
+ "base": "Year Zero d6 pool",
+ "ruleset": "gmc:vaesen",
+ "sheetDark": "tuned",
+ "rules": {
+  "roll": {
+   "default": {
+    "mode": "pool",
+    "threshold": 6,
+    "dialog": "before",
+    "push": {
+     "label": {
+      "en": "Push the roll",
+      "it": "Forza il tiro"
+     },
+     "onPush": "condition",
+     "penalty": true,
+     "tracks": {
+      "physical": {
+       "label": {
+        "en": "physical",
+        "it": "fisica"
+       },
+       "attributes": [
+        "system.attributes.physique.value",
+        "system.attributes.precision.value"
+       ],
+       "conditions": [
+        {
+         "at": "system.conditions.exhausted",
+         "label": {
+          "en": "Exhausted",
+          "it": "Esausto"
+         }
+        },
+        {
+         "at": "system.conditions.battered",
+         "label": {
+          "en": "Battered",
+          "it": "Malconcio"
+         }
+        },
+        {
+         "at": "system.conditions.wounded",
+         "label": {
+          "en": "Wounded",
+          "it": "Ferito"
+         }
+        }
+       ],
+       "broken": {
+        "at": "system.conditions.broken_physical",
+        "label": {
+         "en": "Broken (physical)",
+         "it": "A pezzi (fisico)"
+        }
+       }
+      },
+      "mental": {
+       "label": {
+        "en": "mental",
+        "it": "mentale"
+       },
+       "attributes": [
+        "system.attributes.logic.value",
+        "system.attributes.empathy.value"
+       ],
+       "conditions": [
+        {
+         "at": "system.conditions.angry",
+         "label": {
+          "en": "Angry",
+          "it": "Arrabbiato"
+         }
+        },
+        {
+         "at": "system.conditions.frightened",
+         "label": {
+          "en": "Frightened",
+          "it": "Spaventato"
+         }
+        },
+        {
+         "at": "system.conditions.hopeless",
+         "label": {
+          "en": "Hopeless",
+          "it": "Disperato"
+         }
+        }
+       ],
+       "broken": {
+        "at": "system.conditions.broken_mental",
+        "label": {
+         "en": "Broken (mental)",
+         "it": "A pezzi (mentale)"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "private": {
+  "character": {
+   "owner": [
+    "system.trauma",
+    "system.dark_secret",
+    "system.relationships"
+   ]
+  },
+  "society": {
+   "gm": [
+    "system.threats"
+   ]
+  },
+  "labels": {
+   "system.trauma": {
+    "en": "trauma",
+    "it": "trauma"
+   },
+   "system.dark_secret": {
+    "en": "dark secret",
+    "it": "segreto oscuro"
+   },
+   "system.relationships": {
+    "en": "relationships",
+    "it": "legami"
+   },
+   "system.threats": {
+    "en": "the Society's threats",
+    "it": "le minacce della Società"
+   }
+  }
+ },
+ "tabula": {},
+ "teams": {
+  "society": {
+   "label": {
+    "en": "Society",
+    "it": "Società"
+   },
+   "create": {
+    "en": "New Society",
+    "it": "Nuova Società"
+   },
+   "add": {
+    "en": "Add the party’s Society",
+    "it": "Aggiungi la Società del gruppo"
+   },
+   "another": {
+    "en": "Add another Society",
+    "it": "Aggiungi un’altra Società"
+   },
+   "about": {
+    "en": "The Society: the secret society the characters belong to and its headquarters, one sheet the whole party shares. Everyone seated sees it; the master edits it, and the players too if the master allows. The threats are the master’s alone.",
+    "it": "La Società: la società segreta a cui appartengono i personaggi e il suo quartier generale, una scheda che tutto il gruppo condivide. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente. Le minacce sono solo del master."
+   },
+   "newName": {
+    "en": "The Society",
+    "it": "La Società"
+   },
+   "icon": "castle",
+   "roster": {
+    "title": {
+     "en": "Members",
+     "it": "Membri"
+    },
+    "lede": {
+     "en": "The party’s characters in the Society, each with a role (or none).",
+     "it": "I personaggi del gruppo nella Società, ognuno con un ruolo (o nessuno)."
+    },
+    "station": {
+     "en": "Role",
+     "it": "Ruolo"
+    },
+    "none": {
+     "en": "no role yet",
+     "it": "ancora nessun ruolo"
+    }
+   },
+   "labels": {
+    "system.hq.name": {
+     "en": "Headquarters",
+     "it": "Quartier generale"
+    },
+    "system.hq.location": {
+     "en": "Where",
+     "it": "Dove"
+    },
+    "system.development": {
+     "en": "Development points",
+     "it": "Punti sviluppo"
+    },
+    "system.creed": {
+     "en": "Creed",
+     "it": "Credo"
+    },
+    "system.upgrades.facilities": {
+     "en": "Facilities",
+     "it": "Strutture"
+    },
+    "system.upgrades.contacts": {
+     "en": "Contacts",
+     "it": "Contatti"
+    },
+    "system.upgrades.personnel": {
+     "en": "Personnel",
+     "it": "Personale"
+    },
+    "system.threats": {
+     "en": "Threats (the master’s)",
+     "it": "Minacce (del master)"
+    },
+    "system.notes": {
+     "en": "Notes",
+     "it": "Note"
+    }
+   },
+   "slots": [
+    {
+     "id": "tracks.development",
+     "label": {
+      "en": "Development points",
+      "it": "Punti sviluppo"
+     },
+     "kind": "counter",
+     "min": 0,
+     "at": {
+      "aotm": "system.development.value"
+     }
+    }
+   ]
+  }
+ },
+ "characterCreation": {
+  "mode": "internal",
+  "types": [
+   "character"
+  ]
+ },
+ "slots": [
+  {
+   "id": "conditions.exhausted",
+   "label": "Exhausted",
+   "kind": "flag",
+   "group": "Physical conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.exhausted"
+   }
+  },
+  {
+   "id": "conditions.battered",
+   "label": "Battered",
+   "kind": "flag",
+   "group": "Physical conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.battered"
+   }
+  },
+  {
+   "id": "conditions.wounded",
+   "label": "Wounded",
+   "kind": "flag",
+   "group": "Physical conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.wounded"
+   }
+  },
+  {
+   "id": "conditions.broken-physical",
+   "label": "Broken (physical)",
+   "kind": "flag",
+   "group": "Physical conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.broken_physical"
+   }
+  },
+  {
+   "id": "conditions.angry",
+   "label": "Angry",
+   "kind": "flag",
+   "group": "Mental conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.angry"
+   }
+  },
+  {
+   "id": "conditions.frightened",
+   "label": "Frightened",
+   "kind": "flag",
+   "group": "Mental conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.frightened"
+   }
+  },
+  {
+   "id": "conditions.hopeless",
+   "label": "Hopeless",
+   "kind": "flag",
+   "group": "Mental conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.hopeless"
+   }
+  },
+  {
+   "id": "conditions.broken-mental",
+   "label": "Broken (mental)",
+   "kind": "flag",
+   "group": "Mental conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.conditions.broken_mental"
+   }
+  },
+  {
+   "id": "values.resources",
+   "label": "Resources",
+   "kind": "counter",
+   "group": "Resources",
+   "min": 0,
+   "max": 8,
+   "control": "master",
+   "at": {
+    "aotm": "system.resources.value"
+   }
+  },
+  {
+   "id": "experience",
+   "label": "Experience",
+   "kind": "counter",
+   "group": "Experience",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.xp.value"
+   }
+  },
+  {
+   "id": "roll.agility",
+   "label": "Agility",
+   "kind": "rollable",
+   "group": "Physique",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.physique.value"
+   },
+   "plus": {
+    "aotm": "system.skills.agility.value"
+   }
+  },
+  {
+   "id": "roll.close-combat",
+   "label": "Close Combat",
+   "kind": "rollable",
+   "group": "Physique",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.physique.value"
+   },
+   "plus": {
+    "aotm": "system.skills.close_combat.value"
+   }
+  },
+  {
+   "id": "roll.force",
+   "label": "Force",
+   "kind": "rollable",
+   "group": "Physique",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.physique.value"
+   },
+   "plus": {
+    "aotm": "system.skills.force.value"
+   }
+  },
+  {
+   "id": "roll.medicine",
+   "label": "Medicine",
+   "kind": "rollable",
+   "group": "Precision",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.precision.value"
+   },
+   "plus": {
+    "aotm": "system.skills.medicine.value"
+   }
+  },
+  {
+   "id": "roll.ranged-combat",
+   "label": "Ranged Combat",
+   "kind": "rollable",
+   "group": "Precision",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.precision.value"
+   },
+   "plus": {
+    "aotm": "system.skills.ranged_combat.value"
+   }
+  },
+  {
+   "id": "roll.stealth",
+   "label": "Stealth",
+   "kind": "rollable",
+   "group": "Precision",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.precision.value"
+   },
+   "plus": {
+    "aotm": "system.skills.stealth.value"
+   }
+  },
+  {
+   "id": "roll.investigation",
+   "label": "Investigation",
+   "kind": "rollable",
+   "group": "Logic",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.logic.value"
+   },
+   "plus": {
+    "aotm": "system.skills.investigation.value"
+   }
+  },
+  {
+   "id": "roll.learning",
+   "label": "Learning",
+   "kind": "rollable",
+   "group": "Logic",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.logic.value"
+   },
+   "plus": {
+    "aotm": "system.skills.learning.value"
+   }
+  },
+  {
+   "id": "roll.vigilance",
+   "label": "Vigilance",
+   "kind": "rollable",
+   "group": "Logic",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.logic.value"
+   },
+   "plus": {
+    "aotm": "system.skills.vigilance.value"
+   }
+  },
+  {
+   "id": "roll.inspiration",
+   "label": "Inspiration",
+   "kind": "rollable",
+   "group": "Empathy",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.empathy.value"
+   },
+   "plus": {
+    "aotm": "system.skills.inspiration.value"
+   }
+  },
+  {
+   "id": "roll.manipulation",
+   "label": "Manipulation",
+   "kind": "rollable",
+   "group": "Empathy",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.empathy.value"
+   },
+   "plus": {
+    "aotm": "system.skills.manipulation.value"
+   }
+  },
+  {
+   "id": "roll.observation",
+   "label": "Observation",
+   "kind": "rollable",
+   "group": "Empathy",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.empathy.value"
+   },
+   "plus": {
+    "aotm": "system.skills.observation.value"
+   }
+  },
+  {
+   "id": "roll.fear-logic",
+   "label": "Fear test (Logic)",
+   "kind": "rollable",
+   "group": "Fear",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.logic.value"
+   },
+   "plus": {
+    "aotm": "system.fear.company"
+   }
+  },
+  {
+   "id": "roll.fear-empathy",
+   "label": "Fear test (Empathy)",
+   "kind": "rollable",
+   "group": "Fear",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.attributes.empathy.value"
+   },
+   "plus": {
+    "aotm": "system.fear.company"
+   }
+  },
+  {
+   "id": "roll.resources",
+   "label": "Resources test",
+   "kind": "rollable",
+   "group": "Resources",
+   "dice": "pool:d6>=6",
+   "at": {
+    "aotm": "system.resources.value"
+   }
+  }
+ ],
+ "slotsChecked": "scripts/vaesen/gen_vaesen.py"
+}

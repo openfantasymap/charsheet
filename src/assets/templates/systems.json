@@ -442,6 +442,42 @@
   }
  },
  {
+  "id": "vaesen",
+  "name": "Vaesen",
+  "tile": "/assets/templates/vaesen/tile.webp",
+  "sheets": [
+   "character"
+  ],
+  "guided": [
+   "character"
+  ],
+  "external": "",
+  "teams": [
+   "society"
+  ],
+  "teamInfo": {
+   "society": {
+    "label": {
+     "en": "Society",
+     "it": "Società"
+    },
+    "create": {
+     "en": "New Society",
+     "it": "Nuova Società"
+    },
+    "add": {
+     "en": "Add the party’s Society",
+     "it": "Aggiungi la Società del gruppo"
+    },
+    "icon": "castle",
+    "newName": {
+     "en": "The Society",
+     "it": "La Società"
+    }
+   }
+  }
+ },
+ {
   "id": "vtm5",
   "name": "Vampire the Masquerade 5",
   "tile": "/assets/templates/vtm5/tile.webp",

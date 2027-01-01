@@ -1,0 +1,181 @@
+<!-- Vaesen (Free League), character sheet: AOTM's own layout, the game's field names, numbers and terms only (no text of
+     the book). Written by scripts/vaesen/gen_vaesen.py: edit that, not this file. What an archetype or a talent does is in
+     the book (the compendium, for who owns it). Parts marked visibility="owner" are the player's and the game master's only. -->
+<div class="vs" data-vs-sheet="character">
+  <header class="vs-head">
+    <figure class="vs-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="vs-id">
+      <p class="vs-kicker"><span class="l-en">Vaesen · a member of the Society</span><span class="l-it">Vaesen · membro della Società</span></p>
+      <p class="vs-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="vs-who">
+        <div class="vs-who-item vs-wide"><dt><span class="l-en">Archetype</span><span class="l-it">Archetipo</span></dt><dd><charsheet-field field="system.archetype"></charsheet-field></dd></div>
+        <div class="vs-who-item "><dt><span class="l-en">Age group</span><span class="l-it">Fascia d’età</span></dt><dd><charsheet-field field="system.age_group"></charsheet-field></dd></div>
+        <div class="vs-who-item vs-num"><dt><span class="l-en">Age</span><span class="l-it">Età</span></dt><dd><charsheet-field field="system.age"></charsheet-field></dd></div>
+        <div class="vs-who-item "><dt><span class="l-en">Key attribute</span><span class="l-it">Caratteristica chiave</span></dt><dd><charsheet-field field="system.key_attribute"></charsheet-field></dd></div>
+        <div class="vs-who-item "><dt><span class="l-en">Key skill</span><span class="l-it">Abilità chiave</span></dt><dd><charsheet-field field="system.key_skill"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="vs-how vs-how-edit"><span class="l-en">Tap a value to type it (attributes 2–5, skills 0–5). To roll, tap a skill&#x27;s name (the button with the die): you roll its attribute + skill in six-sided dice, a die less for each Condition of that kind; every 6 is a success. In the dialog use + and − to add dice (your Advantage: +2, a helpful item&#x27;s bonus) or take them away, then roll; after the roll you may push it once, at the cost of a Condition (it is marked here for you).</span><span class="l-it">Tocca un valore per scriverlo (caratteristiche 2–5, abilità 0–5). Per tirare, tocca il nome di un’abilità (il pulsante con il dado): tiri caratteristica + abilità in dadi a sei facce, un dado in meno per ogni Condizione di quel tipo; ogni 6 è un successo. Nella finestra usa + e − per aggiungere dadi (il tuo Vantaggio: +2, il bonus di un oggetto utile) o toglierli, poi tira; dopo il tiro puoi forzarlo una volta, al costo di una Condizione (te la segniamo qui).</span></p>
+  <p class="vs-how vs-how-read"><span class="l-en">To roll, tap a skill&#x27;s name (the button with the die): attribute + skill in six-sided dice, a die less for each Condition of that kind; every 6 is a success.</span><span class="l-it">Per tirare, tocca il nome di un’abilità (il pulsante con il dado): caratteristica + abilità in dadi a sei facce, un dado in meno per ogni Condizione di quel tipo; ogni 6 è un successo.</span></p>
+  <section class="vs-sec" aria-labelledby="vs-attrs-h">
+    <h3 id="vs-attrs-h"><span class="l-en">Attributes and skills</span><span class="l-it">Caratteristiche e abilità</span><span class="vs-hint"><span class="l-en">attribute 2–5 · skill 0–5 · tap a skill to roll</span><span class="l-it">caratteristica 2–5 · abilità 0–5 · tocca un’abilità per tirare</span></span></h3>
+    <div class="vs-attrs">
+      <div class="vs-attr vs-attr-physique" data-track="physical">
+        <div class="vs-attr-head"><span class="vs-attr-name"><span class="l-en">Physique</span><span class="l-it">Fisico</span></span><span class="vs-attr-val"><charsheet-field field="system.attributes.physique.value"></charsheet-field></span></div>
+        <p class="vs-attr-track"><span class="l-en">Physical Conditions count here</span><span class="l-it">Qui contano le Condizioni fisiche</span></p>
+        <ul class="vs-skills">
+          <li class="vs-skill" data-skill="agility"><charsheet-rollable pool="system.attributes.physique.value + system.skills.agility.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Agility</span><span class="l-it">Agilità</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.agility.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="close_combat"><charsheet-rollable pool="system.attributes.physique.value + system.skills.close_combat.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Close Combat</span><span class="l-it">Combattimento ravvicinato</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.close_combat.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="force"><charsheet-rollable pool="system.attributes.physique.value + system.skills.force.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Force</span><span class="l-it">Forza</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.force.value"></charsheet-field></span></li>
+        </ul>
+      </div>
+      <div class="vs-attr vs-attr-precision" data-track="physical">
+        <div class="vs-attr-head"><span class="vs-attr-name"><span class="l-en">Precision</span><span class="l-it">Precisione</span></span><span class="vs-attr-val"><charsheet-field field="system.attributes.precision.value"></charsheet-field></span></div>
+        <p class="vs-attr-track"><span class="l-en">Physical Conditions count here</span><span class="l-it">Qui contano le Condizioni fisiche</span></p>
+        <ul class="vs-skills">
+          <li class="vs-skill" data-skill="medicine"><charsheet-rollable pool="system.attributes.precision.value + system.skills.medicine.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Medicine</span><span class="l-it">Medicina</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.medicine.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="ranged_combat"><charsheet-rollable pool="system.attributes.precision.value + system.skills.ranged_combat.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Ranged Combat</span><span class="l-it">Combattimento a distanza</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.ranged_combat.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="stealth"><charsheet-rollable pool="system.attributes.precision.value + system.skills.stealth.value" dice="d6" label="true" condition="physical"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Stealth</span><span class="l-it">Furtività</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.stealth.value"></charsheet-field></span></li>
+        </ul>
+      </div>
+      <div class="vs-attr vs-attr-logic" data-track="mental">
+        <div class="vs-attr-head"><span class="vs-attr-name"><span class="l-en">Logic</span><span class="l-it">Logica</span></span><span class="vs-attr-val"><charsheet-field field="system.attributes.logic.value"></charsheet-field></span></div>
+        <p class="vs-attr-track"><span class="l-en">Mental Conditions count here</span><span class="l-it">Qui contano le Condizioni mentali</span></p>
+        <ul class="vs-skills">
+          <li class="vs-skill" data-skill="investigation"><charsheet-rollable pool="system.attributes.logic.value + system.skills.investigation.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Investigation</span><span class="l-it">Investigazione</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.investigation.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="learning"><charsheet-rollable pool="system.attributes.logic.value + system.skills.learning.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Learning</span><span class="l-it">Erudizione</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.learning.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="vigilance"><charsheet-rollable pool="system.attributes.logic.value + system.skills.vigilance.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Vigilance</span><span class="l-it">Vigilanza</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.vigilance.value"></charsheet-field></span></li>
+        </ul>
+      </div>
+      <div class="vs-attr vs-attr-empathy" data-track="mental">
+        <div class="vs-attr-head"><span class="vs-attr-name"><span class="l-en">Empathy</span><span class="l-it">Empatia</span></span><span class="vs-attr-val"><charsheet-field field="system.attributes.empathy.value"></charsheet-field></span></div>
+        <p class="vs-attr-track"><span class="l-en">Mental Conditions count here</span><span class="l-it">Qui contano le Condizioni mentali</span></p>
+        <ul class="vs-skills">
+          <li class="vs-skill" data-skill="inspiration"><charsheet-rollable pool="system.attributes.empathy.value + system.skills.inspiration.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Inspiration</span><span class="l-it">Ispirazione</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.inspiration.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="manipulation"><charsheet-rollable pool="system.attributes.empathy.value + system.skills.manipulation.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Manipulation</span><span class="l-it">Manipolazione</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.manipulation.value"></charsheet-field></span></li>
+          <li class="vs-skill" data-skill="observation"><charsheet-rollable pool="system.attributes.empathy.value + system.skills.observation.value" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Observation</span><span class="l-it">Osservazione</span></button></charsheet-rollable><span class="vs-skill-val"><charsheet-field field="system.skills.observation.value"></charsheet-field></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-cond-h">
+    <h3 id="vs-cond-h"><span class="l-en">Conditions</span><span class="l-it">Condizioni</span><span class="vs-hint"><span class="l-en">each marked Condition: −1 die on rolls of its kind</span><span class="l-it">ogni Condizione segnata: −1 dado ai tiri del suo tipo</span></span></h3>
+    <div class="vs-conds">
+      <div class="vs-cond vs-cond-physical">
+        <p class="vs-label"><span class="l-en">Physical</span><span class="l-it">Fisiche</span> <span class="vs-small"><span class="l-en">· Physique and Precision</span><span class="l-it">· Fisico e Precisione</span></span></p>
+        <div class="vs-toggles">
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.exhausted" label="Exhausted" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.exhausted" label="Esausto" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.battered" label="Battered" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.battered" label="Malconcio" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.wounded" label="Wounded" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.wounded" label="Ferito" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog vs-broken l-en" field="system.conditions.broken_physical" label="Broken" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog vs-broken l-it" field="system.conditions.broken_physical" label="A pezzi" icon="none"></charsheet-toggle>
+        </div>
+      </div>
+      <div class="vs-cond vs-cond-mental">
+        <p class="vs-label"><span class="l-en">Mental</span><span class="l-it">Mentali</span> <span class="vs-small"><span class="l-en">· Logic and Empathy</span><span class="l-it">· Logica ed Empatia</span></span></p>
+        <div class="vs-toggles">
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.angry" label="Angry" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.angry" label="Arrabbiato" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.frightened" label="Frightened" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.frightened" label="Spaventato" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog l-en" field="system.conditions.hopeless" label="Hopeless" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.conditions.hopeless" label="Disperato" icon="none"></charsheet-toggle>
+          <charsheet-toggle class="vs-tog vs-broken l-en" field="system.conditions.broken_mental" label="Broken" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog vs-broken l-it" field="system.conditions.broken_mental" label="A pezzi" icon="none"></charsheet-toggle>
+        </div>
+      </div>
+    </div>
+    <p class="vs-legend"><span class="l-en">All three marked and another one comes: Broken. A push costs a Condition of the roll’s kind.</span><span class="l-it">Tutte e tre segnate e ne arriva un’altra: A pezzi. Forzare costa una Condizione del tipo del tiro.</span></p>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-res-h">
+    <h3 id="vs-res-h"><span class="l-en">Resources, Fear, Advantage</span><span class="l-it">Risorse, Paura, Vantaggio</span></h3>
+    <div class="vs-boxes">
+      <div class="vs-box"><p class="vs-label"><span class="l-en">Resources</span><span class="l-it">Risorse</span> <span class="vs-small">1–8</span></p><span class="vs-big"><charsheet-field field="system.resources.value"></charsheet-field></span><charsheet-rollable pool="system.resources.value" dice="d6" label="true"><button type="button" class="vs-roll vs-roll-wide"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">Resources test</span><span class="l-it">Prova di Risorse</span></button></charsheet-rollable></div>
+      <div class="vs-box"><p class="vs-label"><span class="l-en">Experience</span><span class="l-it">Esperienza</span></p><span class="vs-big"><charsheet-field field="system.xp.value"></charsheet-field></span><p class="vs-small"><span class="l-en">spent on skills and talents</span><span class="l-it">si spende in abilità e talenti</span></p></div>
+      <div class="vs-box vs-fear">
+        <p class="vs-label"><span class="l-en">Fear test</span><span class="l-it">Prova di Paura</span></p>
+        <p class="vs-small"><span class="l-en">Logic or Empathy, +1 die for each player character with you (up to +3).</span><span class="l-it">Logica o Empatia, +1 dado per ogni personaggio giocante con te (fino a +3).</span></p>
+        <p class="vs-inline"><span class="vs-label"><span class="l-en">Characters with you</span><span class="l-it">Personaggi con te</span></span> <charsheet-field class="vs-small-num" field="system.fear.company"></charsheet-field></p>
+        <div class="vs-pair"><charsheet-rollable pool="system.attributes.logic.value + system.fear.company" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">With Logic</span><span class="l-it">Con Logica</span></button></charsheet-rollable><charsheet-rollable pool="system.attributes.empathy.value + system.fear.company" dice="d6" label="true" condition="mental"><button type="button" class="vs-roll"><span class="material-icons" aria-hidden="true">casino</span><span class="l-en">With Empathy</span><span class="l-it">Con Empatia</span></button></charsheet-rollable></div>
+      </div>
+      <div class="vs-box vs-adv">
+        <p class="vs-label"><span class="l-en">Advantage</span><span class="l-it">Vantaggio</span> <span class="vs-small"><span class="l-en">+2 dice, once per session</span><span class="l-it">+2 dadi, una volta a sessione</span></span></p>
+        <p class="vs-text"><charsheet-field field="system.advantage.what"></charsheet-field></p>
+        <charsheet-toggle class="vs-tog l-en" field="system.advantage.used" label="Used this session" icon="none"></charsheet-toggle><charsheet-toggle class="vs-tog l-it" field="system.advantage.used" label="Usato in questa sessione" icon="none"></charsheet-toggle>
+      </div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-story-h">
+    <h3 id="vs-story-h"><span class="l-en">Who they are</span><span class="l-it">Chi è</span></h3>
+    <dl class="vs-story">
+      <div><dt><span class="l-en">Motivation</span><span class="l-it">Motivazione</span></dt><dd><charsheet-field field="system.motivation"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Memento</span><span class="l-it">Cimelio</span></dt><dd><charsheet-field field="system.memento"></charsheet-field></dd></div>
+      <div class="vs-private" visibility="owner"><dt><span class="l-en">Trauma</span><span class="l-it">Trauma</span> <span class="vs-small"><span class="l-en">how you gained the Sight</span><span class="l-it">come hai ottenuto la Vista</span></span></dt><dd><charsheet-field field="system.trauma"></charsheet-field></dd></div>
+      <div class="vs-private" visibility="owner"><dt><span class="l-en">Dark secret</span><span class="l-it">Segreto oscuro</span></dt><dd><charsheet-field field="system.dark_secret"></charsheet-field></dd></div>
+    </dl>
+  </section>
+  <section class="vs-sec vs-private" visibility="owner" aria-labelledby="vs-rel-h">
+    <h3 id="vs-rel-h"><span class="l-en">Relationships</span><span class="l-it">Legami</span><span class="vs-hint"><span class="l-en">one line for each other player character</span><span class="l-it">una riga per ogni altro personaggio giocante</span></span></h3>
+    <div class="vs-table vs-rel">
+      <div class="vs-tr vs-th"><span><span class="l-en">Player character</span><span class="l-it">Personaggio</span></span><span><span class="l-en">What they are to you</span><span class="l-it">Cosa è per te</span></span></div>
+      <div class="vs-tr"><span data-l="Character"><charsheet-field field="system.relationships.0.who"></charsheet-field></span><span data-l="Relationship"><charsheet-field field="system.relationships.0.what"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Character"><charsheet-field field="system.relationships.1.who"></charsheet-field></span><span data-l="Relationship"><charsheet-field field="system.relationships.1.what"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Character"><charsheet-field field="system.relationships.2.who"></charsheet-field></span><span data-l="Relationship"><charsheet-field field="system.relationships.2.what"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Character"><charsheet-field field="system.relationships.3.who"></charsheet-field></span><span data-l="Relationship"><charsheet-field field="system.relationships.3.what"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Character"><charsheet-field field="system.relationships.4.who"></charsheet-field></span><span data-l="Relationship"><charsheet-field field="system.relationships.4.what"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-tal-h">
+    <h3 id="vs-tal-h"><span class="l-en">Talents</span><span class="l-it">Talenti</span><span class="vs-hint"><span class="l-en">in your own words: what each does is in the book</span><span class="l-it">con parole tue: cosa fa ognuno è nel manuale</span></span></h3>
+    <div class="vs-table vs-tal">
+      <div class="vs-tr vs-th"><span><span class="l-en">Talent</span><span class="l-it">Talento</span></span><span><span class="l-en">Notes</span><span class="l-it">Note</span></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.0.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.0.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.1.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.1.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.2.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.2.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.3.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.3.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.4.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.4.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Talent"><charsheet-field field="system.talents.5.name"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.talents.5.notes"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-wpn-h">
+    <h3 id="vs-wpn-h"><span class="l-en">Weapons</span><span class="l-it">Armi</span></h3>
+    <div class="vs-table vs-wpn">
+      <div class="vs-tr vs-th"><span><span class="l-en">Weapon</span><span class="l-it">Arma</span></span><span><span class="l-en">Damage</span><span class="l-it">Danno</span></span><span><span class="l-en">Range</span><span class="l-it">Gittata</span></span><span><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span><span><span class="l-en">Notes</span><span class="l-it">Note</span></span></div>
+      <div class="vs-tr"><span data-l="Weapon"><charsheet-field field="system.weapons.0.name"></charsheet-field></span><span data-l="Damage"><charsheet-field field="system.weapons.0.damage"></charsheet-field></span><span data-l="Range"><charsheet-field field="system.weapons.0.range"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.weapons.0.bonus"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.weapons.0.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Weapon"><charsheet-field field="system.weapons.1.name"></charsheet-field></span><span data-l="Damage"><charsheet-field field="system.weapons.1.damage"></charsheet-field></span><span data-l="Range"><charsheet-field field="system.weapons.1.range"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.weapons.1.bonus"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.weapons.1.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Weapon"><charsheet-field field="system.weapons.2.name"></charsheet-field></span><span data-l="Damage"><charsheet-field field="system.weapons.2.damage"></charsheet-field></span><span data-l="Range"><charsheet-field field="system.weapons.2.range"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.weapons.2.bonus"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.weapons.2.notes"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Weapon"><charsheet-field field="system.weapons.3.name"></charsheet-field></span><span data-l="Damage"><charsheet-field field="system.weapons.3.damage"></charsheet-field></span><span data-l="Range"><charsheet-field field="system.weapons.3.range"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.weapons.3.bonus"></charsheet-field></span><span data-l="Notes"><charsheet-field field="system.weapons.3.notes"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-eq-h">
+    <h3 id="vs-eq-h"><span class="l-en">Equipment</span><span class="l-it">Equipaggiamento</span><span class="vs-hint"><span class="l-en">a bonus is extra dice when the item helps</span><span class="l-it">un bonus sono dadi in più quando l’oggetto aiuta</span></span></h3>
+    <div class="vs-table vs-eq">
+      <div class="vs-tr vs-th"><span><span class="l-en">Item</span><span class="l-it">Oggetto</span></span><span><span class="l-en">Bonus</span><span class="l-it">Bonus</span></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.0.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.0.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.1.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.1.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.2.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.2.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.3.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.3.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.4.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.4.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.5.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.5.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.6.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.6.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.7.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.7.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.8.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.8.bonus"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="Item"><charsheet-field field="system.equipment.9.name"></charsheet-field></span><span data-l="Bonus"><charsheet-field field="system.equipment.9.bonus"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-inj-h">
+    <h3 id="vs-inj-h"><span class="l-en">Critical injuries</span><span class="l-it">Ferite critiche</span><span class="vs-hint"><span class="l-en">physical or mental, rolled on the D66 table</span><span class="l-it">fisiche o mentali, tirate sulla tabella D66</span></span></h3>
+    <div class="vs-table vs-inj">
+      <div class="vs-tr vs-th"><span>D66</span><span><span class="l-en">Injury</span><span class="l-it">Ferita</span></span><span><span class="l-en">Lethal</span><span class="l-it">Letale</span></span><span><span class="l-en">Time limit</span><span class="l-it">Tempo limite</span></span><span><span class="l-en">Effect</span><span class="l-it">Effetto</span></span></div>
+      <div class="vs-tr"><span data-l="D66"><charsheet-field field="system.injuries.0.d66"></charsheet-field></span><span data-l="Injury"><charsheet-field field="system.injuries.0.name"></charsheet-field></span><span data-l="Lethal"><charsheet-field field="system.injuries.0.lethal"></charsheet-field></span><span data-l="Time limit"><charsheet-field field="system.injuries.0.time"></charsheet-field></span><span data-l="Effect"><charsheet-field field="system.injuries.0.effect"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="D66"><charsheet-field field="system.injuries.1.d66"></charsheet-field></span><span data-l="Injury"><charsheet-field field="system.injuries.1.name"></charsheet-field></span><span data-l="Lethal"><charsheet-field field="system.injuries.1.lethal"></charsheet-field></span><span data-l="Time limit"><charsheet-field field="system.injuries.1.time"></charsheet-field></span><span data-l="Effect"><charsheet-field field="system.injuries.1.effect"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="D66"><charsheet-field field="system.injuries.2.d66"></charsheet-field></span><span data-l="Injury"><charsheet-field field="system.injuries.2.name"></charsheet-field></span><span data-l="Lethal"><charsheet-field field="system.injuries.2.lethal"></charsheet-field></span><span data-l="Time limit"><charsheet-field field="system.injuries.2.time"></charsheet-field></span><span data-l="Effect"><charsheet-field field="system.injuries.2.effect"></charsheet-field></span></div>
+      <div class="vs-tr"><span data-l="D66"><charsheet-field field="system.injuries.3.d66"></charsheet-field></span><span data-l="Injury"><charsheet-field field="system.injuries.3.name"></charsheet-field></span><span data-l="Lethal"><charsheet-field field="system.injuries.3.lethal"></charsheet-field></span><span data-l="Time limit"><charsheet-field field="system.injuries.3.time"></charsheet-field></span><span data-l="Effect"><charsheet-field field="system.injuries.3.effect"></charsheet-field></span></div>
+    </div>
+  </section>
+  <section class="vs-sec" aria-labelledby="vs-ins-h">
+    <h3 id="vs-ins-h"><span class="l-en">Insights, Afflictions, notes</span><span class="l-it">Intuizioni, Afflizioni, note</span></h3>
+    <dl class="vs-story">
+      <div><dt><span class="l-en">Insights</span><span class="l-it">Intuizioni</span></dt><dd><charsheet-field field="system.insights"></charsheet-field></dd></div>
+      <div><dt><span class="l-en">Afflictions</span><span class="l-it">Afflizioni</span></dt><dd><charsheet-field field="system.afflictions"></charsheet-field></dd></div>
+      <div class="vs-wide"><dt><span class="l-en">Notes</span><span class="l-it">Note</span></dt><dd><charsheet-field field="system.notes"></charsheet-field></dd></div>
+    </dl>
+  </section>
+  <p class="vs-credit"><span class="l-en">Vaesen is a game by Free League Publishing. This sheet is AOTM’s own layout; the game’s rules are in its book.</span><span class="l-it">Vaesen è un gioco di Free League Publishing. Questa scheda è un’impaginazione di AOTM; le regole del gioco sono nel suo manuale.</span></p>
+</div>

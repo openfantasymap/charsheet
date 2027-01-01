@@ -1,0 +1,245 @@
+{
+ "_about": "The guided creation's starting actor (src/app/vaesen): the blank sheet. Written by scripts/vaesen/gen_vaesen.py.",
+ "type": "character",
+ "system": {
+  "archetype": "",
+  "age_group": "",
+  "age": "",
+  "key_attribute": "",
+  "key_skill": "",
+  "attributes": {
+   "physique": {
+    "value": 2
+   },
+   "precision": {
+    "value": 2
+   },
+   "logic": {
+    "value": 2
+   },
+   "empathy": {
+    "value": 2
+   }
+  },
+  "skills": {
+   "agility": {
+    "value": 0
+   },
+   "close_combat": {
+    "value": 0
+   },
+   "force": {
+    "value": 0
+   },
+   "medicine": {
+    "value": 0
+   },
+   "ranged_combat": {
+    "value": 0
+   },
+   "stealth": {
+    "value": 0
+   },
+   "investigation": {
+    "value": 0
+   },
+   "learning": {
+    "value": 0
+   },
+   "vigilance": {
+    "value": 0
+   },
+   "inspiration": {
+    "value": 0
+   },
+   "manipulation": {
+    "value": 0
+   },
+   "observation": {
+    "value": 0
+   }
+  },
+  "conditions": {
+   "exhausted": false,
+   "battered": false,
+   "wounded": false,
+   "angry": false,
+   "frightened": false,
+   "hopeless": false,
+   "broken_physical": false,
+   "broken_mental": false
+  },
+  "resources": {
+   "value": ""
+  },
+  "xp": {
+   "value": 0
+  },
+  "fear": {
+   "company": 0
+  },
+  "advantage": {
+   "what": "",
+   "used": false
+  },
+  "motivation": "",
+  "memento": "",
+  "trauma": "",
+  "dark_secret": "",
+  "relationships": {
+   "0": {
+    "who": "",
+    "what": ""
+   },
+   "1": {
+    "who": "",
+    "what": ""
+   },
+   "2": {
+    "who": "",
+    "what": ""
+   },
+   "3": {
+    "who": "",
+    "what": ""
+   },
+   "4": {
+    "who": "",
+    "what": ""
+   }
+  },
+  "talents": {
+   "0": {
+    "name": "",
+    "notes": ""
+   },
+   "1": {
+    "name": "",
+    "notes": ""
+   },
+   "2": {
+    "name": "",
+    "notes": ""
+   },
+   "3": {
+    "name": "",
+    "notes": ""
+   },
+   "4": {
+    "name": "",
+    "notes": ""
+   },
+   "5": {
+    "name": "",
+    "notes": ""
+   }
+  },
+  "weapons": {
+   "0": {
+    "name": "",
+    "damage": "",
+    "range": "",
+    "bonus": "",
+    "notes": ""
+   },
+   "1": {
+    "name": "",
+    "damage": "",
+    "range": "",
+    "bonus": "",
+    "notes": ""
+   },
+   "2": {
+    "name": "",
+    "damage": "",
+    "range": "",
+    "bonus": "",
+    "notes": ""
+   },
+   "3": {
+    "name": "",
+    "damage": "",
+    "range": "",
+    "bonus": "",
+    "notes": ""
+   }
+  },
+  "equipment": {
+   "0": {
+    "name": "",
+    "bonus": ""
+   },
+   "1": {
+    "name": "",
+    "bonus": ""
+   },
+   "2": {
+    "name": "",
+    "bonus": ""
+   },
+   "3": {
+    "name": "",
+    "bonus": ""
+   },
+   "4": {
+    "name": "",
+    "bonus": ""
+   },
+   "5": {
+    "name": "",
+    "bonus": ""
+   },
+   "6": {
+    "name": "",
+    "bonus": ""
+   },
+   "7": {
+    "name": "",
+    "bonus": ""
+   },
+   "8": {
+    "name": "",
+    "bonus": ""
+   },
+   "9": {
+    "name": "",
+    "bonus": ""
+   }
+  },
+  "injuries": {
+   "0": {
+    "d66": "",
+    "name": "",
+    "lethal": "",
+    "time": "",
+    "effect": ""
+   },
+   "1": {
+    "d66": "",
+    "name": "",
+    "lethal": "",
+    "time": "",
+    "effect": ""
+   },
+   "2": {
+    "d66": "",
+    "name": "",
+    "lethal": "",
+    "time": "",
+    "effect": ""
+   },
+   "3": {
+    "d66": "",
+    "name": "",
+    "lethal": "",
+    "time": "",
+    "effect": ""
+   }
+  },
+  "insights": "",
+  "afflictions": "",
+  "notes": ""
+ },
+ "name": "",
+ "game": "vaesen"
+}

@@ -1,0 +1,31 @@
+/* Vaesen's guided creation: the notes, the points and the steppers, the lists. */
+.vsw { overflow-wrap: break-word; }
+.vsw-intro { margin: 0 0 14px; max-width: 70ch; font-size: 16px; line-height: 1.5; }
+.vsw-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-raised); color: var(--ink-2); font-size: 14px; }
+.vsw-note .mat-icon { flex: none; }
+.vsw-from-book { grid-column: 1 / -1; margin: 4px 0; padding: 8px 12px; border-left: 3px solid var(--stamp); background: var(--paper-raised); font-weight: 600; }
+.vsw-quote { font-style: italic; }
+.vsw-left { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--paper-raised); border: 1px solid var(--line-strong); font-weight: 700; font-size: 16px; }
+.vsw-left.done { border-color: var(--ok); color: var(--ok); }
+.vsw-left.over { border-color: var(--warn); color: var(--warn); }
+.vsw-steppers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 0 24px; }
+.vsw-stepper { display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.vsw-stepper.key .vsw-sname b { color: var(--stamp); }
+.vsw-sname { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vsw-sname small { color: var(--ink-3); font-size: 12.5px; }
+.vsw-key { align-self: flex-start; padding: 0 6px; border: 1px solid var(--stamp); border-radius: 4px; color: var(--stamp) !important; font: 700 11px/16px system-ui, sans-serif; text-transform: uppercase; }
+.vsw-stepper button { min-width: 44px; min-height: 44px; font-size: 20px; padding: 0; }
+.vsw-n { min-width: 2ch; text-align: center; font-size: 22px; }
+.vsw-skillgroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px 24px; }
+.vsw-sg h3 { margin: 10px 0 2px; font-size: 16px; }
+.vsw-sg h3 small { margin-left: 6px; color: var(--ink-3); font-weight: 600; }
+.vsw-sg .vsw-steppers { grid-template-columns: 1fr; }
+.vsw-hooks { display: grid; gap: 14px; max-width: 760px; }
+.vsw-private > span .mat-icon, .vsw-inline-ico { font-size: 18px; width: 18px; height: 18px; vertical-align: -3px; }
+.vsw-rows { display: grid; gap: 8px; margin-bottom: 10px; max-width: 860px; }
+.vsw-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.vsw-row .pf1-field { flex: 1 1 200px; }
+.vsw-row .vsw-grow { flex: 2 1 260px; }
+.vsw-row .vsw-bonus { flex: 0 1 110px; }
+.vsw-todo { margin: 14px 0 0; color: var(--warn); font-weight: 600; }
+@media (max-width: 560px) { .vsw-row { padding-bottom: 8px; border-bottom: 1px solid var(--line); } }

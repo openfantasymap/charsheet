@@ -1,0 +1,342 @@
+{
+ "_about": "Vaesen's guided creation (src/app/vaesen, the route create/vaesen/character): the book's steps, the game's numbers and its terms; the archetypes and talents come from the compendium (gm-central) at run time. Written by scripts/vaesen/gen_vaesen.py.",
+ "wizard": "vaesen",
+ "compendium": {
+  "ruleset": "vaesen",
+  "archetypes": "compendium:vaesen?class=Archetype",
+  "talents": "compendium:vaesen?class=Talent"
+ },
+ "attributes": [
+  {
+   "key": "physique",
+   "label": {
+    "en": "Physique",
+    "it": "Fisico"
+   },
+   "track": "physical"
+  },
+  {
+   "key": "precision",
+   "label": {
+    "en": "Precision",
+    "it": "Precisione"
+   },
+   "track": "physical"
+  },
+  {
+   "key": "logic",
+   "label": {
+    "en": "Logic",
+    "it": "Logica"
+   },
+   "track": "mental"
+  },
+  {
+   "key": "empathy",
+   "label": {
+    "en": "Empathy",
+    "it": "Empatia"
+   },
+   "track": "mental"
+  }
+ ],
+ "skills": [
+  {
+   "key": "agility",
+   "attribute": "physique",
+   "label": {
+    "en": "Agility",
+    "it": "Agilità"
+   }
+  },
+  {
+   "key": "close_combat",
+   "attribute": "physique",
+   "label": {
+    "en": "Close Combat",
+    "it": "Combattimento ravvicinato"
+   }
+  },
+  {
+   "key": "force",
+   "attribute": "physique",
+   "label": {
+    "en": "Force",
+    "it": "Forza"
+   }
+  },
+  {
+   "key": "medicine",
+   "attribute": "precision",
+   "label": {
+    "en": "Medicine",
+    "it": "Medicina"
+   }
+  },
+  {
+   "key": "ranged_combat",
+   "attribute": "precision",
+   "label": {
+    "en": "Ranged Combat",
+    "it": "Combattimento a distanza"
+   }
+  },
+  {
+   "key": "stealth",
+   "attribute": "precision",
+   "label": {
+    "en": "Stealth",
+    "it": "Furtività"
+   }
+  },
+  {
+   "key": "investigation",
+   "attribute": "logic",
+   "label": {
+    "en": "Investigation",
+    "it": "Investigazione"
+   }
+  },
+  {
+   "key": "learning",
+   "attribute": "logic",
+   "label": {
+    "en": "Learning",
+    "it": "Erudizione"
+   }
+  },
+  {
+   "key": "vigilance",
+   "attribute": "logic",
+   "label": {
+    "en": "Vigilance",
+    "it": "Vigilanza"
+   }
+  },
+  {
+   "key": "inspiration",
+   "attribute": "empathy",
+   "label": {
+    "en": "Inspiration",
+    "it": "Ispirazione"
+   }
+  },
+  {
+   "key": "manipulation",
+   "attribute": "empathy",
+   "label": {
+    "en": "Manipulation",
+    "it": "Manipolazione"
+   }
+  },
+  {
+   "key": "observation",
+   "attribute": "empathy",
+   "label": {
+    "en": "Observation",
+    "it": "Osservazione"
+   }
+  }
+ ],
+ "ageGroups": [
+  {
+   "key": "young",
+   "label": {
+    "en": "Young",
+    "it": "Giovane"
+   },
+   "years": {
+    "en": "17–25 years",
+    "it": "17–25 anni"
+   },
+   "attributePoints": 15,
+   "skillPoints": 10
+  },
+  {
+   "key": "middle",
+   "label": {
+    "en": "Middle-aged",
+    "it": "Di mezza età"
+   },
+   "years": {
+    "en": "26–50 years",
+    "it": "26–50 anni"
+   },
+   "attributePoints": 14,
+   "skillPoints": 12
+  },
+  {
+   "key": "old",
+   "label": {
+    "en": "Old",
+    "it": "Anziano"
+   },
+   "years": {
+    "en": "51+ years",
+    "it": "51+ anni"
+   },
+   "attributePoints": 13,
+   "skillPoints": 14
+  }
+ ],
+ "limits": {
+  "attribute": {
+   "min": 2,
+   "max": 4,
+   "keyMax": 5
+  },
+  "skill": {
+   "min": 0,
+   "max": 2,
+   "keyMax": 3
+  }
+ },
+ "resources": {
+  "min": 1,
+  "max": 8
+ },
+ "relationships": {
+  "rows": 3,
+  "max": 5
+ },
+ "gear": {
+  "rows": 3,
+  "max": 10
+ },
+ "sequence": [
+  "archetype",
+  "age",
+  "attributes",
+  "skills",
+  "talent",
+  "resources",
+  "hooks",
+  "relationships",
+  "memento",
+  "gear",
+  "name",
+  "summary"
+ ],
+ "steps": {
+  "archetype": {
+   "title": {
+    "en": "Archetype",
+    "it": "Archetipo"
+   },
+   "intro": {
+    "en": "Who your character was before the Sight found them. Each archetype names a key attribute and a key skill: those two may go one higher than the others. The archetypes come from the Vaesen book in your library.",
+    "it": "Chi era il tuo personaggio prima che la Vista lo trovasse. Ogni archetipo indica una caratteristica chiave e un’abilità chiave: quelle due possono salire di uno più delle altre. Gli archetipi vengono dal manuale di Vaesen nella tua libreria."
+   }
+  },
+  "age": {
+   "title": {
+    "en": "Age group",
+    "it": "Fascia d’età"
+   },
+   "intro": {
+    "en": "Your age group sets your points: the young have more for attributes, the old more for skills.",
+    "it": "La fascia d’età fissa i tuoi punti: i giovani ne hanno di più per le caratteristiche, gli anziani per le abilità."
+   }
+  },
+  "attributes": {
+   "title": {
+    "en": "Attributes",
+    "it": "Caratteristiche"
+   },
+   "intro": {
+    "en": "Share your attribute points among the four attributes. Each starts at 2 and goes up to 4; your key attribute up to 5. An attribute is the number of dice you start every roll with.",
+    "it": "Distribuisci i punti caratteristica tra le quattro caratteristiche. Ognuna parte da 2 e arriva a 4; la caratteristica chiave fino a 5. Una caratteristica è il numero di dadi con cui parte ogni tiro."
+   }
+  },
+  "skills": {
+   "title": {
+    "en": "Skills",
+    "it": "Abilità"
+   },
+   "intro": {
+    "en": "Share your skill points among the twelve skills: up to 2 each, your key skill up to 3. A roll is attribute + skill in six-sided dice; every 6 is a success.",
+    "it": "Distribuisci i punti abilità tra le dodici abilità: fino a 2 ciascuna, l’abilità chiave fino a 3. Un tiro è caratteristica + abilità in dadi a sei facce; ogni 6 è un successo."
+   }
+  },
+  "talent": {
+   "title": {
+    "en": "Talent",
+    "it": "Talento"
+   },
+   "intro": {
+    "en": "Pick one talent of your archetype. What it does is in the book: the sheet keeps its name, and a line for your own notes.",
+    "it": "Scegli un talento del tuo archetipo. Cosa fa è nel manuale: la scheda ne tiene il nome, e una riga per i tuoi appunti."
+   }
+  },
+  "resources": {
+   "title": {
+    "en": "Resources",
+    "it": "Risorse"
+   },
+   "intro": {
+    "en": "How much money and standing you have, from 1 to 8. Your archetype gives the range to choose in.",
+    "it": "Quanto denaro e prestigio hai, da 1 a 8. Il tuo archetipo indica l’intervallo in cui scegliere."
+   }
+  },
+  "hooks": {
+   "title": {
+    "en": "Motivation, trauma, secret",
+    "it": "Motivazione, trauma, segreto"
+   },
+   "intro": {
+    "en": "Why your character hunts vaesen, how they gained the Sight (their trauma) and what they hide (their dark secret). The trauma and the dark secret are private: only you and the game master see them.",
+    "it": "Perché il tuo personaggio dà la caccia ai vaesen, come ha ottenuto la Vista (il suo trauma) e cosa nasconde (il suo segreto oscuro). Il trauma e il segreto oscuro sono privati: li vedete solo tu e il master."
+   }
+  },
+  "relationships": {
+   "title": {
+    "en": "Relationships",
+    "it": "Legami"
+   },
+   "intro": {
+    "en": "One line for each other player character: who they are to you. Private: only you and the game master see them.",
+    "it": "Una riga per ogni altro personaggio giocante: cosa è per te. Privati: li vedete solo tu e il master."
+   }
+  },
+  "memento": {
+   "title": {
+    "en": "Memento",
+    "it": "Cimelio"
+   },
+   "intro": {
+    "en": "A small object your character carries and would never give away.",
+    "it": "Un piccolo oggetto che il tuo personaggio porta con sé e non cederebbe mai."
+   }
+  },
+  "gear": {
+   "title": {
+    "en": "Equipment",
+    "it": "Equipaggiamento"
+   },
+   "intro": {
+    "en": "What your character carries. Your archetype's list in the book says what you may choose; a bonus is extra dice when the item helps.",
+    "it": "Cosa porta con sé il tuo personaggio. L’elenco del tuo archetipo nel manuale dice cosa puoi scegliere; un bonus sono dadi in più quando l’oggetto aiuta."
+   }
+  },
+  "name": {
+   "title": {
+    "en": "Name",
+    "it": "Nome"
+   },
+   "intro": {
+    "en": "Your character's name and age in years.",
+    "it": "Il nome del tuo personaggio e la sua età in anni."
+   }
+  },
+  "summary": {
+   "title": {
+    "en": "Summary",
+    "it": "Riepilogo"
+   },
+   "intro": {
+    "en": "Check your character, then create it. Everything can still be changed on the sheet.",
+    "it": "Controlla il tuo personaggio, poi crealo. Sulla scheda potrai ancora cambiare tutto."
+   }
+  }
+ }
+}

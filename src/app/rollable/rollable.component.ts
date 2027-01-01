@@ -7,7 +7,8 @@ import { GamerulesService } from '../gamerules.service';
 import { ConnectionService } from '../connection.service';
 import { CommonModule } from '@angular/common';
 import { evalTarget } from '../field-path';
-import { boxResult, pickFor, PickRule } from '../roll-2d20';
+import { boxResult, pickFor, PickRule, words } from '../roll-2d20';
+import { lang, t } from '../i18n/i18n';
 import { open2d20 } from './roll-2d20.dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { evaluate } from '../roll-eval';
@@ -63,6 +64,8 @@ export class RollableComponent {
   @Input() rouse: string = "";
   /** "true": the roll is a total (a weapon's damage, "1d8+3"), whatever the game's roll rule. */
   @Input() sum: string = "";
+  /** Year Zero with Conditions (Vaesen): the Condition track the roll is on (`physical`, `mental`); left out, the pool's attribute says. */
+  @Input() condition: string = "";
   /** "true": the roll's result is shown with the button's words in front. */
   @Input() label: string = "";
   public value: string = "";
@@ -202,9 +205,48 @@ export class RollableComponent {
     }));
   }
 
+  /**
+   * A Year Zero roll whose rule asks for the dialog first (rules.json `dialog: "before"`, Vaesen): the
+   * pool (attribute + skill, a die less for each marked Condition of the roll's track) in the pool
+   * dialog, where the player adds dice (Advantage, gear) or takes them, rolls, and may push; a push
+   * with `onPush: "condition"` marks the track's next Condition on the sheet.
+   */
+  private async openBefore(): Promise<void> {
+    const rule = this.gr.rollRule;
+    const { openTeamPool } = await import('../team/team-pool.dialog');
+    const { conditionPenalty, nextCondition, poolPaths, pushOf, trackOf } = await import('../team/team-pool');
+    const push = pushOf(rule as any);
+    const expr = this.pool || this.field;
+    const get = (p: string) => this.char.getField(p);
+    const track = this.condition || trackOf(push, poolPaths(expr));
+    const penalty = conditionPenalty(push, track, get);
+    const terms = poolPaths(expr).map((p) => Math.max(0, Math.trunc(Number(get(p)) || 0)));
+    const base = Math.max(0, Math.trunc(this.pool ? this.evalNow(this.pool) : Number(get(this.field)) || 0));
+    // "3 + 2 − 1": the pool's terms as the sheet has them, and the Conditions' dice
+    const sum = terms.length > 1 ? terms.join(' + ') : String(base);
+    const parts = terms.length > 1 || penalty ? `${sum}${penalty ? ` − ${penalty}` : ''}` : undefined;
+    const trackWords = words(push?.tracks?.[track]?.label, lang());
+    const label = this.shownLabel();
+    this.zone.run(() => openTeamPool(this.dialog, {
+      title: label, rule, send: false, options: [{ key: 'roll', label, dice: Math.max(0, base - penalty), ...(parts ? { parts } : {}) }],
+      ...(penalty ? { note: t('yze.penalty', { n: penalty, track: trackWords }) } : {}),
+      condition: {
+        track,
+        mark: this.char.readOnly ? undefined : () => {
+          const m = nextCondition(push, track, get);
+          if (!m || !this.char.setField(m.at, true)) return null;
+          return { label: words(m.label, lang()) || m.at.split('.').pop() || '', broken: !!m.broken };
+        },
+      },
+      throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
+      onRolled: (r, p) => this.dt.rolled.emit({ field: this.field || this.pool, label, result: { notation: r.dice, value: r.value, line: p.line, rolls: r.results.map((value) => ({ value, sides: 6 })), results: { successes: r.value, outcome: r.outcome, pushed: !!p.line } } }),
+    }));
+  }
+
   doRoll() {
     if (this.gr.rollRule.mode === 'v5' && this.pick !== 'off') { this.openV5(); return; }
     if (this.gr.rollRule.mode === 'druk' && this.pick !== 'off' && this.sum !== 'true') { this.openDruk(); return; }
+    if (this.gr.rollRule.mode === 'pool' && this.gr.rollRule['push'] && this.gr.rollRule['dialog'] === 'before' && this.sum !== 'true') { this.openBefore(); return; }
     const pick = this.pick !== 'off' ? pickFor(this.gr.rollRule, this.char.getData(), '', '') : undefined;
     if (pick) { this.open2d20(pick); return; }
     // The field as it is now: a value typed in a moment ago, or one derived from others.

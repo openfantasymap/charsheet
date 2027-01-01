@@ -1,6 +1,6 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, Renderer2, Type, ViewContainerRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +12,11 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { SystemsService } from '../systems.service';
 import { errorText, StateComponent } from '../ui/state.component';
+
+/** A game's guided creation on a page of its own (creation.json `wizard`), loaded only when asked for. */
+const OWN_WIZARDS: Record<string, () => Promise<Type<unknown>>> = {
+  vaesen: () => import('../vaesen/vaesen-wizard.component').then((m) => m.VaesenWizardComponent),
+};
 
 /**
  * The guided creation wizard: a step bar that scrolls sideways inside itself on phones, with progress; each step's
@@ -49,6 +54,8 @@ export class CharCreationComponent implements OnInit, OnDestroy {
   /** The file the steps come from (`creation.json`, or a variant's). */
   private file = 'creation.json';
   private styleElement?: HTMLStyleElement;
+  /** The game's own wizard (creation.json `wizard`: Vaesen's), shown instead of the steps. */
+  own?: Type<unknown>;
 
   constructor(
     private ar: ActivatedRoute,
@@ -59,6 +66,7 @@ export class CharCreationComponent implements OnInit, OnDestroy {
     private router: Router,
     private i18n: I18nService,
     private systems: SystemsService,
+    private vcr: ViewContainerRef,
     @Inject(DOCUMENT) private document: Document,
   ) {
     this.game = ar.snapshot.paramMap.get('game') || '';
@@ -78,6 +86,9 @@ export class CharCreationComponent implements OnInit, OnDestroy {
     const wanted = this.variantId || this.ar.snapshot.queryParamMap.get('rules') || '';
     this.cc.getFor(this.game, this.type, this.file).subscribe({
       next: (data: any) => {
+        const own = OWN_WIZARDS[String(data?.wizard || '')];
+        // (created in place, not with NgComponentOutlet: that would put more of @angular/common in the first download)
+        if (own) { own().then((c) => { this.own = c; this.vcr.createComponent(c); }).catch((e) => (this.error = errorText(e, (k, p) => this.i18n.t(k, p)))); return; }
         this.variants = Array.isArray(data.variants) ? data.variants.filter((v: any) => v && v.id && v.file) : [];
         // a variant asked for (a reload, `?rules=2014`) that lives in another file: load that one instead
         const v = this.variants.find((x) => x.id === wanted);

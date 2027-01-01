@@ -1,0 +1,161 @@
+{
+ "_about": "The party's Society as it starts (core/team_views.py makes it from the party page): field names only, empty for the party to fill in. Written by scripts/vaesen/gen_vaesen.py.",
+ "type": "society",
+ "system": {
+  "hq": {
+   "name": "",
+   "location": ""
+  },
+  "development": {
+   "value": 0
+  },
+  "creed": "",
+  "upgrades": {
+   "facilities": {
+    "0": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "1": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "2": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "3": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "4": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "5": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "6": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "7": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    }
+   },
+   "contacts": {
+    "0": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "1": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "2": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "3": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "4": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "5": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    }
+   },
+   "personnel": {
+    "0": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "1": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "2": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "3": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "4": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    },
+    "5": {
+     "name": "",
+     "cost": "",
+     "prerequisite": "",
+     "notes": ""
+    }
+   }
+  },
+  "threats": {
+   "0": {
+    "name": "",
+    "notes": ""
+   },
+   "1": {
+    "name": "",
+    "notes": ""
+   },
+   "2": {
+    "name": "",
+    "notes": ""
+   },
+   "3": {
+    "name": "",
+    "notes": ""
+   }
+  },
+  "notes": ""
+ }
+}

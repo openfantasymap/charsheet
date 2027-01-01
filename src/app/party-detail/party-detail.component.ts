@@ -22,6 +22,7 @@ import { CampaignBooksComponent } from '../compendium/campaign-books.component';
 import { PregenOfferComponent } from '../npcs/pregen-offer.component';
 import { PartySafetyComponent } from '../safety/party-safety.component';
 import { TeamSectionComponent } from '../team/team-section.component';
+import { HouseRulesComponent } from './house-rules.component';
 
 defineAgentCard();
 
@@ -35,7 +36,7 @@ defineAgentCard();
 @Component({
   selector: 'app-party-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent, PartyCollectionComponent, CampaignBooksComponent, PregenOfferComponent, PartySafetyComponent, TeamSectionComponent],
+  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, StateComponent, SystemNamePipe, TableHonoursComponent, TableContentComponent, PartyCollectionComponent, CampaignBooksComponent, PregenOfferComponent, PartySafetyComponent, TeamSectionComponent, HouseRulesComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './party-detail.component.html',
 })

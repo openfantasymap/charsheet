@@ -6,7 +6,7 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { lang, t } from '../i18n/i18n';
 import { cryptoD, words } from '../roll-2d20';
 import { RollRule } from '../roll-eval';
-import { canPush, clampPool, diceThrown, judgePool, MAX_POOL, onesOf, PoolOption, poolOptions, PushRule, pushCost, pushedLine, pushFaces, pushLabel, pushOf } from './team-pool';
+import { canPush, clampPool, diceThrown, judgePool, MAX_POOL, onesOf, PoolOption, poolOptions, PushRule, pushCost, pushCostBefore, pushedLine, pushFaces, pushLabel, pushOf } from './team-pool';
 import './team-strings';
 
 export interface TeamPoolData {
@@ -15,6 +15,8 @@ export interface TeamPoolData {
   sheet?: any;
   /** What may be rolled, when it isn't the rule's `choose` on a sheet (an essential sheet's stats, one rating). */
   options?: PoolOption[];
+  /** A line above the dice (what the pool is made of: "−1 die for physical Conditions"). */
+  note?: string;
   /** The post the player's character holds on the sheet (preselected). */
   mine?: string;
   /** Faces already rolled (a sheet's roll button, on the 3D dice): the dialog opens on the result, to push it. */
@@ -23,6 +25,12 @@ export interface TeamPoolData {
   send?: boolean;
   /** The push's Darkness point is added by itself (the ship's switch, team/darkness.ts): say so. */
   autoDarkness?: boolean;
+  /**
+   * A Condition push (Vaesen): the roll's track (`physical`, `mental`; '' when the roll is on none)
+   * and, when the one rolling may change the sheet, `mark`: marks the track's next Condition (or
+   * Broken) and says which, for the words and the log.
+   */
+  condition?: { track: string; mark?: () => { label: string; broken?: boolean } | null };
   /** Throws `n` six-sided dice on the 3D dice; undefined when it can't (WebCrypto then). */
   throwDice?: (n: number) => Promise<number[] | undefined>;
   /**
@@ -52,6 +60,7 @@ export function openTeamPool(dialog: MatDialog, data: TeamPoolData): MatDialogRe
   <mat-dialog-content>
     <ng-container *ngIf="!faces">
       <p class="tp-intro" *ngIf="intro">{{ intro }}</p>
+      <p class="tp-intro" *ngIf="data.note" data-tp-note>{{ data.note }}</p>
       <p *ngIf="!options.length">{{ 'team.pool.none' | t }}</p>
       <fieldset class="tp-pick" *ngIf="options.length > 1">
         <legend>{{ 'team.pool.pick' | t }}</legend>
@@ -61,7 +70,7 @@ export function openTeamPool(dialog: MatDialog, data: TeamPoolData): MatDialogRe
           <small class="tp-opt-parts" *ngIf="o.parts">{{ o.parts }} =</small><b class="tp-opt-n">{{ o.dice }}</b>
         </label>
       </fieldset>
-      <p class="tp-one" *ngIf="options.length === 1" [attr.data-tp-option]="options[0].key"><span>{{ options[0].label }}</span> <b>{{ options[0].dice }}</b></p>
+      <p class="tp-one" *ngIf="options.length === 1" [attr.data-tp-option]="options[0].key"><span>{{ options[0].label }}</span> <span><small class="tp-opt-parts" *ngIf="options[0].parts" data-tp-parts>{{ options[0].parts }} = </small><b>{{ options[0].dice }}</b></span></p>
       <div class="tp-dice" *ngIf="options.length">
         <span id="tp-dice-l">{{ 'team.pool.dice' | t }}</span>
         <button mat-stroked-button type="button" (click)="setDice(dice - 1)" [disabled]="dice <= 0" [attr.aria-label]="'team.pool.less' | t">−</button>
@@ -77,7 +86,7 @@ export function openTeamPool(dialog: MatDialog, data: TeamPoolData): MatDialogRe
       <p class="tp-row" *ngIf="pushed">{{ 'yze.first' | t }}</p>
       <div class="tp-faces" [class.tp-before]="pushed" data-tp-faces><span class="tp-face" *ngFor="let f of faces; let i = index" [class.hit]="hit(f, i)">{{ f }}</span></div>
       <ng-container *ngIf="pushed">
-        <p class="tp-row">{{ 'yze.pushed' | t }} · {{ pushName }}</p>
+        <p class="tp-row">{{ 'yze.pushed' | t }}<ng-container *ngIf="ownPushName"> · {{ pushName }}</ng-container></p>
         <div class="tp-faces" data-tp-pushed>
           <span class="tp-face-wrap" *ngFor="let f of pushed; let i = index"><span class="tp-face" [class.hit]="f >= six" [class.again]="again.includes(i)">{{ f }}</span>
             <small>{{ (again.includes(i) ? 'yze.rerolled' : 'yze.kept') | t }}</small></span></div>
@@ -160,10 +169,12 @@ export class TeamPoolDialog {
   private get what(): string | undefined { return this.options.length > 1 ? this.pickedLabel : undefined; }
   get pickedLabel(): string { return this.options.find((o) => o.key === this.picked)?.label || ''; }
   get pushName(): string { return pushLabel(this.push); }
+  /** The game's own word for the push ("Pray to the Icons"), not the generic "Push the roll" (said once is enough). */
+  get ownPushName(): boolean { return this.pushName !== t('yze.push'); }
   get pushable(): boolean { return !!this.faces && canPush(this.faces); }
   get toPush(): number { return (this.faces || []).filter((f) => f < this.six).length; }
   /** What pushing will cost, said before the push. */
-  get costBefore(): string { return this.push?.onPush === 'darkness' ? t('yze.pushCost.darkness') : this.push?.onPush === 'stress' ? t('yze.pushCost.stress') : ''; }
+  get costBefore(): string { return pushCostBefore(this.push, this.data.condition?.track || ''); }
 
   pick(o: PoolOption) { this.picked = o.key; this.dice = o.dice; }
   setDice(n: number) { this.dice = clampPool(n); }
@@ -184,7 +195,8 @@ export class TeamPoolDialog {
     const outcome = t(`team.pool.outcome.${r.outcome}`);
     if (this.data.rule.mode === 'highest') return `${t('team.pool.highest', { n: r.value })}: ${outcome}`;
     const base = `${t('team.pool.successes', { n: r.value })}${r.critical ? ` · ${outcome}` : ''}`;
-    return after ? `${base} · ${t('yze.ones', { n: onesOf(after) })}` : base;
+    // a Condition push (Vaesen): the 1s don't matter
+    return after && this.push?.onPush !== 'condition' ? `${base} · ${t('yze.ones', { n: onesOf(after) })}` : base;
   }
 
   private land(faces: number[], tell: boolean) {
@@ -213,8 +225,11 @@ export class TeamPoolDialog {
       this.pushed = p.faces;
       this.again = p.rerolled;
       this.read = this.readOf(r, p.faces);
-      this.cost = pushCost(this.push, onesOf(p.faces), !!this.data.autoDarkness);
-      this.data.onRolled(r, { what: this.what, line: pushedLine(this.push, this.faces, p.faces, lang(), !!this.data.autoDarkness), ones: onesOf(p.faces) });
+      // a Condition push: the sheet's next Condition of the roll's track is marked (when it may be), and said
+      const m = this.push.onPush === 'condition' ? this.data.condition?.mark?.() ?? null : null;
+      const cond = this.push.onPush === 'condition' ? { track: this.data.condition?.track || '', ...(m ? { marked: m.label, broken: !!m.broken } : {}) } : undefined;
+      this.cost = pushCost(this.push, onesOf(p.faces), !!this.data.autoDarkness, cond);
+      this.data.onRolled(r, { what: this.what, line: pushedLine(this.push, this.faces, p.faces, lang(), !!this.data.autoDarkness, cond), ones: onesOf(p.faces) });
     } finally { this.busy = false; }
   }
 }
