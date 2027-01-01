@@ -1,0 +1,28 @@
+/* The PF1e creation and level-up: the wizard's frame (global), the pick and level-up styles (step.component.css, level-up.component.css), app tokens. */
+.pf1-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px 18px;margin:6px 0 10px}
+.pf1-field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-2)}
+.pf1-field input,.pf1-field select,.pf1-num{min-height:44px;font:16px system-ui;padding:4px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--paper-raised);color:var(--ink)}
+.pf1-num{width:84px}
+.pf1-align{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px}
+.pf1-align .abl-pill{padding:0 8px;font-size:14px}
+.abl-pill:disabled{opacity:.4;cursor:not-allowed}
+.pf1-bad{color:var(--warn)}
+.pf1-ask{color:var(--ink-2);font-style:italic}
+.pf1-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.pf1-check input{width:20px;height:20px}
+.pf1-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 10px;font-size:13px;color:var(--ink-2)}
+.pf1-tag{display:inline-block;margin-left:4px;padding:0 5px;border:1px solid var(--line-strong);border-radius:4px;font:700 11px/16px system-ui;color:var(--ink-2)}
+.pf1-tag.cs{border-color:var(--stamp);color:var(--stamp)}
+.pf1-skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 20px}
+.pf1-skill{display:flex;align-items:center;gap:6px;min-height:48px;border-bottom:1px solid var(--line)}
+.pf1-skill.cs .pf1-sname b{color:var(--ink)}
+.pf1-sname{flex:1;min-width:0}
+.pf1-sname small{color:var(--ink-3)}
+.pf1-srank{display:flex;align-items:center}
+.pf1-stotal{min-width:40px;text-align:right;font-weight:800}
+.pf1-dl>div{display:grid;grid-template-columns:minmax(0,40%) 1fr;gap:4px 12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.pf1-dl dt{font-weight:600;color:var(--ink-2)}
+.pf1-dl dd{margin:0}
+.pf1-cap{text-align:left;font-weight:700;padding:4px 0}
+.pf1w .step-intro{margin-bottom:10px}
+.pf1-sname small{margin-left:4px}

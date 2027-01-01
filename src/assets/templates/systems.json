@@ -292,7 +292,9 @@
   "sheets": [
    "character"
   ],
-  "guided": [],
+  "guided": [
+   "character"
+  ],
   "external": ""
  },
  {

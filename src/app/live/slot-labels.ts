@@ -74,7 +74,12 @@ const IT: Record<string, string> = {
 
 /** The same English word, another Italian one in this system. */
 const IT_BY: Record<string, Record<string, string>> = {
-  pf1e: { Sickened: 'Infermo', Frightened: 'Spaventato', Insight: 'Intuizione', Perception: 'Percezione' },
+  pf1e: {
+    Sickened: 'Infermo', Frightened: 'Spaventato', Insight: 'Intuizione', Perception: 'Percezione', Grappled: 'In lotta', Broken: 'Rotto', Dead: 'Morto', Disabled: 'Inabile',
+    'Energy Drained': 'Risucchio di energia', 'Flat-Footed': 'Colto alla sprovvista', Incorporeal: 'Incorporeo', Invisible: 'Invisibile', Petrified: 'Pietrificato',
+    'Combat Maneuver Defense': 'Difesa da manovra in combattimento', 'Base Attack Bonus': 'Bonus di attacco base', Speed: 'Velocità', 'Skill ranks': 'Gradi di abilità',
+    Classes: 'Classi', 'Favored Class': 'Classe preferita', 'Spells per Day': 'Incantesimi al giorno', Spells: 'Incantesimi', Details: 'Dettagli',
+  },
   pf2e: { Sickened: 'Nauseato', Medicine: 'Medicina', Athletics: 'Atletica' },
   vtm5: { Strength: 'Forza', Dexterity: 'Destrezza', Intelligence: 'Intelligenza', Charisma: 'Carisma' },
   // 7th Sea 2e: AOTM's own Italian for the game's terms (not an Italian edition's)
@@ -91,5 +96,14 @@ const IT_BY: Record<string, Record<string, string>> = {
 /** A slot's label in the app's language (`lang`), the rules' own when there is none. */
 export function slotLabel(ruleset: string, label: string, lang: string): string {
   if (lang !== 'it' || !label) return label;
-  return IT_BY[ruleset]?.[label] ?? IT[label] ?? label;
+  const own = IT_BY[ruleset]?.[label] ?? IT[label];
+  if (own) return own;
+  // PF1e's made ones: "Climb ranks", "Spells left, level 3"
+  if (ruleset === 'pf1e') {
+    const r = /^(.+) ranks$/.exec(label);
+    if (r) return `Gradi: ${slotLabel(ruleset, r[1], lang)}`;
+    const sp = /^Spells left, level (\d)$/.exec(label);
+    if (sp) return `Incantesimi rimasti, livello ${sp[1]}`;
+  }
+  return label;
 }

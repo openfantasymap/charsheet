@@ -267,6 +267,166 @@
       }
     },
     {
+      "id": "tracks.spells-0",
+      "label": "Spells left, level 0",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell0.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell0.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell0.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell0.max"
+      }
+    },
+    {
+      "id": "tracks.spells-1",
+      "label": "Spells left, level 1",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell1.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell1.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell1.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell1.max"
+      }
+    },
+    {
+      "id": "tracks.spells-2",
+      "label": "Spells left, level 2",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell2.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell2.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell2.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell2.max"
+      }
+    },
+    {
+      "id": "tracks.spells-3",
+      "label": "Spells left, level 3",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell3.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell3.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell3.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell3.max"
+      }
+    },
+    {
+      "id": "tracks.spells-4",
+      "label": "Spells left, level 4",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell4.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell4.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell4.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell4.max"
+      }
+    },
+    {
+      "id": "tracks.spells-5",
+      "label": "Spells left, level 5",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell5.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell5.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell5.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell5.max"
+      }
+    },
+    {
+      "id": "tracks.spells-6",
+      "label": "Spells left, level 6",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell6.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell6.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell6.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell6.max"
+      }
+    },
+    {
+      "id": "tracks.spells-7",
+      "label": "Spells left, level 7",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell7.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell7.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell7.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell7.max"
+      }
+    },
+    {
+      "id": "tracks.spells-8",
+      "label": "Spells left, level 8",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell8.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell8.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell8.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell8.max"
+      }
+    },
+    {
+      "id": "tracks.spells-9",
+      "label": "Spells left, level 9",
+      "kind": "counter",
+      "group": "Spells",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell9.value",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell9.value"
+      },
+      "maxAt": {
+        "foundry": "system.attributes.spells.spellbooks.primary.spells.spell9.max",
+        "aotm": "system.attributes.spells.spellbooks.primary.spells.spell9.max"
+      }
+    },
+    {
       "id": "inventory",
       "label": "Items",
       "kind": "list",
@@ -314,6 +474,79 @@
         "foundry": "system.attributes.ac.normal.total",
         "roll20": "@ac",
         "aotm": "system.attributes.ac.normal.total"
+      }
+    },
+    {
+      "id": "values.bab",
+      "label": "Base Attack Bonus",
+      "kind": "value",
+      "group": "Details",
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.bab.total",
+        "roll20": "@bab",
+        "aotm": "system.attributes.bab.total"
+      }
+    },
+    {
+      "id": "values.cmd",
+      "label": "Combat Maneuver Defense",
+      "kind": "value",
+      "group": "Details",
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.cmd.total",
+        "roll20": "@cmd_mod",
+        "aotm": "system.attributes.cmd.total"
+      }
+    },
+    {
+      "id": "values.speed",
+      "label": "Speed",
+      "kind": "value",
+      "group": "Details",
+      "control": "master",
+      "at": {
+        "foundry": "system.attributes.speed.land.total",
+        "roll20": "@speed",
+        "aotm": "system.attributes.speed.land.total"
+      }
+    },
+    {
+      "id": "values.classes",
+      "label": "Classes",
+      "kind": "value",
+      "type": "text",
+      "group": "Details",
+      "control": "master",
+      "at": {
+        "foundry": "system.aotm.classText",
+        "roll20": "@class",
+        "aotm": "system.aotm.classText"
+      }
+    },
+    {
+      "id": "values.favored-class",
+      "label": "Favored Class",
+      "kind": "value",
+      "type": "text",
+      "group": "Details",
+      "control": "master",
+      "at": {
+        "foundry": "system.aotm.favoredText",
+        "aotm": "system.aotm.favoredText"
+      }
+    },
+    {
+      "id": "values.spells-per-day",
+      "label": "Spells per Day",
+      "kind": "value",
+      "type": "text",
+      "group": "Spells",
+      "control": "master",
+      "at": {
+        "foundry": "system.aotm.spellText",
+        "aotm": "system.aotm.spellText"
       }
     },
     {
@@ -626,6 +859,94 @@
         "foundry": "system.conditions.stable",
         "roll20": "@condition_stable",
         "aotm": "system.conditions.stable"
+      }
+    },
+    {
+      "id": "conditions.broken",
+      "label": "Broken",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.broken",
+        "aotm": "system.conditions.broken"
+      }
+    },
+    {
+      "id": "conditions.dead",
+      "label": "Dead",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.dead",
+        "aotm": "system.conditions.dead"
+      }
+    },
+    {
+      "id": "conditions.disabled",
+      "label": "Disabled",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.disabled",
+        "aotm": "system.conditions.disabled"
+      }
+    },
+    {
+      "id": "conditions.energy-drained",
+      "label": "Energy Drained",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.energyDrained",
+        "aotm": "system.conditions.energyDrained"
+      }
+    },
+    {
+      "id": "conditions.flat-footed",
+      "label": "Flat-Footed",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.flatFooted",
+        "aotm": "system.conditions.flatFooted"
+      }
+    },
+    {
+      "id": "conditions.incorporeal",
+      "label": "Incorporeal",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.incorporeal",
+        "aotm": "system.conditions.incorporeal"
+      }
+    },
+    {
+      "id": "conditions.invisible",
+      "label": "Invisible",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.invisible",
+        "aotm": "system.conditions.invisible"
+      }
+    },
+    {
+      "id": "conditions.petrified",
+      "label": "Petrified",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "foundry": "system.conditions.petrified",
+        "aotm": "system.conditions.petrified"
       }
     },
     {
@@ -1178,6 +1499,426 @@
         "foundry": "system.skills.umd.mod",
         "roll20": "@use_magic_device",
         "aotm": "system.skills.umd.mod"
+      }
+    },
+    {
+      "id": "ranks.acrobatics",
+      "label": "Acrobatics ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.acr.rank",
+        "aotm": "system.skills.acr.rank"
+      }
+    },
+    {
+      "id": "ranks.appraise",
+      "label": "Appraise ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.apr.rank",
+        "aotm": "system.skills.apr.rank"
+      }
+    },
+    {
+      "id": "ranks.bluff",
+      "label": "Bluff ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.blf.rank",
+        "aotm": "system.skills.blf.rank"
+      }
+    },
+    {
+      "id": "ranks.climb",
+      "label": "Climb ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.clm.rank",
+        "aotm": "system.skills.clm.rank"
+      }
+    },
+    {
+      "id": "ranks.craft",
+      "label": "Craft ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.crf.rank",
+        "aotm": "system.skills.crf.rank"
+      }
+    },
+    {
+      "id": "ranks.diplomacy",
+      "label": "Diplomacy ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.dip.rank",
+        "aotm": "system.skills.dip.rank"
+      }
+    },
+    {
+      "id": "ranks.disable-device",
+      "label": "Disable Device ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.dev.rank",
+        "aotm": "system.skills.dev.rank"
+      }
+    },
+    {
+      "id": "ranks.disguise",
+      "label": "Disguise ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.dis.rank",
+        "aotm": "system.skills.dis.rank"
+      }
+    },
+    {
+      "id": "ranks.escape-artist",
+      "label": "Escape Artist ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.esc.rank",
+        "aotm": "system.skills.esc.rank"
+      }
+    },
+    {
+      "id": "ranks.fly",
+      "label": "Fly ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.fly.rank",
+        "aotm": "system.skills.fly.rank"
+      }
+    },
+    {
+      "id": "ranks.handle-animal",
+      "label": "Handle Animal ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.han.rank",
+        "aotm": "system.skills.han.rank"
+      }
+    },
+    {
+      "id": "ranks.heal",
+      "label": "Heal ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.hea.rank",
+        "aotm": "system.skills.hea.rank"
+      }
+    },
+    {
+      "id": "ranks.intimidate",
+      "label": "Intimidate ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.int.rank",
+        "aotm": "system.skills.int.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-arcana",
+      "label": "Knowledge (arcana) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kar.rank",
+        "aotm": "system.skills.kar.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-dungeoneering",
+      "label": "Knowledge (dungeoneering) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kdu.rank",
+        "aotm": "system.skills.kdu.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-engineering",
+      "label": "Knowledge (engineering) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.ken.rank",
+        "aotm": "system.skills.ken.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-geography",
+      "label": "Knowledge (geography) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kge.rank",
+        "aotm": "system.skills.kge.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-history",
+      "label": "Knowledge (history) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.khi.rank",
+        "aotm": "system.skills.khi.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-local",
+      "label": "Knowledge (local) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.klo.rank",
+        "aotm": "system.skills.klo.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-nature",
+      "label": "Knowledge (nature) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kna.rank",
+        "aotm": "system.skills.kna.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-nobility",
+      "label": "Knowledge (nobility) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kno.rank",
+        "aotm": "system.skills.kno.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-planes",
+      "label": "Knowledge (planes) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kpl.rank",
+        "aotm": "system.skills.kpl.rank"
+      }
+    },
+    {
+      "id": "ranks.knowledge-religion",
+      "label": "Knowledge (religion) ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.kre.rank",
+        "aotm": "system.skills.kre.rank"
+      }
+    },
+    {
+      "id": "ranks.linguistics",
+      "label": "Linguistics ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.lin.rank",
+        "aotm": "system.skills.lin.rank"
+      }
+    },
+    {
+      "id": "ranks.perception",
+      "label": "Perception ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.per.rank",
+        "aotm": "system.skills.per.rank"
+      }
+    },
+    {
+      "id": "ranks.perform",
+      "label": "Perform ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.prf.rank",
+        "aotm": "system.skills.prf.rank"
+      }
+    },
+    {
+      "id": "ranks.profession",
+      "label": "Profession ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.pro.rank",
+        "aotm": "system.skills.pro.rank"
+      }
+    },
+    {
+      "id": "ranks.ride",
+      "label": "Ride ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.rid.rank",
+        "aotm": "system.skills.rid.rank"
+      }
+    },
+    {
+      "id": "ranks.sense-motive",
+      "label": "Sense Motive ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.sen.rank",
+        "aotm": "system.skills.sen.rank"
+      }
+    },
+    {
+      "id": "ranks.sleight-of-hand",
+      "label": "Sleight of Hand ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.slt.rank",
+        "aotm": "system.skills.slt.rank"
+      }
+    },
+    {
+      "id": "ranks.spellcraft",
+      "label": "Spellcraft ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.spl.rank",
+        "aotm": "system.skills.spl.rank"
+      }
+    },
+    {
+      "id": "ranks.stealth",
+      "label": "Stealth ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.ste.rank",
+        "aotm": "system.skills.ste.rank"
+      }
+    },
+    {
+      "id": "ranks.survival",
+      "label": "Survival ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.sur.rank",
+        "aotm": "system.skills.sur.rank"
+      }
+    },
+    {
+      "id": "ranks.swim",
+      "label": "Swim ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.swm.rank",
+        "aotm": "system.skills.swm.rank"
+      }
+    },
+    {
+      "id": "ranks.use-magic-device",
+      "label": "Use Magic Device ranks",
+      "kind": "value",
+      "type": "number",
+      "group": "Skill ranks",
+      "control": "player",
+      "at": {
+        "foundry": "system.skills.umd.rank",
+        "aotm": "system.skills.umd.rank"
       }
     }
   ],

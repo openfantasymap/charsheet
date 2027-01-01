@@ -1,0 +1,416 @@
+<div class="page wizard lvl pf1w">
+  <a *ngIf="mode === 'level'" class="back-link" [routerLink]="sheetLink"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'lvl.back' | t }}</a>
+  <a *ngIf="mode === 'create'" class="back-link" routerLink="/sheets/new"><mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'action.newCharacter' | t }}</a>
+
+  <p class="loading" *ngIf="loading" role="status">{{ 'state.loading' | t }}</p>
+  <app-state *ngIf="error" kind="error" [text]="error" (retry)="load()"></app-state>
+
+  <ng-container *ngIf="!loading && !error && data">
+    <header class="page-head wizard-head">
+      <div>
+        <span class="eyebrow">{{ (mode === 'create' ? 'pf1.eyebrowNew' : 'pf1.eyebrowLevel') | t: { name: sheet?.name } }}</span>
+        <h1>{{ (mode === 'create' ? 'pf1.titleNew' : 'lvl.title') | t }}</h1>
+        <p class="lvl-now" *ngIf="mode === 'level'" data-lvl-now>{{ (level ? 'pf1.now' : 'pf1.nowNone') | t: { name: sheet.name, n: level, next: level + 1, classes: classesNow } }}</p>
+        <p class="lvl-now" *ngIf="mode === 'create'">{{ 'pf1.newLead' | t }}</p>
+      </div>
+      <div class="wizard-progress">
+        <span>{{ 'wizard.progress' | t: { n: doneCount, total: steps.length } }}</span>
+        <span class="bar" role="progressbar" [attr.aria-valuenow]="doneCount" aria-valuemin="0" [attr.aria-valuemax]="steps.length" [attr.aria-label]="'wizard.progressLabel' | t"><span [style.width.%]="100 * doneCount / steps.length"></span></span>
+      </div>
+    </header>
+
+    <div class="notice" *ngIf="mode === 'level' && atMax" role="note"><mat-icon aria-hidden="true">military_tech</mat-icon><p>{{ 'lvl.max' | t }}</p></div>
+
+    <ng-container *ngIf="mode === 'create' || (!atMax && level > 0)">
+      <nav [attr.aria-label]="'wizard.stepsLabel' | t">
+        <ol class="stepper">
+          <li *ngFor="let s of steps; let i = index">
+            <button type="button" (click)="goTo(i)" [class.current]="i === index" [class.done]="done(s)" [attr.aria-current]="i === index ? 'step' : null" [attr.data-pf1-stepbtn]="s">
+              <span class="step-dot" aria-hidden="true"><mat-icon *ngIf="done(s)">check</mat-icon><ng-container *ngIf="!done(s)">{{ i + 1 }}</ng-container></span>
+              {{ stepName(s) }}
+              <span class="visually-hidden">{{ done(s) ? ('wizard.stepDone' | t) : ('wizard.stepTodo' | t) }}</span>
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="step-panel" aria-live="polite" [attr.data-pf1-step]="step">
+        <span id="pf1-top" tabindex="-1" class="eyebrow">{{ 'lvl.stepOf' | t: { n: index + 1, total: steps.length, name: stepName(step) } }}</span>
+        <details class="step-intro" [open]="introOpen">
+          <summary>{{ 'wizard.about' | t: { name: stepName(step) } }}</summary>
+          <div [innerHtml]="('pf1.intro.' + mode + '.' + step) | t"></div>
+        </details>
+
+        <!-- ============================================================ creation: who -->
+        <ng-container *ngIf="step === 'concept'">
+          <h2 class="step-name">{{ 'pf1.conceptTitle' | t }}</h2>
+          <div class="pf1-form">
+            <label class="pf1-field"><span>{{ 'pf1.name' | t }} *</span><input type="text" [(ngModel)]="cr.name" (ngModelChange)="changed()" name="pf1-name" data-pf1-name required autocomplete="off"></label>
+            <label class="pf1-field"><span>{{ 'pf1.gender' | t }}</span><input type="text" [(ngModel)]="cr.gender" (ngModelChange)="changed()" name="pf1-gender"></label>
+            <label class="pf1-field"><span>{{ 'pf1.age' | t }}</span><input type="text" [(ngModel)]="cr.age" (ngModelChange)="changed()" name="pf1-age"></label>
+          </div>
+        </ng-container>
+
+        <!-- ============================================================ creation: ability scores -->
+        <ng-container *ngIf="step === 'abilities'">
+          <h2 class="step-name">{{ 'pf1.ablTitle' | t }}</h2>
+          <section class="abl-part">
+            <h3><span class="abl-n" aria-hidden="true">1</span> {{ 'cc5.method' | t }}</h3>
+            <div class="abl-methods" role="radiogroup" [attr.aria-label]="'cc5.method' | t">
+              <button type="button" role="radio" class="abl-method" [attr.aria-checked]="cr.method === 'points'" [class.on]="cr.method === 'points'" (click)="setMethod('points')" data-pf1-method="points"><b>{{ 'cc5.points' | t }}</b><small>{{ 'pf1.pointsHelp' | t }}</small></button>
+              <button type="button" role="radio" class="abl-method" [attr.aria-checked]="cr.method === 'roll'" [class.on]="cr.method === 'roll'" (click)="setMethod('roll')" data-pf1-method="roll"><b>{{ 'cc5.roll' | t }}</b><small>{{ 'pf1.rollHelp' | t }}</small></button>
+              <button type="button" role="radio" class="abl-method" [attr.aria-checked]="cr.method === 'manual'" [class.on]="cr.method === 'manual'" (click)="setMethod('manual')" data-pf1-method="manual"><b>{{ 'pf1.manual' | t }}</b><small>{{ 'pf1.manualHelp' | t }}</small></button>
+            </div>
+          </section>
+          <section class="abl-part" *ngIf="cr.method === 'points'">
+            <h3><span class="abl-n" aria-hidden="true">2</span> {{ 'pf1.poolTitle' | t }}</h3>
+            <div class="lvl-pills" role="radiogroup" [attr.aria-label]="'pf1.poolTitle' | t">
+              <button type="button" class="abl-pill" role="radio" *ngFor="let p of data.core.pointBuy.pools" [class.on]="cr.pool === p.n" [attr.aria-checked]="cr.pool === p.n" (click)="setPool(p.n)" [attr.data-pf1-pool]="p.n">{{ p.n }} · {{ w(p.label) }}</button>
+            </div>
+            <p class="dots-left" role="status" [class.done]="pb.left === 0" data-pf1-left>{{ (pb.left >= 0 ? 'cc5.pointsLeft' : 'pf1.pointsOver') | t: { n: pb.left >= 0 ? pb.left : -pb.left } }} · {{ 'pf1.range' | t }}</p>
+            <div class="abl-grid">
+              <div class="abl-row" *ngFor="let k of abilities" [attr.data-key]="k">
+                <span class="abl-name">{{ ability(k) }}<small>{{ 'cc5.cost' | t: { n: cost(k) } }}</small></span>
+                <span class="abl-buy">
+                  <button mat-icon-button type="button" (click)="addPb(k, -1)" [disabled]="!canPb(k, -1)" [attr.aria-label]="'cc5.less' | t: { name: ability(k) }" [attr.data-pb-less]="k"><mat-icon>remove</mat-icon></button>
+                  <output class="abl-val">{{ cr.points[k] }}</output>
+                  <button mat-icon-button type="button" (click)="addPb(k, 1)" [disabled]="!canPb(k, 1)" [attr.aria-label]="'cc5.more' | t: { name: ability(k) }" [attr.data-pb-more]="k"><mat-icon>add</mat-icon></button>
+                </span>
+              </div>
+            </div>
+          </section>
+          <section class="abl-part" *ngIf="cr.method === 'roll'">
+            <h3><span class="abl-n" aria-hidden="true">2</span> {{ 'cc5.assignTitle' | t }}</h3>
+            <button mat-flat-button color="primary" type="button" (click)="rollSix()" data-pf1-roll6><mat-icon>casino</mat-icon> {{ (cr.rolled.length ? 'cc5.rollAgain' : 'cc5.rollSix') | t }}</button>
+            <ul class="abl-rolls" *ngIf="cr.rolls.length"><li *ngFor="let r of cr.rolls">{{ r }}</li></ul>
+            <p class="hint" *ngIf="cr.rolled.length">{{ 'cc5.assignHelp' | t }}</p>
+            <div class="abl-grid" *ngIf="cr.rolled.length">
+              <div class="abl-row" *ngFor="let k of abilities" [attr.data-key]="k">
+                <label class="abl-name" [for]="'pf1-a-' + k">{{ ability(k) }}</label>
+                <select class="abl-select" [id]="'pf1-a-' + k" [ngModel]="assignOf(k)" (ngModelChange)="assignValue(k, $event)">
+                  <option value="">—</option>
+                  <option *ngFor="let v of cr.rolled; let i = index" [value]="'' + i">{{ v }}{{ usedBy(i) && assignOf(k) !== '' + i ? ' (' + usedBy(i) + ')' : '' }}</option>
+                </select>
+              </div>
+            </div>
+          </section>
+          <section class="abl-part" *ngIf="cr.method === 'manual'">
+            <h3><span class="abl-n" aria-hidden="true">2</span> {{ 'pf1.manualTitle' | t }}</h3>
+            <div class="abl-grid">
+              <div class="abl-row" *ngFor="let k of abilities" [attr.data-key]="k">
+                <label class="abl-name" [for]="'pf1-m-' + k">{{ ability(k) }}<small>3–18</small></label>
+                <input class="pf1-num" type="number" inputmode="numeric" min="3" max="18" [id]="'pf1-m-' + k" [ngModel]="cr.manual[k]" (ngModelChange)="setManual(k, $event)">
+              </div>
+            </div>
+          </section>
+          <section class="abl-part abl-result" *ngIf="cr.method">
+            <h3>{{ 'cc5.result' | t }}</h3>
+            <div style="overflow-x:auto"><table class="abl-table" data-pf1-scores>
+              <thead><tr style="font-size:12px"><th scope="col">{{ 'cc5.ability' | t }}</th><th scope="col">{{ 'cc5.base' | t }}</th><th scope="col">{{ 'pf1.racial' | t }}</th><th scope="col">{{ 'cc5.score' | t }}</th><th scope="col">{{ 'cc5.modifier' | t }}</th></tr></thead>
+              <tbody><tr *ngFor="let k of abilities"><th scope="row">{{ ability(k) }}</th><td>{{ scoresBase[k] ?? '—' }}</td><td>{{ raceBonus(k) ? signed(raceBonus(k)) : '' }}</td><td><b>{{ scoresFinal[k] ?? '—' }}</b></td><td><b>{{ modOf(scoresFinal[k]) }}</b></td></tr></tbody>
+            </table></div>
+            <p class="hint">{{ (race ? 'pf1.raceApplied' : 'pf1.raceNext') | t }}</p>
+          </section>
+        </ng-container>
+
+        <!-- ============================================================ creation: race -->
+        <ng-container *ngIf="step === 'race'">
+          <h2 class="step-name">{{ 'pf1.raceTitle' | t }}</h2>
+          <div class="pick-options pick-wide" role="radiogroup" [attr.aria-label]="'pf1.raceTitle' | t">
+            <button type="button" role="radio" class="pick-opt" *ngFor="let r of data.core.races" [class.on]="cr.race === r.key" [attr.aria-checked]="cr.race === r.key" (click)="pickRace(r.key)" [attr.data-pf1-race]="r.key">
+              <mat-icon aria-hidden="true">{{ cr.race === r.key ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+              <span class="pick-body"><b>{{ w(r.name) }}</b><small>{{ w(r.text) }}</small>
+                <small class="pick-note">{{ modsText(r) }} · {{ sizeWord(r.size) }} · {{ r.speed }} ft.</small></span>
+            </button>
+          </div>
+          <ng-container *ngIf="race as r">
+            <section class="abl-part" *ngIf="r.flexible" data-pf1-flex>
+              <h3 class="lvl-h3">{{ 'pf1.flexTitle' | t: { n: r.flexible } }}</h3>
+              <div class="lvl-pills"><button type="button" class="abl-pill" *ngFor="let k of abilities" [class.on]="cr.flex === k" [attr.aria-pressed]="cr.flex === k" (click)="setFlex(k)" [attr.data-pf1-flex]="k">{{ ability(k) }} {{ scoresBase[k] ?? '' }}</button></div>
+            </section>
+            <h3 class="lvl-h3">{{ 'pf1.traitsTitle' | t: { name: w(r.name) } }}</h3>
+            <div class="lvl-feat" *ngFor="let t of r.traits"><b>{{ t.name }}</b> <small>{{ t.text }}</small></div>
+            <p class="hint">{{ 'pf1.languagesRace' | t: { list: r.languages.join(', ') } }}</p>
+          </ng-container>
+        </ng-container>
+
+        <!-- ============================================================ class (creation) -->
+        <ng-container *ngIf="step === 'class' && mode === 'create'">
+          <h2 class="step-name">{{ 'pf1.classTitle' | t }}</h2>
+          <div class="pick-options pick-wide" role="radiogroup" [attr.aria-label]="'pf1.classTitle' | t">
+            <button type="button" role="radio" class="pick-opt" *ngFor="let c of coreClasses" [class.on]="cr.cls === c.key" [attr.aria-checked]="cr.cls === c.key" (click)="pickCreationClass(c.key)" [attr.data-pf1-class]="c.key">
+              <mat-icon aria-hidden="true">{{ cr.cls === c.key ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+              <span class="pick-body"><b>{{ w(c.name) }}</b><small>{{ w(c.text) }}</small>
+                <small class="pick-note">{{ 'pf1.classLine' | t: { hd: c.hd, bab: babWord(c.bab), ranks: c.ranks, saves: goodSaves(c) } }}</small></span>
+            </button>
+          </div>
+          <ng-container *ngIf="plan">
+            <p class="lvl-sum" role="status" data-pf1-hp1>{{ 'pf1.hpFirst' | t: { die: plan.hd, con: signed(plan.conMod), gain: hpGain } }}</p>
+            <section class="abl-part">
+              <h3 class="lvl-h3">{{ 'pf1.favoredTitle' | t }}</h3>
+              <p class="hint">{{ ((race?.favored || 1) > 1 ? 'pf1.favoredHelp2' : 'pf1.favoredHelp') | t }}</p>
+              <div class="lvl-pills"><button type="button" class="abl-pill" *ngFor="let c of coreClasses" [class.on]="cr.favored.includes(c.key)" [attr.aria-pressed]="cr.favored.includes(c.key)" (click)="toggleFavored(c.key)" [attr.data-pf1-favored]="c.key">{{ w(c.name) }}</button></div>
+              <ng-container *ngIf="plan.favored">
+                <h3 class="lvl-h3">{{ 'pf1.fcbTitle' | t }}</h3>
+                <div class="abl-methods" role="radiogroup" [attr.aria-label]="'pf1.fcbTitle' | t">
+                  <button type="button" role="radio" class="abl-method" [class.on]="choices.fcb === 'hp'" [attr.aria-checked]="choices.fcb === 'hp'" (click)="setFcb('hp')" data-pf1-fcb="hp"><b>{{ 'pf1.fcbHp' | t }}</b><small>{{ 'pf1.fcbHpHelp' | t }}</small></button>
+                  <button type="button" role="radio" class="abl-method" [class.on]="choices.fcb === 'skill'" [attr.aria-checked]="choices.fcb === 'skill'" (click)="setFcb('skill')" data-pf1-fcb="skill"><b>{{ 'pf1.fcbSkill' | t }}</b><small>{{ 'pf1.fcbSkillHelp' | t }}</small></button>
+                </div>
+              </ng-container>
+            </section>
+            <section class="abl-part">
+              <h3 class="lvl-h3">{{ 'pf1.alignTitle' | t }}</h3>
+              <p class="hint">{{ 'pf1.alignHelp' | t: { text: plan.cls.align.text } }}</p>
+              <div class="pf1-align" role="radiogroup" [attr.aria-label]="'pf1.alignTitle' | t">
+                <button type="button" role="radio" class="abl-pill" *ngFor="let a of data.core.alignments" [class.on]="cr.alignment === a.key" [attr.aria-checked]="cr.alignment === a.key" [disabled]="!plan.cls.align.ok.includes(a.key)" (click)="setAlignment(a.key)" [attr.data-pf1-align]="a.key">{{ w(a.name) }}</button>
+              </div>
+            </section>
+            <p class="hint">{{ 'pf1.profLine' | t: { text: plan.cls.prof.text } }}</p>
+          </ng-container>
+        </ng-container>
+
+        <!-- ============================================================ class (level-up) -->
+        <ng-container *ngIf="step === 'class' && mode === 'level'">
+          <h2 class="step-name">{{ 'lvl.classTitle' | t }}</h2>
+          <p class="hint">{{ 'pf1.lvlClassHelp' | t }}</p>
+          <div class="abl-methods" role="radiogroup" [attr.aria-label]="'lvl.classTitle' | t">
+            <button type="button" role="radio" class="abl-method" *ngFor="let c of current" [attr.aria-checked]="className === c.key" [class.on]="className === c.key" (click)="pickClass(c.key)" [attr.data-lvl-class]="c.key" [disabled]="c.level >= c.cd!.max">
+              <b>{{ 'lvl.toLevel' | t: { cls: w(c.cd!.name), from: c.level, to: c.level + 1 } }}</b><small>{{ c.level >= c.cd!.max ? ('pf1.classMax' | t: { n: c.cd!.max }) : ('pf1.classLine' | t: { hd: c.cd!.hd, bab: babWord(c.cd!.bab), ranks: c.cd!.ranks, saves: goodSaves(c.cd!) }) }}</small></button>
+          </div>
+          <h3 class="lvl-h3">{{ 'pf1.newClassTitle' | t }}</h3>
+          <p class="hint">{{ 'pf1.newClassHelp' | t }}</p>
+          <div class="pick-options pick-wide">
+            <button type="button" class="pick-opt" *ngFor="let o of otherCore" [class.on]="className === o.cd.key" [attr.aria-pressed]="className === o.cd.key" [disabled]="!o.ok" (click)="pickClass(o.cd.key)" [attr.data-lvl-class]="o.cd.key">
+              <mat-icon aria-hidden="true">{{ className === o.cd.key ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+              <span class="pick-body"><b>{{ w(o.cd.name) }}</b><small>{{ w(o.cd.text) }}</small><small class="pick-note">{{ 'pf1.classLine' | t: { hd: o.cd.hd, bab: babWord(o.cd.bab), ranks: o.cd.ranks, saves: goodSaves(o.cd) } }}</small>
+                <small class="pick-note pf1-bad" *ngIf="!o.ok">{{ 'pf1.alignNeeds' | t: { text: o.cd.align.text } }}</small></span>
+            </button>
+          </div>
+          <h3 class="lvl-h3">{{ 'pf1.prestigeTitle' | t }}</h3>
+          <p class="hint">{{ 'pf1.prestigeHelp' | t }}</p>
+          <div class="pick-options pick-wide">
+            <button type="button" class="pick-opt" *ngFor="let o of prestige" [class.on]="className === o.cd.key" [attr.aria-pressed]="className === o.cd.key" [disabled]="!o.r.ok" (click)="pickClass(o.cd.key)" [attr.data-lvl-class]="o.cd.key">
+              <mat-icon aria-hidden="true">{{ className === o.cd.key ? 'radio_button_checked' : o.r.ok ? 'radio_button_unchecked' : 'lock' }}</mat-icon>
+              <span class="pick-body"><b>{{ w(o.cd.name) }}</b><small>{{ w(o.cd.text) }}</small><small class="pick-note">{{ 'pf1.classLine' | t: { hd: o.cd.hd, bab: babWord(o.cd.bab), ranks: o.cd.ranks, saves: goodSaves(o.cd) } }}</small>
+                <small class="pick-note pf1-bad" *ngIf="o.r.unmet.length">{{ 'pf1.needs' | t: { list: '' } }}<ng-container *ngFor="let c of o.r.unmet; let l = last">{{ reqWords(c) }}{{ l ? '' : ', ' }}</ng-container></small>
+                <small class="pick-note pf1-ask" *ngIf="o.r.ok && o.r.ask.length">{{ 'pf1.askGm' | t: { list: '' } }}<ng-container *ngFor="let c of o.r.ask; let l = last">{{ reqWords(c) }}{{ l ? '' : '; ' }}</ng-container></small></span>
+            </button>
+          </div>
+          <ng-container *ngIf="plan">
+            <div class="lvl-sub" *ngIf="plan.req?.ask?.length" data-pf1-confirm>
+              <label class="pf1-check"><input type="checkbox" [ngModel]="ch.confirmed" (ngModelChange)="setConfirmed($event)" name="pf1-confirm"> {{ 'pf1.confirm' | t }}</label>
+            </div>
+            <div class="lvl-sub" *ngIf="plan.advanceOptions.length > 1" data-pf1-advances>
+              <h3>{{ 'pf1.advancesTitle' | t }}</h3>
+              <div class="lvl-pills"><button type="button" class="abl-pill" *ngFor="let k of plan.advanceOptions" [class.on]="ch.advances === k" [attr.aria-pressed]="ch.advances === k" (click)="setAdvances(k)">{{ className2(k) }}</button></div>
+            </div>
+            <p class="lvl-sum" *ngIf="plan.advanceOptions.length === 1 && plan.cls.advance">{{ 'pf1.advancesOne' | t: { cls: className2(plan.advanceOptions[0]) } }}</p>
+            <p class="lvl-sum" *ngIf="plan.newClass" role="status">{{ 'pf1.firstLevelOf' | t: { cls: w(plan.cls.name), skills: plan.cls.skills.length } }}</p>
+          </ng-container>
+        </ng-container>
+
+        <!-- ============================================================ hit points (level-up) -->
+        <ng-container *ngIf="step === 'hp' && plan">
+          <h2 class="step-name">{{ 'lvl.hpTitle' | t }}</h2>
+          <p class="hint">{{ 'pf1.hpHelp' | t }}</p>
+          <div class="abl-methods" role="radiogroup" [attr.aria-label]="'lvl.hpTitle' | t">
+            <button type="button" role="radio" class="abl-method" [attr.aria-checked]="ch.hp.mode === 'avg'" [class.on]="ch.hp.mode === 'avg'" (click)="setHp('avg')" data-lvl-hp="avg"><b>{{ 'lvl.hpAvg' | t: { n: plan.hpAverage } }}</b><small>{{ 'pf1.hpAvgHelp' | t: { die: plan.hd } }}</small></button>
+            <button type="button" role="radio" class="abl-method" [attr.aria-checked]="ch.hp.mode === 'roll'" [class.on]="ch.hp.mode === 'roll'" (click)="setHp('roll')" data-lvl-hp="roll"><b>{{ 'lvl.hpRoll' | t: { die: plan.hd } }}</b><small>{{ 'pf1.hpRollHelp' | t: { die: plan.hd } }}</small></button>
+          </div>
+          <div class="lvl-roll" *ngIf="ch.hp.mode === 'roll'">
+            <button mat-flat-button color="primary" type="button" (click)="rollHp()" [disabled]="rolling" data-lvl-roll><mat-icon>casino</mat-icon> {{ (ch.hp.roll ? 'lvl.hpRollAgain' : 'lvl.hpRollNow') | t: { die: plan.hd } }}</button>
+            <label class="lvl-face">{{ 'lvl.hpOrType' | t }} <input type="number" inputmode="numeric" min="1" [max]="plan.hd" [ngModel]="ch.hp.roll ?? ''" (ngModelChange)="typeRoll($event)" data-lvl-face></label>
+          </div>
+          <ng-container *ngIf="plan.favored">
+            <h3 class="lvl-h3">{{ 'pf1.fcbTitle' | t }}</h3>
+            <div class="abl-methods" role="radiogroup" [attr.aria-label]="'pf1.fcbTitle' | t">
+              <button type="button" role="radio" class="abl-method" [class.on]="ch.fcb === 'hp'" [attr.aria-checked]="ch.fcb === 'hp'" (click)="setFcb('hp')" data-pf1-fcb="hp"><b>{{ 'pf1.fcbHp' | t }}</b><small>{{ 'pf1.fcbHpHelp' | t }}</small></button>
+              <button type="button" role="radio" class="abl-method" [class.on]="ch.fcb === 'skill'" [attr.aria-checked]="ch.fcb === 'skill'" (click)="setFcb('skill')" data-pf1-fcb="skill"><b>{{ 'pf1.fcbSkill' | t }}</b><small>{{ 'pf1.fcbSkillHelp' | t }}</small></button>
+            </div>
+          </ng-container>
+          <p class="hint" *ngIf="!plan.favored">{{ 'pf1.notFavored' | t: { cls: w(plan.cls.name) } }}</p>
+          <p class="lvl-sum" role="status" data-lvl-hpsum>{{ 'pf1.hpSum' | t: { face: hpFaceNow, die: plan.hd, con: signed(plan.conMod), gain: hpGain } }}</p>
+          <p class="lvl-sum">{{ 'lvl.hpMax' | t: { before: hpMax('before'), after: hpMax('after') } }}</p>
+        </ng-container>
+
+        <!-- ============================================================ ability increase (level-up) -->
+        <ng-container *ngIf="step === 'ability' && plan">
+          <h2 class="step-name">{{ 'pf1.ablIncTitle' | t: { n: plan.charLevel } }}</h2>
+          <p class="hint">{{ 'pf1.ablIncHelp' | t }}</p>
+          <div class="lvl-pills" role="radiogroup" [attr.aria-label]="'pf1.ablIncTitle' | t: { n: plan.charLevel }">
+            <button type="button" role="radio" class="abl-pill" *ngFor="let k of abilities" [class.on]="ch.ability === k" [attr.aria-checked]="ch.ability === k" (click)="setAbility(k)" [attr.data-pf1-inc]="k">{{ ability(k) }} {{ score(k) }} → {{ score(k) + (ch.ability === k ? 1 : 0) }}</button>
+          </div>
+        </ng-container>
+
+        <!-- ============================================================ class features and choices -->
+        <ng-container *ngIf="(step === 'options' || step === 'features') && plan">
+          <h2 class="step-name">{{ 'pf1.featuresTitle' | t: { cls: w(plan.cls.name), n: plan.classLevel } }}</h2>
+          <p class="pick-empty" *ngIf="!featuresNow.length && !choiceBoxes.length">{{ 'lvl.featNone' | t }}</p>
+          <div class="lvl-feat" *ngFor="let f of featuresNow" [attr.data-feature]="f.name">
+            <b>{{ f.name }}</b> <small *ngIf="f.text">{{ f.text }}</small>
+            <label class="lvl-note" *ngIf="mode === 'level'"><span>{{ 'lvl.notes' | t }}</span><textarea rows="2" [(ngModel)]="ch.notes[f.name]" [name]="'note-' + f.name"></textarea></label>
+          </div>
+          <ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: choiceBoxes }"></ng-container>
+        </ng-container>
+
+        <!-- ============================================================ skills -->
+        <ng-container *ngIf="step === 'skills' && plan">
+          <h2 class="step-name">{{ 'pf1.skillsTitle' | t }}</h2>
+          <p class="dots-left" role="status" [class.done]="budget.left === 0" data-pf1-ranks-left>{{ (budget.left >= 0 ? 'pf1.ranksLeft' : 'pf1.ranksOver') | t: { n: budget.left >= 0 ? budget.left : -budget.left, total: budget.total } }}</p>
+          <p class="hint">{{ budgetWords }} · {{ 'pf1.ranksMax' | t: { n: plan.maxRanks } }}</p>
+          <p class="hint" *ngIf="acpNow">{{ 'pf1.acpNow' | t: { n: acpNow } }}</p>
+          <div class="pf1-legend"><span class="pf1-tag cs">CS</span> {{ 'pf1.legendCs' | t }} <span class="pf1-tag">TO</span> {{ 'pf1.legendTo' | t }} <span class="pf1-tag">ACP</span> {{ 'pf1.legendAcp' | t }}</div>
+          <div class="pf1-skills" role="list">
+            <div class="pf1-skill" role="listitem" *ngFor="let r of skillRows" [class.cs]="r.cs" [attr.data-skill]="r.key">
+              <span class="pf1-sname"><b>{{ r.label }}</b> <small>{{ r.ability }}</small>
+                <span class="pf1-tag cs" *ngIf="r.cs" [title]="'pf1.legendCs' | t">CS</span><span class="pf1-tag" *ngIf="r.trained" [title]="'pf1.legendTo' | t">TO</span><span class="pf1-tag" *ngIf="r.acp" [title]="'pf1.legendAcp' | t">ACP</span></span>
+              <span class="pf1-srank">
+                <button mat-icon-button type="button" (click)="addRank(r.key, -1)" [disabled]="!canRank(r.key, -1)" [attr.aria-label]="'pf1.rankLess' | t: { name: r.label }" [attr.data-rank-less]="r.key"><mat-icon>remove</mat-icon></button>
+                <output class="abl-val">{{ r.have + r.add }}</output>
+                <button mat-icon-button type="button" (click)="addRank(r.key, 1)" [disabled]="!canRank(r.key, 1)" [attr.aria-label]="'pf1.rankMore' | t: { name: r.label }" [attr.data-rank-more]="r.key"><mat-icon>add</mat-icon></button>
+              </span>
+              <span class="pf1-stotal" [attr.aria-label]="'pf1.total' | t">{{ r.trained && !(r.have + r.add) ? '—' : signed(r.total) }}</span>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- ============================================================ feats -->
+        <ng-container *ngIf="step === 'feats' && plan">
+          <h2 class="step-name">{{ 'pf1.featsTitle' | t }}</h2>
+          <p class="pick-empty" *ngIf="!featBoxes.length">{{ 'pf1.noFeats' | t }}</p>
+          <ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: featBoxes }"></ng-container>
+          <section class="lvl-sub" *ngIf="featDetails.length" data-pf1-details>
+            <h3>{{ 'pf1.detailsTitle' | t }}</h3>
+            <div class="pf1-form">
+              <label class="pf1-field" *ngFor="let f of featDetails; trackBy: trackName"><span>{{ f.name }}: {{ ('pf1.pick.' + f.pick) | t }}</span>
+                <select [ngModel]="choices.details[f.name] || ''" (ngModelChange)="setDetail(f.name, $event)" [attr.data-pf1-detail]="f.name">
+                  <option value="">—</option>
+                  <ng-container *ngIf="f.pick === 'weapon'"><option *ngFor="let n of weaponNames" [value]="n">{{ n }}</option></ng-container>
+                  <ng-container *ngIf="f.pick === 'skill'"><option *ngFor="let s of data.core.skills" [value]="w(s.name)">{{ w(s.name) }}</option></ng-container>
+                  <ng-container *ngIf="f.pick === 'school'"><option *ngFor="let s of schoolNames" [value]="s">{{ s }}</option></ng-container>
+                </select></label>
+            </div>
+          </section>
+        </ng-container>
+
+        <!-- ============================================================ spells -->
+        <ng-container *ngIf="step === 'spells' && plan">
+          <h2 class="step-name">{{ 'pf1.spellsTitle' | t }}</h2>
+          <ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: spellBoxes }"></ng-container>
+          <ng-container *ngTemplateOutlet="perDay"></ng-container>
+        </ng-container>
+
+        <!-- ============================================================ equipment (creation) -->
+        <ng-container *ngIf="step === 'equipment'">
+          <h2 class="step-name">{{ 'pf1.equipTitle' | t }}</h2>
+          <p class="hint" *ngIf="!cls">{{ 'pf1.equipNeedClass' | t }}</p>
+          <div class="abl-methods" role="radiogroup" *ngIf="cls" [attr.aria-label]="'pf1.equipTitle' | t">
+            <button type="button" role="radio" class="abl-method" *ngIf="kit" [class.on]="cr.equipment === 'kit'" [attr.aria-checked]="cr.equipment === 'kit'" (click)="setEquipment('kit')" data-pf1-equip="kit">
+              <b>{{ 'pf1.kit' | t: { cls: w(cls.name) } }}</b><small>{{ 'pf1.kitHelp' | t: { cost: kit.cost, left: kit.left } }}</small></button>
+            <button type="button" role="radio" class="abl-method" [class.on]="cr.equipment === 'gold'" [attr.aria-checked]="cr.equipment === 'gold'" (click)="setEquipment('gold')" data-pf1-equip="gold">
+              <b>{{ 'pf1.gold' | t }}</b><small>{{ 'pf1.goldHelp' | t: { dice: cls.wealth?.dice, times: cls.wealth?.times, avg: cls.wealth?.avg } }}</small></button>
+          </div>
+          <section class="abl-part" *ngIf="cr.equipment === 'kit' && kit">
+            <h3 class="lvl-h3">{{ 'pf1.kitList' | t }}</h3>
+            <p data-pf1-kit>{{ kitText }}</p>
+          </section>
+          <section class="abl-part" *ngIf="cr.equipment === 'gold'">
+            <div class="lvl-roll">
+              <button mat-stroked-button type="button" (click)="averageGold()">{{ 'pf1.goldAvg' | t: { n: cls?.wealth?.avg } }}</button>
+              <button mat-flat-button color="primary" type="button" (click)="rollGold()" data-pf1-goldroll><mat-icon>casino</mat-icon> {{ 'pf1.goldRoll' | t: { dice: cls?.wealth?.dice, times: cls?.wealth?.times } }}</button>
+            </div>
+            <p class="lvl-sum" role="status">{{ 'pf1.goldNow' | t: { n: cr.gold } }} <small *ngIf="cr.goldRoll">{{ cr.goldRoll }}</small></p>
+            <p class="hint">{{ 'pf1.goldBuy' | t }}</p>
+          </section>
+          <section class="abl-part" *ngIf="cr.equipment" data-pf1-equip-numbers>
+            <h3 class="lvl-h3">{{ 'pf1.equipNumbers' | t }}</h3>
+            <dl class="pf1-dl">
+              <div><dt>{{ 'pf1.r.ac' | t }}</dt><dd>{{ dv('system.attributes.ac.normal.total') }} · {{ 'pf1.touch' | t }} {{ dv('system.attributes.ac.touch.total') }} · {{ 'pf1.flat' | t }} {{ dv('system.attributes.ac.flatFooted.total') }}</dd></div>
+              <div><dt>{{ 'pf1.acp' | t }}</dt><dd>{{ dv('system.attributes.acp.total') ? '−' + dv('system.attributes.acp.total') : '0' }}</dd></div>
+              <div><dt>{{ 'pf1.r.speed' | t }}</dt><dd>{{ dv('system.attributes.speed.land.total') }} ft.</dd></div>
+              <div><dt>{{ 'pf1.load' | t }}</dt><dd>{{ ('pf1.loadLine' | t: { carried: dv('system.attributes.encumbrance.carried'), light: dv('system.attributes.encumbrance.light'), medium: dv('system.attributes.encumbrance.medium'), heavy: dv('system.attributes.encumbrance.heavy') }) }} · {{ ('pf1.loadLevel.' + (dv('system.attributes.encumbrance.level') || 0)) | t }}</dd></div>
+            </dl>
+          </section>
+        </ng-container>
+
+        <!-- ============================================================ details (creation) -->
+        <ng-container *ngIf="step === 'details'">
+          <h2 class="step-name">{{ 'pf1.detailsStepTitle' | t }}</h2>
+          <div class="pf1-form">
+            <label class="pf1-field"><span>{{ 'pf1.deity' | t }}</span><input type="text" [(ngModel)]="cr.deity" (ngModelChange)="changed()" name="pf1-deity" data-pf1-deity></label>
+          </div>
+          <p class="hint">{{ 'pf1.deityHelp' | t }}</p>
+          <p class="lvl-sum">{{ 'pf1.languagesKnown' | t: { list: languages.fixed.join(', ') || '—' } }}</p>
+          <p class="hint" *ngIf="!languageBox.count">{{ 'pf1.languagesNone' | t }}</p>
+          <ng-container *ngIf="languageBox.count"><ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: [languageBox] }"></ng-container></ng-container>
+        </ng-container>
+
+        <!-- ============================================================ review -->
+        <ng-container *ngIf="step === 'review'">
+          <h2 class="step-name">{{ (mode === 'create' ? 'pf1.reviewNew' : 'lvl.reviewTitle') | t: { n: plan?.charLevel } }}</h2>
+          <ng-container *ngIf="mode === 'create'">
+            <div class="summary-step"><dl data-pf1-summary><div *ngFor="let r of summary"><dt>{{ r.label }}</dt><dd>{{ r.value }}</dd></div></dl></div>
+          </ng-container>
+          <ng-container *ngIf="mode === 'level' && plan">
+            <div style="overflow-x:auto"><table class="abl-table lvl-review" data-lvl-review>
+              <thead><tr><th scope="col">{{ 'lvl.colWhat' | t }}</th><th scope="col">{{ 'lvl.colBefore' | t }}</th><th scope="col">{{ 'lvl.colAfter' | t }}</th></tr></thead>
+              <tbody><tr *ngFor="let r of review" [class.lvl-changed]="shownValue(r.key, r.before) !== shownValue(r.key, r.after)" [attr.data-row]="r.key">
+                <th scope="row">{{ rowLabel(r.key) }}</th><td>{{ shownValue(r.key, r.before) }}</td><td><b>{{ shownValue(r.key, r.after) }}</b></td></tr></tbody>
+            </table></div>
+            <p *ngIf="added.length"><b>{{ 'lvl.added' | t }}:</b> {{ added.join(', ') }}</p>
+          </ng-container>
+          <ng-container *ngTemplateOutlet="perDay"></ng-container>
+          <p class="wizard-foot-hint" *ngIf="missingSteps.length" role="alert">{{ 'lvl.missing' | t }}
+            <ng-container *ngFor="let m of missingSteps; let l = last"><button type="button" class="linklike" (click)="goTo(steps.indexOf(m))">{{ stepName(m) }}</button>{{ l ? '' : ', ' }}</ng-container></p>
+        </ng-container>
+      </section>
+
+      <footer class="wizard-foot">
+        <button mat-stroked-button type="button" (click)="goTo(index - 1)" [disabled]="index === 0"><mat-icon>arrow_back</mat-icon> {{ 'action.back' | t }}</button>
+        <span class="wizard-foot-hint" *ngIf="todo[step]?.length && step !== 'review'">{{ 'pf1.stepTodo' | t }}</span>
+        <span class="spacer"></span>
+        <button *ngIf="!last" mat-flat-button color="primary" type="button" (click)="goTo(index + 1)" [disabled]="mode === 'level' && !plan" data-pf1-next>{{ 'action.next' | t }} <mat-icon iconPositionEnd>arrow_forward</mat-icon></button>
+        <button *ngIf="last" mat-flat-button color="accent" type="button" (click)="finish()" [disabled]="saving || missingSteps.length > 0" data-pf1-finish><mat-icon>check</mat-icon>
+          {{ (saving ? 'lvl.applying' : mode === 'create' ? 'wizard.done' : 'lvl.apply') | t: { n: plan?.charLevel } }}</button>
+      </footer>
+    </ng-container>
+
+    <p class="wizard-credit" lang="en" data-ogl-credit>
+      {{ 'pf1.oglLead' | t }} <a [href]="licence" target="_blank" rel="noopener">Open Game License v1.0a</a>.
+      Section 15: Open Game License v 1.0a Copyright 2000, Wizards of the Coast, Inc. · System Reference Document. Copyright 2000, Wizards of the Coast, Inc.; Authors Jonathan Tweet, Monte Cook, Skip Williams, based on material by E. Gary Gygax and Dave Arneson. · Pathfinder Roleplaying Game Reference Document. © 2011, Paizo Publishing, LLC; Author: Paizo Publishing, LLC. · Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn, based on material by Jonathan Tweet, Monte Cook, and Skip Williams. · pf1e-prd-ontorag. © 2027, Open Fantasy Maps.
+      {{ 'pf1.oglTail' | t }}
+    </p>
+  </ng-container>
+</div>
+
+<!-- Spells per day, as the sheet will work them out. -->
+<ng-template #perDay>
+  <section class="abl-part" *ngIf="perDayNow.length" data-pf1-perday>
+    <h3 class="lvl-h3">{{ 'pf1.perDayTitle' | t }}</h3>
+    <div style="overflow-x:auto" *ngFor="let b of perDayNow"><table class="abl-table">
+      <caption class="pf1-cap">{{ b.cls }} · {{ 'pf1.cl' | t: { n: b.cl } }}</caption>
+      <thead><tr><th scope="col">{{ 'pf1.spellLevel' | t }}</th><th scope="col" *ngFor="let c of b.cells">{{ c.l }}</th></tr></thead>
+      <tbody><tr><th scope="row">{{ 'pf1.perDay' | t }}</th><td *ngFor="let c of b.cells">{{ c.n }}</td></tr></tbody>
+    </table></div>
+  </section>
+</ng-template>
+
+<!-- "Choose N" boxes: what is left, a filter for long lists, options grouped; a greyed option says what it needs. -->
+<ng-template #pickBoxes let-list>
+  <section class="pick-sec" *ngFor="let b of list; trackBy: trackBox" [attr.aria-labelledby]="'pb-' + b.id" [attr.data-box]="b.id">
+    <h3 [id]="'pb-' + b.id">{{ b.label }}
+      <small class="pick-left" [class.done]="left(b) === 0" role="status">{{ (left(b) === 0 ? 'lvl.pickDone' : 'lvl.pickLeft') | t: { n: left(b), of: b.count } }}</small></h3>
+    <p class="hint" *ngIf="b.help">{{ b.help }}</p>
+    <label class="lvl-filter" *ngIf="b.search"><mat-icon aria-hidden="true">search</mat-icon><input type="search" [placeholder]="'lvl.filter' | t" [attr.aria-label]="'lvl.filter' | t" [(ngModel)]="filters[b.id]" [name]="'f-' + b.id" [attr.data-filter]="b.id"></label>
+    <ng-container *ngFor="let g of shown(b); trackBy: trackGroup">
+      <h4 class="lvl-group" *ngIf="g.group">{{ spellGroup(g.group) }}</h4>
+      <div class="pick-options" [class.pick-wide]="b.wide" role="group" [attr.aria-labelledby]="'pb-' + b.id">
+        <button type="button" class="pick-opt" *ngFor="let o of g.options; trackBy: trackKey" [attr.data-key]="o.key" [class.on]="isPicked(b, o)" [class.taken]="o.disabled"
+          [attr.aria-pressed]="isPicked(b, o)" [disabled]="(o.disabled && !isPicked(b, o)) || (!isPicked(b, o) && b.count > 1 && left(b) <= 0)" (click)="toggle(b, o)">
+          <mat-icon aria-hidden="true">{{ isPicked(b, o) ? 'check_box' : o.disabled ? 'lock' : 'check_box_outline_blank' }}</mat-icon>
+          <span class="pick-body"><b>{{ o.label }}</b><small *ngIf="o.text">{{ o.text }}</small><small class="pick-note" [class.pf1-bad]="o.disabled" [class.pf1-ask]="o.warn" *ngIf="o.note">{{ o.note }}</small></span>
+        </button>
+      </div>
+    </ng-container>
+  </section>
+</ng-template>

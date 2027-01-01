@@ -54,79 +54,218 @@ export const PF1_SKILLS: [string, string, string, string][] = [
 
 const PF1_SIZE: Record<string, number> = { fine: 8, dim: 4, tiny: 2, sm: 1, med: 0, lg: -1, huge: -2, grg: -4, col: -8 };
 const PF1_SAVES: [string, string][] = [['fort', 'con'], ['ref', 'dex'], ['will', 'wis']];
+/** Skills usable only with ranks (the PRD's Table: Skill Summary), and those the armour check penalty applies to. */
+export const PF1_TRAINED_ONLY = new Set(['dev', 'han', 'kar', 'kdu', 'ken', 'kge', 'khi', 'klo', 'kna', 'kno', 'kpl', 'kre', 'lin', 'pro', 'slt', 'spl', 'umd']);
+export const PF1_ACP = new Set(['acr', 'clm', 'dev', 'esc', 'fly', 'rid', 'slt', 'ste', 'swm']);
+/** The PRD's Table: Carrying Capacity (Strength 1–29: light, medium, heavy load in lb.); ×4 for every 10 points above. */
+const PF1_CARRY = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 230, 260, 300, 350, 400, 460, 520, 600, 700, 800, 920, 1040, 1200, 1400];
 
-/** Foundry PF1: ability modifiers, level, BAB, saves, hit points, skills, AC, CMB/CMD, conditions. */
+/** A PF1 change (Foundry's `system.changes` of race items and feats): a number added to a target. */
+const changeSum = (items: any[], target: (t: string) => boolean): number => items.reduce((a, i) => a + (Array.isArray(i?.system?.changes) ? i.system.changes : []).reduce((b: number, c: any) => b + (target(String(c?.subTarget || c?.target || '')) ? num(c?.formula) : 0), 0), 0);
+
+/**
+ * Foundry PF1 (and AOTM's guided sheets): ability modifiers, level and the classes in words, BAB, saves (base
+ * classes: good 2 + level/2, poor level/3; prestige classes: (level + 1)/2 and (level + 1)/3), hit points (the
+ * classes' rolled ones, the favoured class's, Constitution, Toughness), skills (ranks, the key ability, +3 for a
+ * trained class skill, the armour check penalty, size, racial bonuses, Skill Focus; trained-only skills without
+ * ranks said so), AC, CMB/CMD, speed (armour, load, fast movement), carrying capacity, spells per day and their
+ * DC for each spellcasting class (its table and the prestige levels that advance it, bonus spells), conditions.
+ */
 export const pf1e: Deriver = (sheet) => {
   const out: Record<string, any> = {};
   const sys = sheet?.system || {};
   const mod: Record<string, number> = {};
+  const score: Record<string, number> = {};
   for (const k of ABILITIES) {
     const a = sys.abilities?.[k];
     if (!a || !has(a.value)) continue;
     const total = num(a.value, 10) - num(a.drain);
+    score[k] = total;
     mod[k] = Math.floor((total - 10) / 2) - Math.floor(num(a.damage) / 2) - Math.floor(num(a.userPenalty) / 2);
     out[`system.abilities.${k}.total`] = total;
     out[`system.abilities.${k}.mod`] = mod[k];
   }
+  const all = Array.isArray(sheet?.items) ? sheet.items : [];
+  const feats = all.filter((i: any) => i?.type === 'feat');
+  const hasFeat = (n: string) => feats.some((f: any) => String(f.name).replace(/ \(.*\)$/, '') === n);
   const classes = itemsOf(sheet, 'class').filter((c) => c.system?.subType !== 'mythic');
   const level = classes.reduce((a, c) => a + num(c.system?.level), 0);
-  if (classes.length) out['system.details.level.value'] = level;
+  if (classes.length) {
+    out['system.details.level.value'] = level;
+    out['system.aotm.classText'] = classes.map((c) => `${c.name} ${num(c.system?.level)}`).join(' / ');
+  }
+  // alignment and size in words (Foundry keeps keys: "ln", "med")
+  const AL: Record<string, [string, string]> = { lg: ['Lawful Good', 'Legale Buono'], ng: ['Neutral Good', 'Neutrale Buono'], cg: ['Chaotic Good', 'Caotico Buono'], ln: ['Lawful Neutral', 'Legale Neutrale'], tn: ['Neutral', 'Neutrale'], cn: ['Chaotic Neutral', 'Caotico Neutrale'], le: ['Lawful Evil', 'Legale Malvagio'], ne: ['Neutral Evil', 'Neutrale Malvagio'], ce: ['Chaotic Evil', 'Caotico Malvagio'] };
+  const al = String(sys.details?.alignment ?? '');
+  if (al) { out['system.aotm.alignmentEn'] = AL[al]?.[0] ?? al; out['system.aotm.alignmentIt'] = AL[al]?.[1] ?? al; }
+  const SZ: Record<string, [string, string]> = { fine: ['Fine', 'Piccolissima'], dim: ['Diminutive', 'Minuta'], tiny: ['Tiny', 'Minuscola'], sm: ['Small', 'Piccola'], med: ['Medium', 'Media'], lg: ['Large', 'Grande'], huge: ['Huge', 'Enorme'], grg: ['Gargantuan', 'Mastodontica'], col: ['Colossal', 'Colossale'] };
+  const sz = String(sys.traits?.size ?? '');
+  if (sz) { out['system.aotm.sizeEn'] = SZ[sz]?.[0] ?? sz; out['system.aotm.sizeIt'] = SZ[sz]?.[1] ?? sz; }
+  const fav = Array.isArray(sys.aotm?.favored) ? sys.aotm.favored : [];
+  if (fav.length) out['system.aotm.favoredText'] = fav.map((k: string) => classes.find((c) => (c.system?.tag || slug(c.name)) === k)?.name || k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' ')).join(', ');
   const bab = classes.reduce((a, c) => {
     const l = num(c.system?.level);
     const prog = c.system?.bab;
     return a + (prog === 'high' ? l : prog === 'med' ? Math.floor((l * 3) / 4) : prog === 'low' ? Math.floor(l / 2) : 0);
   }, 0);
   if (classes.length) out['system.attributes.bab.total'] = bab;
+  const race = itemsOf(sheet, 'race');
+  const changeItems = [...race, ...feats];
   for (const [save, ab] of PF1_SAVES) {
     const base = has(sys.attributes?.savingThrows?.[save]?.base)
       ? num(sys.attributes.savingThrows[save].base)
       : classes.reduce((a, c) => {
         const l = num(c.system?.level);
         const prog = c.system?.savingThrows?.[save]?.value;
-        return a + (prog === 'high' ? 2 + Math.floor(l / 2) : prog === 'low' ? Math.floor(l / 3) : 0);
+        const prestige = c.system?.subType === 'prestige';
+        if (prog === 'high') return a + (prestige ? Math.floor((l + 1) / 2) : 2 + Math.floor(l / 2));
+        if (prog === 'low') return a + (prestige ? Math.floor((l + 1) / 3) : Math.floor(l / 3));
+        return a;
       }, 0);
-    if (classes.length || has(sys.attributes?.savingThrows?.[save]?.base)) out[`system.attributes.savingThrows.${save}.total`] = base + (mod[ab] ?? 0);
+    const feat = hasFeat(({ fort: 'Great Fortitude', ref: 'Lightning Reflexes', will: 'Iron Will' } as Record<string, string>)[save]) ? 2 : 0;
+    const racial = changeSum(changeItems, (t) => t === 'allSavingThrows' || t === save);
+    if (classes.length || has(sys.attributes?.savingThrows?.[save]?.base)) out[`system.attributes.savingThrows.${save}.total`] = base + (mod[ab] ?? 0) + feat + racial;
   }
-  // Hit points: the classes' rolled hit points plus Constitution per hit die; the current value
-  // is stored (older exports) or the maximum plus a stored offset (newer ones).
+  // Hit points: the classes' rolled hit points, the favoured class's, Constitution per hit die, Toughness; the current
+  // value is stored (older exports) or the maximum plus a stored offset (newer ones).
   const hp = sys.attributes?.hp || {};
   let max: number | undefined = has(hp.max) ? num(hp.max) : undefined;
-  if (max === undefined && classes.length) max = classes.reduce((a, c) => a + num(c.system?.hp), 0) + (mod['con'] ?? 0) * level;
+  if (max === undefined && classes.length) {
+    const toughness = hasFeat('Toughness') ? Math.max(3, level) : 0;
+    max = classes.reduce((a, c) => a + num(c.system?.hp) + num(c.system?.fc?.hp?.value), 0) + (mod['con'] ?? 0) * level + toughness;
+  }
   if (max !== undefined) out['system.attributes.hp.max'] = max;
   if (!has(hp.value) && max !== undefined) out['system.attributes.hp.value'] = max + num(hp.offset);
-  // Skills: ranks, the key ability, +3 for a trained class skill.
+  // Armour and shields worn, and the load carried.
+  const equipped = all.filter((i: any) => i?.type === 'equipment' && i.system?.equipped);
+  const kind = (i: any) => i.system?.subType || i.system?.equipmentType;
+  const bonus = (list: any[]) => list.reduce((a, i) => a + num(i.system?.armor?.value) + num(i.system?.armor?.enh), 0);
+  const armor = equipped.filter((i: any) => kind(i) === 'armor');
+  const shields = equipped.filter((i: any) => kind(i) === 'shield');
+  const armorCat = (i: any) => String(i.system?.aotm?.category || i.system?.equipmentSubtype || '').replace(/Armor$/, '').toLowerCase();
+  const heavyArmor = armor.some((i: any) => /heavy/.test(armorCat(i)));
+  const mediumArmor = armor.some((i: any) => /medium/.test(armorCat(i)));
+  const weight = all.reduce((a: number, i: any) => a + num(i?.system?.weight?.value ?? i?.system?.weight) * (i?.type === 'weapon' || i?.type === 'equipment' || i?.type === 'loot' || i?.type === 'consumable' || i?.type === 'container' ? Math.max(1, num(i?.system?.quantity, 1)) : 0), 0);
+  let load = 0;
+  if (score['str'] !== undefined) {
+    const s = Math.max(0, Math.floor(score['str']));
+    const heavy = s <= 29 ? PF1_CARRY[s] : PF1_CARRY[20 + ((s - 20) % 10)] * 4 ** Math.floor((s - 20) / 10);
+    const light = Math.floor(heavy / 3);
+    const medium = Math.floor((heavy * 2) / 3);
+    load = weight > medium ? 2 : weight > light ? 1 : 0;
+    out['system.attributes.encumbrance.carried'] = Math.round(weight * 10) / 10;
+    out['system.attributes.encumbrance.light'] = light;
+    out['system.attributes.encumbrance.medium'] = medium;
+    out['system.attributes.encumbrance.heavy'] = heavy;
+    out['system.attributes.encumbrance.level'] = load;
+    out['system.aotm.loadText'] = `${Math.round(weight * 10) / 10} / ${light} / ${medium} / ${heavy} lb.`;
+  }
+  const acp = equipped.reduce((a: number, i: any) => a + Math.abs(num(i.system?.armor?.acp)), 0);
+  const loadAcp = load === 2 ? 6 : load === 1 ? 3 : 0;
+  const checkPenalty = Math.max(acp, loadAcp);
+  if (equipped.length || load) out['system.attributes.acp.total'] = checkPenalty;
+  // Skills: ranks, the key ability, +3 for a trained class skill, the armour check penalty, size, racial bonuses, Skill Focus.
   const classSkill = (id: string) => classes.some((c) => c.system?.classSkills?.[id] === true);
   const skillItems = itemsOf(sheet, 'skill');
-  for (const [id, ab] of PF1_SKILLS) {
+  const size = PF1_SIZE[sys.traits?.size || 'med'] ?? 0;
+  const focus = (label: string) => feats.some((f: any) => String(f.name).toLowerCase() === `skill focus (${label.toLowerCase()})`);
+  for (const [id, ab, , label] of PF1_SKILLS) {
     const s = sys.skills?.[id];
     const it = skillItems.find((x) => x.system?.identifier === id || x.system?.tag === id);
     // A skill without ranks rolls its ability modifier alone.
     const rank = s ? num(s.rank) : it ? num(it.system?.rank) : 0;
     if (mod[ab] === undefined && !s && !it) continue;
     const cs = s?.cs === true || it?.system?.classSkill === true || classSkill(id);
-    out[`system.skills.${id}.mod`] = rank + (mod[ab] ?? 0) + (cs && rank > 0 ? 3 : 0);
+    const sizeBonus = id === 'ste' ? size * 4 : id === 'fly' ? size * 2 : 0;
+    const skillFocus = focus(label) ? (rank >= 10 ? 6 : 3) : 0;
+    out[`system.skills.${id}.mod`] = rank + (mod[ab] ?? 0) + (cs && rank > 0 ? 3 : 0) - (PF1_ACP.has(id) ? checkPenalty : 0) + sizeBonus + changeSum(changeItems, (t) => t === `skill.${id}`) + skillFocus;
+    // what the sheet says beside the number: a class skill, trained only (no ranks: it can't be rolled), the penalty
+    const notes = [cs ? 'CS' : '', PF1_TRAINED_ONLY.has(id) && rank <= 0 ? 'trained only' : '', PF1_ACP.has(id) && checkPenalty ? `ACP −${checkPenalty}` : ''].filter(Boolean);
+    out[`system.aotm.skills.${id}`] = notes.join(' · ');
+    if (PF1_TRAINED_ONLY.has(id) && rank <= 0) out[`system.aotm.untrained.${id}`] = true;
   }
-  // Armour class: armour and shields worn, Dexterity (capped by the armour), size, natural armour.
-  const equipped = (Array.isArray(sheet?.items) ? sheet.items : []).filter((i: any) => i?.type === 'equipment' && i.system?.equipped);
-  const kind = (i: any) => i.system?.subType || i.system?.equipmentType;
-  const bonus = (list: any[]) => list.reduce((a, i) => a + num(i.system?.armor?.value) + num(i.system?.armor?.enh), 0);
-  const armor = equipped.filter((i: any) => kind(i) === 'armor');
-  const shields = equipped.filter((i: any) => kind(i) === 'shield');
+  // Armour class: armour and shields worn, Dexterity (capped by the armour and the load), size, natural armour, Dodge, a monk's Wisdom.
   const caps = [...armor, ...shields].map((i: any) => i.system?.armor?.dex).filter((d: any) => has(d)).map(Number);
+  if (load) caps.push(load === 2 ? 1 : 3);
   const dex = mod['dex'] ?? 0;
   const capped = caps.length ? Math.min(dex, ...caps) : dex;
-  const size = PF1_SIZE[sys.traits?.size || 'med'] ?? 0;
   const natural = num(sys.attributes?.naturalAC);
+  const dodge = hasFeat('Dodge') ? 1 : 0;
+  const monk = classes.find((c) => (c.system?.tag || slug(c.name)) === 'monk');
+  const monkAc = monk && !armor.length && !shields.length && load === 0 ? Math.max(0, mod['wis'] ?? 0) + Math.floor(num(monk.system?.level) / 4) : 0;
   if (mod['dex'] !== undefined) {
-    out['system.attributes.ac.normal.total'] = 10 + bonus(armor) + bonus(shields) + capped + size + natural;
-    out['system.attributes.ac.touch.total'] = 10 + capped + size;
-    out['system.attributes.ac.flatFooted.total'] = 10 + bonus(armor) + bonus(shields) + Math.min(capped, 0) + size + natural;
-    out['system.attributes.init.total'] = dex + num(sys.attributes?.init?.value);
+    out['system.attributes.ac.normal.total'] = 10 + bonus(armor) + bonus(shields) + capped + size + natural + dodge + monkAc;
+    out['system.attributes.ac.touch.total'] = 10 + capped + size + dodge + monkAc;
+    out['system.attributes.ac.flatFooted.total'] = 10 + bonus(armor) + bonus(shields) + Math.min(capped, 0) + size + natural + monkAc;
+    out['system.attributes.init.total'] = dex + num(sys.attributes?.init?.value) + (hasFeat('Improved Initiative') ? 4 : 0);
   }
   if (mod['str'] !== undefined && classes.length) {
     out['system.attributes.cmb.total'] = bab + mod['str'] - size;
-    out['system.attributes.cmd.total'] = 10 + bab + mod['str'] + dex - size;
+    out['system.attributes.cmd.total'] = 10 + bab + mod['str'] + dex - size + dodge + monkAc;
   }
+  // Speed: the race's (or the stored base), slowed by medium or heavy armour or load (not a dwarf's), fast movement.
+  const baseSpeed = has(sys.attributes?.speed?.land?.base) ? num(sys.attributes.speed.land.base) : race.length && has(race[0].system?.speeds?.land) ? num(race[0].system.speeds.land) : undefined;
+  if (baseSpeed !== undefined) {
+    const steady = race.some((r: any) => r.system?.aotm?.steady === true);
+    const slowed = !steady && (heavyArmor || mediumArmor || load > 0);
+    // the PRD's armour table: 30 ft. → 20, 20 → 15 (and 40 → 30, 60 → 40)
+    let speed = slowed ? Math.max(5, baseSpeed - Math.floor(baseSpeed / 15) * 5) : baseSpeed;
+    const barb = classes.find((c) => (c.system?.tag || slug(c.name)) === 'barbarian');
+    if (barb && !heavyArmor && load < 2) speed += 10;
+    if (monk && !armor.length && !shields.length && load === 0) speed += 10 * Math.floor(num(monk.system?.level) / 3);
+    out['system.attributes.speed.land.total'] = speed;
+  }
+  // Spells per day of each spellcasting class (its table at its level plus the prestige levels that advance it), bonus spells, the DC.
+  const spellTexts: string[] = [];
+  const casting: { cls: string; cl: number; perDay: string; dc: string }[] = [];
+  const books = ['primary', 'secondary', 'tertiary', 'spelllike'];
+  let bi = 0;
+  for (const c of classes) {
+    const cast = c.system?.aotm?.casting;
+    if (!cast || !Array.isArray(cast.perDay)) continue;
+    const key = String(c.system?.tag || slug(c.name));
+    let lv = num(c.system?.level);
+    for (const p of classes) if (p.system?.subType === 'prestige' && (p.system?.aotm?.advances || []).includes(key) && Array.isArray(p.system?.aotm?.advance?.levels)) lv += p.system.aotm.advance.levels.filter((x: number) => x <= num(p.system?.level)).length;
+    const book = String(c.system?.aotm?.book || books[bi]);
+    bi++;
+    const row: number[] = cast.perDay[Math.min(cast.perDay.length, Math.max(1, lv)) - 1] || [];
+    const sc = score[cast.ability] ?? 10;
+    const m = mod[cast.ability] ?? 0;
+    const specialist = cast.schoolSlot && sys.aotm?.school && sys.aotm.school !== 'universalist';
+    const known: number[] = Array.isArray(cast.known) ? cast.known[Math.min(cast.known.length, Math.max(1, lv)) - 1] || [] : [];
+    const cl = Math.max(0, lv - num(cast.clOffset));
+    const P = `system.attributes.spells.spellbooks.${book}`;
+    out[`${P}.cl.total`] = cl;
+    out[`${P}.class`] = key;
+    const parts: string[] = [];
+    for (let l = 0; l <= 9; l++) {
+      const n = row[l];
+      let perDay: number | undefined;
+      if (l === 0 && cast.atWill0) perDay = undefined;
+      else if (n === undefined || n < 0) perDay = undefined;
+      else perDay = sc < 10 + l ? 0 : n + (l >= 1 && m >= l ? Math.floor((m - l) / 4) + 1 : 0);
+      const extra = l >= 1 && perDay !== undefined && sc >= 10 + l && (cast.domainSlot || specialist) ? 1 : 0;
+      if (perDay !== undefined) out[`${P}.spells.spell${l}.max`] = perDay + extra;
+      if (known[l] !== undefined && known[l] >= 0) out[`${P}.spells.spell${l}.known`] = known[l];
+      // words of no language: "0: ∞ · 1: 3+1" (∞ at will; +1 the domain or school slot), spells known after a slash
+      const shown = l === 0 && cast.atWill0 && known[0] > 0 ? '∞' : perDay !== undefined ? `${perDay}${extra ? '+1' : ''}` : '';
+      if (shown) parts.push(`${l}: ${shown}${known[l] > 0 ? `/${known[l]}` : ''}`);
+      if (perDay !== undefined || (l === 0 && cast.atWill0)) out[`${P}.spells.spell${l}.dc`] = 10 + l + m;
+    }
+    out[`${P}.dc`] = `10 + spell level + ${m}`;
+    spellTexts.push(`${c.name} (CL ${cl}): ${parts.join(' · ') || '—'}`);
+    casting.push({ cls: c.name, cl, perDay: parts.join(' · ') || '—', dc: `10 + ${m >= 0 ? '' : '−'}${Math.abs(m)}` });
+  }
+  if (spellTexts.length) { out['system.aotm.spellText'] = spellTexts.join('\n'); out['system.aotm.casting'] = casting; }
+  // The lists the sheet shows: feats, class features and racial traits with a line each; spells by level; languages.
+  const plain = (v: any) => String(v ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 280);
+  const KIND: Record<string, [string, string]> = { feat: ['feat', 'talento'], classFeat: ['class feature', 'privilegio di classe'], racial: ['racial trait', 'tratto razziale'], trait: ['trait', 'tratto'] };
+  if (feats.length) out['system.aotm.featList'] = feats.map((f: any) => { const k = KIND[f.system?.subType || 'feat'] || KIND['feat']; return { name: String(f.name ?? ''), kindEn: k[0], kindIt: k[1], source: String(f.system?.aotm?.source || ''), text: plain(f.system?.description?.value), notes: String(f.system?.aotm?.notes || '') }; });
+  const spells = all.filter((i: any) => i?.type === 'spell');
+  if (spells.length) out['system.aotm.spellList'] = spells.map((x: any) => ({ name: String(x.name ?? ''), level: num(x.system?.level), school: String(x.system?.school || ''), cls: String(x.system?.aotm?.class || ''), text: plain(x.system?.description?.value) }))
+    .sort((a: any, b: any) => a.level - b.level || a.name.localeCompare(b.name));
+  const langs = sys.traits?.languages?.value;
+  if (Array.isArray(langs) && langs.length) out['system.aotm.languagesText'] = langs.join(', ');
   // Conditions: Active Effects with statuses (newer), or the old flags.
   for (const e of Array.isArray(sheet?.effects) ? sheet.effects : []) {
     if (e?.disabled) continue;

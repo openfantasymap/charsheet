@@ -11,6 +11,16 @@ maneuvers and the condition names are game mechanics from the *Pathfinder Rolepl
 Reference Document*, Open Game Content under the Open Game License 1.0a (below). The AOTM text,
 layout and images are not Open Game Content.
 
+**Guided creation and level-up.** `character/data/*.json` (races, classes with their tables, features
+and choices, feats with their prerequisites, skills, spells, weapons, armour and gear) is Open Game
+Content of the *Pathfinder Roleplaying Game Core Rulebook* as the *Pathfinder Roleplaying Game Reference
+Document* publishes it, taken from the open dataset **pf1e-prd-ontorag** (openfantasymap/pf1e-prd-ontorag,
+OGL 1.0a, Product Identity removed: no deity, no setting, the prestige class kept as the "Chronicler") by
+`scripts/gen-pf1e-creation.mjs`. AOTM's own words in those files (the one-line descriptions of races and
+classes, the Italian names, the starting kits, the reading of the prestige classes' requirements as
+checks) and the wizard's pages (`src/app/pf1e`) are not Open Game Content. The pages show the notice of
+Section 15 below wherever they show that data.
+
 **Formats read.**
 - Foundry VTT's `pf1` system: field names of its actor data (`system.abilities.str.value`,
   `system.skills.acr.rank`, class items...), read for interoperability; no code or text copied.
@@ -82,6 +92,8 @@ Publishing, LLC.
 
 Pathfinder Roleplaying Game Core Rulebook. © 2009, Paizo Publishing, LLC; Author: Jason Bulmahn,
 based on material by Jonathan Tweet, Monte Cook, and Skip Williams.
+
+pf1e-prd-ontorag. © 2027, Open Fantasy Maps; a structured rendering of the Open Game Content above.
 
 AOTM Pathfinder 1e character sheet. © 2026, Agents of the Multiverse.
 
