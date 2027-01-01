@@ -176,6 +176,10 @@ export class WorkshopComponent implements OnInit, OnDestroy {
     });
     this.findParties();
     this.loadBooks();
+    // the record and the document at once (gm-central answers both for the same caller); when the
+    // record is refused it says why, and the document's refusal is the same one
+    const docAsked = this.playersView ? null : this.bridge.fetchDoc();
+    docAsked?.catch(() => { /* the record's error is shown */ });
     try {
       this.record = await this.gmc.adventure(this.id);
       this.i18n.setTitle(this.playersView ? 'title.playersView' : 'title.workshop', undefined, this.record.title);
@@ -185,7 +189,7 @@ export class WorkshopComponent implements OnInit, OnDestroy {
       if (this.playersView) {
         this.doc = asPlayersDoc(await this.gmc.render(this.id, 'json', { audience: 'players', partyId: this.fromParty }));
       } else {
-        await this.bridge.fetchDoc();
+        await docAsked;
       }
       this.src = this.sanitizer.bypassSecurityTrustResourceUrl(viewerSrc({ origin: location.origin, theme, players: this.playersView || undefined, edit: !this.readOnly }));
     } catch (e) {
