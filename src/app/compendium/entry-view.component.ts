@@ -7,7 +7,9 @@ import { TranslatePipe } from '../i18n/t.pipe';
 import { citation, EntryDetail, EntryMember, provenanceKey, provenanceVals, storeLinks, storeName } from './compendium';
 import './compendium-strings';
 import './rulesets-strings';
-import { t } from '../i18n/i18n';
+import { lang, t } from '../i18n/i18n';
+import { otherLanguages } from '../workshop/work-lang';
+import '../workshop/work-lang-strings';
 import { offerText, StoreOffer } from '../workshop/dtrpg';
 import '../workshop/paper-strings';
 import { isGmOnly, kindsList } from './audience';
@@ -70,6 +72,7 @@ import './audience-strings';
           <a *ngIf="why(e) === 'not_seated' && partyId" mat-flat-button color="primary" [routerLink]="['/parties', partyId, 'join']" data-cmp-join>{{ 'cmp.joinTable' | t }}</a>
           <a *ngFor="let l of links(e)" mat-stroked-button [href]="l.url" target="_blank" rel="noopener noreferrer" data-cmp-store>{{ 'cmp.ownOn' | t: { store: store(l.store) } }}</a></p>
         <p class="cmp-offer" *ngFor="let l of priced(e)" data-cmp-offer>{{ offer(l) }}</p>
+        <p class="hint" *ngFor="let w of otherLangs(e)" data-cmp-other-lang><mat-icon inline aria-hidden="true">translate</mat-icon> {{ w.key | t: w.v }}</p>
       </div>
     </div>
 
@@ -154,6 +157,8 @@ export class EntryViewComponent {
   }
   cite(e: EntryDetail | EntryMember) { return citation(e as any); }
   links(e: EntryDetail | EntryMember) { return storeLinks(e.missingWorks); }
+  /** "Also in Italian: you own it" (gm-central §7.39): the same book in another language, which does not open this edition. */
+  otherLangs(e: EntryDetail | EntryMember) { return otherLanguages(e.missingWorks, lang()); }
   /** The links whose formats are known (DriveThruRPG's catalogue, gm-central §7.22; never a price, §7.23). */
   priced(e: EntryDetail | EntryMember) { return this.links(e).filter((l) => !!this.offer(l)); }
   offer(l: { offer?: StoreOffer | null }) { return offerText(l.offer, t); }

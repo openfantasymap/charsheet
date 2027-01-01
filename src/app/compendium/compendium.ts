@@ -17,7 +17,9 @@ import type { StoreOffer } from '../workshop/dtrpg';
 export const KINDS = ['spell', 'item', 'monster', 'feat', 'class', 'species', 'background', 'condition', 'rule', 'character', 'other'] as const;
 export type Kind = (typeof KINDS)[number];
 
-export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[] }
+export interface MissingWork { workId?: string | null; title?: string | null; listings: { productId: string; store?: string | null; url?: string | null; offer?: StoreOffer | null }[];
+  /** The same book in other languages (gm-central §7.39): owned or not, it never opens this edition. */
+  lang?: string | null; otherLanguages?: { workId: string; title?: string | null; lang?: string | null; owned?: boolean }[] }
 
 export interface EntrySource {
   key: string; type: 'open' | 'work'; title: string; role?: string; workId?: string | null; datasetId?: string | null;

@@ -24,6 +24,8 @@ import { formatDate, has, t as tr } from '../i18n/i18n';
 import { PaperCopiesComponent } from './paper-copies.component';
 import { WorkAudienceComponent } from '../compendium/work-audience.component';
 import '../compendium/audience-strings';
+import './work-lang-strings';
+import { conflictWords, langName, LANGS, sourceWords } from './work-lang';
 
 interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; chosen: Set<string>; found: string; error: string }
 
@@ -121,8 +123,44 @@ export class EditorialWorkComponent implements OnInit {
     } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
   }
 
+  // ------------------------------------------------------------ language and translations (§7.39)
+  langs = LANGS;
+  langPick = '';
+  trPick = '';
+  langName(l?: string | null) { const n = langName(l, this.i18n.lang()); return n.charAt(0).toUpperCase() + n.slice(1); }
+  /** "Inferred: Italian · from the title “[ITA]”", or the editor's. */
+  langNow(d: WorkDetail) {
+    const l = d.lang;
+    if (!l?.lang) return this.i18n.t('wl.inferredNone');
+    const s = sourceWords(l);
+    const what = this.langName(l.lang) + (s ? ' · ' + this.i18n.t(s.key, s.v) : '');
+    return l.source === 'editor' ? what : this.i18n.t('wl.inferred', { lang: what });
+  }
+  langConflict(d: WorkDetail) { const c = d.lang && conflictWords(d.lang, this.i18n.lang()); return c ? this.i18n.t(c.key, c.v) : ''; }
+
+  async saveLang() {
+    if (!this.w) return;
+    this.busy = 'lang';
+    try {
+      await this.gmc.call('PUT', `/editorial/works/${encodeURIComponent(this.w.workId)}/lang`, { lang: this.langPick || null });
+      this.set(await this.gmc.edWork(this.w.workId));
+      this.say('ok', this.i18n.t('cmp.saved'));
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
+  async translation(other: string, remove = false) {
+    if (!this.w || !other) return;
+    this.busy = 'tr';
+    try {
+      await this.gmc.call(remove ? 'DELETE' : 'PUT', `/editorial/works/${encodeURIComponent(this.w.workId)}/translations/${encodeURIComponent(other)}`);
+      this.set(await this.gmc.edWork(this.w.workId));
+      this.trPick = '';
+    } catch (e) { this.say('error', this.errorText(e)); } finally { this.busy = ''; }
+  }
+
   private set(w: WorkDetail) {
     this.w = w;
+    this.langPick = w.lang?.source === 'editor' ? w.lang.lang || '' : '';
     this.edit = { en: w.title.en || '', it: w.title.it || '', publisher: w.publisher || '', kind: w.kind || 'core' };
     this.i18n.setTitle('title.editorial', undefined, this.title(w));
   }
