@@ -25,6 +25,7 @@ export const EN: Record<string, string> = {
   'title.adventures': 'Adventures',
   'title.workshop': 'Workshop',
   'title.prepSheet': 'Sheet in the adventure',
+  'title.handoutFiles': 'Handout files',
   'title.playersView': 'Players’ view',
   'title.editorial': 'Editorial',
   'title.admin': 'Administration',

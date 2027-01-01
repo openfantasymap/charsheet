@@ -60,6 +60,8 @@ export const routes: Routes = [
   { path: 'adventures', title: 'title.adventures', canActivate: [AuthGuard], loadComponent: () => import('./workshop/adventures.component').then((m) => m.AdventuresComponent) },
   { path: 'adventures/:id', title: 'title.workshop', canActivate: [AuthGuard], loadComponent: () => import('./workshop/workshop.component').then((m) => m.WorkshopComponent) },
   // An NPC's or a ready-made character's sheet, kept in the adventure: a page of its own, opened from the workshop and back to it (?node=).
+  // an adventure's handout files: pictures and recordings of its handouts, kept privately on gm-central
+  { path: 'adventures/:id/handouts', title: 'title.handoutFiles', canActivate: [AuthGuard], loadComponent: () => import('./workshop/handout-files-page.component').then((m) => m.HandoutFilesPageComponent) },
   { path: 'adventures/:id/sheets/:node', title: 'title.prepSheet', canActivate: [AuthGuard], canDeactivate: [(page: { leave?: () => Promise<boolean> }) => page.leave?.() ?? true], loadComponent: () => import('./npcs/prep-sheet.component').then((m) => m.PrepSheetComponent) },
   { path: 'account/library', title: 'title.library', canActivate: [AuthGuard], loadComponent: () => import('./workshop/library.component').then((m) => m.LibraryComponent) },
   // a paper copy's questions (gm-central §7.19)

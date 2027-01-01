@@ -271,6 +271,13 @@ export interface PartyCollection {
   gone?: string;
 }
 
+/** A picture or a recording on an adventure's handout (gm-central's handout files; the bytes only through `fileBlob`). */
+export interface AdventureFile { id: string; node: string; kind: 'image' | 'audio'; mime: string; size: number; width?: number | null; height?: number | null; title: string; source: string; made: string }
+export interface AdventureFiles { adventure: string; writable: boolean; commercial: boolean; kinds: string[]; nodes: { id: string; kind: string; title: string; visibility?: string; files: AdventureFile[] }[] }
+/** One of the adventure's handouts as the players would receive it (the master's panel). */
+export interface PartyHandout { id: string; ref: string; kind: string; title: string; text: string; scenes: { id: string; title: string }[]; current: boolean; revealed: boolean; files: AdventureFile[] }
+export interface PartyHandouts { adventure: { id: string; title: string } | null; current: { id: string; title: string }[]; handouts: PartyHandout[] }
+
 /** A refused or failed call, with gm-central's own words. */
 /** The longest gm-central call we wait for (a library sync or an AI proposal can take a while). */
 export const GMC_TIMEOUT_MS = 90000;
@@ -302,9 +309,9 @@ export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 export class GmCentral {
   constructor(
-    private readonly base: () => string,
-    private readonly auth: () => Record<string, string>,
-    private readonly fetcher: Fetch = (i, init) => fetch(i, init),
+    protected readonly base: () => string,
+    protected readonly auth: () => Record<string, string>,
+    protected readonly fetcher: Fetch = (i, init) => fetch(i, init),
   ) {}
 
   get enabled(): boolean { return !!this.base(); }
@@ -413,6 +420,35 @@ export class GmCentral {
   /** Before attaching: the party's ruleset, the adventure's, and the notice attaching would give (or null). */
   adventureFit(pid: string, adventureId: string) { return this.call<AdventureFit>('GET', `/parties/${this.id(pid)}/adventure-fit`, undefined, { adventureId }); }
   handouts(pid: string, nodes: string[], lang?: string) { return this.call<any>('POST', `/parties/${this.id(pid)}/handouts`, { nodes, lang }); }
+  /** The master's handouts panel: the adventure's handouts as the players would get them, the current scene's first, with their files. */
+  partyHandouts(pid: string, lang?: string) { return this.call<PartyHandouts>('GET', `/parties/${this.id(pid)}/handouts`, undefined, { lang }); }
+
+  // ------------------------------------------------------------ an adventure's handout files (pictures, recordings)
+  adventureFiles(id: string) { return this.call<AdventureFiles>('GET', `/adventures/${this.id(id)}/handout-files`); }
+  addFile(id: string, node: string, body: { file: string; title?: string; source: string; publisherProvided?: boolean }) {
+    return this.call<AdventureFile & { existing: boolean }>('POST', `/adventures/${this.id(id)}/nodes/${this.id(node)}/files`, body);
+  }
+  patchFile(id: string, node: string, file: string, body: { title?: string; source?: string }) {
+    return this.call<AdventureFile>('PATCH', `/adventures/${this.id(id)}/nodes/${this.id(node)}/files/${this.id(file)}`, body);
+  }
+  removeFile(id: string, node: string, file: string) { return this.call<void>('DELETE', `/adventures/${this.id(id)}/nodes/${this.id(node)}/files/${this.id(file)}`); }
+  /** A file's bytes (who reads the node), with the same credentials as every call: never a public address. */
+  async fileBlob(id: string, node: string, file: string): Promise<Blob> {
+    const url = `${this.base()}/adventures/${this.id(id)}/nodes/${this.id(node)}/files/${this.id(file)}`;
+    let r: Response;
+    try {
+      r = await this.fetcher(url, { method: 'GET', headers: { Accept: '*/*', ...this.auth() }, credentials: 'omit' });
+    } catch {
+      throw new GmcError(0, null, 'offline');
+    }
+    if (!r.ok) {
+      const text = await r.text();
+      let data: any = text;
+      try { data = JSON.parse(text); } catch { /* words */ }
+      throw new GmcError(r.status, data, messageOf(data, r.status));
+    }
+    return r.blob();
+  }
 
   // ------------------------------------------------------------ AI proposals
   propose(pid: string, sid: string, body: { kind: 'auto' | 'scene' | 'npc' | 'clues'; target?: string; count?: number; model?: 'openrouter' | 'local'; context?: string }) {

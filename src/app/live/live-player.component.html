@@ -9,6 +9,9 @@
       <button mat-button type="button" (click)="showChat = !showChat; showAsk = false" [attr.aria-expanded]="showChat">
         <mat-icon>chat</mat-icon> {{ 'live.message' | t }}
       </button>
+      <button mat-button type="button" (click)="showDocs = !showDocs" [attr.aria-expanded]="showDocs" data-docs-toggle>
+        <mat-icon>folder_open</mat-icon> {{ 'ho.docs' | t: { n: docs.length } }}<span class="live-docs-new" *ngIf="freshDocs" data-docs-new> · {{ 'ho.newN' | t: { n: freshDocs } }}</span>
+      </button>
       <button mat-button type="button" (click)="showHistory = !showHistory" [attr.aria-expanded]="showHistory">
         <mat-icon>history</mat-icon> {{ showHistory ? ('live.hideHistory' | t) : ('live.history' | t: { n: history.length }) }}
       </button>
@@ -33,6 +36,8 @@
   <app-scribe-listen *ngIf="scribe as sc" [listen]="sc.listen" [session]="sc.session" [pid]="live?.o?.pid || ''" [seat]="seat"></app-scribe-listen>
 
   <app-tavern-notebook *ngIf="live && seat" [live]="live" [seat]="seat"></app-tavern-notebook>
+
+  <app-documents-folder *ngIf="live && showDocs" [docs]="docs" [partyId]="partyId" [charId]="charId" (seen)="buildDocs()"></app-documents-folder>
 
   <div class="live-slots" *ngIf="live && summary.length">
     <span *ngFor="let s of summary"><app-state-icon [of]="s.id"></app-state-icon>{{ s.label }}: <b>{{ s.value }}</b></span>
@@ -79,7 +84,7 @@
       </div>
       <div class="live-why" *ngIf="c.detail && c.kind !== 'handout'">{{ c.detail }}</div>
       <div class="live-why" *ngIf="c.why">{{ 'live.couldNotTake' | t: { why: c.why } }}</div>
-      <img class="live-media" *ngIf="c.kind === 'handout' && c.media" [src]="c.media" alt="" loading="lazy" data-handout-media>
+      <app-handout-media *ngIf="c.kind === 'handout' && c.media?.length" [refs]="c.media!" [alt]="c.text"></app-handout-media>
       <div class="live-sealed" *ngIf="c.kind === 'handout' && c.opened">{{ c.opened }}</div>
       <div class="live-why" *ngIf="c.kind === 'roll' && c.answered"><app-state-icon [of]="c.answered?.body?.outcome"></app-state-icon>{{ 'live.youRolled' | t: { what: resultOf(c) } }}</div>
 
@@ -96,7 +101,7 @@
           <mat-icon>casino</mat-icon> {{ 'msg.roll' | t: { name: c.slot?.label || c.checkLabel || '' } }}{{ bonusOf(c) }}
         </button>
         <button mat-stroked-button type="button" *ngIf="c.kind === 'change'" (click)="disputing = c.id; disputeText = ''">{{ 'live.thatsWrong' | t }}</button>
-        <button mat-button type="button" (click)="dismiss(c)">{{ c.kind === 'roll' && !c.answered ? ('live.hide' | t) : ('action.ok' | t) }}</button>
+        <button mat-button type="button" (click)="dismiss(c)">{{ c.kind === 'roll' && !c.answered ? ('live.hide' | t) : c.kind === 'handout' ? ('ho.keep' | t) : ('action.ok' | t) }}</button>
       </div>
     </div>
   </div>

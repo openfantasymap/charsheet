@@ -41,6 +41,7 @@ import { isCredits, isTavernEntry, tavernMarks } from '../live/tavern';
 import '../honours/strings';
 import { MasterSignalsComponent } from '../safety/master-signals.component';
 import { TeamPanelComponent } from '../team/team-panel.component';
+import { HandoutsPanelComponent } from '../handouts/handouts-panel.component';
 import { teamCheck, TeamRow } from '../team/team';
 import { isSyncedField } from '../ddb/beyond20';
 import '../ddb/ddb-strings';
@@ -77,7 +78,8 @@ const ACTIONS: { id: Action; label: string; icon: string; legacy: boolean }[] = 
  * The page, top to bottom: "At the table" (the grid, with the players' safety signals under it);
  * "Send to the players" (the action bar, the players' requests, the party's own sheets — its
  * starship: `<app-team-panel>` — with "Ask for a roll"); the adventure when one is attached (the
- * workshop link, the collection, "End the adventure: honours"); then the session's log, the scribe
+ * workshop link, the collection, the Handouts panel — handouts/handouts-panel.component —, "End the
+ * adventure: honours"); then the session's log, the scribe
  * and the tavern. With an adventure attached, its NPCs (`<app-npc-roster>`: copies, the master's
  * alone) are a side panel on the right (from 960 px; under the adventure on narrower screens).
  * Without one there is no side panel: the adventure box (to attach one) and the roster follow the log.
@@ -93,7 +95,7 @@ export class MasterStyles {}
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent, ReadingToggleComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent, ReadingToggleComponent, HandoutsPanelComponent],
   templateUrl: './party-master.component.html',
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`

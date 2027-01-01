@@ -24,6 +24,7 @@ export const IT: Record<string, string> = {
   'title.adventures': 'Avventure',
   'title.workshop': 'Laboratorio',
   'title.prepSheet': 'Scheda nell’avventura',
+  'title.handoutFiles': 'File dei documenti',
   'title.playersView': 'Vista dei giocatori',
   'title.editorial': 'Redazione',
   'title.admin': 'Amministrazione',

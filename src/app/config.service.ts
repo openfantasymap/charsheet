@@ -40,6 +40,13 @@ export interface AppConfig {
    */
   shipyardPresetsUrl?: string;
   grapesLicenseKey: string;
+  /**
+   * The handout maker (its own web tool: letters, posters, newspaper pages, terminal screens,
+   * recordings): "Create with the handout maker" on the master's Handouts panel opens it, and it
+   * sends the finished picture or recording back (handouts/handouts.ts, the contract). Empty or
+   * missing: no button.
+   */
+  handoutMaker?: { url: string };
   /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
   beyond20?: string;
   /** Easy reading (src/app/reading): "off" hides its switches and settings (read there, so no default here). */

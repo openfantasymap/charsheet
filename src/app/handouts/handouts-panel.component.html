@@ -1,0 +1,98 @@
+<section class="hp" id="mv-handouts" [attr.aria-labelledby]="'hp-h'" data-handouts-panel>
+  <header class="hp-head">
+    <h2 id="hp-h"><mat-icon aria-hidden="true">folder_special</mat-icon> {{ 'ho.title' | t }}</h2>
+    <p class="hp-lede">{{ 'ho.lede' | t }}</p>
+  </header>
+
+  <div class="hp-tools">
+    <label class="hp-upload" [class.busy]="uploading">
+      <input type="file" [accept]="accept" (change)="onPick($event)" [disabled]="uploading" data-handout-upload>
+      <span class="hp-fake-btn"><mat-icon aria-hidden="true">upload_file</mat-icon> {{ (uploading ? 'ho.uploading' : 'ho.upload') | t }}</span>
+    </label>
+    <button mat-stroked-button type="button" *ngIf="makerBase" (click)="openMaker()" data-handout-maker><mat-icon>draw</mat-icon> {{ 'ho.maker' | t }}</button>
+    <small class="hp-hint">{{ (makerOpen ? 'ho.makerWaiting' : 'ho.uploadHint') | t }}</small>
+  </div>
+
+  <p class="hp-error" *ngIf="error" role="alert">{{ error }}</p>
+  <p class="hp-hint" *ngIf="loading">{{ 'ho.loading' | t }}</p>
+  <p class="hp-hint" *ngIf="!live">{{ 'ho.needLive' | t }}</p>
+
+  <ng-container *ngFor="let g of groups; trackBy: trackGroup">
+    <h3 class="hp-group" [attr.data-group]="g.id">
+      <ng-container [ngSwitch]="g.id">
+        <ng-container *ngSwitchCase="'scene'">{{ 'ho.inScene' | t: { scene: currentScenes } }}</ng-container>
+        <ng-container *ngSwitchCase="'adventure'">{{ 'ho.inAdventure' | t: { name: adventureTitle } }}</ng-container>
+        <ng-container *ngSwitchCase="'table'">{{ 'ho.tableOwn' | t }}</ng-container>
+      </ng-container>
+    </h3>
+    <p class="hp-hint" *ngIf="g.id === 'table' && !g.items.length">{{ 'ho.tableNone' | t }}</p>
+
+    <article class="hp-item" *ngFor="let i of g.items; trackBy: trackItem" [attr.data-item]="i.key" [class.given]="i.given.length">
+      <div class="hp-item-main">
+        <div class="hp-thumb" aria-hidden="true">
+          <ng-container *ngIf="i.file; else advThumb">
+            <app-handout-media [refs]="i.refs" [compact]="true" *ngIf="i.file.kind === 'image'"></app-handout-media>
+            <mat-icon *ngIf="i.file.kind === 'audio'">graphic_eq</mat-icon>
+          </ng-container>
+          <ng-template #advThumb>
+            <img *ngIf="i.advFiles?.[0]?.kind === 'image' && blobOf(i.advFiles![0])" [src]="blobOf(i.advFiles![0])" alt="">
+            <mat-icon *ngIf="!(i.advFiles?.[0]?.kind === 'image' && blobOf(i.advFiles![0]))">{{ hasAudio(i) ? 'graphic_eq' : 'description' }}</mat-icon>
+          </ng-template>
+        </div>
+        <div class="hp-item-text">
+          <input *ngIf="i.file" class="hp-title-input" [(ngModel)]="i.title" (blur)="rename(i)" maxlength="200" [attr.aria-label]="'ho.titleLabel' | t">
+          <b *ngIf="!i.file" class="hp-title">{{ i.title }}</b>
+          <small *ngIf="i.scenes">{{ 'ho.scenes' | t: { scenes: i.scenes } }}</small>
+          <small *ngIf="i.advFiles?.length">{{ 'ho.files' | t: { n: i.advFiles!.length } }}</small>
+          <small *ngIf="i.file?.source">{{ i.file!.source }}</small>
+          <small class="hp-given" *ngFor="let d of i.given; trackBy: trackGiven" data-given><mat-icon inline aria-hidden="true">{{ d.sealed ? 'lock' : 'check_circle' }}</mat-icon> {{ whoOf(d) }} · {{ d.at | ldate: 'time' }}</small>
+          <small class="hp-not-given" *ngIf="!i.given.length">{{ 'ho.notGiven' | t }}</small>
+        </div>
+      </div>
+
+      <label class="hp-words" *ngIf="i.file">
+        <span>{{ (i.file.kind === 'audio' ? 'ho.transcript' : 'ho.words') | t }}</span>
+        <textarea [(ngModel)]="i.text" (blur)="saveWords(i)" rows="2" maxlength="20000"></textarea>
+      </label>
+      <label class="live-check hp-transcript" *ngIf="hasAudio(i) && i.text">
+        <input type="checkbox" [(ngModel)]="i.showTranscript"> {{ 'ho.showTranscript' | t }}
+      </label>
+
+      <div class="hp-actions" *ngIf="live">
+        <button mat-flat-button color="primary" type="button" (click)="send(i, 'all')" [disabled]="i.busy" data-send-all>
+          <mat-icon>{{ i.given.length ? 'replay' : 'groups' }}</mat-icon> {{ (i.given.length ? 'ho.againAll' : 'ho.showAll') | t }}
+        </button>
+        <button mat-stroked-button type="button" (click)="i.picking = !i.picking" [attr.aria-expanded]="i.picking" [disabled]="i.busy || !seated.length" data-send-some>
+          <mat-icon>person</mat-icon> {{ 'ho.toPlayer' | t }}
+        </button>
+        <button mat-stroked-button type="button" (click)="send(i, 'sealed', true)" [disabled]="i.busy || !seated.length" data-send-sealed>
+          <mat-icon>lock</mat-icon> {{ 'ho.sealedAll' | t }}
+        </button>
+        <button mat-button type="button" (click)="i.preview = !i.preview" [attr.aria-expanded]="i.preview" data-preview>
+          <mat-icon>{{ i.preview ? 'visibility_off' : 'visibility' }}</mat-icon> {{ (i.preview ? 'ho.hidePreview' : 'ho.preview') | t }}
+        </button>
+        <button mat-button type="button" *ngIf="i.file" (click)="remove(i)" [disabled]="i.busy"><mat-icon>delete</mat-icon> {{ 'ho.remove' | t }}</button>
+      </div>
+      <small class="hp-hint hp-actions-help" *ngIf="live && i === firstItem">{{ 'ho.actionsHelp' | t }}</small>
+
+      <fieldset class="hp-pick" *ngIf="i.picking">
+        <legend>{{ 'ho.pickLegend' | t }}</legend>
+        <label class="live-check" *ngFor="let s of seated"><input type="checkbox" [checked]="i.pick.has(s.seat!)" (change)="togglePick(i, s.seat!)" [attr.data-pick]="s.seat"> {{ s.name }}</label>
+        <button mat-flat-button color="primary" type="button" (click)="send(i, 'sealed')" [disabled]="i.busy || !i.pick.size" data-send-picked><mat-icon>lock</mat-icon> {{ 'ho.sendSealed' | t: { n: i.pick.size } }}</button>
+        <small class="hp-hint">{{ 'ho.sealedHelp' | t }}</small>
+      </fieldset>
+
+      <div class="hp-preview" *ngIf="i.preview" data-preview-box>
+        <span class="eyebrow">{{ 'ho.previewEyebrow' | t }}</span>
+        <b>{{ i.title }}</b>
+        <app-handout-media *ngIf="i.file" [refs]="i.refs" [alt]="i.title"></app-handout-media>
+        <ng-container *ngFor="let f of i.advFiles || []">
+          <img *ngIf="f.kind === 'image' && blobOf(f)" [src]="blobOf(f)" alt="" class="hp-preview-img">
+          <p *ngIf="f.kind === 'audio'" class="hp-hint"><mat-icon inline aria-hidden="true">graphic_eq</mat-icon> {{ f.title || ('ho.recording' | t) }}</p>
+        </ng-container>
+        <p class="hp-preview-text" *ngIf="textFor(i)">{{ textFor(i) }}</p>
+        <p class="hp-hint" *ngIf="hasAudio(i) && i.text && !i.showTranscript">{{ 'ho.transcriptHidden' | t }}</p>
+      </div>
+    </article>
+  </ng-container>
+</section>

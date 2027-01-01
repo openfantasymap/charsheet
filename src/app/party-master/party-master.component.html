@@ -35,6 +35,7 @@
       <button mat-stroked-button type="button" (click)="jump('mv-send-h')">{{ 'master.sendTitle' | t }}</button>
       <button mat-stroked-button type="button" *ngIf="leftOn" (click)="jump('scribe-t-h')">{{ 'scribe.transcriptTitle' | t }}</button>
       <button mat-stroked-button type="button" *ngIf="advLink.adventure" (click)="jump('npc-h')">{{ 'npc.title' | t }}</button>
+      <button mat-stroked-button type="button" *ngIf="tabula" (click)="jump('hp-h')">{{ 'mv.handouts' | t }}</button>
       <button mat-stroked-button type="button" (click)="jump('mv-log-h')">{{ 'master.session' | t }}</button>
     </nav>
 
@@ -244,6 +245,8 @@
         <app-adventure-link #advLink [partyId]="partyId"></app-adventure-link>
         <!-- The collection this party plays: play the next adventure from here (gm-central §7.20). -->
         <app-party-collection [partyId]="partyId" (attached)="advLink.refresh()"></app-party-collection>
+        <!-- Handouts: the adventure's (the current scene's first) and the table's own files, shown or sealed (handouts/). -->
+        <app-handouts-panel *ngIf="tabula" [partyId]="partyId" [live]="live" [seats]="seats" [adventureId]="advLink.adventure?.id || null"></app-handouts-panel>
 
         <!-- End the adventure: honours for the seated players (a badge each, signed by AOTM as given by the master). -->
         <section class="hn-cta" [attr.aria-label]="'honours.end' | t">

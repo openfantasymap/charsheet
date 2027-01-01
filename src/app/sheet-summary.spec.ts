@@ -149,6 +149,8 @@ describe('the card the players are shown', () => {
     expect(card.title).toBe('Captain Ilse Varn');
     expect(card.text).toBe('HP: 7/12\nLuck: 2\nArmour: 15\nFighting: d8\nCondizioni: Shaken');
     expect(card.media).toBe('https://img.example/ilse.webp');
+    // Tabula's media is a list of addresses (its schema refused a single string)
+    expect(handoutOf(card).public.media).toEqual(['https://img.example/ilse.webp']);
     // still a summary: the notes and the concept line stay on the sheet
     expect(JSON.stringify(card)).not.toContain('Sells the party out');
     expect(JSON.stringify(card)).not.toContain('owes the guild');

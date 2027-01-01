@@ -17,7 +17,9 @@ import { listenOffer } from './scribe';
 import { ScribeListenComponent } from './scribe-listen.component';
 import { TavernNotebookComponent } from './tavern-notebook.component';
 import { isCredits, isTavernEntry, tavernMarks } from './tavern';
-import { isHttpUrl } from '../sheet-summary';
+import { documentsFor, Doc, viewOf } from '../handouts/handouts';
+import { HandoutMediaComponent } from '../handouts/handout-media.component';
+import { DocumentsFolderComponent, seenDocs } from '../handouts/documents-folder.component';
 import { MatDialog } from '@angular/material/dialog';
 import { liveOutcome, pickFor } from '../roll-2d20';
 import { open2d20 } from '../rollable/roll-2d20.dialog';
@@ -38,8 +40,8 @@ interface Card extends Line {
   checkLabel?: string;
   sealed?: boolean;
   opened?: string;
-  /** A public handout's picture (an http(s) address). */
-  media?: string;
+  /** A handout's pictures and recordings: references (http(s), or a table's own file: handouts.ts). */
+  media?: string[];
   why?: string;
 }
 
@@ -54,7 +56,7 @@ import { StateIconComponent } from '../state-icons/state-icon.component';
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent, StateIconComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatSnackBarModule, TranslatePipe, LocalDatePipe, ScribeListenComponent, TavernNotebookComponent, StateIconComponent, HandoutMediaComponent, DocumentsFolderComponent],
   templateUrl: './live-player.component.html',
   // whose turn it is (a combat at the table): the strip's own styles
   styles: [`
@@ -98,6 +100,10 @@ export class LivePlayerComponent implements OnDestroy {
   turn: TurnView = NO_TURN;
   private wasMyTurn = false;
   showHistory = false;
+  /** The Documents folder: every handout received here (handouts/documents-folder.component). */
+  showDocs = false;
+  docs: Doc[] = [];
+  get freshDocs(): number { return this.docs.filter((d) => d.fresh).length; }
   showAsk = false;
   showChat = false;
   disputing = '';
@@ -115,6 +121,8 @@ export class LivePlayerComponent implements OnDestroy {
   private again = false;
   private dismissed = new Set<string>();
   private opened = new Map<string, string>();
+  /** The sealed handouts this device opened: entry id → their content ({text, media?, refs?}). */
+  private openedContent = new Map<string, any>();
   private shownAt = Date.now();
 
   constructor(
@@ -303,9 +311,10 @@ export class LivePlayerComponent implements OnDestroy {
       } else if (e.type === 'handout.send') {
         c.kind = 'handout';
         c.sealed = !!e.body.sealed;
-        c.opened = e.body.public?.text || this.opened.get(e.id);
-        // a picture the master sends with a public handout (an NPC's portrait): an http(s) address only
-        if (isHttpUrl(e.body.public?.media)) c.media = e.body.public.media.trim();
+        const v = viewOf(e, this.openedContent.get(e.id));
+        c.opened = v ? v.text : this.opened.get(e.id);
+        // pictures and recordings: http(s) addresses, or the table's own files (asked of AOTM's API, for who was given them)
+        c.media = v?.media || [];
         if (c.sealed && !this.opened.has(e.id)) this.openSealed(e);
       } else if (e.type === 'accept' || e.type === 'reject') {
         c.kind = 'decision';
@@ -321,6 +330,7 @@ export class LivePlayerComponent implements OnDestroy {
       lines.push(c);
     }
     this.history = lines.slice().reverse();
+    this.buildDocs();
     this.readTurn();
     this.cards = this.history.filter((c) => !this.dismissed.has(c.id) && !(c.kind === 'request' && c.state !== 'waiting')).slice(0, 4);
   }
@@ -337,12 +347,21 @@ export class LivePlayerComponent implements OnDestroy {
     this.wasMyTurn = mine;
   }
 
+  /** The Documents folder's list (the sealed ones for this seat opened here, as the cards do). */
+  buildDocs() {
+    const live = this.live;
+    if (!live || !this.seat) return;
+    this.docs = documentsFor(live.entries, this.seat, this.openedContent, seenDocs(this.partyId, this.charId), (e) => this.tavern(e));
+    for (const d of this.docs) if (d.sealed && !this.opened.has(d.id)) { const e = live.byId.get(d.id); if (e) this.openSealed(e); }
+  }
+
   private async openSealed(e: any) {
     this.opened.set(e.id, '…');
     try {
       // openHandout gives { content, salt } (the salt is for a later reveal).
       const r = await this.live!.open(e);
       const content = r?.content ?? r;
+      if (content !== null && content !== undefined) this.openedContent.set(e.id, content);
       this.opened.set(e.id, typeof content?.text === 'string' ? content.text : content ? JSON.stringify(content) : t('live.notSealedHere'));
     } catch {
       this.opened.set(e.id, t('live.cantOpen'));

@@ -29,6 +29,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | Scribe (live transcripts that know who speaks; `off` hides the master's Scribe panel) | `https://scribe.fantasymaps.org` | `AOTM_SCRIBE_URL` |
 | gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
 | Shipyard presets service (an account's own presets in the shipyard; `off` asks only the API) | `https://starships-presets.fantasymaps.org` | `AOTM_SHIPYARD_PRESETS_URL` |
+| Handout maker (its own web tool; "Create with the handout maker" on the master's Handouts panel; empty hides it) | empty | `AOTM_HANDOUT_MAKER_URL` (env.json `handoutMaker.url`) |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 | Easy reading (reading support for dyslexia; `off` hides its switches and settings) | on | `AOTM_READING_MODE` |
 
@@ -139,6 +140,32 @@ the others derive a model from their slots. `node scripts/gen-slots.mjs` generat
 (from the models, the old master columns and the sheets' widgets); tables checked by hand carry
 `slotsChecked` and are kept. `sh scripts/vendor-tabula.sh` refreshes the vendored Tabula library
 (`src/app/live/tabula/`) and models (`src/assets/tabula/models/`).
+
+### Handouts: pictures, recordings, the Documents folder
+
+The master's **Handouts** panel (`src/app/handouts/handouts-panel.component`, in the master view
+next to the adventure) lists the current scene's handouts first, then the adventure's others
+(gm-central `GET /parties/{pid}/handouts`: the players' view, with their files), then the table's
+own files (AOTM's API, `core/handout_views.py`: uploaded here, or made with the handout maker).
+Each is shown to everyone, given to some players (sealed for them on the master's device) or sealed
+for every player; the panel says from the log when and to whom each was given, and previews it. A
+recording's transcript goes only when the master ticks it. Sending an adventure file copies it into
+the table's own files first; the log entry is an ordinary `handout.send` whose `media` holds
+**references** only (`aotm-file:<party>/<id>`, `src/app/handouts/handouts.ts`), which each reader
+turns into a short-lived signed address (`handout-files.service.ts`): AOTM's API answers only the
+master and the players the file was given to. Players find everything they received in their
+**Documents** folder on the sheet (newest first, new ones marked, sealed ones opened on their
+device, printable). An adventure's own files are managed at `/adventures/:id/handouts` (the
+workshop's "Handout files"): who edits the adventure uploads them, each with its source; for a
+book's adventure only the publisher's own handout files.
+
+**The handout maker's contract (v1)**: AOTM opens `<url>?v=1&origin=<AOTM origin>&lang=<en|it>`;
+the maker posts to `window.opener`, target origin that `origin`,
+`{type: 'handout-maker:result', v: 1, png: <data:image/png;base64,…>, title, text?}` or
+`{type: 'handout-maker:result', v: 1, kind: 'audio', audio: <data:audio/…;base64,…>, mime, title, text?}`
+(`text`: the words, a recording's transcript); AOTM takes it only from the window it opened and the
+configured URL's origin, answers `{type: 'handout-maker:received', v: 1, ok, why?}`, and uploads it
+as a table file (cleaned again by the API).
 
 ## The GM's workshop and the library (gm-central)
 

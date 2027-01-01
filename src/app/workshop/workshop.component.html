@@ -85,6 +85,10 @@
         <button mat-stroked-button type="button" (click)="toggle('export')" [class.on]="panel === 'export'" [attr.aria-expanded]="panel === 'export'" aria-controls="wk-export" [disabled]="!record" data-tool="export"><mat-icon>download</mat-icon> {{ 'ws.export' | t }}</button>
         <small>{{ 'ws.exportHelp' | t }}</small>
       </div>
+      <div class="wk-tool" *ngIf="record && !playersView">
+        <a mat-stroked-button [routerLink]="['/adventures', id, 'handouts']" data-tool="handout-files"><mat-icon>perm_media</mat-icon> {{ 'hf.tool' | t }}</a>
+        <small>{{ 'hf.toolHelp' | t }}</small>
+      </div>
       <div class="wk-tool">
         <button mat-stroked-button type="button" (click)="toggle('sources')" [class.on]="panel === 'sources'" [attr.aria-expanded]="panel === 'sources'" aria-controls="wk-sources" [disabled]="!record" data-tool="sources"><mat-icon>menu_book</mat-icon> {{ 'src.tool' | t }}<ng-container *ngIf="sources.length"> ({{ sources.length }})</ng-container></button>
         <small>{{ 'src.toolHelp' | t }}</small>

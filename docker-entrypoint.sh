@@ -42,6 +42,12 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
     emit url "$AOTM_GMC_URL"
     printf '}'; sep=','
   fi
+  # The handout maker (its own web tool): "Create with the handout maker" opens it; empty hides the button.
+  if [ -n "$AOTM_HANDOUT_MAKER_URL" ]; then
+    printf '%s"handoutMaker": {' "$sep"; sep=''
+    emit url "$AOTM_HANDOUT_MAKER_URL"
+    printf '}'; sep=','
+  fi
   if [ -n "$AOTM_MQTT_HOST" ]; then
     printf '%s"mqtt": {' "$sep"; sep=''
     emit hostname "$AOTM_MQTT_HOST"; emit path "${AOTM_MQTT_PATH:-/mqtt}"

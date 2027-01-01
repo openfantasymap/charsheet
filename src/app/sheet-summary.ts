@@ -164,9 +164,13 @@ export function cardFor(s: SheetSummary, publicKeys: string[] | null | undefined
   return card;
 }
 
-/** The body of the `handout.send` a card is: its title, and `public` with the text (the title when the card is the name alone) and the media. */
-export function handoutOf(card: Card): { title: string; public: { text: string; media?: string } } {
-  return { title: card.title, public: { text: card.text || card.title, ...(card.media ? { media: card.media } : {}) } };
+/**
+ * The body of the `handout.send` a card is: its title, and `public` with the text (the title when
+ * the card is the name alone) and the media: Tabula's `media` is a list of addresses (a single string
+ * was refused by the server's schema, so a card with a portrait never reached the table).
+ */
+export function handoutOf(card: Card): { title: string; public: { text: string; media?: string[] } } {
+  return { title: card.title, public: { text: card.text || card.title, ...(card.media ? { media: [card.media] } : {}) } };
 }
 
 /**
