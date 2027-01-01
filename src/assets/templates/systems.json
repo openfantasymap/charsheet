@@ -19,7 +19,9 @@
   "id": "7s2e",
   "name": "7th Sea 2e",
   "tile": "/assets/templates/7s2e/tile.webp",
-  "sheets": [],
+  "sheets": [
+   "character"
+  ],
   "guided": [],
   "external": ""
  },

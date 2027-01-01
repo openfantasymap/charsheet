@@ -77,6 +77,15 @@ const IT_BY: Record<string, Record<string, string>> = {
   pf1e: { Sickened: 'Infermo', Frightened: 'Spaventato', Insight: 'Intuizione', Perception: 'Percezione' },
   pf2e: { Sickened: 'Nauseato', Medicine: 'Medicina', Athletics: 'Atletica' },
   vtm5: { Strength: 'Forza', Dexterity: 'Destrezza', Intelligence: 'Intelligenza', Charisma: 'Carisma' },
+  // 7th Sea 2e: AOTM's own Italian for the game's terms (not an Italian edition's)
+  '7s2e': {
+    Traits: 'Tratti', Skills: 'Abilità', 'Hero Points': 'Punti Eroe', Wounds: 'Ferite', 'Dramatic Wounds': 'Ferite Drammatiche', Corruption: 'Corruzione',
+    Wealth: 'Ricchezza', Favor: 'Favore', Brawn: 'Vigore', Finesse: 'Finezza', Resolve: 'Risolutezza', Wits: 'Acume', Panache: 'Panache',
+    Aim: 'Mira', Athletics: 'Atletica', Brawl: 'Rissa', Convince: 'Convincere', Empathy: 'Empatia', Hide: 'Nascondersi', Intimidate: 'Intimidire',
+    Notice: 'Notare', Perform: 'Esibirsi', Ride: 'Cavalcare', Sailing: 'Navigare', Scholarship: 'Erudizione', Tempt: 'Tentare', Theft: 'Furto',
+    Warfare: 'Arte della guerra', Weaponry: 'Armi', Villain: 'Malvagio', 'Villain Strength': 'Forza del Malvagio', 'Villain Influence': 'Influenza del Malvagio',
+    Villainy: 'Malvagità', 'Brute Squad': 'Squadra di sgherri', 'Brute Squad Strength': 'Forza della squadra',
+  },
 };
 
 /** A slot's label in the app's language (`lang`), the rules' own when there is none. */

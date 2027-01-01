@@ -34,4 +34,16 @@ export function registerSheetElements(injector: Injector) {
   define('charsheet-dh-card', DhCardComponent);
   define('charsheet-dh-cards', DhCardsNoteComponent);
   define('charsheet-dh-features', DhFeaturesComponent);
+  // the 7th Sea sheet: a chunk of its own, loaded when a 7th Sea sheet is shown (src/app/seventh/)
+  if (!customElements.get('charsheet-7s2e')) {
+    customElements.define('charsheet-7s2e', class extends HTMLElement {
+      connectedCallback() {
+        if (this.firstElementChild) return;
+        import('./seventh/s7-sheet.component').then(({ S7SheetComponent }) => {
+          define('charsheet-7s2e-body', S7SheetComponent);
+          if (!this.firstElementChild && this.isConnected) this.appendChild(document.createElement('charsheet-7s2e-body'));
+        });
+      }
+    });
+  }
 }

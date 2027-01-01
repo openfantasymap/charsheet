@@ -1,7 +1,398 @@
 {
-  "id": "7s2e",
-  "name": "7th Sea 2e",
-  "tabula": {},
-  "slots": [],
-  "slotsGenerated": "scripts/gen-slots.mjs"
+ "version": "1.0",
+ "id": "7s2e",
+ "name": "7th Sea 2e",
+ "about": "AOTM's own sheet for 7th Sea (second edition): the game's terms and numbers, empty for the player to fill in. No rules text and no lists of the game's options (Advantages, Backgrounds, Arcana, Nations, Secret Societies, Sorceries, Duelist Styles) in these files: the sheet takes them as free text or, for readers who own the book, from gm-central's compendium of the ruleset aotm:7s2e at run time. The sheet is the <charsheet-7s2e> element (src/app/seventh/).",
+ "sheetDark": "tuned",
+ "style": {
+  "dice": {
+   "default": "#8a1c1c"
+  }
+ },
+ "rules": {
+  "roll": {
+   "default": {
+    "mode": "raises",
+    "target": 10
+   }
+  }
+ },
+ "master": [
+  {
+   "field": "name",
+   "pinned": "left"
+  },
+  {
+   "width": 90,
+   "type": [
+    "editable"
+   ],
+   "headerName": "Hero Points",
+   "field": "system.heroPoints"
+  },
+  {
+   "width": 90,
+   "type": [
+    "editable"
+   ],
+   "headerName": "Wounds",
+   "field": "system.wounds"
+  },
+  {
+   "width": 90,
+   "type": [
+    "editable"
+   ],
+   "headerName": "Dramatic",
+   "field": "system.dramaticWounds"
+  },
+  {
+   "width": 90,
+   "type": [
+    "editable"
+   ],
+   "headerName": "Corruption",
+   "field": "system.corruption"
+  }
+ ],
+ "tabula": {},
+ "compendium": {
+  "_about": "The 7th Sea sheet's pickers (src/app/seventh/s7-compendium.ts) ask gm-central's compendium of aotm:7s2e for entries of one dataset class, offered only when the reader may read them (the book's owner, or a seated player while the master shares it). Nothing here lists the book's content.",
+  "ruleset": "aotm:7s2e",
+  "lists": []
+ },
+ "slots": [
+  {
+   "id": "tracks.wounds",
+   "label": "Wounds",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.wounds"
+   }
+  },
+  {
+   "id": "tracks.dramatic-wounds",
+   "label": "Dramatic Wounds",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 4,
+   "control": "player",
+   "at": {
+    "aotm": "system.dramaticWounds"
+   }
+  },
+  {
+   "id": "tracks.hero-points",
+   "label": "Hero Points",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.heroPoints"
+   }
+  },
+  {
+   "id": "tracks.brute-strength",
+   "label": "Brute Squad Strength",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.brutes.strength"
+   }
+  },
+  {
+   "id": "tracks.corruption",
+   "label": "Corruption",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "master",
+   "at": {
+    "aotm": "system.corruption"
+   }
+  },
+  {
+   "id": "tracks.wealth",
+   "label": "Wealth",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.wealth"
+   }
+  },
+  {
+   "id": "tracks.favor",
+   "label": "Favor",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.society.favor"
+   }
+  },
+  {
+   "id": "roll.brawn",
+   "label": "Brawn",
+   "kind": "rollable",
+   "group": "Traits",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.traits.brawn"
+   }
+  },
+  {
+   "id": "roll.finesse",
+   "label": "Finesse",
+   "kind": "rollable",
+   "group": "Traits",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.traits.finesse"
+   }
+  },
+  {
+   "id": "roll.resolve",
+   "label": "Resolve",
+   "kind": "rollable",
+   "group": "Traits",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.traits.resolve"
+   }
+  },
+  {
+   "id": "roll.wits",
+   "label": "Wits",
+   "kind": "rollable",
+   "group": "Traits",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.traits.wits"
+   }
+  },
+  {
+   "id": "roll.panache",
+   "label": "Panache",
+   "kind": "rollable",
+   "group": "Traits",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.traits.panache"
+   }
+  },
+  {
+   "id": "roll.aim",
+   "label": "Aim",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.aim"
+   }
+  },
+  {
+   "id": "roll.athletics",
+   "label": "Athletics",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.athletics"
+   }
+  },
+  {
+   "id": "roll.brawl",
+   "label": "Brawl",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.brawl"
+   }
+  },
+  {
+   "id": "roll.convince",
+   "label": "Convince",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.convince"
+   }
+  },
+  {
+   "id": "roll.empathy",
+   "label": "Empathy",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.empathy"
+   }
+  },
+  {
+   "id": "roll.hide",
+   "label": "Hide",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.hide"
+   }
+  },
+  {
+   "id": "roll.intimidate",
+   "label": "Intimidate",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.intimidate"
+   }
+  },
+  {
+   "id": "roll.notice",
+   "label": "Notice",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.notice"
+   }
+  },
+  {
+   "id": "roll.perform",
+   "label": "Perform",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.perform"
+   }
+  },
+  {
+   "id": "roll.ride",
+   "label": "Ride",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.ride"
+   }
+  },
+  {
+   "id": "roll.sailing",
+   "label": "Sailing",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.sailing"
+   }
+  },
+  {
+   "id": "roll.scholarship",
+   "label": "Scholarship",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.scholarship"
+   }
+  },
+  {
+   "id": "roll.tempt",
+   "label": "Tempt",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.tempt"
+   }
+  },
+  {
+   "id": "roll.theft",
+   "label": "Theft",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.theft"
+   }
+  },
+  {
+   "id": "roll.warfare",
+   "label": "Warfare",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.warfare"
+   }
+  },
+  {
+   "id": "roll.weaponry",
+   "label": "Weaponry",
+   "kind": "rollable",
+   "group": "Skills",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.skills.weaponry"
+   }
+  },
+  {
+   "id": "values.strength",
+   "label": "Villain Strength",
+   "kind": "value",
+   "type": "number",
+   "group": "Villain",
+   "control": "master",
+   "at": {
+    "aotm": "system.villain.strength"
+   }
+  },
+  {
+   "id": "values.influence",
+   "label": "Villain Influence",
+   "kind": "value",
+   "type": "number",
+   "group": "Villain",
+   "control": "master",
+   "at": {
+    "aotm": "system.villain.influence"
+   }
+  },
+  {
+   "id": "values.villainy",
+   "label": "Villainy",
+   "kind": "value",
+   "type": "number",
+   "group": "Villain",
+   "control": "master",
+   "at": {
+    "aotm": "system.villainy"
+   }
+  },
+  {
+   "id": "roll.villainy",
+   "label": "Villainy",
+   "kind": "rollable",
+   "group": "Villain",
+   "dice": "raises",
+   "at": {
+    "aotm": "system.villainy"
+   }
+  }
+ ],
+ "slotsChecked": true
 }

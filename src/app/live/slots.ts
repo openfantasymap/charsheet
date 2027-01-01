@@ -11,6 +11,7 @@ import { derivedValues, derivedWins, materialize } from '../derive';
 import { degreeOf, judge2d20, percentileLevel, percentileWith } from '../roll-eval';
 import { withInitiative } from './initiative';
 import { slotLabel } from './slot-labels';
+import { quickRaises } from '../seventh/s7';
 
 /**
  * The party's ruleset as Tabula's party log names it: a slug (lower-case words with dashes). AOTM's
@@ -271,7 +272,8 @@ export interface RollOutcome {
   results: number[];
   value: number;
   total: number;
-  read: 'highest' | 'lowest' | 'sum' | 'fitd' | 'successes';
+  /** `raises`: 7th Sea's sets of 10 (Tabula's roll has no such reading: it is left out of the log's roll). */
+  read: 'highest' | 'lowest' | 'sum' | 'fitd' | 'successes' | 'raises';
   target?: number;
   critical?: boolean;
   /** 2d20: dice at or over the complication range. */
@@ -282,8 +284,11 @@ export interface RollOutcome {
 /** Year Zero dice on a slot (the essential sheet's roll `pool:d6>=6`): count the 6s; the player may push. */
 export const YZE_DICE = 'pool:d6>=6';
 
+/** 7th Sea (second edition) on a slot: as many d10 as the number, grouped into sets of 10, each a Raise (src/app/seventh/s7.ts). */
+export const RAISES_DICE = 'raises';
+
 /**
- * Rolls a slot as its table says (`dice`): `pool:d6` (as many dice as the rating, Forged in the
+ * Rolls a slot as its table says (`dice`): `raises` (7th Sea: d10s grouped into Raises), `pool:d6` (as many dice as the rating, Forged in the
  * Dark: the highest; none is two keeping the lowest), `pool:d6>=6` (Year Zero: each 6 a success), `1d20+` (a d20 plus the number; with
  * `degrees: 'pf2e'`, PF2e's four degrees against the DC), `2d20<=` (successes at or under the
  * number, two at or under `opts.critAt` (1), complications from `opts.complicationAt` (20); the
@@ -293,6 +298,11 @@ export const YZE_DICE = 'pool:d6>=6';
 export function rollSlot(number: number, dice: string | undefined, dc: number | undefined, die: (n: number) => number = cryptoDie, opts: RollOptions = {}): RollOutcome {
   const d = dice || '1d20+';
   let m: RegExpExecArray | null;
+  if (d === RAISES_DICE) {
+    // a Villain's Villainy, or a quick roll: the best grouping, no Skill ranks (the player's dialog has them)
+    const q = quickRaises(number, () => die(10));
+    return { dice: q.dice, results: q.results, value: q.raises, total: q.raises, read: 'raises', outcome: q.raises ? 'raises' : 'no-raises' };
+  }
   if (d === YZE_DICE) {
     // Year Zero: as many d6 as the rating (one at least), each 6 a success; a DC is the successes needed
     const n = Math.max(1, Math.min(Math.trunc(number) || 0, 12));

@@ -117,7 +117,7 @@ export function describe(e: any, names: Names, byId?: Map<string, any>): Line | 
       const r = b.roll || {};
       const dice = (r.results || []).join(', ');
       const seat = resultSeat(e);
-      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${checkName(b.check, names)}: ${b.total ?? r.value ?? ''}${b.outcome && (b.dc !== undefined || (r.read && r.read !== 'sum')) ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
+      return { ...base, ...(seat ? { who: names.seat(seat) } : {}), icon: 'casino', text: `${checkName(b.check, names)}: ${b.total ?? r.value ?? ''}${b.outcome && (b.dc !== undefined || r.read !== 'sum') ? ` (${b.outcome})` : ''}`, detail: `${r.dice || ''} [${dice}]${r.complications ? ` ⚠ ${r.complications}` : ''}${b.text ? ` ${b.text}` : ''}` };
     }
     case 'handout.send':
       return { ...base, icon: b.sealed ? 'lock' : 'description', text: t('msg.handout', { name: b.title }) + (b.sealed ? ` ${t('msg.sealedFor', { name: seatsOf(e).map((s) => names.seat(s)).map((n) => (n === t('msg.you') ? t('msg.youLower') : n)).join(', ') || t('msg.theMasterLower') })}` : ''), detail: b.public?.text };

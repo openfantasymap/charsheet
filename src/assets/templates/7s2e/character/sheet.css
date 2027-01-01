@@ -1,0 +1,196 @@
+/* 7th Sea (second edition): an AOTM layout of its own (no art, no logo, no trade dress): warm
+   paper, a crimson accent, sea-blue for the Death Spiral. The game's field names and numbers only,
+   empty for the player to fill in. 360 px and up. The sheet is the <charsheet-7s2e> element
+   (src/app/seventh/s7-sheet.component.ts); its words come from the app's languages. */
+.s7-page { container-type: inline-size; }
+.s7 {
+  --s7-ink: #231d1a; --s7-ink-2: #5d534c; --s7-ink-3: #7a6f66; --s7-accent: #8a1c1c; --s7-accent-2: #6b1414; --s7-sea: #1d4e6b;
+  --s7-paper: #fbf6ec; --s7-card: #fffdf8; --s7-line: #e0d5c4; --s7-line-2: #c9b89f; --s7-band: #f3e6d4; --s7-ok: #2f6b3a; --s7-gold: #a0770b;
+  --s7-shadow: rgba(60, 35, 20, .12); --s7-field: #ffffff;
+  max-width: 1040px; margin: 0 auto; padding: 14px 14px 40px; color: var(--s7-ink); background: var(--s7-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.4;
+}
+.s7 h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 6px; font: 700 19px/1.2 "Zilla Slab", Georgia, serif; color: var(--s7-accent); }
+.s7 h2 small { font: 600 13px/1.2 system-ui, sans-serif; color: var(--s7-ink-2); }
+.s7 h3 { margin: 10px 0 6px; font: 700 13px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .07em; color: var(--s7-ink-2); }
+.s7 h3 small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.s7-h2-sub { margin-top: 16px !important; }
+.s7-help { margin: 0 0 8px; font-size: 13px; color: var(--s7-ink-3); }
+.s7-note { margin: 6px 0; font-size: 14px; color: var(--s7-ink-2); }
+.s7-label { font: 700 12px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--s7-ink-2); }
+.s7-red { color: var(--s7-accent); }
+
+/* Fields */
+.s7 input, .s7 select, .s7 textarea { box-sizing: border-box; min-height: 36px; padding: 6px 8px; border: 1px solid var(--s7-line-2); border-radius: 6px;
+  background: var(--s7-field); color: var(--s7-ink); font: inherit; }
+.s7 textarea { width: 100%; resize: vertical; }
+.s7 input:focus-visible, .s7 select:focus-visible, .s7 textarea:focus-visible, .s7 button:focus-visible { outline: 3px solid var(--s7-sea); outline-offset: 1px; }
+.s7 input:disabled, .s7 textarea:disabled, .s7 select:disabled { background: transparent; border-color: transparent; color: var(--s7-ink); opacity: 1; }
+.s7 input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; accent-color: var(--s7-accent); }
+.s7-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.s7-field > span { font: 700 12px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--s7-ink-2); }
+.s7-field input { width: 100%; }
+.s7-with-pick { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.s7-with-pick input { flex: 1 1 auto; min-width: 0; }
+.s7-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 600; font-size: 14px; }
+.s7-num { width: 4.2em; text-align: center; }
+.s7-grow { flex: 1 1 10em; min-width: 0; }
+.s7-ref { color: var(--s7-sea); font-size: 12px; }
+
+/* Buttons */
+.s7-btn { min-height: 38px; padding: 6px 14px; border: 1px solid var(--s7-accent); border-radius: 999px; background: var(--s7-card); color: var(--s7-accent);
+  font: 700 14px/1.2 system-ui, sans-serif; cursor: pointer; }
+.s7-btn:hover:not(:disabled) { background: var(--s7-band); }
+.s7-btn:disabled { opacity: .6; border-style: dashed; cursor: default; }
+.s7-btn-small { min-height: 34px; padding: 4px 12px; font-size: 13px; }
+.s7-btn-quiet { border-color: var(--s7-line-2); color: var(--s7-ink-2); }
+.s7-btn-big { min-height: 52px; padding: 10px 18px; font-size: 15px; border-radius: 12px; text-align: left; }
+.s7-btn-roll { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--s7-accent); color: #fff; font-size: 15px; }
+.s7-btn-roll:hover:not(:disabled) { background: var(--s7-accent-2); }
+.s7-btn-roll .material-icons { font-size: 22px; line-height: 1; }
+.s7-dice .material-icons { font-size: 22px; }
+.s7-pick { flex: none; min-height: 34px; padding: 4px 10px; border: 1px dashed var(--s7-sea); border-radius: 6px; background: transparent; color: var(--s7-sea);
+  font: 600 12px/1.2 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.s7-x { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: var(--s7-ink-3); font-size: 20px; cursor: pointer; }
+.s7-x:hover { background: var(--s7-band); color: var(--s7-accent); }
+.s7-dice { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 38px; height: 38px; border: 1px solid var(--s7-line-2); border-radius: 8px; background: var(--s7-card); color: var(--s7-accent); font-size: 22px; line-height: 1; cursor: pointer; }
+.s7-dice:hover { border-color: var(--s7-accent); background: var(--s7-band); }
+.s7-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* Head */
+.s7-head { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 3px double var(--s7-accent); }
+.s7[data-s7-kind="brutes"] .s7-head { grid-template-columns: minmax(0, 1fr); }
+.s7-portrait { margin: 0; padding: 5px; background: var(--s7-card); border: 1px solid var(--s7-line); border-radius: 8px; box-shadow: 0 3px 8px var(--s7-shadow); }
+.s7-portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.s7-kicker { margin: 0 0 4px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; color: var(--s7-accent); }
+.s7-name input { font: 700 24px/1.2 "Zilla Slab", Georgia, serif; }
+.s7-who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin-top: 8px; }
+.s7-wide { grid-column: 1 / -1; }
+.s7-how { margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--s7-line-2); border-radius: 6px; font-size: 13px; color: var(--s7-ink-2); }
+
+/* Cards and the grid */
+.s7-card { margin-top: 14px; padding: 12px 14px; background: var(--s7-card); border: 1px solid var(--s7-line); border-radius: 10px; box-shadow: 0 2px 6px var(--s7-shadow); min-width: 0; }
+.s7-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.s7-grid > .s7-card { margin-top: 14px; }
+.s7-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+
+/* The kind chooser */
+.s7-ask { border-color: var(--s7-accent); }
+.s7-ask-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+/* Making a Hero */
+.s7-make { border: 2px solid var(--s7-sea); background: #f4f8fa; }
+.s7-make h2 { color: var(--s7-sea); }
+.s7-steps { margin: 0 0 10px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.s7-steps > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 8px; padding: 6px 8px; border-radius: 6px; background: var(--s7-card); border: 1px solid var(--s7-line); }
+.s7-steps > li.s7-ok { border-color: #a9cdb0; background: #f1f8f2; }
+.s7-steps > li.s7-ok .s7-tick { color: var(--s7-ok); }
+.s7-steps > li.s7-over strong { color: var(--s7-accent); }
+.s7-tick { font-weight: 800; color: var(--s7-ink-3); text-align: center; }
+.s7-steps em { font-style: normal; color: var(--s7-accent); }
+.s7-bgmarks { grid-column: 2; }
+.s7-bgmark-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; margin-top: 4px; }
+.s7-bgmark { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; }
+.s7-bgmark select { min-height: 30px; padding: 2px 4px; }
+
+/* Hero Points */
+.s7-hp { border-top: 4px solid var(--s7-gold); }
+.s7-counter { display: inline-flex; align-items: center; gap: 6px; }
+.s7-step { width: 38px; height: 38px; border: 1px solid var(--s7-line-2); border-radius: 50%; background: var(--s7-card); color: var(--s7-ink); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
+.s7-step:disabled { opacity: .4; cursor: default; }
+.s7-counter-big output { min-width: 2.2em; text-align: center; font: 700 40px/1 "Zilla Slab", Georgia, serif; color: var(--s7-gold); }
+.s7-brutes .s7-counter-big output, .s7-villainy output { color: var(--s7-accent); }
+.s7-quirks { margin: 6px 0; font-size: 13px; }
+
+/* Traits and Skills: dots */
+.s7-traits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.s7-trait { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid var(--s7-line); border-radius: 8px; background: var(--s7-paper); }
+.s7-dots { display: inline-flex; gap: 4px; }
+.s7-dot { width: 22px; height: 22px; padding: 0; border: 2px solid var(--s7-accent); border-radius: 50%; background: var(--s7-card); cursor: pointer; }
+.s7-dot.s7-on { background: var(--s7-accent); box-shadow: inset 0 0 0 2px var(--s7-card); }
+.s7-dot:disabled { cursor: default; }
+.s7-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 18px; margin: 0; padding: 0; list-style: none; }
+.s7-skill { display: grid; grid-template-columns: minmax(6.5em, 1fr) auto auto; align-items: center; gap: 2px 10px; padding: 4px 0; border-bottom: 1px solid var(--s7-line); }
+.s7-skill .s7-label { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--s7-ink); font-weight: 600; }
+.s7-skill .s7-dot { width: 20px; height: 20px; }
+.s7-perks { grid-column: 1 / -1; color: var(--s7-sea); font-size: 12px; font-weight: 600; }
+
+/* The Death Spiral */
+.s7-spiral { border-top: 4px solid var(--s7-sea); }
+.s7-spiral h2 { color: var(--s7-sea); }
+.s7-status { margin: 0 0 8px; font-size: 14px; }
+.s7-helpless { color: var(--s7-accent); font-weight: 800; text-transform: uppercase; }
+.s7-boxes { display: flex; flex-direction: column; gap: 6px; }
+.s7-box-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.s7-box { width: 30px; height: 30px; padding: 0; border: 2px solid var(--s7-sea); border-radius: 50%; background: var(--s7-card); color: var(--s7-sea); font-size: 16px; line-height: 1; cursor: pointer; }
+.s7-box.s7-hit { background: var(--s7-sea); color: #fff; }
+.s7-box.s7-star { border-radius: 6px; border-color: var(--s7-accent); color: var(--s7-accent); }
+.s7-box.s7-star.s7-on { background: var(--s7-accent); color: #fff; }
+.s7-box.s7-star.s7-hit:not(.s7-on) { background: var(--s7-band); }
+.s7-box:disabled { cursor: default; }
+.s7-take { display: inline-flex; gap: 4px; align-items: center; }
+.s7-effects { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--s7-ink-3); }
+.s7-effects li { padding: 3px 8px; border-left: 3px solid var(--s7-line); }
+.s7-effects li.s7-now { border-left-color: var(--s7-accent); color: var(--s7-ink); font-weight: 600; background: var(--s7-band); }
+
+/* Arcana, Backgrounds, lists */
+.s7-arcana, .s7-bgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.s7-arcanum, .s7-bgitem { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--s7-line); border-radius: 8px; background: var(--s7-paper); }
+.s7-arcanum h3, .s7-bgitem h3 { margin: 0; color: var(--s7-accent); }
+.s7-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.s7-list-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.s7-cost { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--s7-ink-2); }
+
+/* Stories */
+.s7-story { padding: 10px; border: 1px solid var(--s7-line); border-radius: 8px; background: var(--s7-paper); margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.s7-story.s7-done { opacity: .75; }
+.s7-story-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.s7-story-head .s7-field { flex: 1 1 14em; }
+.s7-story-steps { margin: 0; padding: 0 0 0 4px; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.s7-story-steps li { display: flex; align-items: center; gap: 6px; }
+
+/* Villains, Brutes */
+.s7-villainy { border-top: 4px solid var(--s7-accent); }
+.s7-villainy h2 output { font: 700 30px/1 "Zilla Slab", Georgia, serif; }
+.s7-vpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.s7-vpair > div { display: flex; flex-direction: column; gap: 4px; }
+.s7-vpair small { color: var(--s7-ink-3); font-size: 12px; }
+.s7-brutes { border-top: 4px solid var(--s7-accent); }
+
+.s7-foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.s7-kind-switch summary { cursor: pointer; color: var(--s7-ink-2); font-size: 13px; }
+
+@container (max-width: 760px) {
+  .s7-grid, .s7-skills { grid-template-columns: minmax(0, 1fr); }
+  .s7-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s7-traits { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .s7-trait .s7-dot { width: 16px; height: 16px; }
+  .s7-dots { gap: 2px; }
+}
+@container (max-width: 560px) {
+  .s7 { padding: 10px 8px 32px; }
+  .s7-head { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .s7-who, .s7-arcana, .s7-bgs, .s7-vpair, .s7-ask-row { grid-template-columns: minmax(0, 1fr); }
+  .s7-traits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .s7-trait .s7-dot { width: 22px; height: 22px; }
+  .s7-dots { gap: 4px; }
+  .s7-box { width: 34px; height: 34px; }
+}
+@media (pointer: coarse) {
+  .s7-dot { width: 26px; height: 26px; }
+  .s7-skill .s7-dot { width: 24px; height: 24px; }
+}
+@media print {
+  .s7-dice, .s7-pick, .s7-x, .s7-row-actions, .s7-btn, .s7-foot, .s7-how { display: none !important; }
+  .s7-card { box-shadow: none; break-inside: avoid; }
+}
+@media screen {
+  :scope.sheet-dark .s7 {
+    --s7-ink: #efe8df; --s7-ink-2: #c4b8aa; --s7-ink-3: #a39686; --s7-accent: #e07a6f; --s7-accent-2: #c9584d; --s7-sea: #7fb6d6;
+    --s7-paper: #15110f; --s7-card: #1f1916; --s7-line: #3b312a; --s7-line-2: #56483d; --s7-band: #2e231d; --s7-ok: #8fcf9a; --s7-gold: #e7c05a;
+    --s7-shadow: rgba(0, 0, 0, .5); --s7-field: #171210;
+  }
+  :scope.sheet-dark .s7-make { background: #14212a; }
+  :scope.sheet-dark .s7-steps > li.s7-ok { background: #15261a; border-color: #2e5a37; }
+  :scope.sheet-dark .s7-btn-roll { color: #1a0f0d; }
+}

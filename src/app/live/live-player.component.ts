@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CharacterService } from '../character.service';
 import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
-import { rollSlot, Slot, SlotBook, YZE_DICE } from './slots';
+import { RAISES_DICE, rollSlot, Slot, SlotBook, YZE_DICE } from './slots';
 import { applyEntries, effectsOn } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 import { listenOffer } from './scribe';
@@ -401,6 +401,17 @@ export class LivePlayerComponent implements OnDestroy {
       return;
     }
     const n = slot ? this.book.rollNumber(sheet, slot) : 0;
+    // 7th Sea: the Raises dialog (its own chunk), the Trait or Skill asked for picked, the player's bonus dice; a die rolled again is sent again
+    if (slot?.dice === RAISES_DICE) {
+      const key = slot.id.replace(/^roll\./, '');
+      const title = e.body.check?.label || slot.label;
+      import('../seventh/s7-raises.dialog').then(({ openS7Roll }) => openS7Roll(this.dialog, {
+        mode: key === 'villainy' ? 'villain' : 'hero', trait: key, skill: key, title, send: true,
+        get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
+        onRolled: (x) => { void this.sendRoll(e, { dice: x.dice, results: x.faces, value: x.raises, total: x.raises, read: 'raises', outcome: t('s7r.outcome', { n: x.raises }) }, `${x.what}: ${x.sets || '—'}`); },
+      }));
+      return;
+    }
     // Year Zero dice (an essential sheet's `pool:d6>=6`): the pool dialog, to add dice and to push
     if (slot?.dice === YZE_DICE) {
       const title = e.body.check?.label || slot.label;
@@ -422,7 +433,7 @@ export class LivePlayerComponent implements OnDestroy {
       await this.live!.send('roll.result', {
         request: e.id, seat: this.seat, character: this.charId,
         check: { slot: e.body.check.slot, ...(e.body.check.label ? { label: e.body.check.label } : {}) },
-        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, read: r.read, ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
+        roll: { mode: 'declared', dice: r.dice, results: r.results, value: r.value, ...(r.read !== 'raises' ? { read: r.read } : {}), ...(r.target !== undefined ? { target: r.target } : {}), ...(r.critical !== undefined ? { critical: r.critical } : {}) },
         // Tabula's roll has no field for complications (its schema refuses any other key): they go in words
         // (a Year Zero push too: the pushed roll is sent again, with its line, and replaces the first)
         ...(words ? { text: words.slice(0, 2000) } : {}),
@@ -449,7 +460,8 @@ export class LivePlayerComponent implements OnDestroy {
     if (!b) return '';
     const v = b.total ?? b.roll?.value;
     // a pool's successes ("1 success"), not a face ("1 — success"); a 2d20 roll keeps its target
-    const head = b.roll?.read === 'successes' && b.roll?.target === undefined ? t('team.pool.successes', { n: Number(v) || 0 }).replace(/^\p{Lu}/u, (c) => c.toLowerCase()) : `${v}${b.outcome && (b.dc !== undefined || (b.roll?.read && b.roll.read !== 'sum')) ? ` — ${b.outcome}` : ''}`;
+    // a roll read in words only (7th Sea's Raises: Tabula has no reading for them): the words
+    const head = b.roll && b.roll.read === undefined && b.outcome ? String(b.outcome) : b.roll?.read === 'successes' && b.roll?.target === undefined ? t('team.pool.successes', { n: Number(v) || 0 }).replace(/^\p{Lu}/u, (c) => c.toLowerCase()) : `${v}${b.outcome && (b.dc !== undefined || (b.roll?.read && b.roll.read !== 'sum')) ? ` — ${b.outcome}` : ''}`;
     return `${head} (${b.roll?.dice}: ${(b.roll?.results || []).join(', ')})`;
   }
 

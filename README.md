@@ -641,6 +641,29 @@ licence, the DPCGL 2.0, does not cover a digital tool without the publisher's pe
 `:lang()` from `<html lang>`). No dice roller (no roll mode for two d12s). A `<charsheet-boxed max="…">`
 track follows its size field as it is typed (Hit Points, Stress, Armor Slots).
 
+**7th Sea (second edition)** (`templates/7s2e/`, `src/app/seventh/`): AOTM's own sheet, one element
+(`<charsheet-7s2e>`, a chunk of its own loaded when such a sheet is shown) for the game's three kinds of sheet:
+a **Hero** (name, concept, Nation, Religion, languages, Reputations, Wealth, Hero Points, the five Traits 2–5 and
+the sixteen Skills 0–5 with what ranks 3/4/5 add, the Death Spiral, Arcana, two Backgrounds with their Quirks,
+Advantages with their cost, Stories with ending, reward and steps, Sorcery and powers, a Duelist Style, a Secret
+Society and its Favor, Corruption with the Evil Acts and the fall roll, an optional ship), a **Villain**
+(Strength, Influence, Villainy and its rank, its own Death Spiral: Wounds up to its Strength, the next a Dramatic
+Wound) and a **Brute Squad** (Strength, Raises spent on it, the Wounds it deals). A blank NPC sheet asks which.
+Game terms and numbers only, in our own words: no rules text and no lists of the book's options (see its
+`LICENSE.md`). **Making a Hero**: a checklist on a new Hero's sheet (`creationChecks`: 13 Trait dots, two
+Backgrounds, 10 Skill points over the ranks the Backgrounds give, none above 3, 5 Advantage points, a Virtue and a
+Hubris, a Story, languages), hidden with "Done". **Raises** (`s7.ts`, `s7-raises.dialog.ts`): Trait + Skill d10s,
+bonus dice (Hero Points, spent from the sheet when the dice are rolled; a helper's three; others; one for a
+Dramatic Wound), grouped the best way into sets of 10 (15 after the GM's Danger Point; a set 5 over is two Raises
+with a Skill at 4), 10s exploding with a Skill at 5 or three Dramatic Wounds, one die rolled again with a Skill at
+3, the dice left over for the GM to buy; a Villain rolls its Villainy (+2 per Danger Point). At a live table every
+Trait, Skill and Villainy is a slot with `dice: "raises"`: a requested roll opens the same dialog and the log gets
+the faces, the Raises as the total and outcome ("4 Raises"; Tabula's roll has no reading for them, so none is
+sent) and the sets in words. **Pickers** (`s7-compendium.ts`, `s7-picker.dialog.ts`): "From the book" appears only
+when gm-central's compendium of `aotm:7s2e` gives this reader readable entries (the book's owner, or a seated
+player while the master shares it); it lists one dataset class (`class=Advantage`, gm-central §7.34) and writes
+the name and a reference (entry, page; an Advantage's cost), never the book's text. Specs: `src/app/seventh/s7.spec.ts`.
+
 **Test mode.** With `auth.disabled`, "Sign in" asks for a test user name and "Sign out" forgets
 it, so the signed-out landing page can be seen too.
 

@@ -1,0 +1,104 @@
+{
+ "type": "character",
+ "img": "",
+ "system": {
+  "kind": "hero",
+  "concept": "",
+  "nation": "",
+  "religion": "",
+  "languages": "",
+  "wealth": 0,
+  "reputations": [],
+  "traits": {
+   "brawn": 2,
+   "finesse": 2,
+   "resolve": 2,
+   "wits": 2,
+   "panache": 2
+  },
+  "skills": {
+   "aim": 0,
+   "athletics": 0,
+   "brawl": 0,
+   "convince": 0,
+   "empathy": 0,
+   "hide": 0,
+   "intimidate": 0,
+   "notice": 0,
+   "perform": 0,
+   "ride": 0,
+   "sailing": 0,
+   "scholarship": 0,
+   "tempt": 0,
+   "theft": 0,
+   "warfare": 0,
+   "weaponry": 0
+  },
+  "heroPoints": 1,
+  "wounds": 0,
+  "dramaticWounds": 0,
+  "corruption": 0,
+  "evilActs": 0,
+  "backgrounds": [
+   {
+    "name": "",
+    "quirk": ""
+   },
+   {
+    "name": "",
+    "quirk": ""
+   }
+  ],
+  "advantages": [],
+  "arcana": {
+   "virtue": {
+    "name": "",
+    "arcanum": ""
+   },
+   "hubris": {
+    "name": "",
+    "arcanum": ""
+   }
+  },
+  "stories": [
+   {
+    "name": "",
+    "ending": "",
+    "reward": "",
+    "steps": [
+     {
+      "text": "",
+      "done": false
+     }
+    ]
+   }
+  ],
+  "sorcery": {
+   "tradition": "",
+   "powers": []
+  },
+  "dueling": {
+   "style": ""
+  },
+  "society": {
+   "name": "",
+   "favor": 0
+  },
+  "ship": {
+   "on": false,
+   "name": "",
+   "class": "",
+   "origin": "",
+   "backgrounds": [],
+   "crew": [],
+   "adventures": [],
+   "notes": ""
+  },
+  "notes": "",
+  "creation": {
+   "open": true,
+   "skillsFromBackgrounds": {}
+  }
+ },
+ "items": []
+}
