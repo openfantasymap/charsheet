@@ -1,5 +1,8 @@
-import { dictionaries, setLang, t } from './i18n';
+import { dictionaries, loadLang, setLang, t } from './i18n';
 import { formatMessage } from './format';
+
+// Italian loads on demand (i18n.ts loadLang); these specs read it.
+beforeAll(() => loadLang('it'));
 
 describe('dictionaries', () => {
   const { en, it: itDict } = dictionaries();

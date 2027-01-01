@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { setLang } from '../i18n/i18n';
+import { loadLang, setLang } from '../i18n/i18n';
 import { formatMessage } from '../i18n/format';
 import { clampDice, minDiceOf, plan2d20, preselect, resolveGroups, words } from '../roll-2d20';
 import { getPath } from '../field-path';
@@ -17,6 +17,9 @@ import { autoOn, darknessDue, keepsDarkness, lastSeq, pushesIn } from './darknes
 import { blankEssential, essentialRules, ROLL_MODES, freeSlots } from '../essential';
 import { evaluate } from '../roll-eval';
 import { usesEssential } from '../essential';
+
+// Italian loads on demand (i18n.ts loadLang); these specs read it.
+beforeAll(() => loadLang('it'));
 
 const T = 'src/assets/templates/';
 const rulesOf = (s: string) => JSON.parse(readFileSync(`${T}${s}/rules.json`, 'utf8'));

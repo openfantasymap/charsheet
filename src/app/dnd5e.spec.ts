@@ -10,7 +10,7 @@ import { evaluate } from './roll-eval';
 import { rollLine } from './rollable/roll-line';
 import { getPath, setPath } from './field-path';
 import { CharacterCreationService } from './character-creation.service';
-import { setLang } from './i18n/i18n';
+import { loadLang, setLang } from './i18n/i18n';
 import creation from '../assets/templates/dnd5e/character/creation.json';
 import template from '../assets/templates/dnd5e/character/template.json';
 import classes from '../assets/templates/dnd5e/character/data/classes.json';
@@ -18,6 +18,9 @@ import backgrounds from '../assets/templates/dnd5e/character/data/backgrounds.js
 import species from '../assets/templates/dnd5e/character/data/species.json';
 import spells from '../assets/templates/dnd5e/character/data/spells.json';
 import rules from '../assets/templates/dnd5e/rules.json';
+
+// Italian loads on demand (i18n.ts loadLang); these specs read it.
+beforeAll(() => loadLang('it'));
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const ABIL = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
