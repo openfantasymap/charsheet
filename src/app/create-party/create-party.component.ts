@@ -30,6 +30,7 @@ import { onlyCharacters, onlyPrepared, prepAdd, PrepKind, prepKinds, prepLabel, 
 import { TeamApiService } from '../team/team-api.service';
 import { blankFrom } from '../essential';
 import '../team/prep-strings';
+import { withinMs } from './within-ms';
 
 /**
  * "New party": name, system, who gets in (anyone with the link, or the master accepts), seats,
@@ -233,7 +234,9 @@ export class CreatePartyComponent implements OnInit {
       agency: p.agency || null,
     }).subscribe({
       next: async (created: any) => {
-        if (edition) { try { await this.gmc.setPartyRuleset(created.id, edition.id, this.i18n.lang()); } catch { /* the master picks it on the party page */ } }
+        // The party exists now: the edition is a follow-up, never a reason to stay on "Creating…"
+        // (at most 10 s; if gm-central is slow or restarting, the master picks it on the party page).
+        if (edition) await withinMs(this.gmc.setPartyRuleset(created.id, edition.id, this.i18n.lang()), 10000);
         if (!edition) await this.addTeam(created.id, created.game);
         this.r.navigate(['/parties', created.id]);
       },

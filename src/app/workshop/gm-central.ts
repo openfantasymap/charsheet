@@ -233,6 +233,9 @@ export interface PartyCollection {
 }
 
 /** A refused or failed call, with gm-central's own words. */
+/** The longest gm-central call we wait for (a library sync or an AI proposal can take a while). */
+export const GMC_TIMEOUT_MS = 90000;
+
 export class GmcError extends Error {
   constructor(readonly status: number, readonly body: any, message: string) {
     super(message);
@@ -273,10 +276,16 @@ export class GmCentral {
     const headers: Record<string, string> = { Accept: 'application/json', ...this.auth() };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     let r: Response;
+    // Never wait forever (a request caught by a restart of gm-central hung the page): give up after
+    // GMC_TIMEOUT_MS and say gm-central cannot be reached, as when it is offline.
+    const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
+    const timer = ctl ? setTimeout(() => ctl.abort(), GMC_TIMEOUT_MS) : null;
     try {
-      r = await this.fetcher(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'omit' });
+      r = await this.fetcher(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'omit', ...(ctl ? { signal: ctl.signal } : {}) });
     } catch (e: any) {
       throw new GmcError(0, null, 'offline');
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     const text = await r.text();
     let data: any = null;
