@@ -29,7 +29,7 @@ Defaults (`src/app/config.service.ts`) assume a same-origin proxy:
 | Scribe (live transcripts that know who speaks; `off` hides the master's Scribe panel) | `https://scribe.fantasymaps.org` | `AOTM_SCRIBE_URL` |
 | gm-central (the GM's workshop and library; `off` hides them) | `https://gm.fantasymaps.org/api/v1` | `AOTM_GMC_URL` |
 | Shipyard presets service (an account's own presets in the shipyard; `off` asks only the API) | `https://starships-presets.fantasymaps.org` | `AOTM_SHIPYARD_PRESETS_URL` |
-| Handout maker (its own web tool; "Create with the handout maker" on the master's Handouts panel; empty hides it) | empty | `AOTM_HANDOUT_MAKER_URL` (env.json `handoutMaker.url`) |
+| Handout maker (its own web tool; "Create with the handout maker" on the master's Handouts panel; `off` hides it) | `https://handouts.ofthemultiverse.org/` | `AOTM_HANDOUT_MAKER_URL` (env.json `handoutMaker.url`) |
 | GrapesJS Studio licence | empty | `AOTM_GRAPES_LICENSE_KEY` |
 | Easy reading (reading support for dyslexia; `off` hides its switches and settings) | on | `AOTM_READING_MODE` |
 
@@ -159,13 +159,15 @@ device, printable). An adventure's own files are managed at `/adventures/:id/han
 workshop's "Handout files"): who edits the adventure uploads them, each with its source; for a
 book's adventure only the publisher's own handout files.
 
-**The handout maker's contract (v1)**: AOTM opens `<url>?v=1&origin=<AOTM origin>&lang=<en|it>`;
-the maker posts to `window.opener`, target origin that `origin`,
-`{type: 'handout-maker:result', v: 1, png: <data:image/png;base64,…>, title, text?}` or
-`{type: 'handout-maker:result', v: 1, kind: 'audio', audio: <data:audio/…;base64,…>, mime, title, text?}`
-(`text`: the words, a recording's transcript); AOTM takes it only from the window it opened and the
-configured URL's origin, answers `{type: 'handout-maker:received', v: 1, ok, why?}`, and uploads it
-as a table file (cleaned again by the API).
+**The handout maker** (https://handouts.ofthemultiverse.org, repository handout-maker, its
+`docs/CONTRACT.md`, version 1): AOTM opens `<url>index.html?embed=1&origin=<AOTM's origin>&lang=…` in a
+new window; the maker sends `handout-maker:ready`, AOTM answers `handout-maker:open {lang, config?}`
+(`config`: a handout's settings, to edit it again); each `handout-maker:result` (`kind: 'image'`, or
+missing, with `png`; `kind: 'audio'` with `audio` and `mime`; `title`, `text`, `config`) is taken only
+from that window and the maker's origin, checked field by field, uploaded as a table file (the API
+cleans it again; `config` kept for "Edit in the handout maker") and answered `handout-maker:received`
+or `handout-maker:error {message}`; `handout-maker:cancel` closes it. AOTM's origins are in the
+maker's `web/hosts.json`.
 
 ## The GM's workshop and the library (gm-central)
 

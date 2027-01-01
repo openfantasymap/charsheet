@@ -42,7 +42,7 @@ json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
     emit url "$AOTM_GMC_URL"
     printf '}'; sep=','
   fi
-  # The handout maker (its own web tool): "Create with the handout maker" opens it; empty hides the button.
+  # The handout maker (its own web tool; default https://handouts.ofthemultiverse.org/): "off" hides its button.
   if [ -n "$AOTM_HANDOUT_MAKER_URL" ]; then
     printf '%s"handoutMaker": {' "$sep"; sep=''
     emit url "$AOTM_HANDOUT_MAKER_URL"

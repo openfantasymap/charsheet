@@ -71,6 +71,7 @@
         <button mat-button type="button" (click)="i.preview = !i.preview" [attr.aria-expanded]="i.preview" data-preview>
           <mat-icon>{{ i.preview ? 'visibility_off' : 'visibility' }}</mat-icon> {{ (i.preview ? 'ho.hidePreview' : 'ho.preview') | t }}
         </button>
+        <button mat-button type="button" *ngIf="i.file?.config && makerBase" (click)="openMaker(i.file!.config)" data-maker-edit><mat-icon>edit</mat-icon> {{ 'ho.makerEdit' | t }}</button>
         <button mat-button type="button" *ngIf="i.file" (click)="remove(i)" [disabled]="i.busy"><mat-icon>delete</mat-icon> {{ 'ho.remove' | t }}</button>
       </div>
       <small class="hp-hint hp-actions-help" *ngIf="live && i === firstItem">{{ 'ho.actionsHelp' | t }}</small>

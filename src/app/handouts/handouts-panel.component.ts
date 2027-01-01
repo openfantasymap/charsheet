@@ -11,9 +11,9 @@ import { ConfigService } from '../config.service';
 import { LiveTable } from '../live/live-table';
 import { GmCentralService } from '../workshop/gm-central.service';
 import { AdventureFile, GmcError, PartyHandout } from '../workshop/gm-central';
-import { dataUrlOf, HandoutFilesService, TableFile } from './handout-files.service';
+import { HandoutFilesService, TableFile } from './handout-files.service';
 import { HandoutMediaComponent } from './handout-media.component';
-import { deliveries, Delivery, makerUrl, titleOfFile, publicHandout, readMakerMessage, sealedContent, textToSend } from './handouts';
+import { blobOf, deliveries, Delivery, makerAnswer, makerOpen, makerUrl, titleOfFile, publicHandout, readMakerMessage, sealedContent, textToSend } from './handouts';
 import './strings';
 
 export interface PanelSeat { cid: string; name: string; seat: string | null }
@@ -45,7 +45,7 @@ interface Item {
   busy: boolean;
 }
 
-const UPLOAD_MAX = 12 * 1024 * 1024;
+const UPLOAD_MAX = 24 * 1024 * 1024;
 const ACCEPT = 'image/png,image/jpeg,image/webp,audio/wav,audio/x-wav,audio/ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/webm,.m4a,.mp3,.ogg,.wav';
 
 /**
@@ -90,7 +90,7 @@ export class HandoutsPanelComponent implements OnChanges, OnDestroy {
   private blobs = new Map<string, string>();
   private sub?: Subscription;
   private maker?: Window | null;
-  private onMessage = (ev: MessageEvent) => this.zone.run(() => this.fromMaker(ev));
+  private onMessage = (ev: MessageEvent) => this.zone.run(() => { void this.fromMaker(ev); });
 
   constructor(
     private files: HandoutFilesService,
@@ -235,7 +235,7 @@ export class HandoutsPanelComponent implements OnChanges, OnDestroy {
       let copy = this.tableFiles.find((x) => x.origin === origin);
       if (!copy) {
         const blob = await this.gmc.fileBlob(this.adventureId!, i.node!, f.id);
-        copy = await this.files.upload(this.partyId, await dataUrlOf(blob), { title: f.title || i.title, source: f.source, origin });
+        copy = await this.files.upload(this.partyId, blob, f.title || i.title, { title: f.title || i.title, source: f.source, origin });
         this.tableFiles = [copy, ...this.tableFiles.filter((x) => x.id !== copy!.id)];
       }
       out.push(copy);
@@ -309,43 +309,58 @@ export class HandoutsPanelComponent implements OnChanges, OnDestroy {
     input.value = '';
     if (!f) return;
     if (f.size > UPLOAD_MAX) { this.sb.open(t('ho.tooBig', { mb: UPLOAD_MAX / (1024 * 1024) }), t('action.ok'), { duration: 6000 }); return; }
-    await this.addFile(await dataUrlOf(f), titleOfFile(f.name), '', '');
+    await this.addFile(f, f.name, titleOfFile(f.name), '', '', '');
   }
 
-  private async addFile(dataUrl: string, title: string, text: string, origin: string) {
+  /** Uploads one of the table's own files; '' when it worked, else why not (in words). */
+  private async addFile(blob: Blob, name: string, title: string, text: string, origin: string, config: string, stored?: (why: string) => void): Promise<string> {
     this.uploading = true;
     try {
-      const f = await this.files.upload(this.partyId, dataUrl, { title, ...(origin ? { origin } : {}), ...(text ? { text } : {}) });
+      const f = await this.files.upload(this.partyId, blob, name, { title, origin, text, config });
+      stored?.('');   // the maker is told at once (it waits 10 s), before this list is read again
       this.sb.open(t(f.existing ? 'ho.alreadyThere' : 'ho.uploaded', { name: f.title || title }), t('action.ok'), { duration: 4000 });
       await this.load();
+      return '';
     } catch (e) {
-      this.sb.open(t('ho.notUploaded', { why: this.why(e) }), t('action.ok'), { duration: 8000 });
+      const why = this.why(e);
+      this.sb.open(t('ho.notUploaded', { why }), t('action.ok'), { duration: 8000 });
+      return why || 'not stored';
     } finally {
       this.uploading = false;
     }
   }
 
-  /** "Create with the handout maker": its window, and the finished file back by postMessage (handouts.ts, the contract). */
-  openMaker() {
+  /**
+   * "Create with the handout maker" (and "Edit in the handout maker", with the file's `config`): its
+   * window, then its messages (handouts.ts, the contract): `ready` gets `open`, each `result` is
+   * uploaded and answered (`received`, or `error` with why), `cancel` closes it here.
+   */
+  openMaker(config = '') {
     const url = makerUrl(this.makerBase, window.location.origin, lang());
     if (!url) return;
     window.removeEventListener('message', this.onMessage);
     window.addEventListener('message', this.onMessage);
+    this.makerConfig = config;
     this.maker = window.open(url, 'aotm-handout-maker');
     this.makerOpen = !!this.maker;
   }
+  private makerConfig = '';
 
-  private fromMaker(ev: MessageEvent) {
+  private async fromMaker(ev: MessageEvent) {
     let origin = '';
     try { origin = new URL(this.makerBase).origin; } catch { return; }
     if (ev.origin !== origin || !this.maker || ev.source !== this.maker) return;
-    const r = readMakerMessage(ev.data);
-    if (!r) return;
-    const answer = (ok: boolean, why?: string) => { try { (ev.source as Window).postMessage({ type: 'handout-maker:received', v: 1, ok, ...(why ? { why } : {}) }, origin); } catch { /* closed */ } };
-    if (!r.ok) { answer(false, r.why); this.sb.open(t('ho.makerBad'), t('action.ok'), { duration: 6000 }); return; }
-    answer(true);
-    this.makerOpen = false;
-    void this.addFile(r.result.dataUrl, r.result.title, r.result.text, 'maker');
+    const m = readMakerMessage(ev.data);
+    if (!m) return;
+    const post = (msg: any) => { try { (ev.source as Window).postMessage(msg, origin); } catch { /* closed */ } };
+    if (m.type === 'ready') { post(makerOpen(lang(), this.makerConfig)); return; }
+    if (m.type === 'cancel') { this.makerOpen = false; return; }
+    if (!m.ok) { post(makerAnswer(t('ho.makerBad'))); this.sb.open(t('ho.makerBad'), t('action.ok'), { duration: 6000 }); return; }
+    const r = m.result;
+    const name = `${titleOfFile(r.title) || 'handout'}.${r.kind === 'image' ? 'png' : (r.mime.split('/')[1] || 'audio')}`;
+    let answered = false;
+    const answer = (why: string) => { if (!answered) { answered = true; post(makerAnswer(why)); } };
+    answer(await this.addFile(blobOf(r.dataUrl), name, r.title, r.text, 'maker', r.config, answer));
   }
 
   trackItem = (_: number, i: Item) => i.key;

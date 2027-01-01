@@ -128,48 +128,82 @@ export function documentsFor(entries: any[], seat: string, opened: Map<string, a
 // -------------------------------------------------------------------------- the handout maker
 
 /**
- * The handout maker (its own web tool: letters, bounty posters, newspaper pages, green-phosphor
- * screens, radio messages...) and AOTM, version 1 of their contract:
+ * The handout maker (https://handouts.ofthemultiverse.org, its own web tool: letters, bounty
+ * posters, newspaper pages, terminal screens, radio messages...) and AOTM: version 1 of its
+ * contract (handout-maker docs/CONTRACT.md), plain postMessage between two windows:
  *
- *   AOTM opens `<maker url>?v=1&origin=<AOTM's origin>&lang=<en|it>` in a new window (the opener);
- *   the maker, when the handout is done, posts to `window.opener` with targetOrigin = that origin:
- *     { type: 'handout-maker:result', v: 1, kind?: 'image', png: 'data:image/png;base64,…', title, text? }
- *     { type: 'handout-maker:result', v: 1, kind: 'audio', audio: 'data:audio/<type>;base64,…', mime, title, text? }
- *   (`text`: the letter's words, a recording's transcript); AOTM answers
- *     { type: 'handout-maker:received', v: 1, ok: boolean, why? }
- *   to the maker's window with targetOrigin = the maker's origin.
+ *   AOTM opens `<maker>/index.html?embed=1&origin=<AOTM's origin>&lang=<en|it>` (a new window);
+ *   maker → AOTM  {type: 'handout-maker:ready', v: 1, features}
+ *   AOTM → maker  {type: 'handout-maker:open', v: 1, lang, config?}      (config: edit a handout again)
+ *   maker → AOTM  {type: 'handout-maker:result', v: 1, kind?: 'image', png, title, text, width, height, config, …}
+ *                 {type: 'handout-maker:result', v: 1, kind: 'audio', audio, mime, title, text, duration, effect, config}
+ *   AOTM → maker  {type: 'handout-maker:received', v: 1} | {type: 'handout-maker:error', v: 1, message}
+ *   maker → AOTM  {type: 'handout-maker:cancel', v: 1}                   (the user closed it)
  *
- * AOTM takes a message only from the window it opened and from the maker's own origin (the
- * configured URL's), checks every field, then uploads the file as one of the table's own
- * handouts (AOTM's API cleans it again: no trust in the maker's bytes either).
+ * AOTM takes a message only from the window it opened and the maker's own origin (the configured
+ * URL's), checks every field of a result, then uploads the file as one of the table's own handouts
+ * (AOTM's API cleans it again: no trust in the maker's bytes either) and answers.
  */
-export const MAKER_MAX = 16 * 1024 * 1024;
-export interface MakerResult { kind: 'image' | 'audio'; dataUrl: string; mime: string; title: string; text: string }
+export const MAKER_MAX = 24 * 1024 * 1024;
+export const MAKER_CONFIG_MAX = 16 * 1024;
+const AUDIO_MIME = /^audio\/(wav|x-wav|wave|ogg|mpeg|mp3|mp4|x-m4a|webm)$/;
+export interface MakerResult { kind: 'image' | 'audio'; dataUrl: string; mime: string; title: string; text: string; config: string }
+export type MakerMessage =
+  | { type: 'ready'; features: string[] }
+  | { type: 'cancel' }
+  | { type: 'result'; ok: true; result: MakerResult }
+  | { type: 'result'; ok: false; why: string };
 
-export function readMakerMessage(data: any): { ok: true; result: MakerResult } | { ok: false; why: string } | null {
-  if (!data || typeof data !== 'object' || data.type !== 'handout-maker:result') return null;
-  if (data.v !== 1) return { ok: false, why: 'version' };
-  const kind = data.kind === undefined || data.kind === 'image' ? 'image' : data.kind === 'audio' ? 'audio' : null;
-  if (!kind) return { ok: false, why: 'kind' };
+/** A message from the maker, read (null: not one of its messages, or another version). */
+export function readMakerMessage(data: any): MakerMessage | null {
+  if (!data || typeof data !== 'object' || typeof data.type !== 'string' || !data.type.startsWith('handout-maker:') || data.v !== 1) return null;
+  if (data.type === 'handout-maker:ready') return { type: 'ready', features: Array.isArray(data.features) ? data.features.filter((f: unknown) => typeof f === 'string') : [] };
+  if (data.type === 'handout-maker:cancel') return { type: 'cancel' };
+  if (data.type !== 'handout-maker:result') return null;
+  const bad = (why: string): MakerMessage => ({ type: 'result', ok: false, why });
+  const kind = data.kind === undefined || data.kind === null || data.kind === 'image' ? 'image' : data.kind === 'audio' ? 'audio' : null;
+  if (!kind) return bad('kind');
   const url = kind === 'image' ? data.png : data.audio;
-  if (typeof url !== 'string' || url.length > (MAKER_MAX * 4) / 3 + 64) return { ok: false, why: 'file' };
+  if (typeof url !== 'string' || url.length > Math.ceil(MAKER_MAX / 3) * 4 + 200) return bad('file');
   const comma = url.indexOf(',');
-  const m = comma > 0 ? /^data:([a-z]+\/[a-z0-9.+-]+)(;[a-z0-9=.-]+)*;base64$/i.exec(url.slice(0, comma)) : null;
-  if (!m || comma + 1 >= url.length || !/^[A-Za-z0-9+/]+={0,2}$/.test(url.slice(comma + 1))) return { ok: false, why: 'file' };
+  const m = comma > 0 && comma < 200 ? /^data:([a-z]+\/[a-z0-9.+-]+)((?:;[a-z0-9.+-]+=[a-z0-9.+-]+)*);base64$/i.exec(url.slice(0, comma)) : null;
+  if (!m || comma + 1 >= url.length || !/^[A-Za-z0-9+/]+={0,2}$/.test(url.slice(comma + 1))) return bad('file');
   const mime = m[1].toLowerCase();
-  if (kind === 'image' && mime !== 'image/png') return { ok: false, why: 'file' };
-  if (kind === 'audio' && !/^audio\/(wav|x-wav|wave|ogg|mpeg|mp3|mp4|x-m4a|webm)$/.test(mime)) return { ok: false, why: 'file' };
-  if (typeof data.title !== 'string' || !data.title.trim()) return { ok: false, why: 'title' };
-  if (data.text !== undefined && typeof data.text !== 'string') return { ok: false, why: 'text' };
-  return { ok: true, result: { kind, dataUrl: url, mime, title: data.title.trim().slice(0, 200), text: String(data.text || '').slice(0, 20000) } };
+  if (kind === 'image' && mime !== 'image/png') return bad('file');
+  if (kind === 'audio' && !AUDIO_MIME.test(mime)) return bad('file');
+  if (typeof data.title !== 'string' || !data.title.trim()) return bad('title');
+  if (data.text !== undefined && typeof data.text !== 'string') return bad('text');
+  const config = typeof data.config === 'string' && data.config.length <= MAKER_CONFIG_MAX && /^[A-Za-z0-9._~-]*$/.test(data.config) ? data.config : '';
+  return { type: 'result', ok: true, result: { kind, dataUrl: url, mime, title: data.title.trim().slice(0, 200), text: String(data.text || '').slice(0, 20000), config } };
 }
 
-/** The maker's address with what it needs to answer (or '' when it is not configured or not http(s)). */
+/** What AOTM tells the maker after a result: stored, or why not (the maker shows the message). */
+export function makerAnswer(error?: string): any {
+  return error ? { type: 'handout-maker:error', v: 1, message: error.slice(0, 300) } : { type: 'handout-maker:received', v: 1 };
+}
+
+/** The `open` message: the page's language, and the settings of a handout to edit again. */
+export function makerOpen(lang: string, config?: string): any {
+  return { type: 'handout-maker:open', v: 1, lang, ...(config ? { config } : {}) };
+}
+
+/** The maker's page for a table (`index.html?embed=1&origin=&lang=`), or '' when it is not configured or not http(s). */
 export function makerUrl(base: string, origin: string, lang: string): string {
   if (!isHttp(base)) return '';
   const u = new URL(base.trim());
-  u.searchParams.set('v', '1');
+  if (!/\.html$/i.test(u.pathname)) u.pathname = u.pathname.replace(/\/?$/, '/') + 'index.html';
+  u.searchParams.set('embed', '1');
   u.searchParams.set('origin', origin);
   u.searchParams.set('lang', lang);
   return u.href;
+}
+
+/** A data URL's bytes as a Blob (no fetch: works whatever the page's connect rules). */
+export function blobOf(dataUrl: string): Blob {
+  const comma = dataUrl.indexOf(',');
+  const mime = /^data:([^;,]+)/.exec(dataUrl)?.[1] || 'application/octet-stream';
+  const bin = atob(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
 }

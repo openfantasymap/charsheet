@@ -44,9 +44,9 @@ export interface AppConfig {
    * The handout maker (its own web tool: letters, posters, newspaper pages, terminal screens,
    * recordings): "Create with the handout maker" on the master's Handouts panel opens it, and it
    * sends the finished picture or recording back (handouts/handouts.ts, the contract). Empty or
-   * missing: no button.
+   * "off": no button.
    */
-  handoutMaker?: { url: string };
+  handoutMaker: { url: string };
   /** D&D Beyond characters through Beyond20 (src/app/ddb): "off" turns them off (read there, so no default here). */
   beyond20?: string;
   /** Easy reading (src/app/reading): "off" hides its switches and settings (read there, so no default here). */
@@ -71,6 +71,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   scribe: { url: 'https://scribe.fantasymaps.org' },
   gmCentral: { url: 'https://gm.fantasymaps.org/api/v1' },
   shipyardPresetsUrl: 'https://starships-presets.fantasymaps.org',
+  handoutMaker: { url: 'https://handouts.ofthemultiverse.org/' },
   grapesLicenseKey: '',
 };
 
@@ -104,7 +105,10 @@ export class ConfigService {
       tabula: { ...d.tabula, ...(overrides.tabula || {}) },
       scribe: { ...d.scribe, ...(overrides.scribe || {}) },
       gmCentral: { ...d.gmCentral, ...(overrides.gmCentral || {}) },
+      handoutMaker: { ...d.handoutMaker, ...(overrides.handoutMaker || {}) },
     };
+    this.cfg.handoutMaker.url = String(this.cfg.handoutMaker.url || '').trim();
+    if (this.cfg.handoutMaker.url === 'off') this.cfg.handoutMaker.url = '';
     this.cfg.tabula.url = this.cfg.tabula.url.replace(/\/+$/, '');
     this.cfg.scribe.url = String(this.cfg.scribe.url || '').replace(/\/+$/, '');
     if (this.cfg.scribe.url === 'off') this.cfg.scribe.url = '';

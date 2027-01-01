@@ -10,7 +10,7 @@ export interface TableFile {
   id: string; ref: string; kind: 'image' | 'audio'; mime: string; size: number; width?: number | null; height?: number | null;
   title: string; made: string; url: string; expires: number;
   /** The master's only. */
-  source?: string; origin?: string; text?: string; shared?: { all: boolean; characters: string[] };
+  source?: string; origin?: string; text?: string; config?: string; shared?: { all: boolean; characters: string[] };
   existing?: boolean;
 }
 
@@ -36,8 +36,12 @@ export class HandoutFilesService {
 
   list(pid: string): Promise<{ files: TableFile[] }> { return firstValueFrom(this.h.get<{ files: TableFile[] }>(this.url(pid))); }
 
-  upload(pid: string, file: string, o: { title?: string; text?: string; source?: string; origin?: string } = {}): Promise<TableFile> {
-    return firstValueFrom(this.h.post<TableFile>(this.url(pid), { file, ...o }));
+  /** multipart/form-data: the file streams to the API (outside its 2.5 MB limit for the rest of a request). */
+  upload(pid: string, file: Blob, name: string, o: { title?: string; text?: string; source?: string; origin?: string; config?: string } = {}): Promise<TableFile> {
+    const form = new FormData();
+    form.append('file', file, name || 'handout');
+    for (const [k, v] of Object.entries(o)) if (v) form.append(k, v);
+    return firstValueFrom(this.h.post<TableFile>(this.url(pid), form));
   }
 
   share(pid: string, fid: string, to: { all?: boolean; characters?: string[] }): Promise<TableFile> {

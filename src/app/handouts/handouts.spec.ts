@@ -1,5 +1,5 @@
 import {
-  deliveries, documentsFor, fileRef, titleOfFile, makerUrl, mediaOf, parseFileRef, publicHandout, readMakerMessage, sealedContent, textToSend, viewOf,
+  deliveries, documentsFor, fileRef, titleOfFile, makerAnswer, makerOpen, makerUrl, mediaOf, parseFileRef, publicHandout, readMakerMessage, sealedContent, textToSend, viewOf,
 } from './handouts';
 
 const REF = fileRef('party-1', 'abcdefghijklmnopqrstuvwx');
@@ -70,29 +70,49 @@ describe('who has what', () => {
   });
 });
 
-describe('the handout maker’s contract (v1)', () => {
+describe('the handout maker’s contract (v1, handout-maker docs/CONTRACT.md)', () => {
   const png = 'data:image/png;base64,iVBORw0KGgo=';
-  it('takes a finished picture or recording', () => {
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png, title: ' Wanted ', text: 'Dead or alive' })).toEqual({ ok: true, result: { kind: 'image', dataUrl: png, mime: 'image/png', title: 'Wanted', text: 'Dead or alive' } });
-    const audio = 'data:audio/wav;base64,UklGRg==';
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, kind: 'audio', audio, mime: 'audio/wav', title: 'Radio' })).toEqual({ ok: true, result: { kind: 'audio', dataUrl: audio, mime: 'audio/wav', title: 'Radio', text: '' } });
+  it('reads ready and cancel', () => {
+    expect(readMakerMessage({ type: 'handout-maker:ready', v: 1, features: ['open', 'image', 'audio', 3] })).toEqual({ type: 'ready', features: ['open', 'image', 'audio'] });
+    expect(readMakerMessage({ type: 'handout-maker:cancel', v: 1 })).toEqual({ type: 'cancel' });
+  });
+
+  it('takes a finished picture (a missing kind is a picture) or recording, with its settings', () => {
+    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png, title: ' Wanted ', text: 'Dead or alive', width: 1000, height: 1400, template: 'wanted', config: '1z.eJyrVg' }))
+      .toEqual({ type: 'result', ok: true, result: { kind: 'image', dataUrl: png, mime: 'image/png', title: 'Wanted', text: 'Dead or alive', config: '1z.eJyrVg' } });
+    const opus = 'data:audio/ogg;codecs=opus;base64,T2dnUw==';
+    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, kind: 'audio', audio: opus, mime: 'audio/ogg;codecs=opus', title: 'Radio', text: 'Radio\nMayday', duration: 4.2, effect: 'radio', config: '1j.x' }))
+      .toEqual({ type: 'result', ok: true, result: { kind: 'audio', dataUrl: opus, mime: 'audio/ogg', title: 'Radio', text: 'Radio\nMayday', config: '1j.x' } });
+    const wav = 'data:audio/wav;base64,UklGRg==';
+    expect((readMakerMessage({ type: 'handout-maker:result', v: 1, kind: 'audio', audio: wav, mime: 'audio/wav', title: 'R', config: 'bad config <' }) as any).result.config).toBe('');
   });
 
   it('refuses anything else, and ignores what is not for it', () => {
-    expect(readMakerMessage({ type: 'other' })).toBeNull();
+    const res = (x: any) => readMakerMessage({ type: 'handout-maker:result', v: 1, title: 'x', ...x });
+    expect(readMakerMessage({ type: 'other', v: 1 })).toBeNull();
     expect(readMakerMessage('x')).toBeNull();
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 2, png, title: 'x' })).toEqual({ ok: false, why: 'version' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png: 'data:image/svg+xml;base64,PHN2Zz4=', title: 'x' })).toEqual({ ok: false, why: 'file' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png: 'https://evil.test/a.png', title: 'x' })).toEqual({ ok: false, why: 'file' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png: 'data:image/png;base64,<script>', title: 'x' })).toEqual({ ok: false, why: 'file' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, kind: 'audio', audio: 'data:text/html;base64,AAAA', title: 'x' })).toEqual({ ok: false, why: 'file' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, png, title: '' })).toEqual({ ok: false, why: 'title' });
-    expect(readMakerMessage({ type: 'handout-maker:result', v: 1, kind: 'video', png, title: 'x' })).toEqual({ ok: false, why: 'kind' });
+    expect(readMakerMessage({ type: 'handout-maker:result', v: 2, png, title: 'x' })).toBeNull();
+    expect(readMakerMessage({ type: 'handout-maker:open', v: 1 })).toBeNull();
+    expect(res({ png: 'data:image/svg+xml;base64,PHN2Zz4=' })).toEqual({ type: 'result', ok: false, why: 'file' });
+    expect(res({ png: 'https://evil.test/a.png' })).toEqual({ type: 'result', ok: false, why: 'file' });
+    expect(res({ png: 'data:image/png;base64,<script>' })).toEqual({ type: 'result', ok: false, why: 'file' });
+    expect(res({ kind: 'audio', audio: 'data:text/html;base64,AAAA' })).toEqual({ type: 'result', ok: false, why: 'file' });
+    expect(res({ png, title: '' })).toEqual({ type: 'result', ok: false, why: 'title' });
+    expect(res({ kind: 'video', png })).toEqual({ type: 'result', ok: false, why: 'kind' });
   });
 
-  it('opens the maker with the version, AOTM’s origin and the language', () => {
-    expect(makerUrl('https://maker.test/app/', 'https://agents.test', 'it')).toBe('https://maker.test/app/?v=1&origin=https%3A%2F%2Fagents.test&lang=it');
-    expect(makerUrl('', 'https://agents.test', 'en')).toBe('');
-    expect(makerUrl('javascript:alert(1)', 'https://agents.test', 'en')).toBe('');
+  it('answers a result, and opens with the language and a handout to edit', () => {
+    expect(makerAnswer()).toEqual({ type: 'handout-maker:received', v: 1 });
+    expect(makerAnswer('Too many pictures uploaded')).toEqual({ type: 'handout-maker:error', v: 1, message: 'Too many pictures uploaded' });
+    expect(makerOpen('it')).toEqual({ type: 'handout-maker:open', v: 1, lang: 'it' });
+    expect(makerOpen('en', '1z.abc')).toEqual({ type: 'handout-maker:open', v: 1, lang: 'en', config: '1z.abc' });
+  });
+
+  it('opens the maker’s page for a table: embed, AOTM’s origin, the language', () => {
+    expect(makerUrl('https://handouts.ofthemultiverse.org/', 'https://agents.ofthemultiverse.org', 'it')).toBe('https://handouts.ofthemultiverse.org/index.html?embed=1&origin=https%3A%2F%2Fagents.ofthemultiverse.org&lang=it');
+    expect(makerUrl('https://handouts.ofthemultiverse.org', 'https://a.test', 'en')).toBe('https://handouts.ofthemultiverse.org/index.html?embed=1&origin=https%3A%2F%2Fa.test&lang=en');
+    expect(makerUrl('http://127.0.0.1:58945/embed.html', 'http://127.0.0.1:58940', 'en')).toBe('http://127.0.0.1:58945/embed.html?embed=1&origin=http%3A%2F%2F127.0.0.1%3A58940&lang=en');
+    expect(makerUrl('', 'https://a.test', 'en')).toBe('');
+    expect(makerUrl('javascript:alert(1)', 'https://a.test', 'en')).toBe('');
   });
 });

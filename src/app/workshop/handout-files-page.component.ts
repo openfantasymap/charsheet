@@ -16,7 +16,7 @@ import '../handouts/strings';
 
 interface NodeForm { file?: File; title: string; source: string; publisher: boolean; busy: boolean }
 
-const UPLOAD_MAX = 12 * 1024 * 1024;
+const UPLOAD_MAX = 24 * 1024 * 1024;
 
 /**
  * An adventure's handout files (gm-central, companion/handout_files.py), from the workshop: the
