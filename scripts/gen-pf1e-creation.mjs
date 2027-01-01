@@ -308,7 +308,7 @@ const PRESTIGE = {
   'Dragon Disciple': [{ k: 'ranks', skill: 'kar', min: 5 }, { k: 'language', language: 'Draconic' }, { k: 'spontaneous', tradition: 'arcane', min: 1 }, { k: 'other', text: 'Any nondragon; if the character has sorcerer levels, the draconic bloodline' }],
   Duelist: [{ k: 'bab', min: 6 }, { k: 'ranks', skill: 'acr', min: 2 }, { k: 'ranks', skill: 'prf', min: 2 }, { k: 'feat', feat: 'Dodge' }, { k: 'feat', feat: 'Mobility' }, { k: 'feat', feat: 'Weapon Finesse' }],
   'Eldritch Knight': [{ k: 'martial' }, { k: 'spellLevel', tradition: 'arcane', min: 3 }],
-  Loremaster: [{ k: 'other', text: 'Knowledge (any two) 7 ranks in each' }, { k: 'other', text: 'Any three metamagic or item creation feats, plus Skill Focus (Knowledge [any individual Knowledge skill])' }, { k: 'other', text: 'Able to cast seven different divination spells, one of which must be 3rd level or higher' }],
+  Loremaster: [{ k: 'ranksAny', skills: ['kar', 'kdu', 'ken', 'kge', 'khi', 'klo', 'kna', 'kno', 'kpl', 'kre'], n: 2, min: 7, text: 'Knowledge (any two) 7 ranks in each' }, { k: 'other', text: 'Any three metamagic or item creation feats, plus Skill Focus (Knowledge [any individual Knowledge skill])' }, { k: 'other', text: 'Able to cast seven different divination spells, one of which must be 3rd level or higher' }],
   'Mystic Theurge': [{ k: 'ranks', skill: 'kar', min: 3 }, { k: 'ranks', skill: 'kre', min: 3 }, { k: 'spellLevel', tradition: 'arcane', min: 2 }, { k: 'spellLevel', tradition: 'divine', min: 2 }],
   Shadowdancer: [{ k: 'ranks', skill: 'ste', min: 5 }, { k: 'ranks', skill: 'prf', min: 2, detail: 'dance' }, { k: 'feat', feat: 'Combat Reflexes' }, { k: 'feat', feat: 'Dodge' }, { k: 'feat', feat: 'Mobility' }],
 };

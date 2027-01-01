@@ -212,6 +212,7 @@ export function clauseMet(c: Clause, x: ReqContext): boolean | null {
     case 'bab': return x.bab >= c['min'];
     case 'feat': return x.feats.some((f) => baseFeat(f) === c['feat'] && (!c['detail'] || true));
     case 'ranks': return num(x.ranks[c['skill']]) >= c['min'];
+    case 'ranksAny': return (c['skills'] as string[]).filter((k) => num(x.ranks[k]) >= c['min']).length >= c['n'];
     case 'caster': return x.casterLevel >= c['min'];
     case 'level': return x.level >= c['min'];
     case 'classLevel': return num(x.classLevels[c['cls']]) >= c['min'];
@@ -250,7 +251,8 @@ export function clauseText(c: Clause, data: Pf1Data, lang: string): string {
     case 'ability': return `${abil(c['ability'])} ${c['min']}`;
     case 'bab': return it ? `bonus di attacco base +${c['min']}` : `base attack bonus +${c['min']}`;
     case 'feat': return `${c['feat']}${c['detail'] ? ` (${c['detail']})` : ''}`;
-    case 'ranks': return it ? `${skill(c['skill'])}${c['detail'] ? ` (${c['detail']})` : ''} ${c['min']} gradi` : `${skill(c['skill'])}${c['detail'] ? ` (${c['detail']})` : ''} ${c['min']} ranks`;
+    case 'ranks': return it ? `${skill(c['skill'])}${c['detail'] ? ` (${c['detail']})` : ''} ${c['min']} ${c['min'] === 1 ? 'grado' : 'gradi'}` : `${skill(c['skill'])}${c['detail'] ? ` (${c['detail']})` : ''} ${c['min']} ${c['min'] === 1 ? 'rank' : 'ranks'}`;
+    case 'ranksAny': return it ? `${c['n']} Conoscenze con ${c['min']} gradi ciascuna` : `${c['n']} Knowledge skills with ${c['min']} ranks each`;
     case 'caster': return it ? `livello dell’incantatore ${c['min']}` : `caster level ${c['min']}`;
     case 'level': return it ? `livello del personaggio ${c['min']}` : `character level ${c['min']}`;
     case 'classLevel': return `${words(classData(data, c['cls'])?.name, lang)} ${c['min']}`;

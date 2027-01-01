@@ -26,3 +26,9 @@
 .pf1-cap{text-align:left;font-weight:700;padding:4px 0}
 .pf1w .step-intro{margin-bottom:10px}
 .pf1-sname small{margin-left:4px}
+.pf1w{overflow-wrap:break-word}
+.pf1w .abl-table th,.pf1w .abl-table td{overflow-wrap:normal;word-break:normal}
+.pf1w .lvl-feat b+small{margin-left:6px}
+.pf1-chosen{margin:0 0 8px;font-size:14px}
+.pick-note.pf1-ask{color:var(--warn)}
+@media (max-width:560px){.pf1w .abl-table{font-size:13px}.pf1w .abl-table th,.pf1w .abl-table td{padding:5px 3px}}

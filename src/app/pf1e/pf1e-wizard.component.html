@@ -70,7 +70,7 @@
             <p class="dots-left" role="status" [class.done]="pb.left === 0" data-pf1-left>{{ (pb.left >= 0 ? 'cc5.pointsLeft' : 'pf1.pointsOver') | t: { n: pb.left >= 0 ? pb.left : -pb.left } }} · {{ 'pf1.range' | t }}</p>
             <div class="abl-grid">
               <div class="abl-row" *ngFor="let k of abilities" [attr.data-key]="k">
-                <span class="abl-name">{{ ability(k) }}<small>{{ 'cc5.cost' | t: { n: cost(k) } }}</small></span>
+                <span class="abl-name">{{ ability(k) }}<small>{{ 'pf1.cost' | t: { n: cost(k) } }}</small></span>
                 <span class="abl-buy">
                   <button mat-icon-button type="button" (click)="addPb(k, -1)" [disabled]="!canPb(k, -1)" [attr.aria-label]="'cc5.less' | t: { name: ability(k) }" [attr.data-pb-less]="k"><mat-icon>remove</mat-icon></button>
                   <output class="abl-val">{{ cr.points[k] }}</output>
@@ -126,7 +126,7 @@
           <ng-container *ngIf="race as r">
             <section class="abl-part" *ngIf="r.flexible" data-pf1-flex>
               <h3 class="lvl-h3">{{ 'pf1.flexTitle' | t: { n: r.flexible } }}</h3>
-              <div class="lvl-pills"><button type="button" class="abl-pill" *ngFor="let k of abilities" [class.on]="cr.flex === k" [attr.aria-pressed]="cr.flex === k" (click)="setFlex(k)" [attr.data-pf1-flex]="k">{{ ability(k) }} {{ scoresBase[k] ?? '' }}</button></div>
+              <div class="lvl-pills"><button type="button" class="abl-pill" *ngFor="let k of abilities" [class.on]="cr.flex === k" [attr.aria-pressed]="cr.flex === k" (click)="setFlex(k)" [attr.data-pf1-flex]="k">{{ ability(k) }} {{ scoresBase[k] ?? '' }}{{ cr.flex === k && scoresBase[k] !== undefined ? ' → ' + (scoresBase[k]! + r.flexible) : '' }}</button></div>
             </section>
             <h3 class="lvl-h3">{{ 'pf1.traitsTitle' | t: { name: w(r.name) } }}</h3>
             <div class="lvl-feat" *ngFor="let t of r.traits"><b>{{ t.name }}</b> <small>{{ t.text }}</small></div>
@@ -145,7 +145,7 @@
             </button>
           </div>
           <ng-container *ngIf="plan">
-            <p class="lvl-sum" role="status" data-pf1-hp1>{{ 'pf1.hpFirst' | t: { die: plan.hd, con: signed(plan.conMod), gain: hpGain } }}</p>
+            <p class="lvl-sum" role="status" data-pf1-hp1>{{ 'pf1.hpFirst' | t: { die: plan.hd, con: signed(plan.conMod), fcb: hpFcb, gain: hpGain } }}</p>
             <section class="abl-part">
               <h3 class="lvl-h3">{{ 'pf1.favoredTitle' | t }}</h3>
               <p class="hint">{{ ((race?.favored || 1) > 1 ? 'pf1.favoredHelp2' : 'pf1.favoredHelp') | t }}</p>
@@ -160,12 +160,12 @@
             </section>
             <section class="abl-part">
               <h3 class="lvl-h3">{{ 'pf1.alignTitle' | t }}</h3>
-              <p class="hint">{{ 'pf1.alignHelp' | t: { text: plan.cls.align.text } }}</p>
+              <p class="hint">{{ 'pf1.alignHelp' | t: { text: alignText(plan.cls.align.text) } }}</p>
               <div class="pf1-align" role="radiogroup" [attr.aria-label]="'pf1.alignTitle' | t">
                 <button type="button" role="radio" class="abl-pill" *ngFor="let a of data.core.alignments" [class.on]="cr.alignment === a.key" [attr.aria-checked]="cr.alignment === a.key" [disabled]="!plan.cls.align.ok.includes(a.key)" (click)="setAlignment(a.key)" [attr.data-pf1-align]="a.key">{{ w(a.name) }}</button>
               </div>
             </section>
-            <p class="hint">{{ 'pf1.profLine' | t: { text: plan.cls.prof.text } }}</p>
+            <p class="hint">{{ 'pf1.profLine' | t: { text: plan.cls.prof.text + (it ? ' (' + ('pf1.rulesText' | t) + ')' : '') } }}</p>
           </ng-container>
         </ng-container>
 
@@ -183,7 +183,7 @@
             <button type="button" class="pick-opt" *ngFor="let o of otherCore" [class.on]="className === o.cd.key" [attr.aria-pressed]="className === o.cd.key" [disabled]="!o.ok" (click)="pickClass(o.cd.key)" [attr.data-lvl-class]="o.cd.key">
               <mat-icon aria-hidden="true">{{ className === o.cd.key ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
               <span class="pick-body"><b>{{ w(o.cd.name) }}</b><small>{{ w(o.cd.text) }}</small><small class="pick-note">{{ 'pf1.classLine' | t: { hd: o.cd.hd, bab: babWord(o.cd.bab), ranks: o.cd.ranks, saves: goodSaves(o.cd) } }}</small>
-                <small class="pick-note pf1-bad" *ngIf="!o.ok">{{ 'pf1.alignNeeds' | t: { text: o.cd.align.text } }}</small></span>
+                <small class="pick-note pf1-bad" *ngIf="!o.ok">{{ 'pf1.alignNeeds' | t: { text: alignText(o.cd.align.text) } }}</small></span>
             </button>
           </div>
           <h3 class="lvl-h3">{{ 'pf1.prestigeTitle' | t }}</h3>
@@ -229,7 +229,7 @@
             </div>
           </ng-container>
           <p class="hint" *ngIf="!plan.favored">{{ 'pf1.notFavored' | t: { cls: w(plan.cls.name) } }}</p>
-          <p class="lvl-sum" role="status" data-lvl-hpsum>{{ 'pf1.hpSum' | t: { face: hpFaceNow, die: plan.hd, con: signed(plan.conMod), gain: hpGain } }}</p>
+          <p class="lvl-sum" role="status" data-lvl-hpsum>{{ 'pf1.hpSum' | t: { face: hpFaceNow, die: plan.hd, con: signed(plan.conMod), fcb: hpFcb, gain: hpGain } }}</p>
           <p class="lvl-sum">{{ 'lvl.hpMax' | t: { before: hpMax('before'), after: hpMax('after') } }}</p>
         </ng-container>
 
@@ -238,7 +238,7 @@
           <h2 class="step-name">{{ 'pf1.ablIncTitle' | t: { n: plan.charLevel } }}</h2>
           <p class="hint">{{ 'pf1.ablIncHelp' | t }}</p>
           <div class="lvl-pills" role="radiogroup" [attr.aria-label]="'pf1.ablIncTitle' | t: { n: plan.charLevel }">
-            <button type="button" role="radio" class="abl-pill" *ngFor="let k of abilities" [class.on]="ch.ability === k" [attr.aria-checked]="ch.ability === k" (click)="setAbility(k)" [attr.data-pf1-inc]="k">{{ ability(k) }} {{ score(k) }} → {{ score(k) + (ch.ability === k ? 1 : 0) }}</button>
+            <button type="button" role="radio" class="abl-pill" *ngFor="let k of abilities" [class.on]="ch.ability === k" [attr.aria-checked]="ch.ability === k" (click)="setAbility(k)" [attr.data-pf1-inc]="k">{{ ability(k) }} {{ score(k) }}{{ ch.ability === k ? ' → ' + (score(k) + 1) : '' }}</button>
           </div>
         </ng-container>
 
@@ -247,7 +247,7 @@
           <h2 class="step-name">{{ 'pf1.featuresTitle' | t: { cls: w(plan.cls.name), n: plan.classLevel } }}</h2>
           <p class="pick-empty" *ngIf="!featuresNow.length && !choiceBoxes.length">{{ 'lvl.featNone' | t }}</p>
           <div class="lvl-feat" *ngFor="let f of featuresNow" [attr.data-feature]="f.name">
-            <b>{{ f.name }}</b> <small *ngIf="f.text">{{ f.text }}</small>
+            <b>{{ cap(f.name) }}</b> <small *ngIf="f.text">{{ f.text }}</small>
             <label class="lvl-note" *ngIf="mode === 'level'"><span>{{ 'lvl.notes' | t }}</span><textarea rows="2" [(ngModel)]="ch.notes[f.name]" [name]="'note-' + f.name"></textarea></label>
           </div>
           <ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: choiceBoxes }"></ng-container>
@@ -259,6 +259,7 @@
           <p class="dots-left" role="status" [class.done]="budget.left === 0" data-pf1-ranks-left>{{ (budget.left >= 0 ? 'pf1.ranksLeft' : 'pf1.ranksOver') | t: { n: budget.left >= 0 ? budget.left : -budget.left, total: budget.total } }}</p>
           <p class="hint">{{ budgetWords }} · {{ 'pf1.ranksMax' | t: { n: plan.maxRanks } }}</p>
           <p class="hint" *ngIf="acpNow">{{ 'pf1.acpNow' | t: { n: acpNow } }}</p>
+          <p class="hint" *ngIf="kitAcp" data-pf1-kitacp>{{ 'pf1.acpKit' | t: { n: kitAcp } }}</p>
           <div class="pf1-legend"><span class="pf1-tag cs">CS</span> {{ 'pf1.legendCs' | t }} <span class="pf1-tag">TO</span> {{ 'pf1.legendTo' | t }} <span class="pf1-tag">ACP</span> {{ 'pf1.legendAcp' | t }}</div>
           <div class="pf1-skills" role="list">
             <div class="pf1-skill" role="listitem" *ngFor="let r of skillRows" [class.cs]="r.cs" [attr.data-skill]="r.key">
@@ -277,6 +278,7 @@
         <!-- ============================================================ feats -->
         <ng-container *ngIf="step === 'feats' && plan">
           <h2 class="step-name">{{ 'pf1.featsTitle' | t }}</h2>
+          <p class="hint">{{ 'pf1.featPickNote' | t }}</p>
           <p class="pick-empty" *ngIf="!featBoxes.length">{{ 'pf1.noFeats' | t }}</p>
           <ng-container *ngTemplateOutlet="pickBoxes; context: { $implicit: featBoxes }"></ng-container>
           <section class="lvl-sub" *ngIf="featDetails.length" data-pf1-details>
@@ -358,6 +360,7 @@
                 <th scope="row">{{ rowLabel(r.key) }}</th><td>{{ shownValue(r.key, r.before) }}</td><td><b>{{ shownValue(r.key, r.after) }}</b></td></tr></tbody>
             </table></div>
             <p *ngIf="added.length"><b>{{ 'lvl.added' | t }}:</b> {{ added.join(', ') }}</p>
+            <p *ngIf="ranksAdded"><b>{{ 'pf1.ranksAdded' | t }}:</b> {{ ranksAdded }}</p>
           </ng-container>
           <ng-container *ngTemplateOutlet="perDay"></ng-container>
           <p class="wizard-foot-hint" *ngIf="missingSteps.length" role="alert">{{ 'lvl.missing' | t }}
@@ -401,6 +404,7 @@
     <h3 [id]="'pb-' + b.id">{{ b.label }}
       <small class="pick-left" [class.done]="left(b) === 0" role="status">{{ (left(b) === 0 ? 'lvl.pickDone' : 'lvl.pickLeft') | t: { n: left(b), of: b.count } }}</small></h3>
     <p class="hint" *ngIf="b.help">{{ b.help }}</p>
+    <p class="pf1-chosen" *ngIf="picksOf(b).length" role="status"><b>{{ 'pf1.chosen' | t }}:</b> {{ picksOf(b).join(', ') }}</p>
     <label class="lvl-filter" *ngIf="b.search"><mat-icon aria-hidden="true">search</mat-icon><input type="search" [placeholder]="'lvl.filter' | t" [attr.aria-label]="'lvl.filter' | t" [(ngModel)]="filters[b.id]" [name]="'f-' + b.id" [attr.data-filter]="b.id"></label>
     <ng-container *ngFor="let g of shown(b); trackBy: trackGroup">
       <h4 class="lvl-group" *ngIf="g.group">{{ spellGroup(g.group) }}</h4>
@@ -412,5 +416,6 @@
         </button>
       </div>
     </ng-container>
+    <p *ngIf="lockedCount(b)"><button mat-stroked-button type="button" (click)="showLocked[b.id] = !showLocked[b.id]" [attr.data-locked]="b.id"><mat-icon>{{ showLocked[b.id] ? 'visibility_off' : 'lock' }}</mat-icon> {{ (showLocked[b.id] ? 'pf1.lockedHide' : 'pf1.lockedShow') | t: { n: lockedCount(b) } }}</button></p>
   </section>
 </ng-template>

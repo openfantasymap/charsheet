@@ -56,7 +56,8 @@ export class Pf1eWizardComponent implements OnInit {
   steps: string[] = [];
   index = 0;
   private visited = new Set<string>();
-  introOpen = typeof window === 'undefined' || window.innerWidth > 720;
+  /** The step's explanation: open on every screen (a first-time player needs it most on a phone). */
+  introOpen = true;
   readonly abilities = ABILITIES;
   // creation
   cr: CreationChoices = freshCreation();
@@ -251,6 +252,7 @@ export class Pf1eWizardComponent implements OnInit {
   skill(k: string): string { return this.w(this.data?.core.skills.find((s) => s.key === k)?.name) || k; }
   alignment(k: string): string { return this.w(this.data?.core.alignments.find((a) => a.key === k)?.name) || k; }
   className2(k: string): string { return this.w(this.data ? classData(this.data, k)?.name : '') || k; }
+  cap(s: string): string { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   signed(n: any): string { const v = Number(n); return Number.isFinite(v) ? `${v >= 0 ? '+' : '−'}${Math.abs(v)}` : '—'; }
   babWord(b: string): string { return this.i18n.t(`pf1.bab.${b}`); }
   goodSaves(c: ClassData): string { return (['fort', 'ref', 'will'] as const).filter((s) => c.saves[s] === 'high').map((s) => this.i18n.t(`pf1.save.${s}`)).join(', ') || '—'; }
@@ -372,7 +374,16 @@ export class Pf1eWizardComponent implements OnInit {
     this.refresh();
   }
   get level(): number { return characterLevel(this.sheet); }
-  get classesNow(): string { return classLevelsOf(this.sheet).map((c) => `${c.name} ${c.level}`).join(' / '); }
+  get classesNow(): string { return classLevelsOf(this.sheet).map((c) => `${this.className2(c.key) || c.name} ${c.level}`).join(' / '); }
+  /** The classes in words of the page's language ("Guerriero 2 / Ladro 1"), from the sheet's English ones. */
+  classesIn(text: any): string { return String(text ?? '').split(' / ').map((p) => { const m = /^(.*) (\d+)$/.exec(p); const cd = m && this.data?.classes.find((c) => (typeof c.name === 'string' ? c.name : c.name.en) === m[1]); return cd ? `${this.w(cd.name)} ${m![2]}` : p; }).join(' / '); }
+  /** A class's alignment line in the page's language (the PRD's own words when they are prose). */
+  alignText(t: string): string {
+    if (!this.it) return t;
+    const k = String(t).toLowerCase().replace(/\.$/, '').trim();
+    const IT: Record<string, string> = { any: 'qualsiasi', 'any nonlawful': 'qualsiasi non legale', 'any lawful': 'qualsiasi legale', 'any neutral': 'qualsiasi neutrale', 'lawful good': 'legale buono', 'any evil': 'qualsiasi malvagio' };
+    return IT[k] ?? `${t} (${this.i18n.t('pf1.rulesText')})`;
+  }
   get atMax(): boolean { return this.level >= 20; }
   setAdvances(k: string) { this.ch.advances = k; this.refresh(); }
   setConfirmed(v: boolean) { this.ch.confirmed = v; this.refresh(); }
@@ -396,6 +407,12 @@ export class Pf1eWizardComponent implements OnInit {
   typeRoll(v: any) { this.rollSeq++; const n = Math.trunc(Number(v)); this.ch.hp = { mode: 'roll', roll: Number.isFinite(n) ? n : undefined }; this.refresh(); }
   get hpFaceNow(): number { return this.plan ? hpFace(this.plan, this.choices) : 0; }
   get hpGain(): number { return this.plan ? hpGainOf(this.plan, this.choices) : 0; }
+  /** " + 1 (favoured class)" when this level's bonus is a hit point. */
+  get hpFcb(): string { return this.plan?.favored && this.choices.fcb === 'hp' ? this.i18n.t('pf1.hpFcb') : ''; }
+  /** The ranks added this level, in words ("Climb 2, Swim 1"). */
+  get ranksAdded(): string { return Object.entries(this.choices.ranks).filter(([, n]) => n > 0).map(([k, n]) => `${this.skill(k)} +${n}`).join(', '); }
+  /** Creation: the armour check penalty the class's kit would bring (the skills step comes before the equipment). */
+  get kitAcp(): number { if (this.mode !== 'create' || this.cr.equipment || !this.cls?.kit || !this.data) return 0; return this.cls.kit.reduce((a, [n]) => a + (this.data!.equipment.armor.find((x) => x.name === n)?.acp || 0), 0); }
   hpMax(which: 'before' | 'after'): any { return derivedValues('pf1e', which === 'before' ? this.sheet : this.preview)['system.attributes.hp.max'] ?? '—'; }
 
   // ------------------------------------------------------------------ ability increase
@@ -475,9 +492,13 @@ export class Pf1eWizardComponent implements OnInit {
     else ch.picks[b.id] = cur;
     this.refresh();
   }
+  /** Feats the character can't take yet: hidden until asked for (a long list otherwise). */
+  showLocked: Record<string, boolean> = {};
+  lockedCount(b: Box): number { return b.id === 'feats' || b.id === 'bonus' ? b.options.filter((o) => o.disabled && !this.isPicked(b, o)).length : 0; }
   shown(b: Box): { group: string; options: Opt[] }[] {
     const f = (this.filters[b.id] || '').trim().toLowerCase();
-    const list = b.options.filter((o) => !f || o.label.toLowerCase().includes(f) || (o.text || '').toLowerCase().includes(f) || this.isPicked(b, o));
+    const hide = (b.id === 'feats' || b.id === 'bonus') && !this.showLocked[b.id];
+    const list = b.options.filter((o) => (!hide || !o.disabled || this.isPicked(b, o)) && (!f || o.label.toLowerCase().includes(f) || (o.text || '').toLowerCase().includes(f) || this.isPicked(b, o)));
     const groups: { group: string; options: Opt[] }[] = [];
     for (const o of list) {
       const g = o.group ?? '';
@@ -576,7 +597,8 @@ export class Pf1eWizardComponent implements OnInit {
     const p = this.plan;
     if (!p || !this.data) return [];
     const out: Box[] = [];
-    const opt = (s: SpellData, lv?: number): Opt => ({ key: s.name, label: s.name, text: `${s.school}${s.sub ? ` (${s.sub})` : ''} · ${s.text}`, group: lv === undefined ? undefined : String(lv) });
+    const opp = new Set(this.choices.picks['opposition'] || (this.base?.items || []).filter((i: any) => i?.system?.aotm?.choice === 'opposition').map((i: any) => i.system.aotm.key));
+    const opt = (s: SpellData, lv?: number): Opt => ({ key: s.name, label: s.name, text: `${s.school}${s.sub ? ` (${s.sub})` : ''} · ${s.text}`, group: lv === undefined ? undefined : String(lv), warn: opp.has(s.school), note: opp.has(s.school) ? this.i18n.t('pf1.oppositionSpell') : undefined });
     for (const [l, n] of Object.entries(p.spellsNew)) {
       const lv = Number(l);
       out.push({ id: `spell:${l}`, label: this.i18n.t(lv === 0 ? 'pf1.cantripsPick' : 'pf1.spellsPick', { n, lv }), count: n, wide: true, search: true, options: knownOptions(p, this.data, this.base, lv).map((s) => opt(s)) });
@@ -634,7 +656,7 @@ export class Pf1eWizardComponent implements OnInit {
   rowLabel(key: string): string { return key.startsWith('abl.') ? this.ability(key.slice(4)) : this.i18n.t(`pf1.r.${key}`); }
   shownValue(key: string, v: any): string {
     if (v === undefined || v === null || v === '') return '—';
-    return ['bab', 'fort', 'ref', 'will', 'cmb', 'init'].includes(key) ? this.signed(Number(v)) : key === 'speed' ? `${v} ft.` : String(v);
+    return ['bab', 'fort', 'ref', 'will', 'cmb', 'init'].includes(key) ? this.signed(Number(v)) : key === 'speed' ? `${v} ft.` : key === 'classes' ? this.classesIn(v) : String(v);
   }
   get added(): string[] {
     if (!this.preview || !this.plan) return [];
@@ -649,7 +671,7 @@ export class Pf1eWizardComponent implements OnInit {
     const skills = this.data.core.skills.filter((k) => Number(s.system?.skills?.[k.key]?.rank) > 0).map((k) => `${this.w(k.name)} ${this.signed(v[`system.skills.${k.key}.mod`])}`);
     const cur = s.system?.currency || {};
     const rows: [string, any][] = [
-      ['name', s.name], ['race', this.w(this.race?.name)], ['class', v['system.aotm.classText']], ['favored', v['system.aotm.favoredText']], ['alignment', this.alignment(s.system?.details?.alignment)],
+      ['name', s.name], ['race', this.w(this.race?.name)], ['class', this.classesIn(v['system.aotm.classText'])], ['favored', v['system.aotm.favoredText']], ['alignment', this.alignment(s.system?.details?.alignment)],
       ['deity', s.system?.details?.deity], ['abilities', ABILITIES.map((k) => `${this.abbr(k)} ${s.system?.abilities?.[k]?.value} (${this.modOf(s.system?.abilities?.[k]?.value)})`).join(' · ')],
       ['hp', v['system.attributes.hp.max']], ['ac', `${v['system.attributes.ac.normal.total']} · ${this.i18n.t('pf1.touch')} ${v['system.attributes.ac.touch.total']} · ${this.i18n.t('pf1.flat')} ${v['system.attributes.ac.flatFooted.total']}`],
       ['saves', `${this.i18n.t('pf1.save.fort')} ${this.signed(v['system.attributes.savingThrows.fort.total'])} · ${this.i18n.t('pf1.save.ref')} ${this.signed(v['system.attributes.savingThrows.ref.total'])} · ${this.i18n.t('pf1.save.will')} ${this.signed(v['system.attributes.savingThrows.will.total'])}`],
