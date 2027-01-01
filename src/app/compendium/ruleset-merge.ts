@@ -7,7 +7,9 @@
 
 export interface Brief { id: string; title: string; kind?: 'game' | 'base'; edition?: string | null; seeded?: boolean; origin?: string | null; aotm?: string[]; works?: number; extends?: string | null }
 export interface PairReason { rule: 'same-title' | 'abbreviation' | 'similar-title' | 'same-wikidata' | 'same-keyword' | 'publishers'; weight: number; title?: string; text?: string; ratio?: number; qid?: string; publishers?: string[] }
-export interface Pair { key: string; a: Brief; b: Brief; confidence: number; level: 'high' | 'medium' | 'low'; reasons: PairReason[]; relation: 'same-kind' | 'base-and-game' | 'related'; suggested: { survivor: string; duplicate: string; why?: 'base' | 'aotm_sheet' | 'seeded' | 'more_books' | 'older' }; dismissed?: { by?: string; at?: string; note?: string | null } | null }
+export interface Pair { key: string; a: Brief; b: Brief; confidence: number; level: 'high' | 'medium' | 'low'; reasons: PairReason[]; relation: 'same-kind' | 'base-and-game' | 'related'; suggested: { survivor: string; duplicate: string; why?: 'base' | 'aotm_sheet' | 'seeded' | 'more_books' | 'older' }; dismissed?: { by?: string; at?: string; note?: string | null } | null;
+  /** gm-central §7.39: the languages each side's title marks (else its books'), and whether one looks like the other's edition in another language. */
+  languages?: { a: string[]; b: string[] }; otherLanguage?: { a: string | null; b: string | null } | null }
 export interface Conflict { field: string; workId?: string; title?: string; survivor: any; duplicates: Record<string, any>; chosen: string }
 export interface Preview {
   survivor: Brief; duplicates: Brief[]; after: { title: string; fields: string[] };

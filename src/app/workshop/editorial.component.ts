@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { LocalDatePipe, TranslatePipe } from '../i18n/t.pipe';
 import { I18nService } from '../i18n/i18n.service';
 import { ConfirmDialog } from '../ui/confirm.dialog';
+import { TranslationSuggestionsComponent } from './translation-suggestions.component';
 import { AuditEvent, DatasetPack, EditorialProduct, EditorialProductDetail, GmcError, HideRules, Work, WorkSuggestion } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { problem } from './strings';
@@ -29,7 +30,7 @@ interface IndexForm { repo: string; ref: string; packs: DatasetPack[] | null; ch
 @Component({
   selector: 'app-editorial',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, MatDialogModule, TranslatePipe, LocalDatePipe, TranslationSuggestionsComponent],
   templateUrl: './editorial.component.html',
 })
 export class EditorialComponent implements OnInit {
