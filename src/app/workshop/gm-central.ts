@@ -49,6 +49,8 @@ export interface AdventureRecord extends Omit<AdventureItem, 'access' | 'updated
   /** A copy of a platform adventure: the original, and whether the platform changed it since. */
   derivedFrom?: { id: string; version?: string | null; at?: string; updated?: boolean } | null;
   licenceNote?: string | null;
+  /** Editors: this platform adventure comes from its book's repository (gm-central §7.42). */
+  repo?: RepoBadge | null;
   /**
    * Which AOTM sheet this adventure's characters (NPCs, pregens) use: its main ruleset's template
    * slug, or `essential` (no dedicated sheet, or no ruleset): the template of its NPCs' and ready-made
@@ -82,7 +84,40 @@ export interface SourceRef {
   ruleset?: string | null; rulesetTitle?: string | null; edition?: string | null; otherRuleset?: boolean | null;
 }
 
-export interface EditResult { accepted: boolean; edit?: string | null; touched?: string[]; new_issues?: Issue[]; resolved_issues?: Issue[]; checks?: any; dryRun?: boolean }
+export interface EditResult { accepted: boolean; edit?: string | null; touched?: string[]; new_issues?: Issue[]; resolved_issues?: Issue[]; checks?: any; dryRun?: boolean; repo?: RepoWritten | null }
+
+// ------------------------------------------------------------ repo-backed platform adventures (gm-central §7.42)
+/** How an editor's accepted edit is written back to the book's repository: a pull request, or a commit on its branch. */
+export type RepoMode = 'pr' | 'direct';
+/** An adventure against its repository: as the repo holds it, waiting in a pull request, changed here only, never read. */
+export type RepoState = 'synced' | 'in_pull_request' | 'local_changes' | 'not_synced';
+export interface RepoPending { mode?: 'pr'; branch?: string; pr?: number; url?: string | null; at?: string }
+export interface RepoFailed { at?: string; error: string; detail?: string }
+/** What an editor sees on a platform adventure that comes from its book's repository. */
+export interface RepoBadge {
+  repo: string; ref: string; path: string; collectionId: string; mode: RepoMode; commit?: string | null; blob?: string | null;
+  syncedAt?: string | null; state: RepoState; pending?: RepoPending | null; failed?: RepoFailed | null;
+  /** After a PATCH or a source change: what was written back. */
+  written?: RepoWritten | null;
+}
+/** What a write did with the repository. */
+export interface RepoWritten {
+  state: 'committed' | 'pull_request' | 'in_pull_request' | 'unchanged' | 'failed'; mode?: RepoMode; repo?: string;
+  branch?: string; pr?: number; url?: string | null; commit?: string; error?: string; detail?: string;
+}
+export interface RepoSyncRow { id: string; action: string; detail?: string; commit?: string; assets?: { changed: number; removed: number } }
+export interface RepoSyncReport {
+  repo: string; ref: string; head: string; dryRun?: boolean; summary: 'unchanged' | Record<string, number>;
+  adventures: RepoSyncRow[]; collection?: { changed: boolean; refused?: string; members?: string[]; removed?: string[] } | null;
+}
+export interface RepoAdventureState { id: string; path?: string; commit?: string | null; syncedAt?: string | null; state: RepoState; pending?: RepoPending | null; failed?: RepoFailed | null }
+/** A platform collection's link to its book's repository. */
+export interface RepoLink {
+  collectionId: string; linked: boolean; github: { read: boolean; write: boolean; webhook: boolean };
+  repo?: string; ref?: string; path?: string; mode?: RepoMode; head?: string | null; syncedAt?: string | null; checkedAt?: string | null;
+  linkedAt?: string | null; lastError?: { at?: string; detail?: string } | null; adventures?: RepoAdventureState[];
+  sync?: RepoSyncReport | null; pushed?: ({ id: string } & RepoWritten)[];
+}
 
 export interface Proposal {
   id: string; type?: string; description?: string; status?: 'pending' | 'refused'; ops: any[];
@@ -518,6 +553,23 @@ export class GmCentral {
     return this.call<any>('POST', '/editorial/collections', body);
   }
   edCollections(workId?: string) { return this.call<{ collections: Collection[] }>('GET', '/editorial/collections', undefined, { workId }); }
+  // ------------------------------------------------------------ a collection from its book's repository (§7.42)
+  /** Editors: the collection's link to its book's repository (`linked: false` when it has none). */
+  edRepo(collectionId: string) { return this.call<RepoLink>('GET', `/editorial/collections/${this.id(collectionId)}/repo`); }
+  /** Editors: link it (then a first sync); `force` takes the repository's version where gm-central's differs. */
+  edLinkRepo(collectionId: string, body: { repo: string; ref?: string; mode?: RepoMode; force?: boolean; dryRun?: boolean }) {
+    return this.call<RepoLink>('PUT', `/editorial/collections/${this.id(collectionId)}/repo`, body);
+  }
+  edRepoMode(collectionId: string, mode: RepoMode) { return this.call<RepoLink>('PATCH', `/editorial/collections/${this.id(collectionId)}/repo`, { mode }); }
+  edUnlinkRepo(collectionId: string) { return this.call<void>('DELETE', `/editorial/collections/${this.id(collectionId)}/repo`); }
+  /** Editors: read the repository now. */
+  edRepoSync(collectionId: string, body: { force?: boolean; dryRun?: boolean } = {}) {
+    return this.call<RepoLink>('POST', `/editorial/collections/${this.id(collectionId)}/repo/sync`, body);
+  }
+  /** Editors: write back what is not in the repository yet (a write that failed). */
+  edRepoPush(collectionId: string, body: { adventureId?: string; mode?: RepoMode } = {}) {
+    return this.call<RepoLink>('POST', `/editorial/collections/${this.id(collectionId)}/repo/push`, body);
+  }
   // ------------------------------------------------------------ the compendium (docs/ECOSYSTEM.md §7.12)
   /** The rulesets, each with its open datasets. */
   compendiumRulesets(lang?: string) { return this.call<any[]>('GET', '/compendium', undefined, { lang }); }

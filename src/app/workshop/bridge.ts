@@ -35,6 +35,8 @@
  *
  * Plain TypeScript (no Angular): the logic tests drive it with a fake gm-central.
  */
+import { repoProblemKey } from './repo-adventures';
+import './repo-adventures-strings';
 import { AdventureRecord, GmCentral, GmcError, Issue, Passage, Proposal } from './gm-central';
 import { buyLinks, lookupQuery, storeUrl } from './books';
 import { proposalSources } from './passages';
@@ -237,6 +239,7 @@ export class ViewerBridge {
       ? this.host.t(err.status === 0 ? 'ws.refusedOffline' : 'ws.refusedServer', { status: err.status })
       : err.status === 403
         ? this.host.t('ws.refusedForbidden', { detail: err.message })
+        : repoProblemKey(err) ? this.host.t(repoProblemKey(err)!, { detail: err.detail?.detail || '' })
         : plainRefusal(err.refused || err.message, this.host.t) || this.host.t('ws.refusedNoWords');
     this.host.post({ advgraph: 'refused', clientId, reason, newIssues: err.newIssues });
     this.end({ kind: offline ? 'offline' : 'refused', reason, at: Date.now() });

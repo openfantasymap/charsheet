@@ -11,6 +11,7 @@ import { Collection, CollectionDraft, CollectionKind } from './gm-central';
 import { GmCentralService } from './gm-central.service';
 import { blankRow, collectionsOff, counts, draftRows, EditRow, groupBody, KINDS, move, rowControlName, rowProblems, trackRow } from './collections';
 import { CollectionCardComponent } from './collection-card.component';
+import { CollectionRepoComponent } from './collection-repo.component';
 import { problem } from './strings';
 import './collections-strings';
 import { EDIT_CSS } from './collections.styles';
@@ -27,7 +28,7 @@ import { EDIT_CSS } from './collections.styles';
   standalone: true,
   encapsulation: ViewEncapsulation.None,
   styles: [EDIT_CSS],
-  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, CollectionCardComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatButtonModule, MatIconModule, TranslatePipe, CollectionCardComponent, CollectionRepoComponent],
   template: `
   <section class="section card ed-block" *ngIf="!off" aria-labelledby="col-ed-h" data-book-collections>
     <h3 id="col-ed-h">{{ 'col.ed.title' | t }}</h3>
@@ -37,7 +38,8 @@ import { EDIT_CSS } from './collections.styles';
 
     <ng-container *ngIf="made.length">
       <h4 class="wk-sub2">{{ 'col.ed.existingTitle' | t }}</h4>
-      <div class="col-grid"><app-collection-card *ngFor="let c of made" [c]="c" [editorial]="true" (changed)="loadMade()"></app-collection-card></div>
+      <div class="col-grid"><div *ngFor="let c of made" class="col-ed-item"><app-collection-card [c]="c" [editorial]="true" (changed)="loadMade()"></app-collection-card>
+        <app-collection-repo [collectionId]="c.id" [titles]="titlesOf(c)"></app-collection-repo></div></div>
     </ng-container>
 
     <button mat-flat-button color="primary" type="button" *ngIf="!rows" (click)="begin()" data-col-begin><mat-icon>library_add</mat-icon> {{ (made.length ? 'col.ed.startAgain' : 'col.ed.start') | t }}</button>
@@ -124,6 +126,9 @@ export class BookCollectionsComponent implements OnChanges {
   fromWord(f: string) { const k = `col.ed.from.${f}`; return has(k) ? this.i18n.t(k) : f; }
 
   ngOnChanges() { this.loadMade(); }
+
+  /** A collection's member titles by id, for its repository panel. */
+  titlesOf(c: Collection): Record<string, string> { return Object.fromEntries((c.adventures || []).map((m) => [m.id, m.title])); }
 
   async loadMade() {
     if (!this.gmc.enabled || !this.bookKey) return;
