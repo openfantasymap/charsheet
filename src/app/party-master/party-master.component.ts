@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IMqttMessage } from 'ngx-mqtt';
 import { firstValueFrom, Subscription } from 'rxjs';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -95,7 +94,7 @@ export class MasterStyles {}
 @Component({
   selector: 'app-party-master',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, MatToolbarModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent, ReadingToggleComponent, HandoutsPanelComponent],
+  imports: [CommonModule, FormsModule, RouterModule, MatIconModule, MatTooltipModule, MatButtonModule, MatDialogModule, MatSnackBarModule, TableGridComponent, MasterStyles, TranslatePipe, LocalDatePipe, ScribePanelComponent, TavernPanelComponent, AdventureLinkComponent, PartyCollectionComponent, NpcRosterComponent, MasterSignalsComponent, TeamPanelComponent, ReadingToggleComponent, HandoutsPanelComponent],
   templateUrl: './party-master.component.html',
   // The page's layout only (the panels keep their global styles, live.scss and styles/_npcs.scss).
   styles: [`

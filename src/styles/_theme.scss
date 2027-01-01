@@ -47,10 +47,55 @@ $dark-theme: mat.define-dark-theme((
   density: 0,
 ));
 
+/* Only the Material components the app uses (the @angular/material/* imports in src/app); the
+   others' themes were dead CSS in the first download, three times over. Using a new one? Add it
+   to both lists, in the order of mat.all-component-themes. The -color mixins are emitted once per
+   theme and selector, so Material's "same color styles" duplicate check has nothing to warn of. */
+@mixin used-component-themes($t) {
+  @include mat.core-theme($t);
+  @include mat.tooltip-theme($t);
+  @include mat.form-field-theme($t);
+  @include mat.input-theme($t);
+  @include mat.select-theme($t);
+  @include mat.dialog-theme($t);
+  @include mat.chips-theme($t);
+  @include mat.slide-toggle-theme($t);
+  @include mat.menu-theme($t);
+  @include mat.button-theme($t);
+  @include mat.icon-button-theme($t);
+  @include mat.snack-bar-theme($t);
+  @include mat.icon-theme($t);
+}
+@mixin used-component-colors($t) {
+  @include mat.core-color($t);
+  @include mat.tooltip-color($t);
+  @include mat.form-field-color($t);
+  @include mat.input-color($t);
+  @include mat.select-color($t);
+  @include mat.dialog-color($t);
+  @include mat.chips-color($t);
+  @include mat.slide-toggle-color($t);
+  @include mat.menu-color($t);
+  @include mat.button-color($t);
+  @include mat.icon-button-color($t);
+  @include mat.snack-bar-color($t);
+  @include mat.icon-color($t);
+}
+
 @include mat.core();
-@include mat.all-component-themes($theme);
+@include used-component-themes($theme);
 @include mat.typography-hierarchy($typography);
-:root[data-theme="dark"] { @include mat.all-component-colors($dark-theme); }
+:root[data-theme="dark"] { @include used-component-colors($dark-theme); }
 /* (ThemeService always sets data-theme at start-up, so no media-query copy is needed here.) */
-/* The sheet's folder keeps the light theme for any Material control inside it. */
-.folder { @include mat.all-component-colors($theme); }
+/* The sheet's folder keeps the light theme for any Material control inside it (the menus, dialogs,
+   tooltips and snack bars open in the overlay, outside the folder). */
+.folder {
+  @include mat.core-color($theme);
+  @include mat.form-field-color($theme);
+  @include mat.input-color($theme);
+  @include mat.select-color($theme);
+  @include mat.slide-toggle-color($theme);
+  @include mat.button-color($theme);
+  @include mat.icon-button-color($theme);
+  @include mat.icon-color($theme);
+}
