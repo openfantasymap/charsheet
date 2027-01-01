@@ -17,72 +17,32 @@
       "type": [
         "rollable"
       ],
+      "headerName": "fight",
+      "field": "system.attributes.guts.skills.fight.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
       "headerName": "hunt",
-      "field": "system.attributes.insight.skills.hunt.value"
+      "field": "system.attributes.guts.skills.hunt.value"
     },
     {
       "width": 90,
       "type": [
         "rollable"
       ],
-      "headerName": "study",
-      "field": "system.attributes.insight.skills.study.value"
+      "headerName": "pilot",
+      "field": "system.attributes.guts.skills.pilot.value"
     },
     {
       "width": 90,
       "type": [
         "rollable"
       ],
-      "headerName": "survey",
-      "field": "system.attributes.insight.skills.survey.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "tinker",
-      "field": "system.attributes.insight.skills.tinker.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "finesse",
-      "field": "system.attributes.prowess.skills.finesse.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "prowl",
-      "field": "system.attributes.prowess.skills.prowl.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "skirmish",
-      "field": "system.attributes.prowess.skills.skirmish.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "wreck",
-      "field": "system.attributes.prowess.skills.wreck.value"
-    },
-    {
-      "width": 90,
-      "type": [
-        "rollable"
-      ],
-      "headerName": "attune",
-      "field": "system.attributes.resolve.skills.attune.value"
+      "headerName": "scramble",
+      "field": "system.attributes.guts.skills.scramble.value"
     },
     {
       "width": 90,
@@ -90,7 +50,7 @@
         "rollable"
       ],
       "headerName": "command",
-      "field": "system.attributes.resolve.skills.command.value"
+      "field": "system.attributes.savvy.skills.command.value"
     },
     {
       "width": 90,
@@ -98,7 +58,15 @@
         "rollable"
       ],
       "headerName": "consort",
-      "field": "system.attributes.resolve.skills.consort.value"
+      "field": "system.attributes.savvy.skills.consort.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "sneak",
+      "field": "system.attributes.savvy.skills.sneak.value"
     },
     {
       "width": 90,
@@ -106,7 +74,39 @@
         "rollable"
       ],
       "headerName": "sway",
-      "field": "system.attributes.resolve.skills.sway.value"
+      "field": "system.attributes.savvy.skills.sway.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "analyse",
+      "field": "system.attributes.systems.skills.analyse.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "operate",
+      "field": "system.attributes.systems.skills.operate.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "scan",
+      "field": "system.attributes.systems.skills.scan.value"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "hack",
+      "field": "system.attributes.systems.skills.hack.value"
     }
   ],
   "rules": {
@@ -155,29 +155,29 @@
     "crew": {
       "label": {
         "en": "Crew",
-        "it": "Banda"
+        "it": "Equipaggio"
       },
       "create": {
         "en": "New crew",
-        "it": "Nuova banda"
+        "it": "Nuovo equipaggio"
       },
       "add": {
-        "en": "Add the party’s crew",
-        "it": "Aggiungi la banda del gruppo"
+        "en": "Add the party’s crew and craft",
+        "it": "Aggiungi l’equipaggio e la nave del gruppo"
       },
       "another": {
         "en": "Add another crew",
-        "it": "Aggiungi un’altra banda"
+        "it": "Aggiungi un altro equipaggio"
       },
       "about": {
-        "en": "The party’s crew: one sheet the whole crew shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
-        "it": "La banda del gruppo: una scheda che tutti i suoi membri condividono. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
+        "en": "The party’s crew and their craft: one sheet the whole crew shares. Everyone seated sees it; the master edits it, and the players too if the master allows.",
+        "it": "L’equipaggio del gruppo e la sua nave: una scheda che tutti condividono. La vede chi è seduto al tavolo; la modifica il master, e anche i giocatori se il master lo consente."
       },
       "newName": {
         "en": "A new crew",
-        "it": "Una nuova banda"
+        "it": "Un nuovo equipaggio"
       },
-      "icon": "groups",
+      "icon": "rocket_launch",
       "roster": {
         "title": {
           "en": "Members",
@@ -185,7 +185,7 @@
         },
         "lede": {
           "en": "The party’s characters in the crew, each with a role.",
-          "it": "I personaggi del gruppo nella banda, ognuno con un ruolo."
+          "it": "I personaggi del gruppo nell’equipaggio, ognuno con un ruolo."
         },
         "station": {
           "en": "Role",
@@ -207,8 +207,8 @@
           "mode": "count"
         },
         "name": {
-          "en": "Crew roll",
-          "it": "Tiro della banda"
+          "en": "Craft roll",
+          "it": "Tiro della nave"
         },
         "intro": {
           "en": "Pick what you roll: as many six-sided dice as its number, the highest counts (6: success, 4–5: partial, 1–3: bad; two 6s: critical). With 0 dice: two, the lowest counts.",
@@ -216,99 +216,83 @@
         },
         "choose": [
           {
-            "key": "tier",
+            "key": "stress",
             "label": {
-              "en": "Tier (fortune roll)",
-              "it": "Livello (tiro di fortuna)"
+              "en": "The craft’s stress",
+              "it": "Lo stress della nave"
             },
-            "pool": "system.tier"
-          },
-          {
-            "key": "wanted",
-            "label": {
-              "en": "Wanted level (entanglements)",
-              "it": "Livello di ricercati (complicazione)"
-            },
-            "pool": "system.wanted"
-          },
-          {
-            "key": "h1",
-            "label": {
-              "en": "Cohort 1: quality",
-              "it": "Coorte 1: qualità"
-            },
-            "nameAt": "system.cohorts.h1.name",
-            "pool": "system.cohorts.h1.quality"
-          },
-          {
-            "key": "h2",
-            "label": {
-              "en": "Cohort 2: quality",
-              "it": "Coorte 2: qualità"
-            },
-            "nameAt": "system.cohorts.h2.name",
-            "pool": "system.cohorts.h2.quality"
-          },
-          {
-            "key": "h3",
-            "label": {
-              "en": "Cohort 3: quality",
-              "it": "Coorte 3: qualità"
-            },
-            "nameAt": "system.cohorts.h3.name",
-            "pool": "system.cohorts.h3.quality"
-          },
-          {
-            "key": "h4",
-            "label": {
-              "en": "Cohort 4: quality",
-              "it": "Coorte 4: qualità"
-            },
-            "nameAt": "system.cohorts.h4.name",
-            "pool": "system.cohorts.h4.quality"
+            "pool": "system.stress.value"
           }
         ]
       },
       "labels": {
-        "system.crewtype": {
-          "en": "Crew type",
-          "it": "Tipo di banda"
+        "system.crafttype": {
+          "en": "Craft",
+          "it": "Nave"
         },
-        "system.reputation": {
-          "en": "Reputation",
-          "it": "Reputazione"
+        "system.look": {
+          "en": "Look",
+          "it": "Aspetto"
         },
-        "system.lair": {
-          "en": "Lair",
-          "it": "Covo"
+        "system.background": {
+          "en": "Background",
+          "it": "Origine"
         },
-        "system.hold": {
-          "en": "Hold",
-          "it": "Presa sul territorio"
+        "system.ai": {
+          "en": "AI",
+          "it": "IA"
         },
-        "system.claims": {
-          "en": "Claims",
-          "it": "Conquiste"
+        "system.profit": {
+          "en": "Profit",
+          "it": "Profitto"
+        },
+        "system.stress": {
+          "en": "Stress",
+          "it": "Stress"
+        },
+        "system.trauma": {
+          "en": "Trauma",
+          "it": "Trauma"
+        },
+        "system.harm": {
+          "en": "Harm",
+          "it": "Danni"
+        },
+        "system.modules": {
+          "en": "Modules",
+          "it": "Moduli"
+        },
+        "system.experience": {
+          "en": "Crew xp",
+          "it": "PE dell’equipaggio"
         },
         "system.abilities": {
-          "en": "Crew abilities",
-          "it": "Capacità della banda"
+          "en": "Special abilities",
+          "it": "Capacità speciali"
+        },
+        "system.ability_notes": {
+          "en": "Notes on abilities",
+          "it": "Note sulle capacità"
+        },
+        "system.veteran": {
+          "en": "Veteran",
+          "it": "Veterano"
+        },
+        "system.veteran_abilities": {
+          "en": "Veteran abilities",
+          "it": "Capacità da veterano"
+        },
+        "system.core_notes": {
+          "en": "Core",
+          "it": "Nucleo"
         },
         "system.upgrades": {
           "en": "Upgrades",
           "it": "Migliorie"
         },
-        "system.contacts": {
-          "en": "Contacts",
-          "it": "Contatti"
-        },
         "system.cohorts": {
           "en": "Cohorts",
           "it": "Coorti"
-        },
-        "system.coinmax": {
-          "en": "Room for coin",
-          "it": "Spazio per le monete"
         },
         "system.notes": {
           "en": "Notes",
@@ -321,69 +305,55 @@
       },
       "slots": [
         {
-          "id": "crew.tier",
+          "id": "crew.profit",
           "label": {
-            "en": "Tier",
-            "it": "Livello"
+            "en": "Profit",
+            "it": "Profitto"
           },
           "kind": "counter",
           "min": 0,
+          "max": 14,
           "at": {
-            "aotm": "system.tier"
+            "aotm": "system.profit"
           }
         },
         {
-          "id": "crew.rep",
+          "id": "crew.stress",
           "label": {
-            "en": "Rep",
-            "it": "Reputazione"
+            "en": "Craft stress",
+            "it": "Stress della nave"
           },
           "kind": "counter",
           "min": 0,
-          "max": 12,
+          "max": 16,
           "at": {
-            "aotm": "system.rep"
+            "aotm": "system.stress.value"
           }
         },
         {
-          "id": "crew.heat",
+          "id": "crew.trauma",
           "label": {
-            "en": "Heat",
-            "it": "Calore"
+            "en": "Craft trauma",
+            "it": "Trauma della nave"
           },
           "kind": "counter",
           "min": 0,
-          "max": 9,
+          "max": 5,
           "at": {
-            "aotm": "system.heat"
+            "aotm": "system.trauma.value"
           }
         },
         {
-          "id": "crew.wanted",
+          "id": "crew.xp",
           "label": {
-            "en": "Wanted level",
-            "it": "Livello di ricercati"
+            "en": "Crew xp",
+            "it": "PE dell’equipaggio"
           },
           "kind": "counter",
           "min": 0,
-          "max": 4,
+          "max": 8,
           "at": {
-            "aotm": "system.wanted"
-          }
-        },
-        {
-          "id": "crew.coin",
-          "label": {
-            "en": "Coin",
-            "it": "Monete"
-          },
-          "kind": "counter",
-          "min": 0,
-          "at": {
-            "aotm": "system.coin"
-          },
-          "maxAt": {
-            "aotm": "system.coinmax"
+            "aotm": "system.experience"
           }
         }
       ]
@@ -391,35 +361,12 @@
   },
   "slots": [
     {
-      "id": "currencies.coin",
-      "label": "Coin",
-      "kind": "track",
-      "group": "Money",
-      "min": 0,
-      "max": 4,
-      "control": "master",
-      "at": {
-        "aotm": "system.coins"
-      }
-    },
-    {
-      "id": "stash.coin",
-      "label": "Stash",
-      "kind": "track",
-      "group": "Money",
-      "min": 0,
-      "max": 40,
-      "control": "master",
-      "at": {
-        "aotm": "system.coins_stashed"
-      }
-    },
-    {
       "id": "tracks.stress",
       "label": "Stress",
       "kind": "track",
       "group": "Tracks",
       "min": 0,
+      "max": 9,
       "maxAt": {
         "aotm": "system.stress.max"
       },
@@ -434,6 +381,7 @@
       "kind": "track",
       "group": "Tracks",
       "min": 0,
+      "max": 4,
       "maxAt": {
         "aotm": "system.trauma.max"
       },
@@ -444,10 +392,11 @@
     },
     {
       "id": "tracks.healing-clock",
-      "label": "Healing Clock",
+      "label": "Auto-doc Time",
       "kind": "track",
       "group": "Tracks",
       "min": 0,
+      "max": 4,
       "maxAt": {
         "aotm": "system.healing_clock.max"
       },
@@ -458,16 +407,76 @@
     },
     {
       "id": "experience",
-      "label": "Abilities",
+      "label": "Playbook Xp",
       "kind": "track",
       "group": "Experience",
       "min": 0,
+      "max": 8,
       "maxAt": {
         "aotm": "system.experience_max"
       },
       "control": "master",
       "at": {
         "aotm": "system.experience"
+      }
+    },
+    {
+      "id": "experience.guts",
+      "label": "Guts Xp",
+      "kind": "track",
+      "group": "Experience",
+      "min": 0,
+      "max": 6,
+      "maxAt": {
+        "aotm": "system.attributes.guts.exp_max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.attributes.guts.exp"
+      }
+    },
+    {
+      "id": "experience.savvy",
+      "label": "Savvy Xp",
+      "kind": "track",
+      "group": "Experience",
+      "min": 0,
+      "max": 6,
+      "maxAt": {
+        "aotm": "system.attributes.savvy.exp_max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.attributes.savvy.exp"
+      }
+    },
+    {
+      "id": "experience.systems",
+      "label": "Systems Xp",
+      "kind": "track",
+      "group": "Experience",
+      "min": 0,
+      "max": 6,
+      "maxAt": {
+        "aotm": "system.attributes.systems.exp_max"
+      },
+      "control": "master",
+      "at": {
+        "aotm": "system.attributes.systems.exp"
+      }
+    },
+    {
+      "id": "inventory",
+      "label": "Items",
+      "kind": "list",
+      "group": "Items",
+      "control": "master",
+      "at": {
+        "aotm": {
+          "array": "items",
+          "type": "item",
+          "name": "name"
+        }
       }
     },
     {
@@ -521,6 +530,26 @@
       }
     },
     {
+      "id": "conditions.ruthless",
+      "label": "Ruthless",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.ruthless"
+      }
+    },
+    {
+      "id": "conditions.secretive",
+      "label": "Secretive",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "master",
+      "at": {
+        "aotm": "system.trauma.list.secretive"
+      }
+    },
+    {
       "id": "conditions.soft",
       "label": "Soft",
       "kind": "flag",
@@ -552,10 +581,10 @@
     },
     {
       "id": "conditions.armor",
-      "label": "Armor",
+      "label": "Armour",
       "kind": "flag",
       "group": "Conditions",
-      "control": "master",
+      "control": "player",
       "at": {
         "aotm": "system.armor-uses.armor"
       }
@@ -565,155 +594,147 @@
       "label": "Heavy",
       "kind": "flag",
       "group": "Conditions",
-      "control": "master",
+      "control": "player",
       "at": {
         "aotm": "system.armor-uses.heavy"
       }
     },
     {
       "id": "conditions.special",
-      "label": "Special",
+      "label": "Special Armour",
       "kind": "flag",
       "group": "Conditions",
-      "control": "master",
+      "control": "player",
       "at": {
         "aotm": "system.armor-uses.special"
       }
     },
     {
-      "id": "inventory",
-      "label": "Items",
-      "kind": "list",
-      "group": "Items",
-      "control": "master",
+      "id": "roll.fight",
+      "label": "Fight",
+      "kind": "rollable",
+      "group": "Guts",
+      "dice": "pool:d6",
       "at": {
-        "aotm": {
-          "array": "items",
-          "type": "item",
-          "name": "name"
-        }
+        "aotm": "system.attributes.guts.skills.fight.value"
       }
     },
     {
       "id": "roll.hunt",
       "label": "Hunt",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Guts",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.insight.skills.hunt.value"
+        "aotm": "system.attributes.guts.skills.hunt.value"
       }
     },
     {
-      "id": "roll.study",
-      "label": "Study",
+      "id": "roll.pilot",
+      "label": "Pilot",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Guts",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.insight.skills.study.value"
+        "aotm": "system.attributes.guts.skills.pilot.value"
       }
     },
     {
-      "id": "roll.survey",
-      "label": "Survey",
+      "id": "roll.scramble",
+      "label": "Scramble",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Guts",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.insight.skills.survey.value"
-      }
-    },
-    {
-      "id": "roll.tinker",
-      "label": "Tinker",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.insight.skills.tinker.value"
-      }
-    },
-    {
-      "id": "roll.finesse",
-      "label": "Finesse",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.prowess.skills.finesse.value"
-      }
-    },
-    {
-      "id": "roll.prowl",
-      "label": "Prowl",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.prowess.skills.prowl.value"
-      }
-    },
-    {
-      "id": "roll.skirmish",
-      "label": "Skirmish",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.prowess.skills.skirmish.value"
-      }
-    },
-    {
-      "id": "roll.wreck",
-      "label": "Wreck",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.prowess.skills.wreck.value"
-      }
-    },
-    {
-      "id": "roll.attune",
-      "label": "Attune",
-      "kind": "rollable",
-      "group": "Rolls",
-      "dice": "pool:d6",
-      "at": {
-        "aotm": "system.attributes.resolve.skills.attune.value"
+        "aotm": "system.attributes.guts.skills.scramble.value"
       }
     },
     {
       "id": "roll.command",
       "label": "Command",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Savvy",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.resolve.skills.command.value"
+        "aotm": "system.attributes.savvy.skills.command.value"
       }
     },
     {
       "id": "roll.consort",
       "label": "Consort",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Savvy",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.resolve.skills.consort.value"
+        "aotm": "system.attributes.savvy.skills.consort.value"
+      }
+    },
+    {
+      "id": "roll.sneak",
+      "label": "Sneak",
+      "kind": "rollable",
+      "group": "Savvy",
+      "dice": "pool:d6",
+      "at": {
+        "aotm": "system.attributes.savvy.skills.sneak.value"
       }
     },
     {
       "id": "roll.sway",
       "label": "Sway",
       "kind": "rollable",
-      "group": "Rolls",
+      "group": "Savvy",
       "dice": "pool:d6",
       "at": {
-        "aotm": "system.attributes.resolve.skills.sway.value"
+        "aotm": "system.attributes.savvy.skills.sway.value"
+      }
+    },
+    {
+      "id": "roll.analyse",
+      "label": "Analyse",
+      "kind": "rollable",
+      "group": "Systems",
+      "dice": "pool:d6",
+      "at": {
+        "aotm": "system.attributes.systems.skills.analyse.value"
+      }
+    },
+    {
+      "id": "roll.operate",
+      "label": "Operate",
+      "kind": "rollable",
+      "group": "Systems",
+      "dice": "pool:d6",
+      "at": {
+        "aotm": "system.attributes.systems.skills.operate.value"
+      }
+    },
+    {
+      "id": "roll.scan",
+      "label": "Scan",
+      "kind": "rollable",
+      "group": "Systems",
+      "dice": "pool:d6",
+      "at": {
+        "aotm": "system.attributes.systems.skills.scan.value"
+      }
+    },
+    {
+      "id": "roll.hack",
+      "label": "Hack",
+      "kind": "rollable",
+      "group": "Systems",
+      "dice": "pool:d6",
+      "at": {
+        "aotm": "system.attributes.systems.skills.hack.value"
       }
     }
   ],
-  "slotsGenerated": "scripts/gen-slots.mjs"
+  "slotsGenerated": "scripts/gen-slots.mjs",
+  "characterCreation": {
+    "mode": "internal",
+    "types": [
+      "character"
+    ]
+  }
 }

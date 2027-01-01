@@ -1,0 +1,322 @@
+[
+ {
+  "_id": "broken",
+  "name": "The Broken",
+  "type": "class",
+  "system": {
+   "keys": [
+    "broken"
+   ],
+   "base_skills": {
+    "analyse": 1,
+    "operate": 2
+   },
+   "dots_text": "Analyse 1, Operate 2",
+   "xp_text": {
+    "en": "You addressed a challenge with technical skill or intense analysis.",
+    "it": "Hai affrontato una sfida con abilità tecnica o analisi intensa."
+   },
+   "fine_text": "Fine tech tools, Fine survival gear, Fine hand scanner",
+   "abilities": [
+    {
+     "key": "broken.jury_rig",
+     "label": "Jury Rig"
+    },
+    {
+     "key": "broken.pulling_the_threads",
+     "label": "Pulling the Threads"
+    },
+    {
+     "key": "broken.fractured_mind",
+     "label": "Fractured Mind"
+    },
+    {
+     "key": "broken.carriage_held",
+     "label": "The Carriage Held But Just Ourselves"
+    },
+    {
+     "key": "broken.flesh_is_weak",
+     "label": "The Flesh is Weak"
+    },
+    {
+     "key": "broken.grease_monkey",
+     "label": "Grease Monkey"
+    },
+    {
+     "key": "broken.interface",
+     "label": "Interface"
+    },
+    {
+     "key": "broken.binary_senses",
+     "label": "Binary Senses"
+    }
+   ]
+  }
+ },
+ {
+  "_id": "forgotten",
+  "name": "The Forgotten",
+  "type": "class",
+  "system": {
+   "keys": [
+    "forgotten"
+   ],
+   "base_skills": {
+    "sneak": 2,
+    "hack": 1
+   },
+   "dots_text": "Sneak 2, Hack 1",
+   "xp_text": {
+    "en": "You addressed a challenge with stealth or misdirection.",
+    "it": "Hai affrontato una sfida con furtività o depistaggio."
+   },
+   "fine_text": "Fine subtle weapon, Fine stealth suit, Fine bypass chip",
+   "abilities": [
+    {
+     "key": "forgotten.blank",
+     "label": "Blank"
+    },
+    {
+     "key": "forgotten.mind_hack",
+     "label": "Mind-Hack"
+    },
+    {
+     "key": "forgotten.mercurial",
+     "label": "Mercurial"
+    },
+    {
+     "key": "forgotten.walking_corpse",
+     "label": "Walking Corpse"
+    },
+    {
+     "key": "forgotten.zero_history",
+     "label": "Zero History"
+    },
+    {
+     "key": "forgotten.tabula_rasa",
+     "label": "Tabula Rasa"
+    },
+    {
+     "key": "forgotten.subtle_knife",
+     "label": "The Subtle Knife"
+    },
+    {
+     "key": "forgotten.scrubbed_emotions",
+     "label": "Scrubbed Emotions"
+    }
+   ]
+  }
+ },
+ {
+  "_id": "killer",
+  "name": "The Killer",
+  "type": "class",
+  "system": {
+   "keys": [
+    "killer"
+   ],
+   "base_skills": {
+    "fight": 2,
+    "command": 1
+   },
+   "dots_text": "Fight 2, Command 1",
+   "xp_text": {
+    "en": "You addressed a challenge with violence or coercion.",
+    "it": "Hai affrontato una sfida con violenza o coercizione."
+   },
+   "fine_text": "Fine hand weapon / sidearm, Fine heavy weapon, Ancient war-shell",
+   "abilities": [
+    {
+     "key": "killer.master_tactician",
+     "label": "Master Tactician"
+    },
+    {
+     "key": "killer.hardened_killer",
+     "label": "Hardened Killer"
+    },
+    {
+     "key": "killer.scary",
+     "label": "Scary Motherfucker"
+    },
+    {
+     "key": "killer.goliath",
+     "label": "Goliath"
+    },
+    {
+     "key": "killer.serial",
+     "label": "Serial"
+    },
+    {
+     "key": "killer.smell_of_napalm",
+     "label": "The Smell of Napalm"
+    },
+    {
+     "key": "killer.laser_focus",
+     "label": "Laser Focus"
+    },
+    {
+     "key": "killer.possessor",
+     "label": "Possessor"
+    }
+   ]
+  }
+ },
+ {
+  "_id": "outlaw",
+  "name": "The Outlaw",
+  "type": "class",
+  "system": {
+   "keys": [
+    "outlaw"
+   ],
+   "base_skills": {
+    "hunt": 2,
+    "hack": 1
+   },
+   "dots_text": "Hunt 2, Hack 1",
+   "xp_text": {
+    "en": "You addressed a challenge with tracking or violence.",
+    "it": "Hai affrontato una sfida con inseguimento o violenza."
+   },
+   "fine_text": "Fine antique sidearm, Fine coilgun, Fine unusual weapon",
+   "abilities": [
+    {
+     "key": "outlaw.from_hells_heart",
+     "label": "From Hell’s Heart"
+    },
+    {
+     "key": "outlaw.blood_in_the_water",
+     "label": "Blood in the Water"
+    },
+    {
+     "key": "outlaw.thick_as_thieves",
+     "label": "Thick as Thieves"
+    },
+    {
+     "key": "outlaw.reflexes",
+     "label": "Reflexes"
+    },
+    {
+     "key": "outlaw.monomania",
+     "label": "Monomania"
+    },
+    {
+     "key": "outlaw.implacable",
+     "label": "Implacable"
+    },
+    {
+     "key": "outlaw.hard_target",
+     "label": "Hard Target"
+    },
+    {
+     "key": "outlaw.smooth_operator",
+     "label": "Smooth Operator"
+    }
+   ]
+  }
+ },
+ {
+  "_id": "pilot",
+  "name": "The Pilot",
+  "type": "class",
+  "system": {
+   "keys": [
+    "pilot"
+   ],
+   "base_skills": {
+    "pilot": 2,
+    "analyse": 1
+   },
+   "dots_text": "Pilot 2, Analyse 1",
+   "xp_text": {
+    "en": "You addressed a challenge with calculation or the operational capabilities of your craft.",
+    "it": "Hai affrontato una sfida con calcolo o le capacità operative della vostra nave."
+   },
+   "fine_text": "Fine sidearm, Fine flight suit, Fine personal craft",
+   "abilities": [
+    {
+     "key": "pilot.symbiosis",
+     "label": "Symbiosis"
+    },
+    {
+     "key": "pilot.orbital_ballet",
+     "label": "Orbital Ballet"
+    },
+    {
+     "key": "pilot.odin",
+     "label": "ODIN"
+    },
+    {
+     "key": "pilot.red_leader",
+     "label": "Red Leader"
+    },
+    {
+     "key": "pilot.comforting_darkness",
+     "label": "Comforting Darkness"
+    },
+    {
+     "key": "pilot.one_with_the_void",
+     "label": "One With the Void"
+    },
+    {
+     "key": "pilot.slowed_metabolism",
+     "label": "Slowed Metabolism"
+    },
+    {
+     "key": "pilot.close_to_the_metal",
+     "label": "Close to the Metal"
+    }
+   ]
+  }
+ },
+ {
+  "_id": "witch",
+  "name": "The Witch",
+  "type": "class",
+  "system": {
+   "keys": [
+    "witch"
+   ],
+   "base_skills": {
+    "sway": 1,
+    "hack": 2
+   },
+   "dots_text": "Sway 1, Hack 2",
+   "xp_text": {
+    "en": "You addressed a challenge with manipulation or mayhem.",
+    "it": "Hai affrontato una sfida con manipolazione o caos."
+   },
+   "fine_text": "Fine vicious blade, Ancient pressure suit, Fine hacking tools",
+   "abilities": [
+    {
+     "key": "witch.the_churn",
+     "label": "The Churn"
+    },
+    {
+     "key": "witch.bleeding_edge",
+     "label": "Bleeding Edge"
+    },
+    {
+     "key": "witch.living_weapon",
+     "label": "Living Weapon"
+    },
+    {
+     "key": "witch.patient_zero",
+     "label": "Patient Zero"
+    },
+    {
+     "key": "witch.agent_of_change",
+     "label": "Agent of Change"
+    },
+    {
+     "key": "witch.vessel",
+     "label": "Vessel"
+    },
+    {
+     "key": "witch.vector",
+     "label": "Vector"
+    }
+   ]
+  }
+ }
+]

@@ -1,0 +1,326 @@
+{
+ "_about": "A Nocturne's guided creation: playbook (its starting dots), four more dots, one special ability, clade, background and outlet, name. Steps in AOTM's own words; playbooks.json has game terms and ability names only.",
+ "reference": "https://thysane.itch.io/a-nocturne-play-test",
+ "credit": [
+  {
+   "text": "A Nocturne",
+   "href": "https://thysane.itch.io/a-nocturne-play-test"
+  },
+  {
+   "text": " is a game by Calum Grace; these steps are AOTM’s own words. This work is based on "
+  },
+  {
+   "text": "Blades in the Dark",
+   "href": "http://www.bladesinthedark.com/"
+  },
+  {
+   "text": " (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the "
+  },
+  {
+   "text": "Creative Commons Attribution 3.0 Unported license",
+   "href": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "text": " (http://creativecommons.org/licenses/by/3.0/)."
+  }
+ ],
+ "sequence": [
+  "class",
+  "action",
+  "ability",
+  "origins",
+  "identification"
+ ],
+ "strip": [
+  "system.keys",
+  "system.base_skills",
+  "system.dots_text",
+  "system.xp_text",
+  "system.fine_text",
+  "system.abilities"
+ ],
+ "reset": {
+  "system.stress.value": 0,
+  "system.trauma.value": 0,
+  "system.experience": 0
+ },
+ "steps": {
+  "class": {
+   "title": {
+    "en": "Playbook",
+    "it": "Libretto"
+   },
+   "name": {
+    "en": "Choose a playbook",
+    "it": "Scegli un libretto"
+   },
+   "description": {
+    "en": "Your playbook gives your starting action dots, a list of special abilities to choose from, its own items and the way you earn xp. The sheet shows the playbook you pick; you can change it there later.",
+    "it": "Il libretto ti dà i punti azione di partenza, un elenco di capacità speciali tra cui scegliere, i suoi oggetti e il modo in cui guadagni PE. La scheda mostra il libretto che scegli; potrai cambiarlo lì più avanti."
+   },
+   "mode": "choice",
+   "choice": 1,
+   "ref": "/assets/templates/nocturne/character/playbooks.json",
+   "template": {
+    "en": "<div class='class'><b class='choice-title'>{{name}}</b><p><b>Starts with</b>: {{system.dots_text}}</p><p><b>XP</b>: {{system.xp_text}}</p><p><b>Fine items</b>: {{system.fine_text}}</p></div>",
+    "it": "<div class='class'><b class='choice-title'>{{name}}</b><p><b>Parte con</b>: {{system.dots_text}}</p><p><b>PE</b>: {{system.xp_text}}</p><p><b>Oggetti pregiati</b>: {{system.fine_text}}</p></div>"
+   },
+   "setEach": {
+    "system.playbooks.{key}": {
+     "from": "system.keys",
+     "value": true
+    }
+   }
+  },
+  "action": {
+   "title": {
+    "en": "Actions",
+    "it": "Azioni"
+   },
+   "name": {
+    "en": "Add 4 action dots",
+    "it": "Aggiungi 4 punti azione"
+   },
+   "description": {
+    "en": "Your playbook's dots are already there. Add four more, no action above 2 for now.",
+    "it": "I punti del tuo libretto ci sono già. Aggiungine altri quattro, per ora nessuna azione oltre 2."
+   },
+   "mode": "dots",
+   "points": 4,
+   "max": 2,
+   "base": "class.system.base_skills",
+   "target": "system.attributes.{group}.skills.{key}.value",
+   "groups": {
+    "guts": [
+     "fight",
+     "hunt",
+     "pilot",
+     "scramble"
+    ],
+    "savvy": [
+     "command",
+     "consort",
+     "sneak",
+     "sway"
+    ],
+    "systems": [
+     "analyse",
+     "operate",
+     "scan",
+     "hack"
+    ]
+   }
+  },
+  "ability": {
+   "title": {
+    "en": "Special ability",
+    "it": "Capacità speciale"
+   },
+   "name": {
+    "en": "Choose 1 special ability",
+    "it": "Scegli 1 capacità speciale"
+   },
+   "description": {
+    "en": "One of your playbook's special abilities (the book says what each does). You can note it on the sheet.",
+    "it": "Una delle capacità speciali del tuo libretto (il manuale dice cosa fa ciascuna). Potrai annotarla sulla scheda."
+   },
+   "mode": "pick",
+   "after": [
+    "class"
+   ],
+   "sections": [
+    {
+     "id": "ability",
+     "label": {
+      "en": "Special ability",
+      "it": "Capacità speciale"
+     },
+     "count": 1,
+     "options": {
+      "from": "class",
+      "path": "system.abilities"
+     },
+     "target": "system.abilities.{key}",
+     "value": true
+    }
+   ]
+  },
+  "origins": {
+   "title": {
+    "en": "Clade, background, outlet",
+    "it": "Clade, origine, sfogo"
+   },
+   "name": {
+    "en": "Where you come from",
+    "it": "Da dove vieni"
+   },
+   "description": {
+    "en": "Pick one of each. Your outlet is how you clear stress in downtime.",
+    "it": "Scegline uno per tipo. Lo sfogo è il modo in cui smaltisci lo stress nei tempi morti."
+   },
+   "mode": "pick",
+   "sections": [
+    {
+     "id": "clade",
+     "label": "Clade",
+     "count": 1,
+     "options": [
+      {
+       "key": "alien",
+       "label": "Alien"
+      },
+      {
+       "key": "earther_relic",
+       "label": "Earther relic"
+      },
+      {
+       "key": "esoteric_offshoot",
+       "label": "Esoteric offshoot"
+      },
+      {
+       "key": "engineered",
+       "label": "Engineered"
+      },
+      {
+       "key": "uplifted",
+       "label": "Uplifted"
+      }
+     ],
+     "target": "system.clade.{key}",
+     "value": true
+    },
+    {
+     "id": "background",
+     "label": {
+      "en": "Background",
+      "it": "Origine"
+     },
+     "count": 1,
+     "options": [
+      {
+       "key": "low_tech",
+       "label": "Low tech"
+      },
+      {
+       "key": "desert",
+       "label": "Desert"
+      },
+      {
+       "key": "agri_world",
+       "label": "Agri-world"
+      },
+      {
+       "key": "water_world",
+       "label": "Water world"
+      },
+      {
+       "key": "orbital",
+       "label": "Orbital"
+      },
+      {
+       "key": "craft_born",
+       "label": "Craft-born"
+      },
+      {
+       "key": "urban",
+       "label": "Urban"
+      },
+      {
+       "key": "ice_world",
+       "label": "Ice world"
+      },
+      {
+       "key": "war_torn",
+       "label": "War-torn"
+      },
+      {
+       "key": "prison_world",
+       "label": "Prison world"
+      }
+     ],
+     "target": "system.background.{key}",
+     "value": true
+    },
+    {
+     "id": "outlet",
+     "label": {
+      "en": "Outlet",
+      "it": "Sfogo"
+     },
+     "count": 1,
+     "options": [
+      {
+       "key": "practice",
+       "label": "Practice"
+      },
+      {
+       "key": "nurturing",
+       "label": "Nurturing"
+      },
+      {
+       "key": "seclusion",
+       "label": "Seclusion"
+      },
+      {
+       "key": "communion",
+       "label": "Communion"
+      },
+      {
+       "key": "addiction",
+       "label": "Addiction"
+      },
+      {
+       "key": "torpor",
+       "label": "Torpor"
+      },
+      {
+       "key": "weird",
+       "label": "Weird"
+      }
+     ],
+     "target": "system.outlet.{key}",
+     "value": true
+    }
+   ]
+  },
+  "identification": {
+   "title": {
+    "en": "Name",
+    "it": "Nome"
+   },
+   "name": {
+    "en": "Name and look",
+    "it": "Nome e aspetto"
+   },
+   "mode": "form",
+   "fields": [
+    {
+     "label": {
+      "en": "Name",
+      "it": "Nome"
+     },
+     "name": "name",
+     "field": "text"
+    },
+    {
+     "label": {
+      "en": "Your crew’s craft",
+      "it": "La nave della tua banda"
+     },
+     "name": "craft",
+     "field": "text",
+     "path": "system.craft"
+    },
+    {
+     "label": {
+      "en": "Look (your current shell)",
+      "it": "Aspetto (il guscio di ora)"
+     },
+     "name": "look",
+     "field": "text",
+     "path": "system.look"
+    }
+   ]
+  }
+ }
+}

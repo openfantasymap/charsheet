@@ -1,0 +1,355 @@
+{
+ "name": "",
+ "type": "character",
+ "img": "",
+ "system": {
+  "playbooks": {
+   "broken": false,
+   "forgotten": false,
+   "killer": false,
+   "outlaw": false,
+   "pilot": false,
+   "witch": false
+  },
+  "craft": "",
+  "clade": {
+   "alien": false,
+   "earther_relic": false,
+   "esoteric_offshoot": false,
+   "engineered": false,
+   "uplifted": false
+  },
+  "background": {
+   "low_tech": false,
+   "desert": false,
+   "agri_world": false,
+   "water_world": false,
+   "orbital": false,
+   "craft_born": false,
+   "urban": false,
+   "ice_world": false,
+   "war_torn": false,
+   "prison_world": false
+  },
+  "outlet": {
+   "practice": false,
+   "nurturing": false,
+   "seclusion": false,
+   "communion": false,
+   "addiction": false,
+   "torpor": false,
+   "weird": false
+  },
+  "attributes": {
+   "guts": {
+    "exp": 0,
+    "exp_max": 6,
+    "skills": {
+     "fight": {
+      "value": 0
+     },
+     "hunt": {
+      "value": 0
+     },
+     "pilot": {
+      "value": 0
+     },
+     "scramble": {
+      "value": 0
+     }
+    }
+   },
+   "savvy": {
+    "exp": 0,
+    "exp_max": 6,
+    "skills": {
+     "command": {
+      "value": 0
+     },
+     "consort": {
+      "value": 0
+     },
+     "sneak": {
+      "value": 0
+     },
+     "sway": {
+      "value": 0
+     }
+    }
+   },
+   "systems": {
+    "exp": 0,
+    "exp_max": 6,
+    "skills": {
+     "analyse": {
+      "value": 0
+     },
+     "operate": {
+      "value": 0
+     },
+     "scan": {
+      "value": 0
+     },
+     "hack": {
+      "value": 0
+     }
+    }
+   }
+  },
+  "stress": {
+   "value": 0,
+   "max": 9
+  },
+  "trauma": {
+   "value": 0,
+   "max": 4,
+   "list": {
+    "cold": false,
+    "haunted": false,
+    "obsessed": false,
+    "paranoid": false,
+    "reckless": false,
+    "ruthless": false,
+    "secretive": false,
+    "soft": false,
+    "unstable": false,
+    "vicious": false
+   }
+  },
+  "load": {
+   "light": false,
+   "normal": false,
+   "heavy": false
+  },
+  "items": {
+   "std": {
+    "vicious_blade": false,
+    "sidearm": false,
+    "unusual_weapon": false,
+    "armour": false,
+    "climbing_gear": false,
+    "tech_tools": false,
+    "hand_scanner": false,
+    "large_weapon": false,
+    "second_sidearm": false,
+    "pressure_suit": false,
+    "heavy_armour": false,
+    "survival_gear": false,
+    "hacking_tools": false,
+    "torch": false
+   },
+   "broken": {
+    "fine_tech_tools": false,
+    "fine_survival_gear": false,
+    "fine_hand_scanner": false,
+    "drone_assistant": false,
+    "utility_belt_1": false,
+    "utility_belt_1_slots": 0,
+    "utility_belt_2": false,
+    "utility_belt_2_slots": 0
+   },
+   "forgotten": {
+    "fine_subtle_weapon": false,
+    "fine_stealth_suit": false,
+    "full_spectrum_optics": false,
+    "fine_bypass_chip": false,
+    "concealed_sidearm": false,
+    "knockout_gas": false
+   },
+   "killer": {
+    "fine_hand_weapon": false,
+    "fine_heavy_weapon": false,
+    "scary_weapon": false,
+    "hidden_blades": false,
+    "explosives": false,
+    "war_shell": false
+   },
+   "outlaw": {
+    "fine_antique_sidearm": false,
+    "fine_coilgun": false,
+    "manacles": false,
+    "game_set": false,
+    "holdout_pistol": false,
+    "fine_unusual_weapon": false
+   },
+   "pilot": {
+    "fine_sidearm": false,
+    "fine_flight_suit": false,
+    "system_charts": false,
+    "radiation_meds": false,
+    "craft_schematics": false,
+    "fine_personal_craft": false
+   },
+   "witch": {
+    "fine_vicious_blade": false,
+    "ancient_pressure_suit": false,
+    "fine_hacking_tools": false,
+    "nanomachine_swarm": false,
+    "corrupted_data_orb": false,
+    "artificial_familiar": false
+   }
+  },
+  "armor-uses": {
+   "armor": false,
+   "heavy": false,
+   "special": false
+  },
+  "abilities": {
+   "broken": {
+    "jury_rig": false,
+    "pulling_the_threads": false,
+    "fractured_mind": false,
+    "carriage_held": false,
+    "flesh_is_weak": false,
+    "grease_monkey": false,
+    "interface": false,
+    "binary_senses": false
+   },
+   "forgotten": {
+    "blank": false,
+    "mind_hack": false,
+    "mercurial": false,
+    "walking_corpse": false,
+    "zero_history": false,
+    "tabula_rasa": false,
+    "subtle_knife": false,
+    "scrubbed_emotions": false
+   },
+   "killer": {
+    "master_tactician": false,
+    "hardened_killer": false,
+    "scary": false,
+    "goliath": false,
+    "serial": false,
+    "smell_of_napalm": false,
+    "laser_focus": false,
+    "possessor": false
+   },
+   "outlaw": {
+    "from_hells_heart": false,
+    "blood_in_the_water": false,
+    "thick_as_thieves": false,
+    "reflexes": false,
+    "monomania": false,
+    "implacable": false,
+    "hard_target": false,
+    "smooth_operator": false
+   },
+   "pilot": {
+    "symbiosis": false,
+    "orbital_ballet": false,
+    "odin": false,
+    "red_leader": false,
+    "comforting_darkness": false,
+    "one_with_the_void": false,
+    "slowed_metabolism": false,
+    "close_to_the_metal": false
+   },
+   "witch": {
+    "the_churn": false,
+    "bleeding_edge": false,
+    "living_weapon": false,
+    "patient_zero": false,
+    "agent_of_change": false,
+    "vessel": false,
+    "vector": false
+   }
+  },
+  "ability_notes": {
+   "broken": {
+    "jury_rig": "",
+    "pulling_the_threads": "",
+    "fractured_mind": "",
+    "carriage_held": "",
+    "flesh_is_weak": "",
+    "grease_monkey": "",
+    "interface": "",
+    "binary_senses": ""
+   },
+   "forgotten": {
+    "blank": "",
+    "mind_hack": "",
+    "mercurial": "",
+    "walking_corpse": "",
+    "zero_history": "",
+    "tabula_rasa": "",
+    "subtle_knife": "",
+    "scrubbed_emotions": ""
+   },
+   "killer": {
+    "master_tactician": "",
+    "hardened_killer": "",
+    "scary": "",
+    "goliath": "",
+    "serial": "",
+    "smell_of_napalm": "",
+    "laser_focus": "",
+    "possessor": ""
+   },
+   "outlaw": {
+    "from_hells_heart": "",
+    "blood_in_the_water": "",
+    "thick_as_thieves": "",
+    "reflexes": "",
+    "monomania": "",
+    "implacable": "",
+    "hard_target": "",
+    "smooth_operator": ""
+   },
+   "pilot": {
+    "symbiosis": "",
+    "orbital_ballet": "",
+    "odin": "",
+    "red_leader": "",
+    "comforting_darkness": "",
+    "one_with_the_void": "",
+    "slowed_metabolism": "",
+    "close_to_the_metal": ""
+   },
+   "witch": {
+    "the_churn": "",
+    "bleeding_edge": "",
+    "living_weapon": "",
+    "patient_zero": "",
+    "agent_of_change": "",
+    "vessel": "",
+    "vector": ""
+   }
+  },
+  "veteran": 0,
+  "veteran_abilities": "",
+  "experience": 0,
+  "experience_max": 8,
+  "shell": {
+   "name": "",
+   "type": {
+    "organic": false,
+    "clone": false,
+    "armature": false
+   },
+   "armour": false,
+   "edges": "",
+   "scale": ""
+  },
+  "look": "",
+  "harm": {
+   "heavy": {
+    "one": ""
+   },
+   "medium": {
+    "one": "",
+    "two": ""
+   },
+   "light": {
+    "one": "",
+    "two": ""
+   }
+  },
+  "healing_clock": {
+   "value": 0,
+   "max": 4
+  },
+  "notes": ""
+ },
+ "items": []
+}

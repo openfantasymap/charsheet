@@ -81,6 +81,11 @@ const IT_BY: Record<string, Record<string, string>> = {
     Classes: 'Classi', 'Favored Class': 'Classe preferita', 'Spells per Day': 'Incantesimi al giorno', Spells: 'Incantesimi', Details: 'Dettagli',
   },
   pf2e: { Sickened: 'Nauseato', Medicine: 'Medicina', Athletics: 'Atletica' },
+  // A Nocturne: its actions and attributes stay the game's words; AOTM's Italian for the rest
+  nocturne: {
+    'Auto-doc Time': 'Tempo di auto-doc', Ruthless: 'Spietato', Secretive: 'Riservato', 'Guts Xp': 'PE di Guts', 'Savvy Xp': 'PE di Savvy', 'Systems Xp': 'PE di Systems',
+    Armour: 'Corazza', 'Special Armour': 'Corazza speciale', Items: 'Oggetti',
+  },
   vtm5: { Strength: 'Forza', Dexterity: 'Destrezza', Intelligence: 'Intelligenza', Charisma: 'Carisma' },
   // 7th Sea 2e: AOTM's own Italian for the game's terms (not an Italian edition's)
   '7s2e': {
