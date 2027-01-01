@@ -35,14 +35,10 @@
               { "glob": "*", "input": "src/legal", "output": "legal" }
             ],
             "styles": [
-              "src/styles.scss",
-              {
-                "input": "src/ag-grid.scss",
-                "bundleName": "ag-grid",
-                "inject": false
-              }
+              "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": ["mqtt-browser", "qrcode"]
           },
           "configurations": {
             "production": {
@@ -56,12 +52,6 @@
                   "type": "anyComponentStyle",
                   "maximumWarning": "3kb",
                   "maximumError": "6kb"
-                },
-                {
-                  "type": "bundle",
-                  "name": "ag-grid",
-                  "maximumWarning": "350kb",
-                  "maximumError": "400kb"
                 }
               ],
               "outputHashing": "all"
