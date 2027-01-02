@@ -164,6 +164,9 @@ details summary { cursor: pointer; font-weight: 600; min-height: 40px; display: 
 .dropzone { margin-top: 16px; border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); padding: 28px 16px; text-align: center; background: var(--paper-raised); }
 .dropzone.over { border-color: var(--gold); background: var(--gold-wash); }
 .dropzone > .mat-icon { font-size: 44px; width: 44px; height: 44px; color: var(--gold-deep); }
+.import-paste > summary { cursor: pointer; font-weight: 600; }
+.import-paste-field { display: block; width: 100%; margin: 12px 0 8px; }
+.import-paste-field textarea { font-family: ui-monospace, monospace; font-size: 13px; }
 .pick { display: inline-block; cursor: pointer; }
 .pick-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: var(--paper-raised); font-weight: 600; }
 .pick input:focus-visible + .pick-btn { outline: 3px solid var(--focus); outline-offset: 2px; }

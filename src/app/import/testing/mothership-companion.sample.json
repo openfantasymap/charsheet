@@ -1,0 +1,48 @@
+{
+  "_about": "INVENTED test file: not a real Mothership Companion export. The flat shape import/mothership.ts expects (field names as in AOTM's older Mothership JSON); names, numbers and words are made up.",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "owner": "someone@example.test",
+  "characterClass": "scientist",
+  "name": "Dara Quell",
+  "pronouns": "she/her",
+  "thumbnailPath": "images/characters/portrait-03.png",
+  "strength": 24,
+  "speed": 31,
+  "intellect": 47,
+  "combat": 22,
+  "sanity": 38,
+  "fear": 30,
+  "body": 29,
+  "stress": 5,
+  "minStress": 2,
+  "maxWounds": 2,
+  "wounds": 1,
+  "maxHealth": 14,
+  "health": 9,
+  "credits": 410,
+  "trinket": "A keyring shaped like a tiny moon",
+  "patch": "A smiling comet",
+  "traumaResponse": "Words a class gives its characters.",
+  "highScore": 3,
+  "bonusStat": "intellect",
+  "skillTrainingYearsRemaining": 0,
+  "skillTrainingMonthsRemaining": 4,
+  "favouriteSnack": "rehydrated noodles",
+  "skills": ["chemistry", "zeroG", "computers"],
+  "equipment": [
+    { "id": "e1", "name": "Handheld Scanner", "description": "Catalogue words the app fills in.", "equipped": true, "quantity": 1, "cost": 900, "baseType": "handheldScanner" },
+    { "id": "e2", "name": "Lucky Dice", "description": "Dara's own, she never rolls them.", "quantity": 2, "cost": 0 }
+  ],
+  "armor": [
+    { "armorType": "vaccsuit", "id": "a1", "name": "", "equipped": true, "armorPoints": 3, "cost": 1000, "oxygenSupply": 12, "notes": "", "armorSpeed": "slow", "broken": false }
+  ],
+  "weapons": [
+    { "id": "w1", "name": "", "equipped": true, "cost": 200, "weaponRange": "close", "damageString": "2d10 DMG", "critical": "Gunshot", "special": "Catalogue words the app fills in.", "weaponType": "Nail Driver", "damage": [{ "damageType": "xd10", "amount": 2 }], "baseType": "nailDriver" }
+  ],
+  "items": [],
+  "conditions": ["jittery"],
+  "woundEffects": [{ "name": "Sprained wrist", "severity": 2 }],
+  "contractors": [{ "name": "Okafor" }],
+  "creationComplete": true,
+  "notes": "Owes the quartermaster a favour."
+}

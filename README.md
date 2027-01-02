@@ -141,6 +141,23 @@ saved JSON and keeps it as it is (the VtM 5 sheet uses Progeny's field names: `a
 Progeny's code or data is used). Its Foundry export gets a message saying which file to pick. The
 sheet's ⋮ menu has "Export for Progeny" (the same JSON back). Progeny is VtM 5's external builder.
 
+**Mothership 1e** (`src/app/import/mothership.ts`, loaded only when a file looks like one:
+`mothership-sniff.ts`): a **Mothership Companion** character (mothershipcompanion.com; AOTM is not affiliated with it
+or with Tuesday Knight Games) saved as JSON, or a **Foundry VTT MoSh** character actor (system id `mosh`,
+Futil/foundry-mothership, MIT; only the shape of its template.json is followed). No public description of a
+Companion file exists and no real one was at hand: the reader takes the flat camelCase shape of AOTM's older
+Mothership JSON (`characterClass`, `strength`…`body`, `stress`/`minStress`, `health`/`maxHealth`,
+`wounds`/`maxWounds`, `credits`, `skills`, `equipment`, `weapons`, `armor`, `conditions`…), tolerates stats
+nested under `stats`/`saves`, `{value}` numbers, ranked skills and `{character}`/`{characters: […]}` wrappers
+(the module's comment documents the shape), and turns it into a MoSh character actor (`_stats.systemId: "mosh"`,
+items of type skill, item, weapon, armor, condition), so both land on the paths `templates/mothership1e` slots
+read (`system.other.stress.value`, `system.health.value`, `system.hits.value`, `system.credits.value`,
+`system.xp.value`). Left out: the rulebook words the app fills in (a catalogue item's description and special
+words, the class's trauma response), its bookkeeping, app-internal picture paths, ids and any owner; every
+field it doesn't know is listed back on the import page, never imported. A MoSh actor is kept as it is; what
+its system's template lacks is listed (kept, not shown). MoSh creatures and ships import as before. The tests'
+files (`src/app/import/testing/*.sample.json`) are invented. The import page also takes pasted JSON.
+
 **Roll20** characters come from the VTT Enhancement Suite's character export (justas-d/roll20-enhancement-suite,
 CharacterIO; only its file formats are read, `src/app/import/roll20.ts`): schema versions 1 and 2 (and older
 files without a version) keep the character at the top (`name`, `avatar`, `bio`, `attribs: [{name, current, max,

@@ -1,0 +1,23 @@
+{
+  "_about": "INVENTED test file: a guess at a variant Companion shape (several characters, nested stats and saves, skills with ranks). Made-up names and numbers.",
+  "version": 2,
+  "characters": [
+    {
+      "name": "Teo Lind",
+      "class": { "name": "Marine" },
+      "stats": { "strength": { "value": 40 }, "speed": "33", "intellect": 21, "combat": 45 },
+      "saves": { "sanity": 25, "fear": 28, "body": 36 },
+      "stress": 3,
+      "health": { "current": 18, "max": 20 },
+      "wounds": 0,
+      "maxWounds": 3,
+      "credits": "150",
+      "xp": 2,
+      "level": 1,
+      "skills": [{ "name": "Military Training", "rank": "trained" }, { "id": "athletics", "tier": "Expert", "bonus": 15 }],
+      "weapons": [{ "weaponType": "Stun Baton", "damageString": "1d5 DMG", "weaponRange": "adjacent" }],
+      "avatar": "https://example.test/teo.png"
+    },
+    { "name": "Not a character", "note": "no stats here" }
+  ]
+}

@@ -27,7 +27,17 @@
     <p class="hint" *ngIf="!game || isSta(game)" data-import-sta>{{ 'import.staWhere' | t }}</p>
     <p class="hint">{{ 'import.where' | t }}</p>
     <p class="hint" *ngIf="!game || game === 'vtm5'">{{ 'import.progenyWhere' | t }}</p>
+    <p class="hint" *ngIf="!game || game === 'mothership1e'" data-import-mosh>{{ 'import.moshWhere' | t }} <a href="https://mothershipcompanion.com" target="_blank" rel="noopener noreferrer">mothershipcompanion.com</a>. {{ 'import.moshNotAffiliated' | t }}</p>
   </div>
+
+  <details class="section import-paste" data-import-paste>
+    <summary>{{ 'import.pasteTitle' | t }}</summary>
+    <mat-form-field subscriptSizing="dynamic" class="import-paste-field">
+      <mat-label>{{ 'import.pasteLabel' | t }}</mat-label>
+      <textarea matInput rows="6" spellcheck="false" autocomplete="off" [(ngModel)]="pasted" name="pasted"></textarea>
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="button" (click)="importPasted()" [disabled]="busy || !pasted.trim()" data-import-paste-go>{{ 'import.pasteGo' | t }}</button>
+  </details>
 
   <p *ngIf="busy" class="loading" role="status">{{ 'import.busy' | t }}</p>
   <p *ngIf="results.length && !busy" class="import-tally" role="status" data-import-tally>{{ tally() }}</p>
@@ -35,7 +45,7 @@
     <li class="row" *ngFor="let r of results">
       <ng-container *ngIf="!r.error; else failed">
         <mat-icon class="ok-icon" aria-hidden="true">check_circle</mat-icon>
-        <span class="row-main"><span><a [routerLink]="['/sheets', r.id]" class="row-title">{{ r.name }}</a><br><span class="row-sub">{{ r.file }}<ng-container *ngIf="r.source"> · {{ r.source }}</ng-container></span></span></span>
+        <span class="row-main"><span><a [routerLink]="['/sheets', r.id]" class="row-title">{{ r.name }}</a><br><span class="row-sub">{{ r.file }}<ng-container *ngIf="r.source"> · {{ r.source }}</ng-container></span><ng-container *ngFor="let n of r.notes"><br><span class="row-sub" data-import-note>{{ n }}</span></ng-container></span></span>
         <a mat-stroked-button [routerLink]="['/sheets', r.id]" data-import-open>{{ 'import.open' | t }}</a>
         <a *ngIf="r.kind" mat-flat-button color="primary" [routerLink]="['/sheets', r.id]" [queryParams]="{ give: 1 }" data-import-give>{{ 'prep.give' | t }}</a>
         <a *ngIf="party && !r.kind" mat-stroked-button [routerLink]="['/parties', party, 'join']">{{ 'import.joinWith' | t }}</a>

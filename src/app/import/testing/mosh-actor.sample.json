@@ -1,0 +1,33 @@
+{
+  "_about": "INVENTED test file: a Foundry VTT actor in the shape of the MoSh system's character (Futil/foundry-mothership template.json at e70d25b, v0.6.1, MIT). Made-up names and numbers.",
+  "name": "Rhee Sato",
+  "type": "character",
+  "img": "icons/svg/mystery-man.svg",
+  "system": {
+    "health": { "value": 11, "min": 0, "max": 15 },
+    "hits": { "value": 1, "min": 0, "max": 2 },
+    "class": { "value": "Teamster" },
+    "pronouns": { "value": "he/him" },
+    "credits": { "value": "275" },
+    "xp": { "value": 4, "html": 0, "selectedSkill": "" },
+    "attributes": { "level": { "value": 1 } },
+    "stats": {
+      "strength": { "value": 38, "mod": 0 }, "speed": { "value": 30, "mod": 0 }, "intellect": { "value": 27, "mod": 0 },
+      "combat": { "value": 33, "mod": 0 }, "sanity": { "value": 31 }, "fear": { "value": 35 }, "body": { "value": 32 },
+      "armor": { "value": 1, "mod": 0, "damageReduction": 0, "cover": "none" }
+    },
+    "other": { "stress": { "value": 6, "min": 2, "max": 20 }, "resolve": { "value": 1, "min": 0, "max": 15 } },
+    "biography": "", "notes": "",
+    "homebrewMorale": 3
+  },
+  "items": [
+    { "name": "Heavy Machinery", "type": "skill", "system": { "rank": "Trained", "bonus": 10, "description": "" } },
+    { "name": "Crowbar", "type": "weapon", "system": { "damage": "1d5", "description": "" } },
+    { "name": "Spare Fuse", "type": "item", "system": { "quantity": 3, "description": "" } },
+    { "name": "A Homebrew Thing", "type": "gizmo", "system": {} }
+  ],
+  "effects": [],
+  "folder": null,
+  "flags": {},
+  "_stats": { "systemId": "mosh", "systemVersion": "0.6.1", "coreVersion": "11.315" }
+}
