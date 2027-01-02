@@ -1,0 +1,231 @@
+{
+ "name": "",
+ "type": "character",
+ "img": "",
+ "concept": "",
+ "age": "",
+ "profession": "",
+ "origin": "",
+ "archetype": "",
+ "system": {
+  "attributes": {
+   "body": "",
+   "mind": "",
+   "soul": ""
+  },
+  "traits": {
+   "body": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ],
+   "mind": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ],
+   "soul": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ]
+  },
+  "damage": {
+   "body": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ],
+   "mind": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ],
+   "soul": [
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    },
+    {
+     "name": "",
+     "dice": ""
+    }
+   ]
+  },
+  "goals": {
+   "short": {
+    "text": "",
+    "doubts": ""
+   },
+   "mid": {
+    "text": "",
+    "doubts": ""
+   },
+   "long": {
+    "text": "",
+    "doubts": ""
+   },
+   "invoked": 0,
+   "long_used": false,
+   "completed": ""
+  },
+  "nudges": 3,
+  "wealth": "",
+  "property": "",
+  "equipment": [
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   }
+  ],
+  "flaws": [
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   },
+   {
+    "name": "",
+    "dice": ""
+   }
+  ],
+  "advancements": {
+   "minor": "",
+   "significant": "",
+   "major": ""
+  },
+  "notes": ""
+ }
+}

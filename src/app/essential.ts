@@ -39,9 +39,11 @@ export const ROLL_MODES = [
   { id: '2d6+', key: 'ess.roll.2d6' },
   // 2d20 games: two stats picked for each roll (rollable/roll-2d20.dialog.ts), 2d20 at or under their sum
   { id: '2d20<=', key: 'ess.roll.2d20' },
+  // TRIPOD (Gran Meccanismo, roll-tripod.ts): a pool of d6, 4-5 one success and 6 two, against a Difficulty's dice
+  { id: 'tripod', key: 'ess.roll.tripod' },
 ] as const;
 
-interface SystemLike { id: string; sheets: string[]; teams?: string[] }
+interface SystemLike { id: string; sheets: string[]; teams?: string[]; keepEssential?: boolean }
 
 /** The template a game's characters use: its own when it has a sheet, else the essential one. */
 export function templateOf(game: string, systems: SystemLike[]): string {
@@ -54,6 +56,9 @@ export function templateOf(game: string, systems: SystemLike[]): string {
 export function usesEssential(game: string, systems: SystemLike[], sheet?: any): boolean {
   // a team sheet (a Coriolis ship) has its kind's own template, even where characters have none
   if (sheet && systems.find((x) => x.id === game)?.teams?.includes(sheet.type)) return false;
+  // a character made on the essential sheet before its game had a sheet of its own keeps it when the
+  // game says so (systems.json `keepEssential`: Gran Meccanismo), so nothing saved moves
+  if (sheet?.sheet === ESSENTIAL && systems.find((x) => x.id === game)?.keepEssential) return true;
   if (templateOf(game, systems) !== ESSENTIAL) return false;
   if (!sheet) return true;
   if (sheet.sheet === ESSENTIAL) return true;
@@ -143,6 +148,12 @@ export function diceFor(value: any, mode: string | undefined): string | null {
   if (m) return `1d${m[1]}`;
   if (typeof normalValue(value) === 'number') return mode || '1d20+';
   return null;
+}
+
+/** Where an essential sheet keeps its Nudges (TRIPOD): the track labelled Nudges (Spinte), as a path; undefined without one. */
+export function nudgesPathOf(sheet: any): string | undefined {
+  const hit = Object.entries((sheet?.system?.tracks || {}) as Record<string, any>).find(([, e]) => /^(nudges?|spint[ae])$/i.test(String(e?.label || '').trim()));
+  return hit ? `system.tracks.${hit[0]}.value` : undefined;
 }
 
 /** The items of one type (the essential lists: spell, loot, feat), with their index in `items`. */

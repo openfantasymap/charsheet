@@ -1,0 +1,78 @@
+{
+ "tabula": {},
+ "slots": [
+  {
+   "id": "tracks.nudges",
+   "label": "Nudges",
+   "kind": "counter",
+   "group": "Tracks",
+   "min": 0,
+   "control": "player",
+   "at": {
+    "aotm": "system.nudges"
+   }
+  },
+  {
+   "id": "tracks.goals-invoked",
+   "label": "Goals invoked",
+   "kind": "track",
+   "group": "Tracks",
+   "min": 0,
+   "max": 3,
+   "control": "player",
+   "at": {
+    "aotm": "system.goals.invoked"
+   }
+  },
+  {
+   "id": "conditions.long-term-goal-used",
+   "label": "Long-term Goal used",
+   "kind": "flag",
+   "group": "Conditions",
+   "control": "player",
+   "at": {
+    "aotm": "system.goals.long_used"
+   }
+  },
+  {
+   "id": "roll.body",
+   "label": "Body",
+   "kind": "rollable",
+   "group": "Rolls",
+   "dice": "tripod",
+   "at": {
+    "aotm": "system.attributes.body"
+   }
+  },
+  {
+   "id": "roll.mind",
+   "label": "Mind",
+   "kind": "rollable",
+   "group": "Rolls",
+   "dice": "tripod",
+   "at": {
+    "aotm": "system.attributes.mind"
+   }
+  },
+  {
+   "id": "roll.soul",
+   "label": "Soul",
+   "kind": "rollable",
+   "group": "Rolls",
+   "dice": "tripod",
+   "at": {
+    "aotm": "system.attributes.soul"
+   }
+  },
+  {
+   "id": "roll.wealth",
+   "label": "Wealth",
+   "kind": "rollable",
+   "group": "Rolls",
+   "dice": "tripod",
+   "at": {
+    "aotm": "system.wealth"
+   }
+  }
+ ]
+}

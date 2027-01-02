@@ -10,7 +10,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CharacterService } from '../character.service';
 import { LiveService, TableLinkInfo } from './live.service';
 import { LiveTable } from './live-table';
-import { RAISES_DICE, rollSlot, Slot, SlotBook, YZE_DICE } from './slots';
+import { RAISES_DICE, rollSlot, Slot, SlotBook, TRIPOD_DICE, YZE_DICE } from './slots';
+import { nudgesPathOf } from '../essential';
 import { applyEntries, effectsOn, newerStored, pendingFor } from './holder';
 import { describe, forSeat, Line, Names, resultSeat, State, stateFor, stripAsks } from './messages';
 import { listenOffer } from './scribe';
@@ -440,6 +441,30 @@ export class LivePlayerComponent implements OnDestroy {
         get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
         onRolled: (x) => { void this.sendRoll(e, { dice: x.dice, results: x.faces, value: x.raises, total: x.raises, read: 'raises', outcome: t('s7r.outcome', { n: x.raises }) }, `${x.what}: ${x.sets || '—'}`); },
       }));
+      return;
+    }
+    // TRIPOD (Gran Meccanismo): the Challenge dialog (its own chunk), the slot's Attribute picked, the DC as the opposition's dice
+    if (slot?.dice === TRIPOD_DICE) {
+      const title = e.body.check?.label || slot.label;
+      const rule = (this.book.table.roll || {}) as any;
+      const field = String(slot.at?.['aotm'] || '');
+      Promise.all([import('../rollable/roll-tripod.dialog'), import('../roll-tripod')]).then(([{ openTripod }, tp]) => {
+        const get = (p: string) => this.char.getField(p);
+        const ch = rule.at ? tp.tripodChoices(get, rule, field, (k) => t('trp.attr.' + k))
+          // an essential sheet: its number stats are the pools
+          : { attributes: [{ key: slot.id, label: slot.label, dice: Math.max(0, n) }], traits: [], attribute: slot.id, trait: undefined };
+        openTripod(this.dialog, {
+          ...ch, title, send: true, opposition: typeof e.body.dc === 'number' ? e.body.dc : undefined,
+          nudgesAt: rule.nudgesAt || (sheet?.sheet === 'essential' ? nudgesPathOf(sheet) : undefined),
+          get, set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
+          onRolled: (x) => {
+            const w = x.result.winner;
+            void this.sendRoll(e, { dice: x.notation, results: x.faces, value: x.result.successes, total: x.result.successes, read: 'successes',
+              ...(x.result.opposition !== undefined ? { target: x.result.opposition } : {}),
+              outcome: w === 'player' ? 'success' : w === 'opposition' ? 'failure' : w === 'tie' ? 'tie' : 'rolled' }, x.line);
+          },
+        });
+      });
       return;
     }
     // Year Zero dice (an essential sheet's `pool:d6>=6`): the pool dialog, to add dice and to push

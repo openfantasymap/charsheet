@@ -58,7 +58,7 @@ const PRIVATE_CSS = `#rollcontainer .cs-private-note{display:flex;align-items:fl
     </div>
   </section>
 
-  <p class="notice ess-notice" *ngIf="essential && data" role="note" data-essential-note><mat-icon aria-hidden="true">description</mat-icon><span>{{ 'ess.about' | t }}</span></p>
+  <p class="notice ess-notice" *ngIf="essential && data" role="note" data-essential-note><mat-icon aria-hidden="true">description</mat-icon><span>{{ (kept ? 'ess.aboutKept' : 'ess.about') | t }}</span></p>
 
   <div class="folder" *ngIf="!missing && data" [class.sheet-readonly]="!editable" [class.folder-dark]="folderDark">
     <div class="sheet-stage" [class.sheet-night]="nightLens">
@@ -92,6 +92,8 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
   readable: { group: string; rows: { label: string; value: string }[] }[] = [];
   /** The sheet is the essential one (its ruleset has no sheet of its own). */
   essential = false;
+  /** An essential sheet kept by a game that has its own sheet now (systems.json `keepEssential`). */
+  kept = false;
   /** The system's dark sheet: hand-tuned in its sheet.css, the generic pass, or paper only. */
   darkMode: SheetDarkMode = 'off';
   /** The system's rules.json (the compendium's lists come from it). */
@@ -134,6 +136,7 @@ export class SheetStageComponent implements OnInit, OnDestroy, AfterViewChecked 
     essential.then((ess) => {
       if (this.gone) return;
       this.essential = ess;
+      if (ess && !this.template) this.systems.templateOf(data.game).then((tpl) => { this.kept = tpl !== ESSENTIAL; });
       this.known.emit(ess);
       const game = ess ? ESSENTIAL : this.template || data.game;
       // a team sheet's kind (a starship) rolls with its own rule (rules.json `teams`)

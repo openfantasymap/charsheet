@@ -39,6 +39,8 @@ for (const id of readdirSync(root).sort()) {
     ...(cc.importLabel ? { importLabel: cc.importLabel } : {}),
     ...(cc.mode === 'external' && cc.externalLabel ? { externalLabel: cc.externalLabel } : {}),
     ...(teams.length ? { teams } : {}),
+    // characters made on the essential sheet before the game had a sheet keep it (essential.ts usesEssential)
+    ...(rules.keepEssential ? { keepEssential: true } : {}),
     // each kind's name, icon and a new one's name (the archive, "New ship or crew", the importer)
     ...(teams.length ? { teamInfo: Object.fromEntries(teams.map((t) => [t, pick(rules.teams[t], ['label', 'create', 'add', 'icon', 'newName'])])) } : {}),
   });

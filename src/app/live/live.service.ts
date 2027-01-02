@@ -59,7 +59,11 @@ export class LiveService {
    * the slot `tracks.hp`, the same for the master and every player.
    */
   async book(game: string, sheets: any[] = []): Promise<SlotBook> {
-    if ((await this.systems.templateOf(game)) === ESSENTIAL) {
+    // a game that keeps its older essential characters (systems.json `keepEssential`: Gran Meccanismo)
+    // plays on the essential slots when every sheet at the table is one of those
+    const loaded = sheets.filter(Boolean);
+    const kept = loaded.length > 0 && loaded.every((s) => s?.sheet === ESSENTIAL) && (await this.systems.essential(game, loaded[0]));
+    if (kept || (await this.systems.templateOf(game)) === ESSENTIAL) {
       const key = `${ESSENTIAL}|${game}|${freeSignature(sheets)}|${lang()}`;
       if (!this.books.has(key)) {
         this.books.set(key, (async () => {

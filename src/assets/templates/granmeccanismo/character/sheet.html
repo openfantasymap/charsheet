@@ -1,0 +1,125 @@
+<div class="gm-sheet">
+  <header class="gm-head">
+    <figure class="gm-portrait"><charsheet-image field="img"></charsheet-image></figure>
+    <div class="gm-id">
+      <p class="gm-kicker"><span class="l-en">Gran Meccanismo — character sheet</span><span class="l-it">Gran Meccanismo — scheda del personaggio</span></p>
+      <p class="gm-name"><charsheet-field field="name"></charsheet-field></p>
+      <dl class="gm-who">
+        <div class="gm-who-item gm-wide"><dt><span class="l-en">Concept</span><span class="l-it">Concetto</span></dt><dd><charsheet-field field="concept"></charsheet-field></dd></div>
+        <div class="gm-who-item"><dt><span class="l-en">Profession</span><span class="l-it">Professione</span></dt><dd><charsheet-field field="profession"></charsheet-field></dd></div>
+        <div class="gm-who-item"><dt><span class="l-en">Origin</span><span class="l-it">Origine</span></dt><dd><charsheet-field field="origin"></charsheet-field></dd></div>
+        <div class="gm-who-item"><dt><span class="l-en">Archetype</span><span class="l-it">Archetipo</span></dt><dd><charsheet-field field="archetype"></charsheet-field></dd></div>
+        <div class="gm-who-item"><dt><span class="l-en">Age</span><span class="l-it">Età</span></dt><dd><charsheet-field field="age"></charsheet-field></dd></div>
+      </dl>
+    </div>
+  </header>
+  <p class="gm-how"><span class="l-en">Tap an Attribute or a Trait to roll a Challenge: the pool is the Attribute’s dice plus one Trait’s, and whatever else helps. Each 4 or 5 is a success, each 6 two. Write dice as numbers (3 for 3d). Tap the circles to spend Nudges.</span><span class="l-it">Tocca un Attributo o un Tratto per tirare una Sfida: la riserva è fatta dai dadi dell’Attributo più quelli di un Tratto, e da ciò che altro aiuta. Ogni 4 o 5 è un successo, ogni 6 ne vale due. Scrivi i dadi come numeri (3 per 3d). Tocca i cerchi per spendere le Spinte.</span></p>
+  <h3><span class="l-en">Attributes and Traits</span><span class="l-it">Attributi e Tratti</span> <span class="gm-hint"><span class="l-en">Attribute + one Trait, in d6</span><span class="l-it">Attributo + un Tratto, in d6</span></span></h3>
+  <section class="gm-attrs">
+    <div class="gm-attr gm-attr-body">
+      <div class="gm-attr-top"><charsheet-rollable field="system.attributes.body"><span class="gm-roll"><span class="l-en">Body</span><span class="l-it">Corpo</span></span></charsheet-rollable><span class="gm-dice"><charsheet-field field="system.attributes.body"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row gm-rhead" aria-hidden="true"><span><span class="l-en">Trait</span><span class="l-it">Tratto</span></span><span><span class="l-en">Dice</span><span class="l-it">Dadi</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.0.dice"></charsheet-field><charsheet-rollable field="system.traits.body.0.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.1.dice"></charsheet-field><charsheet-rollable field="system.traits.body.1.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.2.dice"></charsheet-field><charsheet-rollable field="system.traits.body.2.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.3.dice"></charsheet-field><charsheet-rollable field="system.traits.body.3.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.4.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.4.dice"></charsheet-field><charsheet-rollable field="system.traits.body.4.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.5.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.5.dice"></charsheet-field><charsheet-rollable field="system.traits.body.5.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.body.6.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.body.6.dice"></charsheet-field><charsheet-rollable field="system.traits.body.6.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+    </div>
+    <div class="gm-attr gm-attr-mind">
+      <div class="gm-attr-top"><charsheet-rollable field="system.attributes.mind"><span class="gm-roll"><span class="l-en">Mind</span><span class="l-it">Mente</span></span></charsheet-rollable><span class="gm-dice"><charsheet-field field="system.attributes.mind"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row gm-rhead" aria-hidden="true"><span><span class="l-en">Trait</span><span class="l-it">Tratto</span></span><span><span class="l-en">Dice</span><span class="l-it">Dadi</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.0.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.0.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.1.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.1.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.2.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.2.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.3.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.3.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.4.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.4.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.4.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.5.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.5.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.5.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.mind.6.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.mind.6.dice"></charsheet-field><charsheet-rollable field="system.traits.mind.6.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+    </div>
+    <div class="gm-attr gm-attr-soul">
+      <div class="gm-attr-top"><charsheet-rollable field="system.attributes.soul"><span class="gm-roll"><span class="l-en">Soul</span><span class="l-it">Anima</span></span></charsheet-rollable><span class="gm-dice"><charsheet-field field="system.attributes.soul"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row gm-rhead" aria-hidden="true"><span><span class="l-en">Trait</span><span class="l-it">Tratto</span></span><span><span class="l-en">Dice</span><span class="l-it">Dadi</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.0.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.0.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.1.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.1.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.2.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.2.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.3.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.3.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.4.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.4.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.4.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.5.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.5.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.5.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+      <div class="gm-row"><charsheet-field field="system.traits.soul.6.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.traits.soul.6.dice"></charsheet-field><charsheet-rollable field="system.traits.soul.6.dice"><span class="gm-go"><span class="l-en">Roll</span><span class="l-it">Tira</span></span></charsheet-rollable></span></div>
+    </div>
+  </section>
+  <div class="gm-two">
+  <section class="gm-nudges" aria-labelledby="gm-nudge-h">
+    <h3 id="gm-nudge-h"><span class="l-en">Nudges</span><span class="l-it">Spinte</span> <span class="gm-hint"><span class="l-en">after a roll, move one die a step</span><span class="l-it">dopo un tiro, sposta un dado di un passo</span></span></h3>
+    <charsheet-boxed class="gm-track gm-round" field="system.nudges" minvalue="0" maxvalue="10" showtitle="false" title="Nudges"></charsheet-boxed>
+    <ul class="gm-ref">
+      <li><span class="l-en">A failure (1–3) becomes a success; a success (4–5) a double; a 6 stays</span><span class="l-it">Un fallimento (1–3) diventa un successo; un successo (4–5) un doppio; un 6 resta</span></li>
+      <li><span class="l-en">Each session they come back up to your highest Trait’s dice</span><span class="l-it">A ogni sessione tornano fino ai dadi del tuo Tratto più alto</span></li>
+    </ul>
+  </section>
+  <section class="gm-goals" aria-labelledby="gm-goal-h">
+    <h3 id="gm-goal-h"><span class="l-en">Goals</span><span class="l-it">Obiettivi</span> <span class="gm-hint"><span class="l-en">invoke one for its dice: three times a session, the long-term one once</span><span class="l-it">invocane uno per i suoi dadi: tre volte a sessione, quello a lungo termine una</span></span></h3>
+    <div class="gm-goal"><span class="gm-label"><span class="l-en">Short-term</span><span class="l-it">A breve termine</span> <b>1d</b></span><p class="gm-line"><charsheet-field field="system.goals.short.text"></charsheet-field></p><p class="gm-small"><span class="l-en">Doubts</span><span class="l-it">Dubbi</span>: <charsheet-field field="system.goals.short.doubts"></charsheet-field></p></div>
+    <div class="gm-goal"><span class="gm-label"><span class="l-en">Mid-term</span><span class="l-it">A medio termine</span> <b>3d</b></span><p class="gm-line"><charsheet-field field="system.goals.mid.text"></charsheet-field></p><p class="gm-small"><span class="l-en">Doubts</span><span class="l-it">Dubbi</span>: <charsheet-field field="system.goals.mid.doubts"></charsheet-field></p></div>
+    <div class="gm-goal"><span class="gm-label"><span class="l-en">Long-term</span><span class="l-it">A lungo termine</span> <b>5d</b></span><p class="gm-line"><charsheet-field field="system.goals.long.text"></charsheet-field></p><p class="gm-small"><span class="l-en">Doubts</span><span class="l-it">Dubbi</span>: <charsheet-field field="system.goals.long.doubts"></charsheet-field></p></div>
+    <div class="gm-goal-use"><span class="gm-label"><span class="l-en">Invoked this session</span><span class="l-it">Invocati in questa sessione</span></span><charsheet-boxed class="gm-track" field="system.goals.invoked" minvalue="0" maxvalue="3" showtitle="false" title="Goals invoked"></charsheet-boxed><span class="l-en"><charsheet-toggle field="system.goals.long_used" label="Long-term Goal used"></charsheet-toggle></span><span class="l-it"><charsheet-toggle field="system.goals.long_used" label="Obiettivo a lungo termine usato"></charsheet-toggle></span></div>
+    <p class="gm-small"><span class="l-en">Goals reached</span><span class="l-it">Obiettivi raggiunti</span>: <charsheet-field field="system.goals.completed"></charsheet-field></p>
+  </section>
+  </div>
+  <h3><span class="l-en">Damage Traits</span><span class="l-it">Tratti di Danno</span> <span class="gm-hint"><span class="l-en">the loser of a Challenge takes one as big as the margin; when an Attribute’s Damage adds up to more than the Attribute, the character is out</span><span class="l-it">chi perde una Sfida ne prende uno grande quanto il margine; quando il Danno di un Attributo supera l’Attributo, il personaggio è fuori</span></span></h3>
+  <section class="gm-damage">
+    <div class="gm-box"><h4><span class="l-en">Body</span><span class="l-it">Corpo</span></h4>
+      <div class="gm-row"><charsheet-field field="system.damage.body.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.body.0.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.body.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.body.1.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.body.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.body.2.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.body.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.body.3.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+    </div>
+    <div class="gm-box"><h4><span class="l-en">Mind</span><span class="l-it">Mente</span></h4>
+      <div class="gm-row"><charsheet-field field="system.damage.mind.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.mind.0.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.mind.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.mind.1.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.mind.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.mind.2.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.mind.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.mind.3.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+    </div>
+    <div class="gm-box"><h4><span class="l-en">Soul</span><span class="l-it">Anima</span></h4>
+      <div class="gm-row"><charsheet-field field="system.damage.soul.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.soul.0.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.soul.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.soul.1.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.soul.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.soul.2.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.damage.soul.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.damage.soul.3.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+    </div>
+  </section>
+  <h3><span class="l-en">Wealth, property and equipment</span><span class="l-it">Ricchezza, proprietà ed equipaggiamento</span></h3>
+  <section class="gm-res">
+    <div class="gm-box"><p class="gm-wealth"><charsheet-rollable field="system.wealth"><span class="gm-roll"><span class="l-en">Wealth</span><span class="l-it">Ricchezza</span></span></charsheet-rollable><span class="gm-dice"><charsheet-field field="system.wealth"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></p><h4><span class="l-en">Property</span><span class="l-it">Proprietà</span></h4><p class="gm-line"><charsheet-field field="system.property"></charsheet-field></p></div>
+    <div class="gm-box gm-equip"><h4><span class="l-en">Equipment</span><span class="l-it">Equipaggiamento</span> <span class="gm-hint"><span class="l-en">one item’s dice join a pool</span><span class="l-it">i dadi di un oggetto entrano nella riserva</span></span></h4>
+      <div class="gm-row gm-rhead" aria-hidden="true"><span><span class="l-en">Item</span><span class="l-it">Oggetto</span></span><span><span class="l-en">Dice</span><span class="l-it">Dadi</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.0.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.1.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.2.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.3.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.3.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.4.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.4.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.equipment.5.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.equipment.5.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+    </div>
+  </section>
+  <div class="gm-two">
+  <section aria-labelledby="gm-flaw-h">
+    <h3 id="gm-flaw-h"><span class="l-en">Flaws</span><span class="l-it">Difetti</span> <span class="gm-hint"><span class="l-en">Traits that can work against you</span><span class="l-it">Tratti che possono giocarti contro</span></span></h3>
+    <div class="gm-box">
+      <div class="gm-row"><charsheet-field field="system.flaws.0.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.flaws.0.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.flaws.1.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.flaws.1.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+      <div class="gm-row"><charsheet-field field="system.flaws.2.name"></charsheet-field><span class="gm-tdice"><charsheet-field field="system.flaws.2.dice"></charsheet-field><span class="gm-d" aria-hidden="true">d</span></span></div>
+    </div>
+  </section>
+  <section aria-labelledby="gm-adv-h">
+    <h3 id="gm-adv-h"><span class="l-en">Advancement</span><span class="l-it">Avanzamento</span></h3>
+    <div class="gm-box gm-adv">
+      <div class="gm-adv-item"><span class="gm-label"><span class="l-en">Minor</span><span class="l-it">Minori</span></span><charsheet-field class="gm-num" field="system.advancements.minor"></charsheet-field></div>
+      <div class="gm-adv-item"><span class="gm-label"><span class="l-en">Significant</span><span class="l-it">Significativi</span></span><charsheet-field class="gm-num" field="system.advancements.significant"></charsheet-field></div>
+      <div class="gm-adv-item"><span class="gm-label"><span class="l-en">Major</span><span class="l-it">Maggiori</span></span><charsheet-field class="gm-num" field="system.advancements.major"></charsheet-field></div>
+    </div>
+  </section>
+  </div>
+  <h3><span class="l-en">Notes</span><span class="l-it">Note</span></h3>
+  <section class="gm-box gm-notes"><p class="gm-line"><charsheet-field field="system.notes"></charsheet-field></p></section>
+</div>

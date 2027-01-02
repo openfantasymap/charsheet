@@ -1,0 +1,134 @@
+/* Gran Meccanismo: an AOTM layout of its own (no art, no logo, no trade dress from the book): parchment
+   paper, walnut ink, a brass accent for the clockwork. The game's field names and numbers only, empty
+   for the player to fill in. 360 px and up. Labels come in English and Italian (span pairs): the
+   page's language picks one. */
+.gm-sheet {
+  --gm-ink: #231c15; --gm-ink-2: #5e5245; --gm-accent: #8a5a1c; --gm-band: #efe5d2; --gm-line: #d8c9ae;
+  --gm-paper: #fbf7ee; --gm-box: #ffffff; --gm-body: #8c3a2b; --gm-mind: #2f5d7c; --gm-soul: #5f4a86;
+  --gm-shadow: rgba(60, 40, 10, .12);
+  max-width: 1040px; margin: 0 auto; padding: 14px 14px 40px; color: var(--gm-ink); background: var(--gm-paper);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.35;
+}
+
+/* One language at a time: the page's (<html lang>, kept by the app). */
+.gm-sheet .l-it:not(:lang(it)) { display: none; }
+.gm-sheet .l-en:lang(it) { display: none; }
+
+.gm-sheet h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 22px 0 10px; padding: 6px 12px;
+  border-left: 5px solid var(--gm-accent); background: var(--gm-band); color: var(--gm-ink);
+  font: 800 16px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .04em; }
+.gm-sheet h4 { margin: 0 0 6px; font: 700 12px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--gm-ink-2); }
+.gm-hint { font: 400 13px/1.3 system-ui, sans-serif; color: var(--gm-ink-2); letter-spacing: 0; text-transform: none; }
+.gm-label { display: block; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--gm-ink-2); }
+.gm-label b { color: var(--gm-accent); letter-spacing: 0; }
+.gm-small { font: 400 13px/1.3 system-ui, sans-serif; color: var(--gm-ink-2); }
+.gm-sheet p { margin: 0 0 8px; }
+.gm-line { min-height: 1.4em; border-bottom: 1px solid var(--gm-line); overflow-wrap: anywhere; }
+
+/* Head: portrait, name, concept, profession, origin, archetype, age. */
+.gm-head { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: start; padding-bottom: 12px; border-bottom: 3px double var(--gm-ink); }
+.gm-portrait { margin: 0; padding: 6px; background: var(--gm-box); border: 1px solid var(--gm-line); box-shadow: 0 3px 8px var(--gm-shadow); }
+.gm-portrait charsheet-image, .gm-portrait img { display: block; width: 100%; }
+.gm-portrait img { aspect-ratio: 4 / 5; object-fit: cover; }
+.gm-kicker { margin: 0; font: 700 12px/1.2 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--gm-accent); }
+.gm-name { margin: 2px 0 8px; font: 700 28px/1.1 Georgia, "Times New Roman", serif; min-height: 1.1em; border-bottom: 1px solid var(--gm-line); }
+.gm-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 14px; margin: 0; }
+.gm-who-item { min-width: 0; }
+.gm-who-item.gm-wide { grid-column: 1 / -1; }
+.gm-who dt { font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--gm-ink-2); }
+.gm-who dd { margin: 0; min-height: 1.4em; border-bottom: 1px solid var(--gm-line); font-weight: 600; overflow-wrap: anywhere; }
+
+.gm-how { margin: 12px 0 0; padding: 8px 12px; border: 1px dashed var(--gm-line); font-size: 14px; color: var(--gm-ink-2); }
+
+/* The three Attributes, each with its Traits: the name rolls the Attribute, "Roll" on a row rolls with that Trait. */
+.gm-attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gm-attr { --gm-c: var(--gm-accent); padding: 10px 12px; background: var(--gm-box); border: 1px solid var(--gm-line); border-top: 5px solid var(--gm-c); box-shadow: 0 2px 6px var(--gm-shadow); min-width: 0; }
+.gm-attr-body { --gm-c: var(--gm-body); }
+.gm-attr-mind { --gm-c: var(--gm-mind); }
+.gm-attr-soul { --gm-c: var(--gm-soul); }
+.gm-attr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.gm-roll { display: inline-block; padding: 6px 12px; min-height: 24px; border: 2px solid var(--gm-c, var(--gm-accent)); border-radius: 4px; color: var(--gm-c, var(--gm-accent));
+  font: 800 14px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; text-align: center; }
+.gm-roll:hover { background: var(--gm-c, var(--gm-accent)); color: #fff; }
+.gm-dice { display: inline-flex; align-items: baseline; gap: 1px; font: 800 26px/1 Georgia, serif; }
+.gm-dice charsheet-field { min-width: 1.3em; text-align: right; border-bottom: 2px solid var(--gm-line); }
+.gm-d { color: var(--gm-ink-2); font-size: .72em; }
+
+.gm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--gm-line); min-height: 32px; }
+.gm-row > charsheet-field { min-height: 1.4em; overflow-wrap: anywhere; }
+.gm-rhead { min-height: 0; font: 700 11px/1.3 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--gm-ink-2); }
+.gm-tdice { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.gm-tdice > charsheet-field { min-width: 2ch; text-align: right; }
+.gm-go { display: inline-block; padding: 3px 8px; border: 1px solid var(--gm-c, var(--gm-accent)); border-radius: 12px; color: var(--gm-c, var(--gm-accent));
+  font: 700 11px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+.gm-go:hover { background: var(--gm-c, var(--gm-accent)); color: #fff; }
+
+.gm-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 18px; }
+.gm-box { padding: 10px 12px; background: var(--gm-box); border: 1px solid var(--gm-line); box-shadow: 0 2px 6px var(--gm-shadow); min-width: 0; }
+
+/* Tracks (Nudges, Goals invoked): boxes to tap, the reset button after them. */
+.gm-track .charsheet-boxed { display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.gm-track .indicators { display: flex; flex-wrap: wrap; gap: 6px; }
+.gm-track .indicator { position: relative; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--gm-ink); background: var(--gm-box); cursor: pointer; }
+.gm-track .indicator.full { background: var(--gm-accent); border-color: var(--gm-accent); box-shadow: inset 0 0 0 3px var(--gm-box); }
+.gm-round .indicator { border-radius: 50%; }
+.gm-track .clear { flex: 0 0 auto; padding: 4px 10px; border: 1px solid var(--gm-line); border-radius: 4px; background: transparent; color: var(--gm-ink-2); font: 600 12px/1.2 system-ui, sans-serif; cursor: pointer; }
+.gm-track .clear:hover { border-color: var(--gm-accent); color: var(--gm-accent); }
+.gm-track .clear:focus-visible { outline: 2px solid var(--gm-accent); outline-offset: 2px; }
+.gm-nudges charsheet-boxed { display: block; margin-bottom: 10px; }
+.gm-ref { margin: 0; padding: 0 0 0 18px; font-size: 13px; color: var(--gm-ink-2); }
+.gm-ref li { margin-bottom: 4px; }
+
+.gm-goal { margin-bottom: 10px; }
+.gm-goal .gm-small charsheet-field { display: inline-block; min-width: 10ch; border-bottom: 1px solid var(--gm-line); }
+.gm-goal-use { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 6px 0 10px; }
+.gm-goal-use .gm-label { flex-basis: 100%; }
+
+/* Toggles: chips that say their state. */
+.gm-sheet .togglable .checkmark { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border: 1px solid var(--gm-line); border-radius: 17px;
+  background: var(--gm-box); color: var(--gm-ink-2); font-weight: 600; cursor: pointer; }
+.gm-sheet .togglable .checkmark.checked { background: var(--gm-accent); border-color: var(--gm-accent); color: #fff; }
+.gm-sheet .togglable .checkmark.checked::before { content: "\2713\00a0"; }
+.gm-sheet .togglable .checkmark:focus-visible { outline: 2px solid var(--gm-accent); outline-offset: 2px; }
+.gm-sheet .cs-edit { min-width: 2ch; min-height: 1.4em; }
+
+.gm-damage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gm-damage .gm-box:nth-child(1) h4 { color: var(--gm-body); }
+.gm-damage .gm-box:nth-child(2) h4 { color: var(--gm-mind); }
+.gm-damage .gm-box:nth-child(3) h4 { color: var(--gm-soul); }
+
+.gm-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; }
+.gm-wealth { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+
+.gm-adv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gm-adv-item { text-align: center; }
+.gm-num { display: block; min-height: 1.4em; font: 800 22px/1.2 Georgia, serif; border-bottom: 1px solid var(--gm-line); }
+.gm-notes .gm-line { min-height: 4em; }
+
+@media (max-width: 820px) {
+  .gm-attrs, .gm-damage { grid-template-columns: minmax(0, 1fr); }
+  .gm-two, .gm-res { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .gm-head { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+  .gm-name { font-size: 22px; }
+  .gm-who { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  .gm-roll { min-height: 32px; padding: 9px 12px; }
+  .gm-go { padding: 8px 12px; }
+  .gm-track .indicators { gap: 10px; }
+  .gm-track .indicator::after { content: ""; position: absolute; inset: -7px; }
+  .gm-track .clear, .gm-sheet .togglable .checkmark { min-height: 40px; }
+}
+
+@media screen {
+  :scope.sheet-dark .gm-sheet {
+    --gm-ink: #ede4d6; --gm-ink-2: #b9ab98; --gm-accent: #e0a656; --gm-band: #2b241b; --gm-line: #4c4234;
+    --gm-paper: #16130f; --gm-box: #201b15; --gm-body: #ec8a76; --gm-mind: #84b7dc; --gm-soul: #b9a2e6;
+    --gm-shadow: rgba(0, 0, 0, .5);
+    --cs-edit-line: rgba(237, 228, 214, .4); --cs-edit-focus-bg: rgba(224, 166, 86, .18); --cs-edit-focus-line: #e0a656;
+  }
+  :scope.sheet-dark .gm-roll:hover, :scope.sheet-dark .gm-go:hover { color: #16130f; }
+  :scope.sheet-dark .gm-sheet .togglable .checkmark.checked { color: #16130f; }
+}

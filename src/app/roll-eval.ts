@@ -26,12 +26,15 @@
  *  - druk       Drukmahora (roll-druk.ts, in the roll dialog's chunk): two dice of the characteristic's
  *               size added against the target. The sheet's rolls always open its dialog, which judges
  *               them and sends the result; here a total only (`describe` reads the dialog's result).
+ *  - tripod     Gran Meccanismo's TRIPOD (roll-tripod.ts, in the roll dialog's chunk): a pool of d6, each
+ *               4-5 one success and 6 two, against a Difficulty or an opposing pool. The sheet's rolls
+ *               open its dialog, which judges them; here the successes (`describe` reads its result).
  *  - sum        (default) total of the dice.
  *
  * `notable` lists names of face counters, each defined as `{value: face}` (e.g. 2d20 crits on 1).
  */
 export interface RollRule {
-  mode?: 'separate' | 'highest' | 'pool' | 'v5' | 'percentile' | 'd20' | '2d20' | 'druk' | 'sum';
+  mode?: 'separate' | 'highest' | 'pool' | 'v5' | 'percentile' | 'd20' | '2d20' | 'druk' | 'tripod' | 'sum';
   /** v5: the sheet path of the Hunger rating (that many of the pool's dice are Hunger dice). */
   hungerAt?: string;
   criteria?: 'lower' | 'higher' | 'value';
@@ -275,6 +278,8 @@ export function describe(rule: RollRule, roll: any): string {
       const comp = res.complications ? ` · ${res.complications} complication${res.complications > 1 ? 's' : ''}` : '';
       return `Rolled ${faces} vs ${res.target}: ${res.successes} success${res.successes === 1 ? '' : 'es'}${crit}${vs}${comp}`;
     }
+    case 'tripod':
+      return `Rolled ${dice.join(', ')} → successes: ${res.successes ?? roll.value}${res.opposition !== undefined ? ` vs ${res.opposition}` : ''}${res.outcome ? ` (${({ player: 'success', opposition: 'failure' } as Record<string, string>)[res.outcome] || res.outcome})` : ''}`;
     case 'druk':
       return `Rolled ${dice.join(', ')} → ${res.total}${res.target !== undefined ? ` vs ${res.target}` : ''}: ${res.outcome}`;
     default:

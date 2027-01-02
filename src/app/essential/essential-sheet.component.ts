@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { CharacterService } from '../character.service';
 import { t } from '../i18n/i18n';
 import { loadableImage, PORTRAIT_PLACEHOLDER } from '../imagefield/imagefield.component';
-import { addEntry, addItem, entries, FreeEntry, FreeGroup, itemsOf, normalValue, removeEntry, removeItem, ROLL_MODES } from '../essential';
+import { addEntry, addItem, entries, FreeEntry, FreeGroup, itemsOf, normalValue, nudgesPathOf, removeEntry, removeItem, ROLL_MODES } from '../essential';
 import './essential-strings';
 import { MatDialog } from '@angular/material/dialog';
 import { DiceTowerService } from '../dice-tower.service';
@@ -110,6 +110,9 @@ const LISTS = [
       <div class="ess-field ess-roll" *ngIf="sys.roll === '2d20<='">
         <button type="button" class="ess-btn" (click)="roll2d20()" data-ess-roll-2d20>{{ w('r2d.ess.roll') }}</button>
         <small class="ess-help">{{ w('r2d.ess.rollHelp') }}</small></div>
+      <div class="ess-field ess-roll" *ngIf="sys.roll === 'tripod'">
+        <button type="button" class="ess-btn" (click)="rollTripod()" data-ess-roll-tripod>{{ w('ess.tripod.roll') }}</button>
+        <small class="ess-help">{{ w('ess.tripod.rollHelp') }}</small></div>
       <div class="ess-field ess-roll" *ngIf="sys.roll === 'pool:d6>=6'">
         <button type="button" class="ess-btn" (click)="rollYze()" data-ess-roll-yze>{{ w('ess.yze.roll') }}</button>
         <small class="ess-help">{{ w('ess.yze.rollHelp') }}</small></div>
@@ -198,6 +201,19 @@ export class EssentialSheetComponent implements OnInit, OnDestroy {
       throwDice: (n) => this.dt.rollGroups([{ qty: n, sides: 6 }], this.char.getDice()).then((g) => g?.[0]),
       onRolled: (r, p) => this.dt.rolled.emit({ field: '', label: p.what || t('ess.yze.roll'), result: { notation: r.dice, value: r.value, line: line(r, p), rolls: r.results.map((value: number) => ({ value, sides: 6 })),
         results: { successes: r.value, outcome: r.outcome, ...(p.line ? { pushed: true, ones: p.ones } : {}) } } }),
+    }));
+  }
+
+  /** TRIPOD (`system.roll` "tripod", Gran Meccanismo): the number stats are the Attributes; a Nudges track is spent after the roll. */
+  async rollTripod() {
+    const attributes = this.stats.filter(([, e]) => typeof normalValue(e.value) === 'number')
+      .map(([k, e]) => ({ key: k, label: e.label || k, dice: Math.max(0, Math.min(40, Math.trunc(Number(e.value)) || 0)) }));
+    const { openTripod } = await import('../rollable/roll-tripod.dialog');
+    this.zone.run(() => openTripod(this.dialog, {
+      attributes, nudgesAt: nudgesPathOf(this.data),
+      get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
+      onRolled: (r) => this.dt.rolled.emit({ field: '', label: t('ess.tripod.roll'), result: { notation: r.notation, value: r.result.successes, line: r.line,
+        rolls: r.faces.map((value) => ({ value, sides: 6 })), results: { successes: r.result.successes, opposition: r.result.opposition, outcome: r.result.winner || 'rolled', level: r.result.level, damage: r.result.damage } } }),
     }));
   }
 

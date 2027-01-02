@@ -145,6 +145,7 @@ const DICE_OF = (rules) => {
   if (mode === 'separate' || mode === '2d20') return '2d20<=';
   if (mode === 'percentile') return '1d100<=';
   if (mode === 'druk') return '2dX';   // Drukmahora: two dice of the characteristic's size (live/slots.ts)
+  if (mode === 'tripod') return 'tripod';   // Gran Meccanismo: a pool of d6, 4-5 one success, 6 two (live/slots.ts)
   if (mode === 'pool') return `pool:${rules?.rules?.dice?.roll || 'd10'}`;
   return '1d20+';
 };

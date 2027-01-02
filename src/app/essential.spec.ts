@@ -33,6 +33,17 @@ describe('the essential sheet', () => {
     expect(usesEssential('13th', systems, { sheet: 'essential', attribs: [] })).toBeTrue();
   });
 
+  it('stays the sheet of the characters made on it when their game gets a sheet of its own (keepEssential)', () => {
+    const own = [...systems, { id: 'granmeccanismo', sheets: ['character'], keepEssential: true }, { id: 'drukmahora', sheets: ['character'] }];
+    expect(templateOf('granmeccanismo', own)).toBe('granmeccanismo');
+    expect(usesEssential('granmeccanismo', own, { game: 'granmeccanismo', sheet: 'essential', system: {} })).toBeTrue();
+    expect(usesEssential('granmeccanismo', own, { game: 'granmeccanismo', system: {} })).toBeFalse();
+    expect(usesEssential('granmeccanismo', own)).toBeFalse();
+    expect(usesEssential('drukmahora', own, { game: 'drukmahora', sheet: 'essential', system: {} })).toBeFalse();
+    const list = JSON.parse(readFileSync('src/assets/templates/systems.json', 'utf8'));
+    expect(list.find((s: any) => s.id === 'granmeccanismo')).toEqual(jasmine.objectContaining({ sheets: ['character'], keepEssential: true }));
+  });
+
   it('is not a system of its own and has the lists the compendium fills', () => {
     expect(ess.generic).toBeTrue();
     const list = JSON.parse(readFileSync('src/assets/templates/systems.json', 'utf8'));

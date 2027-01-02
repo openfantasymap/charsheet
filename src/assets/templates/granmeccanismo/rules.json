@@ -1,7 +1,148 @@
 {
+  "version": "1.0",
   "id": "granmeccanismo",
-  "name": "Granmeccanismo",
+  "name": "Gran Meccanismo",
+  "sheetDark": "tuned",
+  "keepEssential": true,
+  "about": "AOTM's own sheet for Gran Meccanismo (Osprey Games): the game's field names and numbers, empty for the player to fill in. No rules text and no list of the book's content in these files. Its own dice engine, TRIPOD: a Challenge rolls a pool of d6 (the Attribute, one Trait, and what helps), each 4-5 one success and each 6 two, against a Difficulty or an opposing pool; the margin gives the loser a Damage Trait; Nudges move one die a step after the roll (src/app/roll-tripod.ts). Characters made on the essential sheet before this sheet existed keep it (keepEssential).",
+  "rules": {
+    "roll": {
+      "default": {
+        "mode": "tripod",
+        "at": "system.attributes",
+        "traitsAt": "system.traits",
+        "traitRows": 7,
+        "nudgesAt": "system.nudges",
+        "wealthAt": "system.wealth"
+      }
+    }
+  },
+  "style": {
+    "dice": {
+      "default": "#8a5a1c"
+    }
+  },
+  "master": [
+    {
+      "field": "name",
+      "pinned": "left"
+    },
+    {
+      "width": 90,
+      "type": [
+        "editable"
+      ],
+      "headerName": "Nudges",
+      "field": "system.nudges"
+    },
+    {
+      "width": 80,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "Body",
+      "field": "system.attributes.body"
+    },
+    {
+      "width": 80,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "Mind",
+      "field": "system.attributes.mind"
+    },
+    {
+      "width": 80,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "Soul",
+      "field": "system.attributes.soul"
+    },
+    {
+      "width": 90,
+      "type": [
+        "rollable"
+      ],
+      "headerName": "Wealth",
+      "field": "system.wealth"
+    }
+  ],
   "tabula": {},
-  "slots": [],
+  "slots": [
+    {
+      "id": "tracks.nudges",
+      "label": "Nudges",
+      "kind": "counter",
+      "group": "Tracks",
+      "min": 0,
+      "control": "player",
+      "at": {
+        "aotm": "system.nudges"
+      }
+    },
+    {
+      "id": "tracks.goals-invoked",
+      "label": "Goals invoked",
+      "kind": "track",
+      "group": "Tracks",
+      "min": 0,
+      "max": 3,
+      "control": "player",
+      "at": {
+        "aotm": "system.goals.invoked"
+      }
+    },
+    {
+      "id": "conditions.long-term-goal-used",
+      "label": "Long-term Goal used",
+      "kind": "flag",
+      "group": "Conditions",
+      "control": "player",
+      "at": {
+        "aotm": "system.goals.long_used"
+      }
+    },
+    {
+      "id": "roll.body",
+      "label": "Body",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "tripod",
+      "at": {
+        "aotm": "system.attributes.body"
+      }
+    },
+    {
+      "id": "roll.mind",
+      "label": "Mind",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "tripod",
+      "at": {
+        "aotm": "system.attributes.mind"
+      }
+    },
+    {
+      "id": "roll.soul",
+      "label": "Soul",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "tripod",
+      "at": {
+        "aotm": "system.attributes.soul"
+      }
+    },
+    {
+      "id": "roll.wealth",
+      "label": "Wealth",
+      "kind": "rollable",
+      "group": "Rolls",
+      "dice": "tripod",
+      "at": {
+        "aotm": "system.wealth"
+      }
+    }
+  ],
   "slotsGenerated": "scripts/gen-slots.mjs"
 }

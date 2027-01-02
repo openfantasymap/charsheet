@@ -5,6 +5,7 @@
  * scripts/gen-slots.mjs makes the first version). Pure logic: no Angular here.
  */
 import { dieOf, judgeDruk } from '../roll-druk';
+import { countSuccesses, diceOf, MAX_POOL } from '../roll-tripod';
 import {
   effectFor, formatOf, lowerOnSheet, modelForSlots, originOf, readPath, readSlot, groupOf,
 } from './tabula/index.js';
@@ -295,6 +296,8 @@ export function rollDiceText(out: Pick<RollOutcome, 'dice' | 'results'>): string
 export const YZE_DICE = 'pool:d6>=6';
 /** Drukmahora on a slot: two dice of the number's size (d4-d12), added (src/app/roll-druk.ts). */
 export const DRUK_DICE = '2dX';
+/** TRIPOD on a slot (Gran Meccanismo): as many d6 as the number, 4-5 one success, 6 two; a DC is the Difficulty's dice, rolled too (src/app/roll-tripod.ts). */
+export const TRIPOD_DICE = 'tripod';
 
 /** 7th Sea (second edition) on a slot: as many d10 as the number, grouped into sets of 10, each a Raise (src/app/seventh/s7.ts). */
 export const RAISES_DICE = 'raises';
@@ -321,6 +324,17 @@ export function rollSlot(number: number, dice: string | undefined, dc: number | 
     const results = [die(sides), die(sides)];
     const j = judgeDruk(results, sides, null, dc ?? undefined);
     return { dice: `2d${sides}`, results, value: j.total, total: j.total, read: 'sum', critical: j.critical, outcome: j.outcome };
+  }
+  if (d === TRIPOD_DICE) {
+    // TRIPOD: the number is the pool; a DC is the Difficulty's dice (the Guide's pool), rolled after it: more successes wins
+    const n = Math.max(1, Math.min(diceOf(number), MAX_POOL));
+    const results = Array.from({ length: n }, () => die(6));
+    const value = countSuccesses(results);
+    if (dc === undefined || dc === null) return { dice: `${n}d6`, results, value, total: value, read: 'successes', outcome: 'rolled' };
+    const k = Math.max(0, Math.min(diceOf(dc), MAX_POOL));
+    const opp = countSuccesses(Array.from({ length: k }, () => die(6)));
+    const outcome = value > opp ? 'success' : value < opp ? 'failure' : 'tie';
+    return { dice: `${n}d6`, results, value, total: value, read: 'successes', target: opp, outcome };
   }
   if (d === YZE_DICE) {
     // Year Zero: as many d6 as the rating (one at least), each 6 a success; a DC is the successes needed

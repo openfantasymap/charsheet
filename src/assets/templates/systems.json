@@ -225,11 +225,14 @@
  },
  {
   "id": "granmeccanismo",
-  "name": "Granmeccanismo",
+  "name": "Gran Meccanismo",
   "tile": "/assets/templates/granmeccanismo/tile.webp",
-  "sheets": [],
+  "sheets": [
+   "character"
+  ],
   "guided": [],
-  "external": ""
+  "external": "",
+  "keepEssential": true
  },
  {
   "id": "greenoaks",

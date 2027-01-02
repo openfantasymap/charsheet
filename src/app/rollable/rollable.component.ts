@@ -243,8 +243,28 @@ export class RollableComponent {
     }));
   }
 
+  /**
+   * Gran Meccanismo (TRIPOD): the Challenge dialog (its own chunk). The Attribute clicked, or the Trait
+   * clicked and its Attribute, picked first; the sheet's Traits to choose from; Nudges spent after.
+   */
+  private async openTripod(): Promise<void> {
+    const rule = this.gr.rollRule as any;
+    const { openTripod } = await import('./roll-tripod.dialog');
+    const { tripodChoices } = await import('../roll-tripod');
+    const { attributes, traits, attribute, trait } = tripodChoices((p) => this.char.getField(p), rule, this.field, (k) => t('trp.attr.' + k));
+    this.zone.run(() => openTripod(this.dialog, {
+      attributes, traits, attribute: attribute || undefined, trait, nudgesAt: rule['nudgesAt'],
+      get: (p) => this.char.getField(p), set: (p, v) => this.char.setField(p, v), diceSet: this.char.getDice(),
+      onRolled: (r) => this.dt.rolled.emit({ field: this.field, label: this.shownLabel(), result: {
+        notation: r.notation, value: r.result.successes, line: r.line,
+        rolls: r.faces.map((value) => ({ value, sides: 6 })),
+        results: { successes: r.result.successes, opposition: r.result.opposition, outcome: r.result.winner || 'rolled', level: r.result.level, damage: r.result.damage } } }),
+    }));
+  }
+
   doRoll() {
     if (this.gr.rollRule.mode === 'v5' && this.pick !== 'off') { this.openV5(); return; }
+    if (this.gr.rollRule.mode === 'tripod' && this.pick !== 'off' && this.sum !== 'true') { this.openTripod(); return; }
     if (this.gr.rollRule.mode === 'druk' && this.pick !== 'off' && this.sum !== 'true') { this.openDruk(); return; }
     if (this.gr.rollRule.mode === 'pool' && this.gr.rollRule['push'] && this.gr.rollRule['dialog'] === 'before' && this.sum !== 'true') { this.openBefore(); return; }
     const pick = this.pick !== 'off' ? pickFor(this.gr.rollRule, this.char.getData(), '', '') : undefined;
